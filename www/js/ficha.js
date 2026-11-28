@@ -37,6 +37,274 @@ window.obterEstiloBaseMapa = function () {
    1. ESTADO GLOBAL E INSTÂNCIAS
    ========================================================================== */
 var mapFicha = null;
+var cacheTerrasIndigenasGeoJSON = null;
+var cacheRodoviasGeoJSON = null;
+var cacheMananciaisGeoJSON = null;
+var mapFichaLastBounds = null;
+var modoRodoviasAtivo = 'tipo'; // 'tipo' ou 'situacao'
+var modoMananciaisAtivo = 'faixa'; // 'faixa' ou 'uso'
+
+// Função assíncrona para obter as Rodovias de Pernambuco
+window.carregarRodoviasGeoJSON = async function () {
+    if (cacheRodoviasGeoJSON) return cacheRodoviasGeoJSON;
+
+    const urls = [
+        `${window.basePath || ''}/data/rodovias_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/rodovias_pernambuco.geojson',
+        '/data/rodovias_pernambuco.geojson'
+    ];
+
+    for (const u of urls) {
+        try {
+            const resp = await fetch(u);
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && (data.features || data.type === 'FeatureCollection')) {
+                    cacheRodoviasGeoJSON = data;
+                    return cacheRodoviasGeoJSON;
+                }
+            }
+        } catch (e) {
+            // Tenta próxima URL
+        }
+    }
+    console.warn('[Ficha] Não foi possível carregar rodovias_pernambuco.geojson.');
+    return null;
+};
+
+window.toggleCamadaRodovias = function (visivel) {
+    if (!mapFicha) return;
+    const visibility = visivel ? 'visible' : 'none';
+    if (mapFicha.getLayer('rodovias_pe_line')) {
+        mapFicha.setLayoutProperty('rodovias_pe_line', 'visibility', visibility);
+    }
+    const legItem = document.getElementById('legenda_item_rodovias');
+    if (legItem) {
+        if (visivel) {
+            legItem.classList.remove('d-none');
+        } else {
+            legItem.classList.add('d-none');
+        }
+    }
+    if (visivel && typeof window.atualizarEstiloRodovias === 'function') {
+        window.atualizarEstiloRodovias();
+    }
+};
+
+window.alternarModoRodovias = function (modo) {
+    modoRodoviasAtivo = modo;
+    const lblTipo = document.getElementById('lbl_radio_tipo');
+    const lblSit = document.getElementById('lbl_radio_situacao');
+    const radTipo = document.getElementById('radio_rodovia_tipo');
+    const radSit = document.getElementById('radio_rodovia_situacao');
+    const itensTipo = document.getElementById('legenda_rodovias_tipo_itens');
+    const itensSit = document.getElementById('legenda_rodovias_situacao_itens');
+
+    if (modo === 'tipo') {
+        if (radTipo) radTipo.checked = true;
+        if (lblTipo) {
+            lblTipo.style.backgroundColor = '#fff';
+            lblTipo.style.color = '#1e293b';
+            lblTipo.style.fontWeight = '900';
+            lblTipo.style.boxShadow = '0 1px 2px rgba(0,0,0,0.05)';
+        }
+        if (lblSit) {
+            lblSit.style.backgroundColor = 'transparent';
+            lblSit.style.color = '#64748b';
+            lblSit.style.fontWeight = '700';
+            lblSit.style.boxShadow = 'none';
+        }
+        if (itensTipo) { itensTipo.classList.remove('d-none'); itensTipo.classList.add('d-flex'); }
+        if (itensSit) { itensSit.classList.add('d-none'); itensSit.classList.remove('d-flex'); }
+    } else {
+        if (radSit) radSit.checked = true;
+        if (lblSit) {
+            lblSit.style.backgroundColor = '#fff';
+            lblSit.style.color = '#1e293b';
+            lblSit.style.fontWeight = '900';
+            lblSit.style.boxShadow = '0 1px 2px rgba(0,0,0,0.05)';
+        }
+        if (lblTipo) {
+            lblTipo.style.backgroundColor = 'transparent';
+            lblTipo.style.color = '#64748b';
+            lblTipo.style.fontWeight = '700';
+            lblTipo.style.boxShadow = 'none';
+        }
+        if (itensSit) { itensSit.classList.remove('d-none'); itensSit.classList.add('d-flex'); }
+        if (itensTipo) { itensTipo.classList.add('d-none'); itensTipo.classList.remove('d-flex'); }
+    }
+
+    if (mapFicha && typeof window.atualizarEstiloRodovias === 'function') {
+        window.atualizarEstiloRodovias();
+    }
+};
+
+window.toggleSubfiltroRodovia = function () {
+    if (mapFicha && typeof window.atualizarEstiloRodovias === 'function') {
+        window.atualizarEstiloRodovias();
+    }
+};
+
+window.toggleCamadaIndigena = function (visivel) {
+    if (!mapFicha) return;
+    const visibility = visivel ? 'visible' : 'none';
+    if (mapFicha.getLayer('terras_indigenas_fill')) {
+        mapFicha.setLayoutProperty('terras_indigenas_fill', 'visibility', visibility);
+    }
+    if (mapFicha.getLayer('terras_indigenas_line')) {
+        mapFicha.setLayoutProperty('terras_indigenas_line', 'visibility', visibility);
+    }
+    const legItem = document.getElementById('legenda_item_indigena');
+    if (legItem) {
+        if (visivel) {
+            legItem.classList.remove('d-none');
+        } else {
+            legItem.classList.add('d-none');
+        }
+    }
+};
+
+/* ==========================================================================
+   CAMADA DE MANANCIAIS / RESERVATÓRIOS
+   ========================================================================== */
+window.carregarMananciaisGeoJSON = async function () {
+    if (cacheMananciaisGeoJSON) return cacheMananciaisGeoJSON;
+
+    const urls = [
+        `${window.basePath || ''}/data/mananciais_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/mananciais_pernambuco.geojson',
+        '/data/mananciais_pernambuco.geojson',
+        'data/geojson/mananciais_pernambuco.geojson'
+    ];
+
+    for (const u of urls) {
+        try {
+            const resp = await fetch(u);
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && (data.features || data.type === 'FeatureCollection')) {
+                    cacheMananciaisGeoJSON = data;
+                    return cacheMananciaisGeoJSON;
+                }
+            }
+        } catch (e) {
+            // Tenta próxima URL
+        }
+    }
+    console.warn('[Ficha] Não foi possível carregar mananciais_pernambuco.geojson.');
+    return null;
+};
+
+window.toggleCamadaMananciais = function (visivel) {
+    if (!mapFicha) return;
+    const visibility = visivel ? 'visible' : 'none';
+    if (mapFicha.getLayer('mananciais_pe_circle')) {
+        mapFicha.setLayoutProperty('mananciais_pe_circle', 'visibility', visibility);
+    }
+    if (mapFicha.getLayer('mananciais_pe_pulse')) {
+        mapFicha.setLayoutProperty('mananciais_pe_pulse', 'visibility', visibility);
+    }
+    const legItem = document.getElementById('legenda_item_mananciais');
+    if (legItem) {
+        if (visivel) {
+            legItem.classList.remove('d-none');
+        } else {
+            legItem.classList.add('d-none');
+        }
+    }
+    if (visivel && typeof window.atualizarEstiloMananciais === 'function') {
+        window.atualizarEstiloMananciais();
+    }
+};
+
+window.alternarModoMananciais = function (modo) {
+    modoMananciaisAtivo = modo;
+    const lblFaixa = document.getElementById('lbl_radio_manan_faixa');
+    const lblUso = document.getElementById('lbl_radio_manan_uso');
+    const radFaixa = document.getElementById('radio_manan_faixa');
+    const radUso = document.getElementById('radio_manan_uso');
+    const itensFaixa = document.getElementById('legenda_manan_faixa_itens');
+    const itensUso = document.getElementById('legenda_manan_uso_itens');
+
+    if (modo === 'faixa') {
+        if (radFaixa) radFaixa.checked = true;
+        if (lblFaixa) {
+            lblFaixa.style.backgroundColor = '#fff';
+            lblFaixa.style.color = '#1e293b';
+            lblFaixa.style.fontWeight = '900';
+            lblFaixa.style.boxShadow = '0 1px 2px rgba(0,0,0,0.05)';
+        }
+        if (lblUso) {
+            lblUso.style.backgroundColor = 'transparent';
+            lblUso.style.color = '#64748b';
+            lblUso.style.fontWeight = '700';
+            lblUso.style.boxShadow = 'none';
+        }
+        if (itensFaixa) { itensFaixa.classList.remove('d-none'); itensFaixa.classList.add('d-flex'); }
+        if (itensUso) { itensUso.classList.add('d-none'); itensUso.classList.remove('d-flex'); }
+    } else {
+        if (radUso) radUso.checked = true;
+        if (lblUso) {
+            lblUso.style.backgroundColor = '#fff';
+            lblUso.style.color = '#1e293b';
+            lblUso.style.fontWeight = '900';
+            lblUso.style.boxShadow = '0 1px 2px rgba(0,0,0,0.05)';
+        }
+        if (lblFaixa) {
+            lblFaixa.style.backgroundColor = 'transparent';
+            lblFaixa.style.color = '#64748b';
+            lblFaixa.style.fontWeight = '700';
+            lblFaixa.style.boxShadow = 'none';
+        }
+        if (itensUso) { itensUso.classList.remove('d-none'); itensUso.classList.add('d-flex'); }
+        if (itensFaixa) { itensFaixa.classList.add('d-none'); itensFaixa.classList.remove('d-flex'); }
+    }
+
+    if (mapFicha && typeof window.atualizarEstiloMananciais === 'function') {
+        window.atualizarEstiloMananciais();
+    }
+};
+
+window.toggleSubfiltroMananciais = function () {
+    if (mapFicha && typeof window.atualizarEstiloMananciais === 'function') {
+        window.atualizarEstiloMananciais();
+    }
+};
+
+// Função assíncrona para obter as Terras Indígenas a partir do GeoJSON
+window.carregarTerrasIndigenasGeoJSON = async function () {
+    if (cacheTerrasIndigenasGeoJSON) return cacheTerrasIndigenasGeoJSON;
+
+    const urls = [
+        `${window.basePath || ''}/data/terras_indigenas.geojson`.replace(/\/+/g, '/'),
+        'data/terras_indigenas.geojson',
+        '/data/terras_indigenas.geojson',
+        `${window.basePath || ''}/api/camadas/terras_indigenas`.replace(/\/+/g, '/')
+    ];
+
+    for (const u of urls) {
+        try {
+            const resp = await fetch(u);
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && (data.features || data.type === 'FeatureCollection')) {
+                    cacheTerrasIndigenasGeoJSON = data;
+                    return cacheTerrasIndigenasGeoJSON;
+                }
+            }
+        } catch (e) {
+            // Tenta próxima URL
+        }
+    }
+    console.warn('[Ficha] Não foi possível carregar terras_indigenas.geojson em nenhuma rota.');
+    return null;
+};
+
+window.centralizarMapaFicha = function () {
+    if (mapFicha && mapFichaLastBounds && !mapFichaLastBounds.isEmpty()) {
+        mapFicha.fitBounds(mapFichaLastBounds, { padding: 40, animate: true });
+    }
+};
 var mapDemografiaFicha = null;
 var mapSociaisFicha = null;
 var mapEducacaoFicha = null;
@@ -1925,6 +2193,9 @@ window.carregarDadosFicha = async function (munParam) {
         if (json.geojson_pe && !geoJSONEstadualPE) {
             geoJSONEstadualPE = typeof json.geojson_pe === 'string' ? JSON.parse(json.geojson_pe) : json.geojson_pe;
         }
+        if (json.geojson_indigenas && !cacheTerrasIndigenasGeoJSON) {
+            cacheTerrasIndigenasGeoJSON = typeof json.geojson_indigenas === 'string' ? JSON.parse(json.geojson_indigenas) : json.geojson_indigenas;
+        }
         cacheSociaisRD = {
             geojsonRD: json.geojson_rd,
             demografiaRD: json.demografia_rd || [],
@@ -2232,58 +2503,612 @@ function renderizarFicha(nomeMun, demo, ind, geojsonStr, iniciativas, emendas, f
     aplicarKPI("idhm", "idhm", "ÍNDICE");
     aplicarKPIVab();
 
-    // --- 5.4 MAPA DE CARACTERIZAÇÃO ---
+    // --- 5.4 MAPA DE CARACTERIZAÇÃO COM CAMADAS GERAIS, TODOS OS MUNICÍPIOS E ZOOM NA RD ---
     const mapDom = document.getElementById('ficha_map_container');
-    if (mapDom && geojsonStr) {
-        const geoData = obterGeoJSONSeguro(geojsonStr);
-        if (geoData) {
-            const fitBoundsToFeature = (mapInst) => {
-                try {
-                    const bounds = new maplibregl.LngLatBounds();
-                    const processCoord = (c) => { if (eCoordenadaContinental(c)) bounds.extend(c); };
-                    let coords = null;
-                    let geomType = null;
-                    if (geoData.features && geoData.features.length > 0 && geoData.features[0].geometry) {
-                        coords = geoData.features[0].geometry.coordinates;
-                        geomType = geoData.features[0].geometry.type;
-                    } else if (geoData.geometry) {
-                        coords = geoData.geometry.coordinates;
-                        geomType = geoData.geometry.type;
-                    }
-                    if (coords) {
-                        if (geomType === 'Polygon') coords[0].forEach(processCoord);
-                        else if (geomType === 'MultiPolygon') coords.forEach(poly => poly[0].forEach(processCoord));
-                    }
+    if (mapDom) {
+        const geoDataMun = geojsonStr ? obterGeoJSONSeguro(geojsonStr) : null;
+        const norm = (str) => String(str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+        const munAlvoNorm = norm(nomeMun);
+        const rdAlvoNorm = norm(rdNome);
 
-                    if (!bounds.isEmpty()) mapInst.fitBounds(bounds, { padding: 30, animate: false });
-                } catch (e) {
-                    console.warn("[Ficha] Erro ao calcular limites do mapa principal:", e);
-                }
-            };
+        // Prepara ou obtém o GeoJSON estadual completo com 185 municípios
+        let geoDataTodos = null;
+        if (geoJSONEstadualPE && geoJSONEstadualPE.features && geoJSONEstadualPE.features.length > 0) {
+            geoDataTodos = JSON.parse(JSON.stringify(geoJSONEstadualPE));
+        } else if (geoDataMun) {
+            geoDataTodos = geoDataMun;
+        }
 
-            if (mapFicha && mapFicha.loaded && mapFicha.loaded() && mapFicha.getSource('mun_source')) {
-                mapFicha.getSource('mun_source').setData(geoData);
-                fitBoundsToFeature(mapFicha);
-                mapFicha.resize();
-            } else {
-                if (mapFicha) {
-                    try { mapFicha.remove(); } catch(e) {}
+        if (geoDataTodos && geoDataTodos.features) {
+            geoDataTodos.features.forEach(f => {
+                const props = f.properties || {};
+                const mNorm = norm(props.municipio || props.name || props.nome || '');
+                const rNorm = norm(props.regiao_de_desenvolvimento || props.rd_nome || '');
+                props.is_selecionado = (mNorm === munAlvoNorm) ? 1 : 0;
+                props.is_mesma_rd = (rNorm && rdAlvoNorm && rNorm === rdAlvoNorm) ? 1 : 0;
+            });
+        }
+
+        // Função de enquadramento inteligente: foca na Região de Desenvolvimento (RD)
+        const fitBoundsToRD = (mapInst) => {
+            try {
+                const boundsRD = new maplibregl.LngLatBounds();
+                const boundsMun = new maplibregl.LngLatBounds();
+                const processCoord = (c, b) => { if (eCoordenadaContinental(c)) b.extend(c); };
+
+                const processGeom = (geom, b) => {
+                    if (!geom || !geom.coordinates) return;
+                    const coords = geom.coordinates;
+                    if (geom.type === 'Polygon') {
+                        coords[0].forEach(c => processCoord(c, b));
+                    } else if (geom.type === 'MultiPolygon') {
+                        coords.forEach(poly => poly[0].forEach(c => processCoord(c, b)));
+                    }
+                };
+
+                if (geoDataTodos && geoDataTodos.features) {
+                    geoDataTodos.features.forEach(f => {
+                        const props = f.properties || {};
+                        if (props.is_selecionado) {
+                            processGeom(f.geometry, boundsMun);
+                        }
+                        if (props.is_mesma_rd || props.is_selecionado) {
+                            processGeom(f.geometry, boundsRD);
+                        }
+                    });
+                } else if (geoDataMun) {
+                    processGeom(geoDataMun.features ? geoDataMun.features[0].geometry : geoDataMun.geometry, boundsMun);
                 }
-                mapFicha = new maplibregl.Map({
-                    container: 'ficha_map_container',
-                    style: window.obterEstiloBaseMapa(),
-                    center: [parseFloat(extrairValor(demo, 'longitude', -37.8)), parseFloat(extrairValor(demo, 'latitude', -8.3))],
-                    zoom: 8, preserveDrawingBuffer: true
+
+                // Prioridade: limites da RD com folga generosa; fallback: limites do município
+                const targetBounds = (!boundsRD.isEmpty()) ? boundsRD : boundsMun;
+                if (!targetBounds.isEmpty()) {
+                    mapFichaLastBounds = targetBounds;
+                    mapInst.fitBounds(targetBounds, { padding: 45, maxZoom: 11, animate: false });
+                }
+            } catch (e) {
+                console.warn("[Ficha] Erro ao calcular limites do mapa principal:", e);
+            }
+        };
+
+        const carregarCamadaIndigenaNoMapa = async (mapInst) => {
+            try {
+                const fcIndigenas = await window.carregarTerrasIndigenasGeoJSON();
+                if (!fcIndigenas || !mapInst) return;
+
+                if (!mapInst.getSource('terras_indigenas_source')) {
+                    mapInst.addSource('terras_indigenas_source', {
+                        type: 'geojson',
+                        data: fcIndigenas
+                    });
+                } else {
+                    mapInst.getSource('terras_indigenas_source').setData(fcIndigenas);
+                }
+
+                if (!mapInst.getLayer('terras_indigenas_fill')) {
+                    mapInst.addLayer({
+                        id: 'terras_indigenas_fill',
+                        type: 'fill',
+                        source: 'terras_indigenas_source',
+                        paint: {
+                            'fill-color': '#d97706',
+                            'fill-opacity': 0.5
+                        }
+                    });
+                }
+
+                if (!mapInst.getLayer('terras_indigenas_line')) {
+                    mapInst.addLayer({
+                        id: 'terras_indigenas_line',
+                        type: 'line',
+                        source: 'terras_indigenas_source',
+                        paint: {
+                            'line-color': '#92400e',
+                            'line-width': 2.0,
+                            'line-dasharray': [2, 1]
+                        }
+                    });
+                }
+
+                // Popup ao clicar na terra indígena
+                mapInst.on('click', 'terras_indigenas_fill', (e) => {
+                    if (e.features && e.features.length > 0) {
+                        const p = e.features[0].properties;
+                        const popupHtml = `
+                            <div class="p-2" style="font-family: 'Jost', sans-serif;">
+                                <div class="text-[10px] font-black uppercase text-amber-600 tracking-wider mb-1">
+                                    <i class="fas fa-feather-pointed me-1"></i> Terra Indígena
+                                </div>
+                                <div class="text-sm font-black text-slate-800 mb-1">${p.nome || 'Não identificada'}</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Etnia:</strong> ${p.etnia || '-'}</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Fase:</strong> ${p.fase || '-'}</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Modalidade:</strong> ${p.modalidade || '-'}</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Municípios:</strong> ${p.municipios || '-'}</div>
+                                <div class="text-xs text-slate-600"><strong>Área:</strong> ${p.area_ha ? parseFloat(p.area_ha).toLocaleString('pt-BR') + ' ha' : '-'}</div>
+                            </div>
+                        `;
+                        new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '290px' })
+                            .setLngLat(e.lngLat)
+                            .setHTML(popupHtml)
+                            .addTo(mapInst);
+                    }
                 });
-                mapFicha.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-                mapFicha.on('load', () => {
-                    mapFicha.resize();
-                    mapFicha.addSource('mun_source', { type: 'geojson', data: geoData });
-                    mapFicha.addLayer({ id: 'mun_fill', type: 'fill', source: 'mun_source', paint: { 'fill-color': '#0066FF', 'fill-opacity': 0.3 } });
-                    mapFicha.addLayer({ id: 'mun_line', type: 'line', source: 'mun_source', paint: { 'line-color': '#0C2856', 'line-width': 2 } });
-                    fitBoundsToFeature(mapFicha);
+
+                mapInst.on('mouseenter', 'terras_indigenas_fill', () => {
+                    mapInst.getCanvas().style.cursor = 'pointer';
+                });
+                mapInst.on('mouseleave', 'terras_indigenas_fill', () => {
+                    mapInst.getCanvas().style.cursor = '';
+                });
+
+                // Sincronizar com estado do checkbox (padrão desligado/off)
+                const chk = document.getElementById('chk_camada_indigena');
+                window.toggleCamadaIndigena(chk ? chk.checked : false);
+            } catch (err) {
+                console.error("[Ficha] Erro ao adicionar camada de terras indígenas no mapa:", err);
+            }
+        };
+
+        const carregarCamadaRodoviasNoMapa = async (mapInst) => {
+            try {
+                const fcRodovias = await window.carregarRodoviasGeoJSON();
+                if (!fcRodovias || !mapInst) return;
+
+                if (!mapInst.getSource('rodovias_pe_source')) {
+                    mapInst.addSource('rodovias_pe_source', {
+                        type: 'geojson',
+                        data: fcRodovias
+                    });
+                } else {
+                    mapInst.getSource('rodovias_pe_source').setData(fcRodovias);
+                }
+
+                // Função de aplicação e atualização dinâmica dos estilos e filtros de rodovias
+                window.atualizarEstiloRodovias = function () {
+                    if (!mapInst || !mapInst.getLayer('rodovias_pe_line')) return;
+
+                    const modo = modoRodoviasAtivo || 'tipo';
+
+                    if (modo === 'tipo') {
+                        // Filtros de checkbox Tipo
+                        const fed = document.getElementById('chk_rod_federais')?.checked ?? true;
+                        const est = document.getElementById('chk_rod_estaduais')?.checked ?? true;
+                        const vic = document.getElementById('chk_rod_vicinais')?.checked ?? true;
+                        const ace = document.getElementById('chk_rod_acessos')?.checked ?? true;
+
+                        const tiposAtivos = [];
+                        if (fed) tiposAtivos.push('federais');
+                        if (est) tiposAtivos.push('estaduais');
+                        if (vic) tiposAtivos.push('vicinais');
+                        if (ace) tiposAtivos.push('acessos');
+
+                        const filterExpr = ['in', ['downcase', ['get', 'tipo']], ['literal', tiposAtivos]];
+                        mapInst.setFilter('rodovias_pe_line', filterExpr);
+
+                        // Cores oficiais do mapa de referência (federais: azul escuro/navy #0f172a, estaduais: azul #0284c7, vicinais: laranja #f97316, acessos: roxo #9333ea)
+                        mapInst.setPaintProperty('rodovias_pe_line', 'line-color', [
+                            'match',
+                            ['downcase', ['get', 'tipo']],
+                            'federais', '#0f172a',
+                            'estaduais', '#0284c7',
+                            'vicinais', '#f97316',
+                            'acessos', '#9333ea',
+                            '#64748b'
+                        ]);
+
+                        mapInst.setPaintProperty('rodovias_pe_line', 'line-width', [
+                            'match',
+                            ['downcase', ['get', 'tipo']],
+                            'federais', 2.6,
+                            'estaduais', 2.0,
+                            'vicinais', 1.6,
+                            'acessos', 1.6,
+                            1.5
+                        ]);
+                    } else {
+                        // Filtros de checkbox Situação
+                        const sitDup = document.getElementById('chk_rod_sit_duplicada')?.checked ?? true;
+                        const sitPav = document.getElementById('chk_rod_sit_pavimentada')?.checked ?? true;
+                        const sitObr = document.getElementById('chk_rod_sit_obra')?.checked ?? true;
+                        const sitImp = document.getElementById('chk_rod_sit_implantada')?.checked ?? true;
+                        const sitLei = document.getElementById('chk_rod_sit_leito')?.checked ?? true;
+                        const sitPla = document.getElementById('chk_rod_sit_planejada')?.checked ?? true;
+
+                        const situacoesAtivas = [];
+                        if (sitDup) { situacoesAtivas.push('DUPLICADA'); situacoesAtivas.push('TRIPLICADA'); }
+                        if (sitPav) { situacoesAtivas.push('PAVIMENTADA'); }
+                        if (sitObr) { situacoesAtivas.push('EM OBRA DE PAVIMENTAÇÃO'); situacoesAtivas.push('EM OBRA DE IMPLANTAÇÃO'); }
+                        if (sitImp) { situacoesAtivas.push('IMPLANTADA'); }
+                        if (sitLei) { situacoesAtivas.push('LEITO NATURAL'); }
+                        if (sitPla) { situacoesAtivas.push('PLANEJADA'); }
+
+                        const filterExpr = ['in', ['upcase', ['get', 'situacao']], ['literal', situacoesAtivas]];
+                        mapInst.setFilter('rodovias_pe_line', filterExpr);
+
+                        // Cores temáticas por Situação da via
+                        mapInst.setPaintProperty('rodovias_pe_line', 'line-color', [
+                            'match',
+                            ['upcase', ['get', 'situacao']],
+                            ['DUPLICADA', 'TRIPLICADA'], '#1e3a8a',
+                            'PAVIMENTADA', '#0284c7',
+                            ['EM OBRA DE PAVIMENTAÇÃO', 'EM OBRA DE IMPLANTAÇÃO'], '#eab308',
+                            'IMPLANTADA', '#f97316',
+                            'LEITO NATURAL', '#b45309',
+                            'PLANEJADA', '#94a3b8',
+                            '#64748b'
+                        ]);
+
+                        mapInst.setPaintProperty('rodovias_pe_line', 'line-width', [
+                            'match',
+                            ['upcase', ['get', 'situacao']],
+                            ['DUPLICADA', 'TRIPLICADA'], 2.8,
+                            'PAVIMENTADA', 2.0,
+                            ['EM OBRA DE PAVIMENTAÇÃO', 'EM OBRA DE IMPLANTAÇÃO'], 2.2,
+                            'IMPLANTADA', 1.8,
+                            'LEITO NATURAL', 1.6,
+                            'PLANEJADA', 1.3,
+                            1.5
+                        ]);
+                    }
+                };
+
+                if (!mapInst.getLayer('rodovias_pe_line')) {
+                    mapInst.addLayer({
+                        id: 'rodovias_pe_line',
+                        type: 'line',
+                        source: 'rodovias_pe_source',
+                        paint: {
+                            'line-color': '#0284c7',
+                            'line-width': 2.0,
+                            'line-opacity': 0.95
+                        }
+                    });
+                }
+
+                // Aplica estilo inicial de acordo com o modo
+                window.atualizarEstiloRodovias();
+
+                // Popup e hover ao passar/clicar na rodovia
+                mapInst.on('click', 'rodovias_pe_line', (e) => {
+                    if (e.features && e.features.length > 0) {
+                        const p = e.features[0].properties;
+                        const popupHtml = `
+                            <div class="p-2" style="font-family: 'Jost', sans-serif;">
+                                <div class="text-[10px] font-black uppercase text-blue-600 tracking-wider mb-1">
+                                    <i class="fas fa-road me-1"></i> ${p.tipo ? p.tipo.toUpperCase() : 'RODOVIA'} • ${p.jurisdicao || ''}
+                                </div>
+                                <div class="text-sm font-black text-slate-800 mb-1">${p.rodovia || 'Rodovia'}</div>
+                                ${p.denominacao ? `<div class="text-xs text-slate-700 italic mb-1">${p.denominacao}</div>` : ''}
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Situação:</strong> <span class="badge bg-slate-100 text-slate-800">${p.situacao || '-'}</span></div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Revestimento:</strong> ${p.revestimento || '-'}</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Trecho:</strong> ${p.local_inicial || ''} ➔ ${p.local_final || ''}</div>
+                                <div class="text-xs text-slate-600"><strong>Extensão:</strong> ${p.extensao_km ? p.extensao_km + ' km' : '-'}</div>
+                            </div>
+                        `;
+                        new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '300px' })
+                            .setLngLat(e.lngLat)
+                            .setHTML(popupHtml)
+                            .addTo(mapInst);
+                    }
+                });
+
+                mapInst.on('mouseenter', 'rodovias_pe_line', () => { mapInst.getCanvas().style.cursor = 'pointer'; });
+                mapInst.on('mouseleave', 'rodovias_pe_line', () => { mapInst.getCanvas().style.cursor = ''; });
+
+                // Sincronizar com estado do checkbox principal (padrão desligado/off)
+                const chkR = document.getElementById('chk_camada_rodovias');
+                window.toggleCamadaRodovias(chkR ? chkR.checked : false);
+            } catch (err) {
+                console.error("[Ficha] Erro ao adicionar camada de rodovias no mapa:", err);
+            }
+        };
+
+        const carregarCamadaMananciaisNoMapa = async (mapInst) => {
+            try {
+                const fcMananciais = await window.carregarMananciaisGeoJSON();
+                if (!fcMananciais || !mapInst) return;
+
+                if (!mapInst.getSource('mananciais_pe_source')) {
+                    mapInst.addSource('mananciais_pe_source', {
+                        type: 'geojson',
+                        data: fcMananciais
+                    });
+                } else {
+                    mapInst.getSource('mananciais_pe_source').setData(fcMananciais);
+                }
+
+                // Círculo com efeito de borda/pulso para destaque
+                if (!mapInst.getLayer('mananciais_pe_pulse')) {
+                    mapInst.addLayer({
+                        id: 'mananciais_pe_pulse',
+                        type: 'circle',
+                        source: 'mananciais_pe_source',
+                        layout: {
+                            'visibility': 'none'
+                        },
+                        paint: {
+                            'circle-radius': [
+                                'interpolate', ['linear'], ['zoom'],
+                                6, 7,
+                                10, 11,
+                                14, 16
+                            ],
+                            'circle-color': '#0284c7',
+                            'circle-opacity': 0.25,
+                            'circle-stroke-width': 0
+                        }
+                    });
+                }
+
+                if (!mapInst.getLayer('mananciais_pe_circle')) {
+                    mapInst.addLayer({
+                        id: 'mananciais_pe_circle',
+                        type: 'circle',
+                        source: 'mananciais_pe_source',
+                        layout: {
+                            'visibility': 'none'
+                        },
+                        paint: {
+                            'circle-radius': [
+                                'interpolate', ['linear'], ['zoom'],
+                                6, 4.5,
+                                10, 7.5,
+                                14, 11
+                            ],
+                            'circle-color': '#0ea5e9',
+                            'circle-stroke-width': 1.5,
+                            'circle-stroke-color': '#ffffff',
+                            'circle-opacity': 0.95
+                        }
+                    });
+                }
+
+                // Função de aplicação e atualização dinâmica dos estilos e filtros de mananciais
+                window.atualizarEstiloMananciais = function () {
+                    if (!mapInst || !mapInst.getLayer('mananciais_pe_circle')) return;
+
+                    const modo = modoMananciaisAtivo || 'faixa';
+
+                    if (modo === 'faixa') {
+                        // Filtros de checkbox Faixa de Volume
+                        const vertendo = document.getElementById('chk_manan_vertendo')?.checked ?? true;
+                        const cheio = document.getElementById('chk_manan_cheio')?.checked ?? true;
+                        const moderado = document.getElementById('chk_manan_moderado')?.checked ?? true;
+                        const alerta = document.getElementById('chk_manan_alerta')?.checked ?? true;
+                        const colapso = document.getElementById('chk_manan_colapso')?.checked ?? true;
+
+                        const faixasAtivas = [];
+                        if (vertendo) faixasAtivas.push('VERTENDO');
+                        if (cheio) faixasAtivas.push('ENTRE 80% e 100%');
+                        if (moderado) faixasAtivas.push('ENTRE 30% e 80%');
+                        if (alerta) faixasAtivas.push('ENTRE 10% e 30%');
+                        if (colapso) faixasAtivas.push('COLAPSO');
+
+                        const filtro = ['any', ...faixasAtivas.map(f => ['==', ['get', 'faixa'], f])];
+                        mapInst.setFilter('mananciais_pe_circle', filtro);
+                        if (mapInst.getLayer('mananciais_pe_pulse')) {
+                            mapInst.setFilter('mananciais_pe_pulse', filtro);
+                        }
+
+                        // Cor por faixa de volume
+                        mapInst.setPaintProperty('mananciais_pe_circle', 'circle-color', [
+                            'match',
+                            ['get', 'faixa'],
+                            'VERTENDO', '#0ea5e9',
+                            'ENTRE 80% e 100%', '#10b981',
+                            'ENTRE 30% e 80%', '#f59e0b',
+                            'ENTRE 10% e 30%', '#f97316',
+                            'COLAPSO', '#ef4444',
+                            '#0284c7'
+                        ]);
+                    } else {
+                        // Modo Finalidade / Uso Principal
+                        const humano = document.getElementById('chk_manan_uso_humano')?.checked ?? true;
+                        const vazao = document.getElementById('chk_manan_uso_vazao')?.checked ?? true;
+                        const irrig = document.getElementById('chk_manan_uso_irrigacao')?.checked ?? true;
+                        const secas = document.getElementById('chk_manan_uso_secas')?.checked ?? true;
+                        const outros = document.getElementById('chk_manan_uso_outros')?.checked ?? true;
+
+                        const condicoes = [];
+                        if (humano) condicoes.push(['==', ['get', 'usoprincipal'], 'Abastecimento humano']);
+                        if (vazao) condicoes.push(['==', ['get', 'usoprincipal'], 'Regularização de vazão']);
+                        if (irrig) condicoes.push(['==', ['get', 'usoprincipal'], 'Irrigação']);
+                        if (secas) condicoes.push(['==', ['get', 'usoprincipal'], 'Combate às secas']);
+                        if (outros) {
+                            condicoes.push(['!', ['in', ['get', 'usoprincipal'], ['literal', ['Abastecimento humano', 'Regularização de vazão', 'Irrigação', 'Combate às secas']]]]);
+                        }
+
+                        const filtro = condicoes.length > 0 ? ['any', ...condicoes] : ['==', ['get', 'objectid'], -9999];
+                        mapInst.setFilter('mananciais_pe_circle', filtro);
+                        if (mapInst.getLayer('mananciais_pe_pulse')) {
+                            mapInst.setFilter('mananciais_pe_pulse', filtro);
+                        }
+
+                        // Cor por finalidade / uso
+                        mapInst.setPaintProperty('mananciais_pe_circle', 'circle-color', [
+                            'match',
+                            ['get', 'usoprincipal'],
+                            'Abastecimento humano', '#2563eb',
+                            'Regularização de vazão', '#06b6d4',
+                            'Irrigação', '#10b981',
+                            'Combate às secas', '#f59e0b',
+                            '#8b5cf6'
+                        ]);
+                    }
+                };
+
+                // Aplica estilo inicial
+                window.atualizarEstiloMananciais();
+
+                // Popup e hover ao passar/clicar no reservatório
+                mapInst.on('click', 'mananciais_pe_circle', (e) => {
+                    if (e.features && e.features.length > 0) {
+                        const p = e.features[0].properties;
+                        const tooltipHtml = p.detalhe_tooltip || `
+                            <div class="p-2" style="font-family: 'Jost', sans-serif;">
+                                <div class="text-[10px] font-black uppercase text-sky-600 tracking-wider mb-1">
+                                    <i class="fas fa-droplet me-1"></i> RESERVATÓRIO • ${p.baciahidrografica || ''}
+                                </div>
+                                <div class="text-sm font-black text-slate-800 mb-1">${p.nome_reservatorio || 'Manancial'}</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Município:</strong> ${p.nome_municipio || '-'}</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Volume:</strong> <b>${p.per_volume || 0}%</b> (${p.volumeatual_hm3 || 0} hm³ de ${p.capacidade_hm3 || 0} hm³)</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Faixa:</strong> <span class="badge bg-slate-100 text-slate-800">${p.faixa_rotulo || p.faixa || '-'}</span></div>
+                                <div class="text-xs text-slate-600"><strong>Finalidade:</strong> ${p.usoprincipal || '-'}</div>
+                            </div>
+                        `;
+                        new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '320px' })
+                            .setLngLat(e.lngLat)
+                            .setHTML(tooltipHtml)
+                            .addTo(mapInst);
+                    }
+                });
+
+                mapInst.on('mouseenter', 'mananciais_pe_circle', () => { mapInst.getCanvas().style.cursor = 'pointer'; });
+                mapInst.on('mouseleave', 'mananciais_pe_circle', () => { mapInst.getCanvas().style.cursor = ''; });
+
+                // Sincronizar com estado do checkbox principal (padrão desligado/off)
+                const chkM = document.getElementById('chk_camada_mananciais');
+                window.toggleCamadaMananciais(chkM ? chkM.checked : false);
+            } catch (err) {
+                console.error("[Ficha] Erro ao adicionar camada de mananciais no mapa:", err);
+            }
+        };
+
+        const setupLayers = (mapInst) => {
+            if (!geoDataTodos) return;
+            if (!mapInst.getSource('muns_todos_source')) {
+                mapInst.addSource('muns_todos_source', {
+                    type: 'geojson',
+                    data: geoDataTodos
+                });
+            } else {
+                mapInst.getSource('muns_todos_source').setData(geoDataTodos);
+            }
+
+            // 1. Preenchimento diferenciado: destacado em azul suave para o município selecionado, neutro para os demais
+            if (!mapInst.getLayer('muns_todos_fill')) {
+                mapInst.addLayer({
+                    id: 'muns_todos_fill',
+                    type: 'fill',
+                    source: 'muns_todos_source',
+                    paint: {
+                        'fill-color': [
+                            'case',
+                            ['==', ['get', 'is_selecionado'], 1], '#2563eb', // Azul vivo no selecionado
+                            ['==', ['get', 'is_mesma_rd'], 1], '#e2e8f0',     // Cinza levemente destacado na mesma RD
+                            '#f1f5f9'                                         // Neutro claro nos outros
+                        ],
+                        'fill-opacity': [
+                            'case',
+                            ['==', ['get', 'is_selecionado'], 1], 0.35,
+                            ['==', ['get', 'is_mesma_rd'], 1], 0.4,
+                            0.25
+                        ]
+                    }
                 });
             }
+
+            // 2. Traço dos municípios em geral (pouco mais escuro e espesso conforme solicitado)
+            if (!mapInst.getLayer('muns_todos_line_suave')) {
+                mapInst.addLayer({
+                    id: 'muns_todos_line_suave',
+                    type: 'line',
+                    source: 'muns_todos_source',
+                    filter: ['!=', ['get', 'is_selecionado'], 1],
+                    paint: {
+                        'line-color': [
+                            'case',
+                            ['==', ['get', 'is_mesma_rd'], 1], '#64748b', // Traço mais nítido na mesma RD
+                            '#94a3b8'                                     // Traço suave porém bem visível nos demais municípios
+                        ],
+                        'line-width': [
+                            'case',
+                            ['==', ['get', 'is_mesma_rd'], 1], 1.6,
+                            1.2
+                        ],
+                        'line-opacity': 0.95
+                    }
+                });
+            }
+
+            // 3. Traço em destaque forte e nítido para o município selecionado
+            if (!mapInst.getLayer('muns_todos_line_destaque')) {
+                mapInst.addLayer({
+                    id: 'muns_todos_line_destaque',
+                    type: 'line',
+                    source: 'muns_todos_source',
+                    filter: ['==', ['get', 'is_selecionado'], 1],
+                    paint: {
+                        'line-color': '#0C2856',
+                        'line-width': 3.2,
+                        'line-opacity': 1
+                    }
+                });
+            }
+
+            // 4. Tooltip elegante e ágil com nome do município ao passar o mouse
+            let popupHoverMun = null;
+            if (!mapInst._popupHoverMun) {
+                mapInst._popupHoverMun = new maplibregl.Popup({
+                    closeButton: false,
+                    closeOnClick: false,
+                    offset: 12,
+                    className: 'map-hover-municipio-popup'
+                });
+            }
+            popupHoverMun = mapInst._popupHoverMun;
+
+            mapInst.on('mousemove', 'muns_todos_fill', (e) => {
+                if (e.features && e.features.length > 0) {
+                    mapInst.getCanvas().style.cursor = 'pointer';
+                    const p = e.features[0].properties;
+                    const nm = p.municipio || p.name || p.nome || '';
+                    const rd = p.regiao_de_desenvolvimento || p.rd_nome || '';
+                    const isSel = p.is_selecionado === 1;
+
+                    const html = `
+                        <div style="font-family: 'Jost', sans-serif; padding: 2px 6px; text-align: center;">
+                            <div style="font-weight: 900; font-size: 12px; color: ${isSel ? '#2563eb' : '#1e293b'}; text-transform: uppercase; letter-spacing: 0.3px;">
+                                ${nm}
+                            </div>
+                            ${rd ? `<div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase;">RD ${rd}</div>` : ''}
+                            ${isSel ? `<div style="font-size: 9px; font-weight: 800; color: #2563eb; margin-top: 1px;">★ MUNICÍPIO ATUAL</div>` : ''}
+                        </div>
+                    `;
+                    popupHoverMun.setLngLat(e.lngLat).setHTML(html).addTo(mapInst);
+                }
+            });
+
+            mapInst.on('mouseleave', 'muns_todos_fill', () => {
+                mapInst.getCanvas().style.cursor = '';
+                if (popupHoverMun) popupHoverMun.remove();
+            });
+
+            fitBoundsToRD(mapInst);
+            carregarCamadaIndigenaNoMapa(mapInst);
+            carregarCamadaRodoviasNoMapa(mapInst);
+            carregarCamadaMananciaisNoMapa(mapInst);
+        };
+
+        if (mapFicha && mapFicha.loaded && mapFicha.loaded()) {
+            setupLayers(mapFicha);
+            mapFicha.resize();
+        } else {
+            if (mapFicha) {
+                try { mapFicha.remove(); } catch(e) {}
+            }
+            mapFicha = new maplibregl.Map({
+                container: 'ficha_map_container',
+                style: window.obterEstiloBaseMapa(),
+                center: [parseFloat(extrairValor(demo, 'longitude', -37.8)), parseFloat(extrairValor(demo, 'latitude', -8.3))],
+                zoom: 8,
+                preserveDrawingBuffer: true
+            });
+            mapFicha.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+            mapFicha.on('load', () => {
+                mapFicha.resize();
+                setupLayers(mapFicha);
+            });
         }
     }
 

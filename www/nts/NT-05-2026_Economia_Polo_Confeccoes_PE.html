@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Editor NT - Nota Técnica SEPLAG Nº 05/2026: Economia e Dinâmica Produtiva do Polo de Confecções do Agreste Pernambucano</title>
+  
+  <!-- Paleta Oficial e Regras de Diagramação A4 do Governo de Pernambuco -->
+  <style>
+/* ==========================================================================
+ 2.1 BARRA FLUTUANTE DE NAVEGAÇÃO FAROL PE / AURORA (MODELO STANDALONE)
+========================================================================== */
+.navigation {
+  position: sticky;
+  top: 10px;
+  z-index: 1000;
+  width: min(1080px, calc(100% - 24px));
+  margin: 12px auto 14px;
+  background: #00466e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(6, 20, 47, 0.22);
+  overflow: hidden;
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 1.8vw, 24px);
+  padding: 0 clamp(12px, 1.5vw, 20px);
+  min-height: 52px;
+}
+
+.publication-identity {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding-right: 18px;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.publication-identity img {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+.navigation nav {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 26px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.navigation nav::-webkit-scrollbar {
+  display: none;
+}
+
+.navigation nav a {
+  flex: 0 0 auto;
+  padding: 16px 0 13px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.navigation nav a:hover {
+  color: #ffffff;
+}
+
+.navigation nav a.active {
+  color: #ffffff;
+  font-weight: 700;
+  border-bottom-color: #FB8000;
+}
+
+.navigation button.print {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 10px;
+  padding: 7px 14px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.navigation button.print svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.navigation button.print:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+ 3. CABEÇALHO PADRÃO SEPLAG / AURORA (TOPO DE TODAS AS PÁGINAS)
+========================================================================== */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #00466e;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.85rem;
+  width: 100%;
+}
+
+.top-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  cursor: default;
+}
+
+.top-brand .sun-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b, #ff5a26);
+  padding: 6px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(255, 90, 38, 0.28);
+  flex-shrink: 0;
+}
+
+.top-brand .brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.top-brand .brand-title {
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+  color: #0f172a;
+}
+
+.top-brand .brand-title .brand-aurora {
+  color: #ff5a26;
+  margin-left: 3px;
+}
+
+.top-brand .brand-sub {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-top: 1px;
+}
+
+.topr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topr .doc-ident {
+  text-align: right;
+  line-height: 1.35;
+}
+
+.topr .doc-ident .doc-num {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0C2856;
+  letter-spacing: 0.04em;
+}
+
+.topr .doc-ident .doc-sub {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #5B6972;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.topr .div {
+  width: 1px;
+  height: 32px;
+  background: #cbd5e1;
+  opacity: 0.8;
+}
+
+.topr img.logo-seplag {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* =+
+ 4. TOOLTIP E INTERATIVIDADE DOS GRÁFICOS
+========================================================================== */
+#chartTooltip {
+  position: absolute;
+  display: none;
+  pointer-events: none !important;
+  background: rgba(12, 40, 86, 0.96);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 99999;
+  max-width: 280px;
+  transition: opacity 0.12s ease-out;
+}
+
+#chartTooltip .tt-title {
+  font-weight: 800;
+  color: #ffaa00;
+  font-size: 11px;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#chartTooltip .tt-val {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 3px;
+}
+
+#chartTooltip .tt-desc {
+  font-size: 9.5px;
+  color: #cbd5e1;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.chart-hoverable {
+  cursor: pointer;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.chart-hoverable:hover {
+  filter: brightness(1.22) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+  opacity: 0.95;
+}
+
+@charset "UTF-8";
+@import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300..900;1,300..900&display=swap');
+
+/* ==========================================================================
+ 1. IDENTIDADE VISUAL E PALETA OFICIAL - GOVERNO DE PERNAMBUCO (DPE/SEPLAG)
+========================================================================== */
+:root {
+  --azul-escuro: #0C2856;
+  --azul-medio: #0066FF;
+  --azul-claro: #00B7FF;
+  --roxo: #400FFF;
+  --verde-agua: #3AEBC6;
+  --verde-card: #3BB631;
+  --verde-escuro: #43CC37;
+  --verde-vivo: #4AE220;
+  --verde-limao: #95E53C;
+  --amarelo: #FFCE00;
+  --amarelo-laranja: #FB8000;
+  --laranja: #FF6700;
+  --vermelho: #ED282C;
+  --cinza-fundo: #E8EEF3;
+  --cinza-claro: #F8FAFC;
+  --cinza-medio: #E2E8F0;
+  --cinza-linha: #CBD5E1;
+  --cinza-texto: #5B6972;
+  --cinza-escuro: #1E293B;
+  --gold: #FFCE00;
+  --blue: #0C2856;
+  --blue-light: #0066FF;
+  --soft: #F8FAFC;
+  --line: #E2E8F0;
+  --muted: #5B6972;
+  --topbar-height: 58px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--cinza-fundo);
+  color: #1a202c;
+  font-family: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+ 2. BARRA DE FERRAMENTAS SUPERIOR (IDENTIDADE VISUAL DPE / SEPLAG)
+========================================================================== */
+.editor-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  height: var(--topbar-height);
+  background: rgba(12, 40, 86, 0.98);
+  border-bottom: 2px solid var(--azul-medio);
+  box-shadow: 0 4px 18px rgba(12, 40, 86, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  box-sizing: border-box;
+}
+
+.slides-drawer {
+  position: fixed;
+  top: var(--topbar-height);
+  left: -340px;
+  width: 320px;
+  height: calc(100vh - var(--topbar-height));
+  background: #ffffff;
+  border-right: 1px solid var(--cinza-medio);
+  z-index: 95;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.12);
+  transition: left 0.28s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.slides-drawer.open {
+  left: 0;
+}
+
+.drawer-header {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--cinza-medio);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--cinza-claro);
+}
+
+.drawer-header span {
+  font-weight: 800;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  color: var(--azul-escuro);
+  letter-spacing: 0.05em;
+}
+
+.drawer-item {
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--cinza-claro);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.drawer-item:hover {
+  background-color: var(--cinza-claro);
+  color: var(--azul-escuro);
+}
+
+.drawer-item.active {
+  background-color: rgba(0, 102, 255, 0.08);
+  border-left: 4px solid var(--azul-medio);
+  font-weight: 700;
+  color: var(--azul-escuro);
+}
+
+/* Formatação de Texto na Barra Superior */
+.btn-format {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 0.8rem;
+  transition: background 0.15s;
+}
+
+.btn-format:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.btn-font-size {
+  height: 28px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.8rem;
+  transition: background 0.15s;
+  gap: 2px;
+}
+
+.btn-font-size:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Estilo do Card Informativo de Dados no Disco (Auditoria Interna) */
+.callout-disco {
+  background: #F0F7FF;
+  border: 1px solid #BAE6FD;
+  border-left: 4px solid var(--azul-medio);
+  border-radius: 6px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  margin-top: 0.75rem;
+  color: #0C2856;
+}
+
+.callout-disco code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background: rgba(12, 40, 86, 0.08);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  color: #03449E;
+  font-weight: 600;
+}
+
+/* Ocultação de elementos de auditoria interna no HTML compartilhado / leitura externa */
+.col-disco,
+th.col-disco,
+td.col-disco,
+.callout-disco {
+  display: none !important;
+}
+
+/* Exibição EXCLUSIVA dentro do Editor Administrativo do Sistema */
+body.editor-editing .col-disco,
+body.editor-editing .callout-disco {
+  display: block !important;
+}
+body.editor-editing th.col-disco {
+  display: table-cell !important;
+}
+body.editor-editing td.col-disco {
+  display: table-cell !important;
+}
+
+/* Estilo do Modo Edição Ativo */
+body.editor-editing [data-editable],
+body.editor-editing [contenteditable="true"] {
+  outline: 1.5px dashed rgba(0, 102, 255, 0.5) !important;
+  background-color: rgba(0, 102, 255, 0.04);
+  border-radius: 3px;
+  cursor: text;
+  transition: background 0.15s, outline 0.15s;
+}
+
+body.editor-editing [data-editable]:hover,
+body.editor-editing [contenteditable="true"]:hover {
+  outline: 1.5px dashed var(--azul-medio) !important;
+  background-color: rgba(0, 102, 255, 0.08);
+}
+
+body.editor-editing [data-editable]:focus,
+body.editor-editing [contenteditable="true"]:focus {
+  outline: 2px solid var(--azul-medio) !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.15);
+}
+
+/* Drag and Drop Exclusivo para Gráficos (.fig) no Editor */
+body.editor-editing .fig {
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+body.editor-editing .fig.fig-draggable {
+  cursor: grab;
+}
+
+body.editor-editing .fig.fig-dragging {
+  opacity: 0.45 !important;
+  cursor: grabbing !important;
+  outline: 2px dashed #0066FF !important;
+  box-shadow: 0 8px 24px rgba(0, 102, 255, 0.25) !important;
+}
+
+body.editor-editing .fig.fig-drop-above {
+  border-top: 3px solid #0066FF !important;
+  box-shadow: 0 -4px 12px rgba(0, 102, 255, 0.2) !important;
+}
+
+body.editor-editing .fig.fig-drop-below {
+  border-bottom: 3px solid #0066FF !important;
+  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.2) !important;
+}
+
+.fig-drag-handle {
+  display: none;
+}
+
+body.editor-editing .fig-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: rgba(12, 40, 86, 0.08);
+  color: #0C2856;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: grab;
+  user-select: none;
+  z-index: 20;
+  transition: background 0.15s, color 0.15s;
+}
+
+body.editor-editing .fig-drag-handle:hover {
+  background: #0066FF;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+ 3. ESTRUTURA VERTICAL DE PÁGINAS A4 (.page)
+========================================================================== */
+.page-wrapper {
+  padding: 1.5rem 0 3rem 0;
+}
+
+.page {
+  width: min(1000px, calc(100% - 32px));
+  margin: 1.5rem auto;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(12, 40, 86, 0.08);
+  padding: 1.8rem 2.2rem;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Topo Institucional de Cada Página */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--azul-escuro);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.top img.logo-gov {
+  max-height: 42px;
+  max-width: 190px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.topr {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.topr .tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--cinza-texto);
+  text-align: right;
+  line-height: 1.4;
+  border-right: 1px solid var(--cinza-linha);
+  padding-right: 0.85rem;
+  font-weight: 600;
+}
+
+.top img.logo-seplag {
+  max-height: 36px;
+  max-width: 140px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Corpo da Página */
+.pbody {
+  width: 100%;
+}
+
+/* Títulos */
+h1 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--azul-escuro);
+  line-height: 1.2;
+  margin: 0 0 0.45rem 0;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--azul-escuro);
+  margin: 0.75rem 0 0.35rem 0;
+  line-height: 1.25;
+}
+
+h2.sec {
+  border-bottom: 1.5px solid var(--cinza-medio);
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.65rem;
+}
+
+h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--azul-escuro);
+  margin: 0 0 0.2rem 0;
+  line-height: 1.3;
+}
+
+p {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #2D3748;
+}
+
+/* Bloco de Destaque Síntese / Answer */
+.answer {
+  background: var(--cinza-claro);
+  border-left: 4px solid var(--amarelo);
+  padding: 0.65rem 0.95rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin-bottom: 0.85rem;
+  border-radius: 0 6px 6px 0;
+}
+
+.answer b {
+  color: var(--azul-escuro);
+  font-weight: 700;
+}
+
+/* Cards de KPIs Rápidos */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.kpi-box {
+  background: #ffffff;
+  border: 1px solid var(--cinza-medio);
+  border-top: 3px solid var(--azul-medio);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  text-align: center;
+}
+
+.kpi-box.vermelho { border-top-color: var(--vermelho); }
+.kpi-box.amarelo { border-top-color: var(--amarelo-laranja); }
+.kpi-box.verde { border-top-color: var(--verde-card); }
+
+.kpi-box-val {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--azul-escuro);
+  line-height: 1.1;
+}
+
+.kpi-box-lbl {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--cinza-texto);
+  letter-spacing: 0.05em;
+  margin-top: 0.15rem;
+}
+
+.kpi-box-sub {
+  font-size: 0.65rem;
+  color: #718096;
+}
+
+/* Tabelas Compactas */
+.tb-container {
+  width: 100%;
+  margin-bottom: 0.85rem;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.825rem;
+  line-height: 1.35;
+}
+
+th {
+  background: #0C2856;
+  color: #ffffff;
+  padding: 0.4rem 0.55rem;
+  font-weight: 600;
+  text-align: left;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid #0C2856;
+}
+
+td {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--cinza-medio);
+  color: #2D3748;
+}
+
+tr:nth-child(even) td {
+  background-color: #F8FAFC;
+}
+
+tr.hl td {
+  background-color: #EFF6FF;
+  font-weight: 700;
+  color: var(--azul-escuro);
+}
+
+td.num, th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grid de Gráficos (1 Coluna Empilhada ou 2 Colunas) */
+.grid1, .grid-stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem 1.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.fig {
+  background: #ffffff;
+  border: 1px solid var(--cinza-medio);
+  border-radius: 6px;
+  padding: 0.65rem 0.85rem;
+}
+
+.fig h3 {
+  font-size: 0.88rem;
+  margin: 0 0 0.15rem 0;
+  color: var(--azul-escuro);
+}
+
+.fig .sub {
+  font-size: 0.72rem;
+  color: var(--cinza-texto);
+  margin: 0 0 0.45rem 0;
+}
+
+.fig svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Colunas de Perguntas e Respostas (2 Colunas) */
+.cols {
+  column-count: 2;
+  column-gap: 1.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.qa {
+  break-inside: avoid;
+  margin-bottom: 0.65rem;
+}
+
+.qa h3 {
+  font-size: 0.84rem;
+  margin: 0 0 0.2rem 0;
+  color: var(--azul-escuro);
+  line-height: 1.3;
+}
+
+.qa p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #334155;
+  text-align: justify;
+}
+
+.qa p b {
+  color: var(--azul-escuro);
+}
+
+/* Glossário */
+.gl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem 0.85rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  margin-top: 0.4rem;
+}
+
+.gl b {
+  color: var(--azul-escuro);
+}
+
+/* Rodapé de Fontes */
+.fontes {
+  font-size: 0.7rem;
+  color: var(--cinza-texto);
+  line-height: 1.4;
+  margin-top: 0.75rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--cinza-linha);
+}
+
+.assinaturas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3.5rem;
+  max-width: 680px;
+  margin: 1.5rem auto 0 auto;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--cinza-linha);
+  text-align: center;
+}
+
+.ass-linha {
+  width: 75%;
+  height: 1px;
+  background: #94A3B8;
+  margin: 0 auto 0.35rem auto;
+}
+
+.ass-nome {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--azul-escuro);
+}
+
+.ass-cargo {
+  font-size: 0.65rem;
+  color: var(--cinza-texto);
+}
+
+/* Modo Edição Ativo */
+body.editor-editing [contenteditable="true"] {
+  outline: 1.5px dashed rgba(0, 102, 255, 0.4);
+  background-color: rgba(240, 249, 255, 0.4);
+  border-radius: 3px;
+}
+
+body.editor-editing [contenteditable="true"]:focus {
+  outline: 2px solid var(--azul-medio);
+  background-color: #ffffff;
+}
+
+/* ==========================================================================
+ 4. REGRAS DE IMPRESSÃO PROFISSIONAL (A4 PERFEITO - SEM ESTOUROS)
+========================================================================== */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  .navigation,
+  #chartTooltip,
+  .editor-topbar {
+    display: none !important;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .editor-topbar,
+  .no-print {
+    display: none !important;
+  }
+
+  .page-wrapper {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .page {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    padding: 10mm 12mm !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    break-after: page !important;
+    page-break-after: always !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+  }
+
+  .page:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  .pbody {
+    flex: 1 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .top img.logo-gov {
+    max-height: 34px !important;
+    width: auto !important;
+  }
+
+  .top img.logo-seplag {
+    max-height: 28px !important;
+    width: auto !important;
+  }
+
+  .topr .tag {
+    font-size: 7px !important;
+    line-height: 1.3 !important;
+  }
+
+  h1 {
+    font-size: 16px !important;
+    margin-bottom: 4px !important;
+  }
+
+  h2 {
+    font-size: 13px !important;
+    margin: 6px 0 3px 0 !important;
+  }
+
+  .answer {
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+    padding: 5px 8px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .kpi-row {
+    gap: 5px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .kpi-box {
+    padding: 4px !important;
+  }
+
+  .kpi-box-val {
+    font-size: 14px !important;
+  }
+
+  .kpi-box-lbl {
+    font-size: 7px !important;
+  }
+
+  .kpi-box-sub {
+    font-size: 7px !important;
+  }
+
+  table {
+    font-size: 8.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  th, td {
+    padding: 3px 5px !important;
+  }
+
+  .grid2 {
+    gap: 8px 12px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .fig {
+    padding: 5px 6px !important;
+  }
+
+  .fig h3 {
+    font-size: 10px !important;
+  }
+
+  .fig .sub {
+    font-size: 8px !important;
+    margin-bottom: 3px !important;
+  }
+
+  .cols {
+    column-gap: 12px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .qa h3 {
+    font-size: 9.5px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .qa p {
+    font-size: 8px !important;
+    line-height: 1.35 !important;
+  }
+
+  .gl {
+    font-size: 7.5px !important;
+    line-height: 1.25 !important;
+    gap: 3px 8px !important;
+  }
+
+  .fontes {
+    font-size: 6.8px !important;
+    line-height: 1.25 !important;
+    margin-top: 5px !important;
+    padding-top: 3px !important;
+  }
+
+  .assinaturas {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 3rem !important;
+    max-width: 620px !important;
+    margin: 12px auto 0 auto !important;
+    padding-top: 6px !important;
+    border-top: 1px dashed #CBD5E1 !important;
+  }
+
+  .ass-nome {
+    font-size: 8px !important;
+  }
+
+  .ass-cargo {
+    font-size: 6.5px !important;
+  }
+}
+
+
+/* ==========================================================================
+ 9. RESPONSIVIDADE COMPLETA PARA DISPOSITIVOS MÓVEIS (TELAS <= 850px)
+========================================================================== */
+@media screen and (max-width: 850px) {
+  html, body {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    margin: 0 !important;
+    padding: 0 0 30px !important;
+  }
+
+  .nt-container,
+  .page-wrapper {
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding: 0 8px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Barra de Navegação Flutuante no Mobile */
+  .navigation {
+    width: calc(100% - 16px) !important;
+    margin: 8px auto 12px !important;
+    border-radius: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .nav-inner {
+    padding: 0 10px !important;
+    min-height: 48px !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .publication-identity {
+    padding-right: 8px !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.2) !important;
+    flex-shrink: 0 !important;
+  }
+
+  .publication-identity span {
+    font-size: 11px !important;
+  }
+
+  .navigation nav {
+    gap: 12px !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    flex: 1 !important;
+  }
+
+  .navigation nav a {
+    font-size: 11.5px !important;
+    padding: 14px 0 11px !important;
+    white-space: nowrap !important;
+  }
+
+  .navigation button.print {
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .navigation button.print span {
+    display: none !important;
+  }
+
+  /* Páginas A4 adaptadas para leitura fluida no Mobile */
+  .page {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    height: auto !important;
+    margin: 0 auto 16px !important;
+    padding: 14px 12px !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Topo Institucional Aurora no Mobile */
+  .top {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding-bottom: 0.4rem !important;
+    margin-bottom: 0.6rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .top-brand {
+    gap: 6px !important;
+  }
+
+  .top-brand .sun-icon {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 4px !important;
+  }
+
+  .top-brand .brand-title {
+    font-size: 0.95rem !important;
+  }
+
+  .top-brand .brand-sub {
+    font-size: 0.5rem !important;
+  }
+
+  .topr {
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topr .doc-ident .doc-num {
+    font-size: 8.5px !important;
+  }
+
+  .topr .doc-ident .doc-sub {
+    font-size: 7px !important;
+  }
+
+  .topr .div {
+    height: 24px !important;
+    margin: 0 4px !important;
+  }
+
+  .topr img.logo-seplag {
+    height: 26px !important;
+    width: auto !important;
+  }
+
+  /* Tipografia */
+  h1 {
+    font-size: 1.15rem !important;
+    line-height: 1.25 !important;
+  }
+
+  #ntSubtitulo {
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Grid de KPIs Dinâmico no Mobile (reorganiza em 2 colunas fluidas para não cortar em telas pequenas) */
+  .kpi-row,
+  .kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 0.75rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .kpi-box,
+  .kpi-card {
+    padding: 8px 6px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .kpi-box-val,
+  .kpi-val {
+    font-size: 1.15rem !important;
+    line-height: 1.15 !important;
+    word-break: normal !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .kpi-box-lbl,
+  .kpi-label {
+    font-size: 0.62rem !important;
+    line-height: 1.2 !important;
+    word-break: break-word !important;
+  }
+
+  .kpi-box-sub,
+  .kpi-sub {
+    font-size: 0.58rem !important;
+    line-height: 1.2 !important;
+    word-break: break-word !important;
+  }
+
+  @media screen and (max-width: 380px) {
+    .kpi-row,
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 6px !important;
+    }
+    .kpi-box-val,
+    .kpi-val {
+      font-size: 1.05rem !important;
+    }
+    .kpi-box-lbl,
+    .kpi-label {
+      font-size: 0.58rem !important;
+    }
+    .kpi-box-sub,
+    .kpi-sub {
+      font-size: 0.54rem !important;
+    }
+  }
+
+  /* Grid de Gráficos e Figuras */
+  .grid2 {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .fig {
+    padding: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .fig svg {
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+  }
+
+  /* Tabelas Responsivas com Scroll Horizontal */
+  .table-responsive,
+  table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    font-size: 7.5px !important;
+    box-sizing: border-box !important;
+  }
+
+  th, td {
+    padding: 4px 6px !important;
+    white-space: nowrap !important;
+  }
+
+  td b, th b {
+    white-space: normal !important;
+  }
+
+  .qa h3 {
+    font-size: 0.85rem !important;
+  }
+
+  .qa p {
+    font-size: 0.72rem !important;
+    line-height: 1.4 !important;
+  }
+
+  .assinaturas {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem !important;
+    max-width: 100% !important;
+  }
+}
+</style>
+  
+  <!-- Tailwind CSS CDN com Extensão da Paleta Oficial (Identidade DPE) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pe: {
+              azulEscuro: '#0C2856',
+              roxo: '#400FFF',
+              azulMedio: '#0066FF',
+              azulClaro: '#00B7FF',
+              verdeAgua: '#3AEBC6',
+              verdeCard: '#3BB631',
+              verdeEscuro: '#43CC37',
+              verdeVivo: '#4AE220',
+              verdeLimao: '#95E53C',
+              amarelo: '#FFCE00',
+              amareloLaranja: '#FB8000',
+              laranja: '#FF6700',
+              vermelho: '#ED282C',
+              cinzaClaro: '#F2F2F2',
+              cinzaMedio: '#CCCCCC',
+              cinzaEscuro: '#666666'
+            }
+          },
+          fontFamily: {
+            sans: ['Jost', 'sans-serif']
+          }
+        }
+      }
+    }
+
+  // =========================================================================
+  // INTERATIVIDADE DOS GRÁFICOS (HOVER TOOLTIP) & NAVEGAÇÃO SCROLL-SPY
+  // =========================================================================
+  (function initChartTooltips() {
+    var tip = document.getElementById('chartTooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'chartTooltip';
+      document.body.appendChild(tip);
+    }
+
+    document.querySelectorAll('.chart-hoverable').forEach(function(el) {
+      el.addEventListener('mouseenter', function(e) {
+        var title = el.getAttribute('data-tip-title') || '';
+        var val = el.getAttribute('data-tip-val') || '';
+        var desc = el.getAttribute('data-tip-desc') || '';
+        tip.innerHTML = '<div class="tt-title"><i class="fas fa-chart-pie" style="font-size:10px;"></i> ' + title + '</div>' +
+                        '<div class="tt-val">' + val + '</div>' +
+                        '<div class="tt-desc">' + desc + '</div>';
+        tip.style.display = 'block';
+        tip.style.opacity = '1';
+      });
+
+      el.addEventListener('mousemove', function(e) {
+        var x = e.pageX + 14;
+        var y = e.pageY - 28;
+        if (x + 290 > window.innerWidth + window.scrollX) {
+          x = e.pageX - 295;
+        }
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+      });
+
+      el.addEventListener('mouseleave', function() {
+        tip.style.display = 'none';
+        tip.style.opacity = '0';
+      });
+    });
+
+    // Scroll spy para a barra .navigation
+    var navLinks = [].slice.call(document.querySelectorAll('.navigation nav a'));
+    var targets = navLinks.map(function(a) { 
+      var href = a.getAttribute('href');
+      return href ? document.querySelector(href) : null; 
+    });
+
+    function updateNavScroll() {
+      var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+      var triggerY = scrollY + 160;
+      var curIdx = 0;
+      targets.forEach(function(target, idx) {
+        if (target && target.offsetTop <= triggerY) {
+          curIdx = idx;
+        }
+      });
+      navLinks.forEach(function(link, idx) {
+        link.classList.toggle('active', idx === curIdx);
+      });
+    }
+
+    window.addEventListener('scroll', updateNavScroll, { passive: true });
+    updateNavScroll();
+  })();
+
+  </script>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.mx-0\.5{margin-left:0.125rem;margin-right:0.125rem}.ml-1{margin-left:0.25rem}.flex{display:flex}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.w-4{width:1rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-px{width:1px}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-transparent{border-color:transparent}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-red-600\/80{background-color:rgb(220 38 38 / 0.8)}.bg-transparent{background-color:transparent}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.tracking-wider{letter-spacing:0.05em}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-blue-600:hover{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.hover\:bg-green-600:hover{--tw-bg-opacity:1;background-color:rgb(22 163 74 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600:hover{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-yellow-400:hover{--tw-bg-opacity:1;background-color:rgb(250 204 21 / var(--tw-bg-opacity, 1))}.hover\:text-black:hover{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 768px){.md\:w-56{width:14rem}}</style></head>
+<body class="antialiased">
+
+  <!-- Linha de Gradiente Superior Oficial de Pernambuco -->
+  
+
+  <!-- Barra Superior do Sistema DPE / SEPLAG (Exata Identidade Visual do Editor DPE) -->
+  
+
+  <!-- Drawer Lateral de Navegação pelas Seções da NT -->
+  
+
+  <!-- Container Geral de Páginas A4 -->
+    <!-- BARRA DE NAVEGAÇÃO FLUTUANTE PADRÃO FAROL PE (IMAGEM 1) -->
+  <div class="navigation no-print">
+    <div class="nav-inner">
+      <div class="publication-identity">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #ff5a26); padding: 5px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(255,90,38,0.35); flex-shrink:0;">
+            <svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;">
+              <circle cx="50" cy="45" r="28" fill="#ffaa00"></circle>
+              <path d="M50 8 L50 2M22 22 L17 17M8 50 L2 50M78 22 L83 17M92 50 L98 50" stroke="#ffaa00" stroke-width="4" stroke-linecap="round"></path>
+              <path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"></path>
+              <path d="M28 75 V 52 Q 28 50 30 50 Q 32 50 32 52 V 75 M25 60 H 35 M25 60 V 55 M35 60 V 57" stroke="#231b18" stroke-width="3" stroke-linecap="round" fill="none"></path>
+              <path d="M72 75 V 46 Q 72 44 74 44 Q 76 44 76 46 V 75 M68 56 H 80 M68 56 V 51 M80 56 V 53" stroke="#231b18" stroke-width="3" stroke-linecap="round" fill="none"></path>
+            </svg>
+          </div>
+          <div style="display:flex; align-items:center;">
+            <span style="font-weight:900; color:#ffffff; font-size:13.5px; letter-spacing:-0.2px;">Plataforma <span style="color:#ffaa00;">Aurora</span></span>
+          </div>
+        </div>
+      </div>
+      <nav aria-label="Seções da página"><a href="#p1" class="active">Pág. 1</a>
+<a href="#p2" class="">Pág. 2</a>
+<a href="#p3" class="">Pág. 3</a>
+<a href="#p4" class="">Pág. 4</a>
+<a href="#p5" class="">Pág. 5</a></nav>
+      <button class="print" type="button" onclick="window.print()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 15h12v6H6z"></path><path d="M18 12h.01"></path></svg>
+        <span>Imprimir</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="page-wrapper" id="ntContainer"><section class="page" id="p1">
+      <div class="top">
+        <div class="top-brand">
+          <div class="sun-icon">
+            <svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;">
+              <circle cx="50" cy="45" r="28" fill="#ffaa00"></circle>
+              <path d="M50 8 L50 2M22 22 L17 17M8 50 L2 50M78 22 L83 17M92 50 L98 50" stroke="#ffaa00" stroke-width="4" stroke-linecap="round"></path>
+              <path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">Plataforma<span class="brand-aurora">Aurora</span></div>
+            <div class="brand-sub">INTELIGÊNCIA GOVERNAMENTAL</div>
+          </div>
+        </div>
+        <div class="topr">
+          <div class="doc-ident">
+            <div class="doc-num">NOTA TÉCNICA SEPLAG Nº 05/2026</div>
+            <div class="doc-sub">POLO DE CONFECÇÕES • 26 DE NOVEMBRO DE 2026</div>
+          </div>
+          <div class="div"></div>
+          <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCAyMDAgNTAiPjx0ZXh0IHg9IjEwIiB5PSIzMCIgZm9udC1mYW1pbHk9IlNhbnMtU2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMEMyODU2Ij5TRVBMQUcgUEU8L3RleHQ+PC9zdmc+" alt="SEPLAG PE" class="logo-seplag">
+        </div>
+      </div>
+
+      <div class="pbody">
+        <h1 data-editable="true" contenteditable="false">Economia e Dinâmica Produtiva do Polo de Confecções do Agreste Pernambucano</h1>
+        <div id="ntSubtitulo">Avaliação Empírica das Teses do Editorial "Muito além das blusinhas" (JC PE), Radiografia Cadastral de 19.649 Estabelecimentos (SEPLAG/JUCEPE), Fluxo Financeiro via Pix (BACEN), Produção Física (PIM-PF) e Importações Concorrentes (MDIC/ComexStat)</div>
+
+        <div class="answer" data-editable="true" contenteditable="false">
+          <b>O Paradoxo da Resiliência Cadastral versus Compressão de Margem.</b> A auditoria técnica realizada pela SEPLAG/DPE confrontou as teses do editorial do Jornal do Commercio com os microdados cadastrais da JUCEPE, as transações financeiras municipais via Pix (BACEN) e os indicadores setoriais do IBGE e MDIC. Ao contrário da tese de fechamento massivo de empresas, o núcleo fabril de <b>Caruaru, Santa Cruz do Capibaribe e Toritama</b> sustentou resiliência cadastral formal, acumulando saldo positivo de <b>+704 empresas em 2026</b> (2.072 aberturas contra 1.368 baixas). Contudo, a crise produtiva e de rentabilidade é profunda: sob um salto de <b>+110,3% no volume de importações de vestuário em PE</b> e +48,3% no Brasil (produtos de baixo custo unitário), a produção física industrial recuou <b>-8,1%</b> (PIM-PF) e as vendas do varejo de vestuário em PE encolheram <b>-3,8%</b> em volume (PMC). A singularidade do Polo, onde a circulação via Pix atinge razão de até <b>2,05 PF/PJ em Santa Cruz</b>, comprova que as perdas afetam diretamente a renda familiar imediata de pequenos confeccionistas e feirantes (54,8% MEIs).
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-box-val" data-editable="true" contenteditable="false">19.649</div>
+            <div class="kpi-box-lbl" data-editable="true" contenteditable="false">Estabelecimentos Ativos</div>
+            <div class="kpi-box-sub" data-editable="true" contenteditable="false">10.302 Indústrias • 9.347 Varejistas</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-box-val" data-editable="true" contenteditable="false">54,8%</div>
+            <div class="kpi-box-lbl" data-editable="true" contenteditable="false">Microempreendedores (MEI)</div>
+            <div class="kpi-box-sub" data-editable="true" contenteditable="false">10.764 MEIs no Polo Triádico</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-box-val" data-editable="true" contenteditable="false">+R$ 8,67 Bi</div>
+            <div class="kpi-box-lbl" data-editable="true" contenteditable="false">Saldo Líquido Pix</div>
+            <div class="kpi-box-sub" data-editable="true" contenteditable="false">R$ 79,0 Bi PF vs R$ 60,5 Bi PJ (BACEN)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-box-val" data-editable="true" contenteditable="false">+110,3%</div>
+            <div class="kpi-box-lbl" data-editable="true" contenteditable="false">Volume Importações PE</div>
+            <div class="kpi-box-sub" data-editable="true" contenteditable="false">Salto de 2,09M kg para 4,40M kg (MDIC)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-box-val" data-editable="true" contenteditable="false">-8,1%</div>
+            <div class="kpi-box-lbl" data-editable="true" contenteditable="false">Produção Física Vestuário</div>
+            <div class="kpi-box-sub" data-editable="true" contenteditable="false">Queda de 92,8 para 85,3 (PIM-PF IBGE)</div>
+          </div>
+        </div>
+
+        <h2 class="sec" data-editable="true" contenteditable="false">1. Radiografia Cadastral e Estrutura Produtiva do APL do Agreste</h2>
+        <div class="tb-container">
+          <table>
+            <thead>
+              <tr>
+                <th data-editable="true" contenteditable="false">Município-Núcleo</th>
+                <th class="num" data-editable="true" contenteditable="false">Confecção (14)</th>
+                <th class="num" data-editable="true" contenteditable="false">Têxtil (13)</th>
+                <th class="num" data-editable="true" contenteditable="false">Total Indústria</th>
+                <th class="num" data-editable="true" contenteditable="false">Varejo Roupas (47.8)</th>
+                <th class="num" data-editable="true" contenteditable="false">Total Estabelecimentos</th>
+                <th class="num" data-editable="true" contenteditable="false">MEIs Ativos (%)</th>
+                <th class="num" data-editable="true" contenteditable="false">Microempresas (ME)</th>
+                <th class="num" data-editable="true" contenteditable="false">EPPs e Demais</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>Caruaru</b></td>
+                <td class="num" data-editable="true" contenteditable="false">4.510</td>
+                <td class="num" data-editable="true" contenteditable="false">423</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>4.933</b></td>
+                <td class="num" data-editable="true" contenteditable="false">6.029</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>10.962</b></td>
+                <td class="num" data-editable="true" contenteditable="false">6.208 (56,6%)</td>
+                <td class="num" data-editable="true" contenteditable="false">4.215</td>
+                <td class="num" data-editable="true" contenteditable="false">539</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>Santa Cruz do Capibaribe</b></td>
+                <td class="num" data-editable="true" contenteditable="false">3.394</td>
+                <td class="num" data-editable="true" contenteditable="false">168</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>3.562</b></td>
+                <td class="num" data-editable="true" contenteditable="false">2.357</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>5.919</b></td>
+                <td class="num" data-editable="true" contenteditable="false">3.125 (52,8%)</td>
+                <td class="num" data-editable="true" contenteditable="false">2.482</td>
+                <td class="num" data-editable="true" contenteditable="false">312</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>Toritama</b></td>
+                <td class="num" data-editable="true" contenteditable="false">1.692</td>
+                <td class="num" data-editable="true" contenteditable="false">115</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>1.807</b></td>
+                <td class="num" data-editable="true" contenteditable="false">961</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>2.768</b></td>
+                <td class="num" data-editable="true" contenteditable="false">1.431 (51,7%)</td>
+                <td class="num" data-editable="true" contenteditable="false">1.156</td>
+                <td class="num" data-editable="true" contenteditable="false">181</td>
+              </tr>
+              <tr class="hl">
+                <td data-editable="true" contenteditable="false"><b>Total do Polo Triádico (PE)</b> ★</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>9.596</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>706</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>10.302</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>9.347</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>19.649</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>10.764 (54,8%)</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>7.853</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>1.032</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.74rem; color: #64748B; margin-top: 0.25rem;" data-editable="true" contenteditable="false">Fonte: Microdados SEPLAG/JUCEPE (Novembro/2026). Classificação CNAE 2.0: Divisão 13 (Têxteis), Divisão 14 (Vestuário e Acessórios) e Subclasse 47.81-4 (Comércio Varejista de Artigos do Vestuário).</p>
+      </div>
+    </section><section class="page" id="p2">
+      <div class="top">
+        <div class="top-brand">
+          <div class="sun-icon">
+            <svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;">
+              <circle cx="50" cy="45" r="28" fill="#ffaa00"></circle>
+              <path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">Plataforma<span class="brand-aurora">Aurora</span></div>
+            <div class="brand-sub">INTELIGÊNCIA GOVERNAMENTAL</div>
+          </div>
+        </div>
+        <div class="topr">
+          <div class="doc-ident">
+            <div class="doc-num">NOTA TÉCNICA SEPLAG Nº 05/2026</div>
+            <div class="doc-sub">FLUXO FINANCEIRO · PÁG. 2</div>
+          </div>
+          <div class="div"></div>
+          <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCAyMDAgNTAiPjx0ZXh0IHg9IjEwIiB5PSIzMCIgZm9udC1mYW1pbHk9IlNhbnMtU2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMEMyODU2Ij5TRVBMQUcgUEU8L3RleHQ+PC9zdmc+" alt="SEPLAG PE" class="logo-seplag">
+        </div>
+      </div>
+
+      <div class="pbody">
+        <h2 class="sec" data-editable="true" contenteditable="false">2. O Paradoxal Fluxo Financeiro via Pix e a Dinâmica Empresarial no Polo</h2>
+        <p style="text-align: justify; margin-bottom: 0.65rem;" data-editable="true" contenteditable="false">
+          A investigação empírica sobre as transações municipais de Pix do <b>Banco Central do Brasil</b> desvelou uma engrenagem financeira singular no Polo de Confecções. A circulação agregada superou <b>R$ 139,52 Bilhões recebidos</b>, gerando um saldo líquido superavitário de <b>+R$ 8,67 Bilhões</b>. Todavia, a distribuição entre pessoas físicas e jurídicas revela que o comércio das feiras opera sob forte informalidade bancária: em <b>Santa Cruz do Capibaribe</b>, entram <b>R$ 2,05 via Pessoa Física para cada R$ 1,00 recebido por Pessoas Jurídicas</b>; em Caruaru, essa razão é de <b>1,57</b>. Como a produção têxtil se organiza em facções familiares e feirantes MEIs, a liquidez comercial transita diretamente nas contas domésticas de sacoleiros e artesãos.
+        </p>
+
+        <div class="tb-container">
+          <table>
+            <thead>
+              <tr>
+                <th data-editable="true" contenteditable="false">Município</th>
+                <th class="num" data-editable="true" contenteditable="false">Pix Recebido PF (R$ Bi)</th>
+                <th class="num" data-editable="true" contenteditable="false">Pix Recebido PJ (R$ Bi)</th>
+                <th class="num" data-editable="true" contenteditable="false">Razão Recebimento (PF / PJ)</th>
+                <th class="num" data-editable="true" contenteditable="false">Saldo Líquido Total (R$ Mi)</th>
+                <th class="num" data-editable="true" contenteditable="false">Saldo Líquido PF (R$ Mi)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>Caruaru</b></td>
+                <td class="num" data-editable="true" contenteditable="false">R$ 52,32 Bi</td>
+                <td class="num" data-editable="true" contenteditable="false">R$ 33,35 Bi</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>1,57x</b></td>
+                <td class="num" data-editable="true" contenteditable="false">+R$ 2.745,4 Mi</td>
+                <td class="num" data-editable="true" contenteditable="false">+R$ 264,9 Mi</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>Santa Cruz do Capibaribe</b></td>
+                <td class="num" data-editable="true" contenteditable="false">R$ 19,48 Bi</td>
+                <td class="num" data-editable="true" contenteditable="false">R$ 9,52 Bi</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>2,05x</b></td>
+                <td class="num" data-editable="true" contenteditable="false">+R$ 2.929,3 Mi</td>
+                <td class="num" data-editable="true" contenteditable="false">+R$ 420,6 Mi</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>Toritama</b></td>
+                <td class="num" data-editable="true" contenteditable="false">R$ 7,23 Bi</td>
+                <td class="num" data-editable="true" contenteditable="false">R$ 17,62 Bi</td>
+                <td class="num" data-editable="true" contenteditable="false"><b>0,41x</b></td>
+                <td class="num" data-editable="true" contenteditable="false">+R$ 2.997,2 Mi</td>
+                <td class="num" data-editable="true" contenteditable="false">+R$ 583,7 Mi</td>
+              </tr>
+              <tr class="hl">
+                <td data-editable="true" contenteditable="false"><b>Total do Polo (Núcleo)</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>R$ 79,03 Bi</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>R$ 60,49 Bi</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>1,31x</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>+R$ 8.671,9 Mi</b></td>
+                <td class="num" data-editable="true" contenteditable="false"><b>+R$ 1.269,2 Mi</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid2">
+          <!-- Figura 1: Dinâmica Mensal de Empresas -->
+          <div class="fig">
+            <h3 data-editable="true" contenteditable="false">Figura 1: Dinâmica Mensal de Aberturas, Baixas e Saldo de Empresas (2026)</h3>
+            <div class="sub">Movimentação formal registrada na JUCEPE no Polo de Confecções (Jan a Out/2026).</div>
+            <svg viewBox="0 0 380 140">
+              <line x1="30" y1="110" x2="365" y2="110" stroke="#CBD5E1" stroke-width="1"></line>
+              <line x1="30" y1="20" x2="30" y2="110" stroke="#CBD5E1" stroke-width="1"></line>
+              <!-- Barras de Aberturas e Baixas -->
+              <!-- Jan (309 / 173 -> Saldo 136) -->
+              <rect class="chart-hoverable" x="38" y="38" width="12" height="72" fill="#0C2856" rx="2" data-tip-title="Janeiro / 2026" data-tip-val="309 Aberturas | 173 Baixas" data-tip-desc="Saldo líquido formal: +136 empresas"><title>Jan: +136</title></rect>
+              <rect class="chart-hoverable" x="52" y="70" width="12" height="40" fill="#ED282C" opacity="0.8" rx="2" data-tip-title="Janeiro / 2026" data-tip-val="173 Baixas" data-tip-desc="Encerramentos formais"><title>Jan Baixas: 173</title></rect>
+              <!-- Fev (198 / 126 -> Saldo 72) -->
+              <rect class="chart-hoverable" x="72" y="64" width="12" height="46" fill="#0C2856" rx="2" data-tip-title="Fevereiro / 2026" data-tip-val="198 Aberturas | 126 Baixas" data-tip-desc="Saldo líquido: +72 empresas"><title>Fev: +72</title></rect>
+              <rect class="chart-hoverable" x="86" y="80" width="12" height="30" fill="#ED282C" opacity="0.8" rx="2" data-tip-title="Fevereiro / 2026" data-tip-val="126 Baixas" data-tip-desc="Baixas JUCEPE"><title>Fev Baixas: 126</title></rect>
+              <!-- Mar (223 / 193 -> Saldo 30) -->
+              <rect class="chart-hoverable" x="106" y="58" width="12" height="52" fill="#0C2856" rx="2" data-tip-title="Março / 2026" data-tip-val="223 Aberturas | 193 Baixas" data-tip-desc="Saldo líquido: +30 empresas"><title>Mar: +30</title></rect>
+              <rect class="chart-hoverable" x="120" y="65" width="12" height="45" fill="#ED282C" opacity="0.8" rx="2" data-tip-title="Março / 2026" data-tip-val="193 Baixas" data-tip-desc="Baixas JUCEPE"><title>Mar Baixas: 193</title></rect>
+              <!-- Abr (235 / 115 -> Saldo 120) -->
+              <rect class="chart-hoverable" x="140" y="55" width="12" height="55" fill="#0C2856" rx="2" data-tip-title="Abril / 2026" data-tip-val="235 Aberturas | 115 Baixas" data-tip-desc="Saldo líquido: +120 empresas"><title>Abr: +120</title></rect>
+              <rect class="chart-hoverable" x="154" y="83" width="12" height="27" fill="#ED282C" opacity="0.8" rx="2" data-tip-title="Abril / 2026" data-tip-val="115 Baixas" data-tip-desc="Baixas JUCEPE"><title>Abr Baixas: 115</title></rect>
+              <!-- Mai (185 / 136 -> Saldo 49) -->
+              <rect class="chart-hoverable" x="174" y="67" width="12" height="43" fill="#0C2856" rx="2" data-tip-title="Maio / 2026" data-tip-val="185 Aberturas | 136 Baixas" data-tip-desc="Saldo líquido: +49 empresas"><title>Mai: +49</title></rect>
+              <rect class="chart-hoverable" x="188" y="78" width="12" height="32" fill="#ED282C" opacity="0.8" rx="2" data-tip-title="Maio / 2026" data-tip-val="136 Baixas" data-tip-desc="Baixas JUCEPE"><title>Mai Baixas: 136</title></rect>
+              <!-- Jun (170 / 123 -> Saldo 47) -->
+              <rect class="chart-hoverable" x="208" y="70" width="12" height="40" fill="#0C2856" rx="2" data-tip-title="Junho / 2026" data-tip-val="170 Aberturas | 123 Baixas" data-tip-desc="Saldo líquido: +47 empresas"><title>Jun: +47</title></rect>
+              <rect class="chart-hoverable" x="222" y="81" width="12" height="29" fill="#ED282C" opacity="0.8" rx="2" data-tip-title="Junho / 2026" data-tip-val="123 Baixas" data-tip-desc="Baixas JUCEPE"><title>Jun Baixas: 123</title></rect>
+              <!-- Jul (222 / 159 -> Saldo 63) -->
+              <rect class="chart-hoverable" x="242" y="58" width="12" height="52" fill="#0C2856" rx="2" data-tip-title="Julho / 2026" data-tip-val="222 Aberturas | 159 Baixas" data-tip-desc="Saldo líquido: +63 empresas"><title>Jul: +63</title></rect>
+              <rect class="chart-hoverable" x="256" y="73" width="12" height="37" fill="#ED282C" opacity="0.8" rx="2" data-tip-title="Julho / 2026" data-tip-val="159 Baixas" data-tip-desc="Baixas JUCEPE"><title>Jul Baixas: 159</title></rect>
+              <!-- Ago (247 / 124 -> Saldo 123) -->
+              <rect class="chart-hoverable" x="276" y="52" width="12" height="58" fill="#0C2856" rx="2" data-tip-title="Agosto / 2026" data-tip-val="247 Aberturas | 124 Baixas" data-tip-desc="Saldo líquido: +123 empresas"><title>Ago: +123</title></rect>
+              <rect class="chart-hoverable" x="290" y="81" width="12" height="29" fill="#ED282C" opacity="0.8" rx="2" data-tip-title="Agosto / 2026" data-tip-val="124 Baixas" data-tip-desc="Baixas JUCEPE"><title>Ago Baixas: 124</title></rect>
+              <!-- Set (206 / 154 -> Saldo 52) -->
+              <rect class="chart-hoverable" x="310" y="62" width="12" height="48" fill="#0C2856" rx="2" data-tip-title="Setembro / 2026" data-tip-val="206 Aberturas | 154 Baixas" data-tip-desc="Saldo líquido: +52 empresas"><title>Set: +52</title></rect>
+              <rect class="chart-hoverable" x="324" y="74" width="12" height="36" fill="#ED282C" opacity="0.8" rx="2" data-tip-title="Setembro / 2026" data-tip-val="154 Baixas" data-tip-desc="Baixas JUCEPE"><title>Set Baixas: 154</title></rect>
+              <!-- Linha de Saldo Líquido Positivo Acumulado -->
+              <path d="M 44 78 L 78 93 L 112 103 L 146 82 L 180 98 L 214 99 L 248 95 L 282 81 L 316 97" fill="none" stroke="#3BB631" stroke-width="2.5"></path>
+              <text x="35" y="124" font-size="8" fill="#64748B">Jan</text>
+              <text x="69" y="124" font-size="8" fill="#64748B">Fev</text>
+              <text x="103" y="124" font-size="8" fill="#64748B">Mar</text>
+              <text x="137" y="124" font-size="8" fill="#64748B">Abr</text>
+              <text x="171" y="124" font-size="8" fill="#64748B">Mai</text>
+              <text x="205" y="124" font-size="8" fill="#64748B">Jun</text>
+              <text x="239" y="124" font-size="8" fill="#64748B">Jul</text>
+              <text x="273" y="124" font-size="8" fill="#64748B">Ago</text>
+              <text x="307" y="124" font-size="8" fill="#64748B">Set</text>
+              <!-- Legenda -->
+              <rect x="180" y="8" width="8" height="8" fill="#0C2856" rx="1"></rect><text x="192" y="15" font-size="7.5" fill="#475569">Aberturas</text>
+              <rect x="238" y="8" width="8" height="8" fill="#ED282C" opacity="0.8" rx="1"></rect><text x="250" y="15" font-size="7.5" fill="#475569">Baixas</text>
+              <line x1="285" y1="12" x2="300" y2="12" stroke="#3BB631" stroke-width="2"></line><text x="305" y="15" font-size="7.5" fill="#475569">Saldo (+) (+704 no ano)</text>
+            </svg>
+          </div><div class="fig">
+            <h3 data-editable="true" contenteditable="false">Figura 2: Razão de Recebimentos Pix (Pessoa Física / Pessoa Jurídica)</h3>
+            <div class="sub">Preponderância do fluxo financeiro em contas de Pessoa Física no Polo (BACEN).</div>
+            <svg viewBox="0 0 380 140">
+              <line x1="30" y1="115" x2="365" y2="115" stroke="#CBD5E1" stroke-width="1"></line>
+              <line x1="30" y1="20" x2="30" y2="115" stroke="#CBD5E1" stroke-width="1"></line>
+              <!-- Linha de Paridade 1.0x -->
+              <line x1="30" y1="75" x2="365" y2="75" stroke="#94A3B8" stroke-dasharray="3,3" stroke-width="1"></line>
+              <text x="325" y="72" font-size="7" fill="#64748B">Paridade (1,0x)</text>
+              <!-- Barras Horizontais / Verticais -->
+              <!-- Santa Cruz (2.05x) -->
+              <rect class="chart-hoverable" x="65" y="30" width="45" height="85" fill="#FB8000" rx="4" data-tip-title="Santa Cruz do Capibaribe" data-tip-val="Razão: 2,05x (PF/PJ)" data-tip-desc="R$ 19,48 Bi recebidos PF contra R$ 9,52 Bi PJ."><title>Sta Cruz: 2.05x</title></rect>
+              <text x="73" y="24" font-size="10" font-weight="bold" fill="#0C2856">2,05x</text>
+              <text x="50" y="128" font-size="8" fill="#475569">Sta. Cruz</text>
+              <!-- Caruaru (1.57x) -->
+              <rect class="chart-hoverable" x="145" y="50" width="45" height="65" fill="#0066FF" rx="4" data-tip-title="Caruaru" data-tip-val="Razão: 1,57x (PF/PJ)" data-tip-desc="R$ 52,32 Bi recebidos PF contra R$ 33,35 Bi PJ."><title>Caruaru: 1.57x</title></rect>
+              <text x="153" y="44" font-size="10" font-weight="bold" fill="#0C2856">1,57x</text>
+              <text x="148" y="128" font-size="8" fill="#475569">Caruaru</text>
+              <!-- Polo Total (1.31x) -->
+              <rect class="chart-hoverable" x="225" y="61" width="45" height="54" fill="#0C2856" rx="4" data-tip-title="Média do Polo Triádico" data-tip-val="Razão: 1,31x (PF/PJ)" data-tip-desc="R$ 79,03 Bi recebidos PF contra R$ 60,49 Bi PJ."><title>Polo: 1.31x</title></rect>
+              <text x="233" y="55" font-size="10" font-weight="bold" fill="#0C2856">1,31x</text>
+              <text x="222" y="128" font-size="8" fill="#475569">Polo Total</text>
+              <!-- Toritama (0.41x) -->
+              <rect class="chart-hoverable" x="305" y="98" width="45" height="17" fill="#3AEBC6" rx="4" data-tip-title="Toritama" data-tip-val="Razão: 0,41x (PF/PJ)" data-tip-desc="R$ 7,23 Bi recebidos PF contra R$ 17,62 Bi PJ (maior peso de faturamento fabril PJ)."><title>Toritama: 0.41x</title></rect>
+              <text x="313" y="92" font-size="10" font-weight="bold" fill="#0C2856">0,41x</text>
+              <text x="302" y="128" font-size="8" fill="#475569">Toritama</text>
+            </svg>
+          </div>
+
+          <!-- Figura 2: Razão Pix PF/PJ -->
+          
+        </div>
+        <p style="font-size: 0.74rem; color: #64748B; margin-top: 0.25rem;" data-editable="true" contenteditable="false">Fontes: Banco Central do Brasil (BACEN, Microdados de Transações Pix Municipais via pacote {pixr}) e Junta Comercial de Pernambuco (JUCEPE/SEPLAG, 2026).</p>
+      </div>
+    </section><section class="page" id="p3">
+      <div class="top">
+        <div class="top-brand">
+          <div class="sun-icon">
+            <svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;">
+              <circle cx="50" cy="45" r="28" fill="#ffaa00"></circle>
+              <path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">Plataforma<span class="brand-aurora">Aurora</span></div>
+            <div class="brand-sub">INTELIGÊNCIA GOVERNAMENTAL</div>
+          </div>
+        </div>
+        <div class="topr">
+          <div class="doc-ident">
+            <div class="doc-num">NOTA TÉCNICA SEPLAG Nº 05/2026</div>
+            <div class="doc-sub">AUDITORIA EDITORIAL · PÁG. 3</div>
+          </div>
+          <div class="div"></div>
+          <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCAyMDAgNTAiPjx0ZXh0IHg9IjEwIiB5PSIzMCIgZm9udC1mYW1pbHk9IlNhbnMtU2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMEMyODU2Ij5TRVBMQUcgUEU8L3RleHQ+PC9zdmc+" alt="SEPLAG PE" class="logo-seplag">
+        </div>
+      </div>
+
+      <div class="pbody">
+        <h2 class="sec" data-editable="true" contenteditable="false">3. Confrontação Empírica das Alegações do Editorial JC PE</h2>
+        <div class="tb-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 5%;" data-editable="true" contenteditable="false">#</th>
+                <th style="width: 30%;" data-editable="true" contenteditable="false">Alegação Veiculada no Editorial JC PE</th>
+                <th style="width: 25%;" data-editable="true" contenteditable="false">Veredicto dos Dados Oficiais</th>
+                <th data-editable="true" contenteditable="false">Detalhamento Empírico e Evidência Institucional</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>1</b></td>
+                <td data-editable="true" contenteditable="false"><i>"O Polo no Agreste possui 12 mil estabelecimentos atingidos"</i> (Slide 5)</td>
+                <td data-editable="true" contenteditable="false"><b style="color: #0066FF;">EVIDÊNCIA FORTE</b></td>
+                <td data-editable="true" contenteditable="false">A base SEPLAG/JUCEPE aponta <b>19.649 estabelecimentos ativos</b> no Polo triádico. Destes, <b>10.302 são indústrias diretas</b> de vestuário e têxteis. Somando o atacado de pronta-entrega, o miolo fabril coincide rigorosamente entre 12 e 15 mil negócios.</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>2</b></td>
+                <td data-editable="true" contenteditable="false"><i>"As importações de vestuário cresceram quase 50% de janeiro a setembro"</i> (Slide 3)</td>
+                <td data-editable="true" contenteditable="false"><b style="color: rgb(0, 102, 255);">EVIDÊNCIA FORTE</b></td>
+                <td data-editable="true" contenteditable="false">No Brasil, o volume físico (kg) de vestuário importado (Capítulos SH 61 e 62) saltou de 129,6M para 192,2M de kg (+<b>48,3%</b>). Em Pernambuco, o volume <b>mais que dobrou (+110,3%)</b>, passando de 2,09M para 4,40M de kg (ComexStat/MDIC).</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>3</b></td>
+                <td data-editable="true" contenteditable="false"><i>"Desmantelamento da indústria e fechamento massivo de empresas no Polo"</i> (Slides 1 e 4)</td>
+                <td data-editable="true" contenteditable="false"><b style="color: #FB8000;">NÃO HÁ EVIDÊNCIA</b></td>
+                <td data-editable="true" contenteditable="false">Não há quebradeira cadastral em massa: o Polo registrou saldo positivo acumulado de <b>+704 empresas em 2026</b> (2.072 aberturas contra 1.368 baixas). Em todos os meses do ano as aberturas superaram as baixas na JUCEPE.</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>4</b></td>
+                <td data-editable="true" contenteditable="false"><i>"Encolhimento de encomendas e corte de produção nas plantas"</i> (Slide 4)</td>
+                <td data-editable="true" contenteditable="false"><b style="color: rgb(0, 102, 255);">EVIDÊNCIA FRACA</b></td>
+                <td data-editable="true" contenteditable="false">O índice de produção física da indústria de confecção do vestuário no Brasil (PIM-PF / IBGE) recuou <b>-8,1%</b> entre maio (92,8) e agosto/setembro (85,3), confirmando compressão e ociosidade fabril.</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>5</b></td>
+                <td data-editable="true" contenteditable="false"><i>"Prejuízos no comércio e perda de clientes para plataformas internacionais"</i> (Slides 2 e 4)</td>
+                <td data-editable="true" contenteditable="false"><b style="color: rgb(0, 102, 255);">EVIDÊNCIA MODERADA</b></td>
+                <td data-editable="true" contenteditable="false">As vendas do varejo de vestuário em PE (PMC / IBGE) entraram em retração contínua: volume acumulado em 12 meses despencou de +0,5% (jan) para <b>-3,8%</b> (set/2026), com receita nominal estagnada (+0,4%), traduzindo expressiva queda real.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid2">
+          <!-- Figura 3: Varejo e Produção Física -->
+          <div class="fig">
+            <h3 data-editable="true" contenteditable="false">Figura 3: Produção Física (PIM-PF) e Vendas no Varejo Têxtil PE (PMC) em 2026</h3>
+            <div class="sub">Contração contínua do volume comercial e da atividade fabril no ano (IBGE).</div>
+            <svg viewBox="0 0 380 140">
+              <line x1="30" y1="110" x2="365" y2="110" stroke="#CBD5E1" stroke-width="1"></line>
+              <line x1="30" y1="20" x2="30" y2="110" stroke="#CBD5E1" stroke-width="1"></line>
+              <!-- Linha 0% de PMC -->
+              <line x1="30" y1="70" x2="365" y2="70" stroke="#94A3B8" stroke-dasharray="2,2" stroke-width="1"></line>
+              <text x="330" y="68" font-size="7" fill="#64748B">Zero (0,0%)</text>
+              <!-- Curva PMC PE (Jan: +0.5%, Mai: -1.5%, Ago: -3.3%, Set: -3.8%) -->
+              <path d="M 45 66 L 140 82 L 250 96 L 330 102" fill="none" stroke="#ED282C" stroke-width="2.5"></path>
+              <circle class="chart-hoverable" cx="45" cy="66" r="4" fill="#ED282C" data-tip-title="Janeiro / 2026 (PMC PE)" data-tip-val="+0,5%" data-tip-desc="Taxa de volume de vendas acumulada em 12 meses"><title>Jan: +0.5%</title></circle>
+              <circle class="chart-hoverable" cx="140" cy="82" r="4" fill="#ED282C" data-tip-title="Maio / 2026 (PMC PE)" data-tip-val="-1,5%" data-tip-desc="Início da retração anual no comércio têxtil"><title>Mai: -1.5%</title></circle>
+              <circle class="chart-hoverable" cx="250" cy="96" r="4" fill="#ED282C" data-tip-title="Agosto / 2026 (PMC PE)" data-tip-val="-3,3%" data-tip-desc="Aceleração da queda do volume de vendas"><title>Ago: -3.3%</title></circle>
+              <circle class="chart-hoverable" cx="330" cy="102" r="4" fill="#ED282C" data-tip-title="Setembro / 2026 (PMC PE)" data-tip-val="-3,8%" data-tip-desc="Piso recente: queda acumulada em 12 meses no varejo têxtil de PE"><title>Set: -3.8%</title></circle>
+              <!-- Curva PIM-PF Brasil (Mai: 92.8, Jun: 86.5, Ago: 85.3, Set: 85.3) normalizada -->
+              <path d="M 140 35 L 180 50 L 250 56 L 330 56" fill="none" stroke="#0C2856" stroke-width="2.5" stroke-dasharray="4,2"></path>
+              <circle class="chart-hoverable" cx="140" cy="35" r="4" fill="#0C2856" data-tip-title="Maio / 2026 (PIM-PF Brasil)" data-tip-val="Índice: 92,8" data-tip-desc="Produção física de artigos do vestuário"><title>Mai PIM: 92.8</title></circle>
+              <circle class="chart-hoverable" cx="180" cy="50" r="4" fill="#0C2856" data-tip-title="Junho / 2026 (PIM-PF Brasil)" data-tip-val="Índice: 86,5" data-tip-desc="Recuo na atividade fabril"><title>Jun PIM: 86.5</title></circle>
+              <circle class="chart-hoverable" cx="250" cy="56" r="4" fill="#0C2856" data-tip-title="Agosto / 2026 (PIM-PF Brasil)" data-tip-val="Índice: 85,3" data-tip-desc="Produção física industrial comprimida"><title>Ago PIM: 85.3</title></circle>
+              <circle class="chart-hoverable" cx="330" cy="56" r="4" fill="#0C2856" data-tip-title="Setembro / 2026 (PIM-PF Brasil)" data-tip-val="Índice: 85,3 (-8,1%)" data-tip-desc="Queda de 8,1% em relação ao pico de maio/2026"><title>Set PIM: 85.3</title></circle>
+              <text x="40" y="122" font-size="8" fill="#64748B">Jan/26</text>
+              <text x="130" y="122" font-size="8" fill="#64748B">Mai/26</text>
+              <text x="240" y="122" font-size="8" fill="#64748B">Ago/26</text>
+              <text x="320" y="122" font-size="8" fill="#64748B">Set/26</text>
+              <!-- Legenda -->
+              <line x1="45" y1="12" x2="65" y2="12" stroke="#ED282C" stroke-width="2.5"></line><text x="70" y="15" font-size="7.5" fill="#475569">Vendas Varejo Têxtil PE (PMC 12M: -3,8%)</text>
+              <line x1="220" y1="12" x2="240" y2="12" stroke="#0C2856" stroke-width="2.5" stroke-dasharray="4,2"></line><text x="245" y="15" font-size="7.5" fill="#475569">Produção Física Brasil (PIM-PF: -8,1%)</text>
+            </svg>
+          </div>
+
+          <!-- Figura 4: Salto nas Importações -->
+          <div class="fig">
+            <h3 data-editable="true" contenteditable="false">Figura 4: Descompasso nas Importações de Vestuário: Volume (kg) vs Valor (US$)</h3>
+            <div class="sub">Disparada do volume em quilos comprova entrada de mercadorias de baixo tíquete (MDIC).</div>
+            <svg viewBox="0 0 380 140">
+              <line x1="30" y1="110" x2="365" y2="110" stroke="#CBD5E1" stroke-width="1"></line>
+              <line x1="30" y1="20" x2="30" y2="110" stroke="#CBD5E1" stroke-width="1"></line>
+              <!-- Pernambuco -->
+              <rect class="chart-hoverable" x="65" y="25" width="38" height="85" fill="#ED282C" rx="3" data-tip-title="Pernambuco: Volume Físico" data-tip-val="+110,3% (Salto em kg)" data-tip-desc="De 2,09M kg (2025) para 4,40M kg (2026)."><title>PE kg: +110.3%</title></rect>
+              <text x="66" y="20" font-size="9" font-weight="bold" fill="#ED282C">+110,3%</text>
+              <rect class="chart-hoverable" x="110" y="80" width="38" height="30" fill="#0066FF" rx="3" data-tip-title="Pernambuco: Valor Financeiro" data-tip-val="+26,5% (US$ FOB)" data-tip-desc="De US$ 23,35M para US$ 29,54M."><title>PE US$: +26.5%</title></rect>
+              <text x="112" y="74" font-size="8.5" font-weight="bold" fill="#0066FF">+26,5%</text>
+              <text x="75" y="124" font-size="8" font-weight="bold" fill="#0C2856">Pernambuco</text>
+              <!-- Brasil -->
+              <rect class="chart-hoverable" x="215" y="62" width="38" height="48" fill="#ED282C" rx="3" data-tip-title="Brasil: Volume Físico" data-tip-val="+48,3% (Salto em kg)" data-tip-desc="De 129,6M kg para 192,2M kg. Praticamente 50%."><title>BR kg: +48.3%</title></rect>
+              <text x="217" y="56" font-size="9" font-weight="bold" fill="#ED282C">+48,3%</text>
+              <rect class="chart-hoverable" x="260" y="78" width="38" height="32" fill="#0066FF" rx="3" data-tip-title="Brasil: Valor Financeiro" data-tip-val="+28,4% (US$ FOB)" data-tip-desc="De US$ 1,735 Bi para US$ 2,227 Bi."><title>BR US$: +28.4%</title></rect>
+              <text x="262" y="72" font-size="8.5" font-weight="bold" fill="#0066FF">+28,4%</text>
+              <text x="238" y="124" font-size="8" font-weight="bold" fill="#0C2856">Brasil</text>
+              <!-- Legenda -->
+              <rect x="75" y="8" width="10" height="8" fill="#ED282C" rx="1"></rect><text x="90" y="15" font-size="7.5" fill="#475569">Volume Físico (kg)</text>
+              <rect x="180" y="8" width="10" height="8" fill="#0066FF" rx="1"></rect><text x="195" y="15" font-size="7.5" fill="#475569">Valor Financeiro FOB (US$)</text>
+            </svg>
+          </div>
+        </div>
+        <p style="font-size: 0.74rem; color: #64748B; margin-top: 0.25rem;" data-editable="true" contenteditable="false">Fontes: MDIC (ComexStat via pacote {comexr}, Capítulos SH 61 e 62) e IBGE (Pesquisas Mensais PMC e PIM-PF, 2026).</p>
+      </div>
+    </section><section class="page" id="p4">
+      <div class="top">
+        <div class="top-brand">
+          <div class="sun-icon">
+            <svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;">
+              <circle cx="50" cy="45" r="28" fill="#ffaa00"></circle>
+              <path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">Plataforma<span class="brand-aurora">Aurora</span></div>
+            <div class="brand-sub">INTELIGÊNCIA GOVERNAMENTAL</div>
+          </div>
+        </div>
+        <div class="topr">
+          <div class="doc-ident">
+            <div class="doc-num">NOTA TÉCNICA SEPLAG Nº 05/2026</div>
+            <div class="doc-sub">PERGUNTAS E RESPOSTAS · PÁG. 4</div>
+          </div>
+          <div class="div"></div>
+          <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCAyMDAgNTAiPjx0ZXh0IHg9IjEwIiB5PSIzMCIgZm9udC1mYW1pbHk9IlNhbnMtU2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMEMyODU2Ij5TRVBMQUcgUEU8L3RleHQ+PC9zdmc+" alt="SEPLAG PE" class="logo-seplag">
+        </div>
+      </div>
+
+      <div class="pbody">
+        <h2 class="sec" data-editable="true" contenteditable="false">4. Perguntas &amp; Respostas Analíticas Estratégicas (Q&amp;A)</h2>
+        <div class="cols">
+          <div class="qa" data-editable="true" contenteditable="false">
+            <h3 data-editable="true" contenteditable="false">Q1. Qual é a real escala, estrutura jurídica e peso econômico do Polo de Confecções do Agreste?</h3>
+            <p data-editable="true" contenteditable="false">Os microdados da SEPLAG/JUCEPE confirmam que o Polo Triádico (Caruaru, Santa Cruz do Capibaribe e Toritama) reúne <b>19.649 estabelecimentos ativos</b>, consolidando o maior arranjo de confecção popular do Norte-Nordeste. O ecossistema é composto por <b>10.302 indústrias diretas</b> (9.596 no vestuário CNAE 14 e 706 na fiação/tecelagem CNAE 13) e <b>9.347 estabelecimentos de comércio varejista e atacadista de pronta-entrega</b> (CNAE 47.8). Juridicamente, <b>54,8% (10.764) são Microempreendedores Individuais (MEIs)</b> e 44,7% são Microempresas (ME), restando apenas 5,2% para EPPs e médias/grandes indústrias. Essa estrutura pulverizada significa que o Polo não se assemelha a grandes complexos fabris convencionais, mas sim a uma densa rede comunitária de facções terceirizadas e produtores autônomos.</p>
+          </div>
+
+          <div class="qa" data-editable="true" contenteditable="false">
+            <h3 data-editable="true" contenteditable="false">Q2. Por que a circulação de Pix via Pessoa Física (PF) expõe a extrema vulnerabilidade dos confeccionistas?</h3>
+            <p data-editable="true" contenteditable="false">A análise das transações do Banco Central ({pixr}) revela que a liquidez das feiras transita majoritariamente por contas pessoais: em Santa Cruz do Capibaribe, a <b>razão de Pix PF/PJ é de 2,05</b> (R$ 19,48 Bi recebidos por PF contra R$ 9,52 Bi por PJ); em Caruaru, é de <b>1,57</b>. Como grande parte das vendas na Feira de Caruaru, Moda Center Santa Cruz e Parque das Feiras de Toritama se dá entre pequenos confeccionistas e sacoleiros via chaves Pix pessoais, a perda de clientes presenciais drena de imediato a <b>renda de subsistência familiar</b>. O feirante e a costureira não possuem colchão de liquidez corporativo; portanto, mesmo sem fechamento cartorial da firma, o aperto financeiro e a queda no padrão de vida são instantâneos.</p>
+          </div>
+
+          <div class="qa" data-editable="true" contenteditable="false">
+            <h3 data-editable="true" contenteditable="false">Q3. Houve desmantelamento ou fechamento massivo de empresas no Polo em 2026?</h3>
+            <p data-editable="true" contenteditable="false"><b>Não sob a ótica cadastral.</b> Os registros oficiais da JUCEPE apontam que em 2026 foram abertas 2.072 novas empresas contra 1.368 baixas no Polo, resultando em um <b>saldo líquido positivo de +704 estabelecimentos</b>. Em todos os meses do ano as aberturas superaram as baixas. O erro analítico do editorial decorre de confundir <i>"crise de rentabilidade e contração de encomendas"</i> com <i>"falência cartorial"</i>. O pequeno confeccionista do Agreste raramente encerra seu CNPJ ou MEI de imediato quando o faturamento cai: ele reduz o ritmo de trabalho, desliga ajudantes temporários, absorve o prejuízo na margem familiar e mantém o cadastro ativo na expectativa de recuperação sazonal.</p>
+          </div>
+
+          <div class="qa" data-editable="true" contenteditable="false">
+            <h3 data-editable="true" contenteditable="false">Q4. Qual foi o real impacto do crescimento das importações de vestuário na indústria local?</h3>
+            <p data-editable="true" contenteditable="false">O impacto ocorreu de forma devastadora sobre os <b>volumes físicos produzidos e as margens operacionais</b>. As estatísticas do ComexStat/MDIC revelam que as importações de vestuário em Pernambuco saltaram <b>+110,3% em peso físico (kg)</b>, enquanto o valor em dólares subiu apenas +26,5%. No Brasil, o volume físico cresceu <b>+48,3%</b> (de 129,6M kg para 192,2M kg). Essa assimetria comprova o influxo massivo de itens populares e de baixo preço médio via e-commerce internacional, que concorrem frontalmente com as "peças de giro rápido" produzidas no Agreste. Esse choque de oferta externa provocou um recuo de <b>-8,1% na produção física industrial (PIM-PF)</b> e retração de <b>-3,8% no volume de vendas do comércio têxtil em PE (PMC)</b>.</p>
+          </div>
+
+          <div class="qa" data-editable="true" contenteditable="false">
+            <h3 data-editable="true" contenteditable="false">Q5. Quais são as ações em andamento e diretrizes estratégicas da SEPLAG/PE para o Polo?</h3>
+            <p data-editable="true" contenteditable="false">O Governo de Pernambuco, por meio da SEPLAG e de seus parceiros, estabeleceu três diretrizes prioritárias: <b>1) Plataformas Digitais e Apoio Logístico:</b> fomento à modernização dos canais remotos e marketplaces do Moda Center e das Feiras de Caruaru e Toritama, reduzindo os custos de intermediação e a dependência de sacoleiros presenciais; <b>2) Crédito Produtivo via AGEFEPE:</b> estruturação de linhas subsidiadas de capital de giro voltadas especificamente a MEIs e pequenas facções têxteis para alívio no aperto de margem; e <b>3) Defesa Comercial Federativa:</b> subsídio técnico permanente ao Conseplan e ao Ministério da Fazenda com evidências empíricas de que as regras aduaneiras e tributárias sobre remessas internacionais impactam diretamente a sobrevivência socioeconômica de centenas de milhares de famílias no interior de Pernambuco.</p>
+          </div>
+        </div>
+      </div>
+    </section><section class="page" id="p5">
+      <div class="top">
+        <div class="top-brand">
+          <div class="sun-icon">
+            <svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;">
+              <circle cx="50" cy="45" r="28" fill="#ffaa00"></circle>
+              <path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">Plataforma<span class="brand-aurora">Aurora</span></div>
+            <div class="brand-sub">INTELIGÊNCIA GOVERNAMENTAL</div>
+          </div>
+        </div>
+        <div class="topr">
+          <div class="doc-ident">
+            <div class="doc-num">NOTA TÉCNICA SEPLAG Nº 05/2026</div>
+            <div class="doc-sub">METODOLOGIA · PÁG. 5</div>
+          </div>
+          <div class="div"></div>
+          <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCAyMDAgNTAiPjx0ZXh0IHg9IjEwIiB5PSIzMCIgZm9udC1mYW1pbHk9IlNhbnMtU2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMEMyODU2Ij5TRVBMQUcgUEU8L3RleHQ+PC9zdmc+" alt="SEPLAG PE" class="logo-seplag">
+        </div>
+      </div>
+
+      <div class="pbody">
+        <h2 class="sec" data-editable="true" contenteditable="false">5. Metodologia, Fontes Oficiais de Microdados e Assinaturas</h2>
+        
+        <h3 style="margin-top: 0.35rem;" data-editable="true" contenteditable="false">Glossário de Conceitos e Indicadores Metodológicos</h3>
+        <div class="gl" data-editable="true" contenteditable="false">
+          <div data-editable="true" contenteditable="false"><b>APL do Agreste:</b> Arranjo Produtivo Local de Confecções centrado nos municípios de Caruaru, Santa Cruz do Capibaribe e Toritama, estendendo-se por mais de 10 cidades vizinhas.</div>
+          <div data-editable="true" contenteditable="false"><b>CNAEs 13, 14 e 47.8:</b> Divisões da Classificação Nacional de Atividades Econômicas referentes à Fabricação de Têxteis (13), Confecção do Vestuário (14) e Comércio Varejista Especializado (47.81-4).</div>
+          <div data-editable="true" contenteditable="false"><b>Razão Pix PF/PJ:</b> Indicador analítico que expressa a relação entre os volumes financeiros recebidos por contas de pessoas físicas e contas jurídicas via Pix ({pixr} / BACEN).</div>
+          <div data-editable="true" contenteditable="false"><b>PIM-PF (IBGE):</b> Pesquisa Industrial Mensal de Produção Física, medindo mensalmente o volume físico (quantum) produzido nas plantas fabris da indústria de transformação.</div>
+          <div data-editable="true" contenteditable="false"><b>PMC (IBGE):</b> Pesquisa Mensal de Comércio, mensurando o faturamento nominal e o volume de vendas no comércio varejista ampliado (Tecidos, vestuário e calçados).</div>
+          <div data-editable="true" contenteditable="false"><b>Capítulos SH 61 e 62:</b> Seções da Nomenclatura Comum do Mercosul / Sistema Harmonizado (MDIC / ComexStat) que cobrem vestuário de malha e tecido plano.</div>
+        </div>
+
+        <h3 style="margin-top: 0.85rem;" data-editable="true" contenteditable="false">Tabela Pública de Fontes Metodológicas Mapeadas</h3>
+        <div class="tb-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 28%;" data-editable="true" contenteditable="false">Identificação / Citação Padronizada</th>
+                <th style="width: 24%;" data-editable="true" contenteditable="false">Tipo / Formato Oficial</th>
+                <th data-editable="true" contenteditable="false">Conteúdo &amp; Variáveis Extraídas para a Nota Técnica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>SEPLAG-PE / JUCEPE (2026)</b></td>
+                <td data-editable="true" contenteditable="false">Microdados de Registro Mercantil</td>
+                <td data-editable="true" contenteditable="false">Cadastro formal de 19.649 empresas ativas, identificação de CNAEs (13, 14 e 47.8), porte societário (MEI, ME, EPP) e séries de aberturas e baixas mensais de 2026.</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>Banco Central do Brasil - BACEN (2026)</b></td>
+                <td data-editable="true" contenteditable="false">Microdados Pix Municipais ({pixr})</td>
+                <td data-editable="true" contenteditable="false">Fluxos de transferências Pix municipais por perfil de pagador e recebedor (PF e PJ), saldos líquidos e razões de liquidez familiar dos feirantes.</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>IBGE - Pesquisa Mensal de Comércio (PMC, 2026)</b></td>
+                <td data-editable="true" contenteditable="false">Série Histórica Oficial (Tabela 8882)</td>
+                <td data-editable="true" contenteditable="false">Variação acumulada em 12 meses do volume de vendas e da receita nominal de tecidos, vestuário e calçados em Pernambuco.</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>IBGE - Pesquisa Industrial Mensal (PIM-PF, 2026)</b></td>
+                <td data-editable="true" contenteditable="false">Índice de Produção Física (Tabela 8888)</td>
+                <td data-editable="true" contenteditable="false">Quantum físico de artigos do vestuário e acessórios no Brasil (base 2022=100), aferindo retração da produção industrial.</td>
+              </tr>
+              <tr>
+                <td data-editable="true" contenteditable="false"><b>MDIC - Sistema ComexStat ({comexr}, 2025-2026)</b></td>
+                <td data-editable="true" contenteditable="false">Estatísticas de Comércio Exterior</td>
+                <td data-editable="true" contenteditable="false">Importações brasileiras e pernambucanas nos Capítulos SH 61 e 62: valor FOB em dólares (US$) e peso líquido físico em quilogramas (kg).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Assinaturas Oficiais Padronizadas (Exatamente 2 Assinaturas) -->
+        <div class="assinaturas">
+          <div>
+            <div class="ass-linha"></div>
+            <div class="ass-nome" data-editable="true" contenteditable="false">Diretoria de Projetos Especiais</div>
+            <div class="ass-cargo" data-editable="true" contenteditable="false">DPE • SEPLAG</div>
+          </div>
+          <div>
+            <div class="ass-linha"></div>
+            <div class="ass-nome" data-editable="true" contenteditable="false">Secretaria de Planejamento, Gestão e Desenvolvimento Regional</div>
+            <div class="ass-cargo" data-editable="true" contenteditable="false">SEPLAG • Governo de Pernambuco</div>
+          </div>
+        </div>
+
+      </div>
+    </section></div>
+
+  <!-- Modal para Seleção de NT Existente -->
+  
+
+  <!-- Toast de Notificação -->
+  
+
+  <!-- Scripts Integrados de Operação, Formatação e Salvamento Unificado -->
+  <script>
+    let modoEdicao = true; // Por padrão ativo para edição imediata
+    let servidorOnline = false;
+
+    const presentationNameInput = document.getElementById('presentationNameInput');
+    const btnAlternarModo = document.getElementById('btnAlternarModo');
+    const iconeModo = document.getElementById('iconeModo');
+    const textoModo = document.getElementById('textoModo');
+    const btnSalvar = document.getElementById('btnSalvar');
+    const btnImprimir = document.getElementById('btnImprimir');
+    const btnOpenLoadModal = document.getElementById('btnOpenLoadModal');
+    const modalAbrir = document.getElementById('modalAbrir');
+    const btnFecharModal = document.getElementById('btnFecharModal');
+    const btnCancelarModal = document.getElementById('btnCancelarModal');
+    const listaNTs = document.getElementById('listaNTs');
+    const inputJSONLocal = document.getElementById('inputJSONLocal');
+    const slidesDrawer = document.getElementById('slidesDrawer');
+    const btnOpenDrawer = document.getElementById('btnOpenDrawer');
+    const btnCloseDrawer = document.getElementById('btnCloseDrawer');
+
+    function mostrarToast(msg, icone = '✅') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+      toastMsg.innerText = msg;
+      toastIcon.innerText = icone;
+      toast.style.transform = 'translateY(0)';
+      setTimeout(() => {
+        toast.style.transform = 'translateY(100px)';
+      }, 3500);
+    }
+
+    async function verificarServidor() {
+      try {
+        const res = await fetch('/api/status', { method: 'GET' });
+        if (res.ok) {
+          servidorOnline = true;
+          document.getElementById('backendBadge').innerText = '● Servidor Go Conectado';
+        }
+      } catch (e) {
+        servidorOnline = false;
+        document.getElementById('backendBadge').innerText = 'Modo Standalone';
+        document.getElementById('backendBadge').className = 'text-[9px] font-semibold px-2 py-0.2 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      }
+    }
+
+    // Navegação suave pelo drawer
+    function irParaSecao(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        slidesDrawer.classList.remove('open');
+        document.querySelectorAll('.drawer-item').forEach(item => item.classList.remove('active'));
+        event.currentTarget?.classList.add('active');
+      }
+    }
+
+    btnOpenDrawer.addEventListener('click', () => {
+      slidesDrawer.classList.toggle('open');
+    });
+
+    btnCloseDrawer.addEventListener('click', () => {
+      slidesDrawer.classList.remove('open');
+    });
+
+    // Motor de Formatação Rica (Bold, Italic, Underline, Font Increase/Decrease)
+    function applyFormatting(command) {
+      if (!modoEdicao) return;
+      document.execCommand(command, false, null);
+    }
+
+    function adjustFontSize(delta) {
+      if (!modoEdicao) return;
+      const sel = window.getSelection();
+      let targetEl = null;
+
+      if (sel && sel.anchorNode) {
+        targetEl = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+        targetEl = targetEl ? targetEl.closest('[data-editable], [contenteditable="true"]') : null;
+      }
+
+      if (!targetEl && document.activeElement && (document.activeElement.hasAttribute('data-editable') || document.activeElement.isContentEditable)) {
+        targetEl = document.activeElement;
+      }
+
+      if (!targetEl) {
+        mostrarToast('Clique em um texto para alterar o tamanho.', '⚠️');
+        return;
+      }
+
+      let currentSize = parseFloat(targetEl.style.fontSize) || parseFloat(window.getComputedStyle(targetEl).fontSize) || 14;
+      let newSize = Math.max(8, Math.min(60, Math.round(currentSize + delta)));
+      targetEl.style.fontSize = newSize + 'px';
+      mostrarToast(`Fonte: ${newSize}px`, '🔤');
+    }
+
+    // Configuração dos Botões de Formatação (com mousedown preventDefault para reter seleção)
+    const btnBold = document.getElementById('btnFormatBold');
+    const btnItalic = document.getElementById('btnFormatItalic');
+    const btnUnderline = document.getElementById('btnFormatUnderline');
+    const btnIncrease = document.getElementById('btnFontIncrease');
+    const btnDecrease = document.getElementById('btnFontDecrease');
+
+    [btnBold, btnItalic, btnUnderline, btnIncrease, btnDecrease].forEach(btn => {
+      if (btn) {
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+        });
+      }
+    });
+
+    if (btnBold) btnBold.addEventListener('click', () => applyFormatting('bold'));
+    if (btnItalic) btnItalic.addEventListener('click', () => applyFormatting('italic'));
+    if (btnUnderline) btnUnderline.addEventListener('click', () => applyFormatting('underline'));
+    if (btnIncrease) btnIncrease.addEventListener('click', () => adjustFontSize(1.5));
+    if (btnDecrease) btnDecrease.addEventListener('click', () => adjustFontSize(-1.5));
+
+    // Ativação e Desativação do Modo de Edição
+    function alternarModo(forcar) {
+      if (typeof forcar === 'boolean') modoEdicao = forcar;
+      else modoEdicao = !modoEdicao;
+
+      const editaveis = document.querySelectorAll('[data-editable], h1, h2, h3, p, td, th, .answer, .kpi-box-val, .kpi-box-lbl, .kpi-box-sub, .qa h3, .qa p, .gl div, .ass-nome, .ass-cargo');
+
+      if (modoEdicao) {
+        document.body.classList.add('editor-editing');
+        iconeModo.innerText = '✏️';
+        textoModo.innerText = 'Modo Edição (Ativo)';
+        btnAlternarModo.classList.add('bg-pe-azulMedio');
+        editaveis.forEach(el => el.contentEditable = 'true');
+        initGraphDragAndDrop();
+        mostrarToast('Modo de Edição ativado! Clique em qualquer texto para editar.', '✏️');
+      } else {
+        document.body.classList.remove('editor-editing');
+        iconeModo.innerText = '👁️';
+        textoModo.innerText = 'Modo Leitura';
+        btnAlternarModo.classList.remove('bg-pe-azulMedio');
+        editaveis.forEach(el => el.contentEditable = 'false');
+        initGraphDragAndDrop();
+        mostrarToast('Modo Leitura ativado.', '👁️');
+      }
+    }
+
+    // =========================================================================
+    // DRAG AND DROP EXCLUSIVO PARA GRÁFICOS (.fig)
+    // =========================================================================
+    let draggedFig = null;
+
+    function initGraphDragAndDrop() {
+      const isEditing = document.body.classList.contains('editor-editing');
+      const container = document.getElementById('ntContainer') || document.body;
+      const figs = container.querySelectorAll('.fig');
+
+      figs.forEach(fig => {
+        // Manipulador visual de arrasto no topo do card do gráfico
+        let handle = fig.querySelector('.fig-drag-handle');
+        if (isEditing) {
+          if (!handle) {
+            handle = document.createElement('div');
+            handle.className = 'fig-drag-handle no-print';
+            handle.innerHTML = '<span style="font-size:12px; line-height:1;">⠿</span> <span>Mover Gráfico</span>';
+            handle.title = 'Clique e arraste para reordenar este gráfico';
+            fig.insertBefore(handle, fig.firstChild);
+          }
+          fig.setAttribute('draggable', 'true');
+          fig.classList.add('fig-draggable');
+        } else {
+          if (handle) handle.remove();
+          fig.removeAttribute('draggable');
+          fig.classList.remove('fig-draggable', 'fig-dragging', 'fig-drop-above', 'fig-drop-below');
+        }
+
+        if (fig._hasDragEvents) return;
+        fig._hasDragEvents = true;
+
+        fig.addEventListener('dragstart', (e) => {
+          if (!document.body.classList.contains('editor-editing')) {
+            e.preventDefault();
+            return;
+          }
+          draggedFig = fig;
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', 'fig-graph');
+          fig.classList.add('fig-dragging');
+        });
+
+        fig.addEventListener('dragend', () => {
+          fig.classList.remove('fig-dragging');
+          draggedFig = null;
+          container.querySelectorAll('.fig').forEach(f => {
+            f.classList.remove('fig-drop-above', 'fig-drop-below');
+          });
+        });
+
+        fig.addEventListener('dragover', (e) => {
+          if (!draggedFig || draggedFig === fig) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+
+          const rect = fig.getBoundingClientRect();
+          const relY = e.clientY - rect.top;
+          const isAbove = relY < rect.height / 2;
+
+          fig.classList.toggle('fig-drop-above', isAbove);
+          fig.classList.toggle('fig-drop-below', !isAbove);
+        });
+
+        fig.addEventListener('dragleave', (e) => {
+          if (!fig.contains(e.relatedTarget)) {
+            fig.classList.remove('fig-drop-above', 'fig-drop-below');
+          }
+        });
+
+        fig.addEventListener('drop', (e) => {
+          if (!draggedFig || draggedFig === fig) return;
+          e.preventDefault();
+
+          const rect = fig.getBoundingClientRect();
+          const relY = e.clientY - rect.top;
+          const isAbove = relY < rect.height / 2;
+
+          const parent = fig.parentNode;
+          if (isAbove) {
+            parent.insertBefore(draggedFig, fig);
+          } else {
+            parent.insertBefore(draggedFig, fig.nextSibling);
+          }
+
+          fig.classList.remove('fig-drop-above', 'fig-drop-below');
+          draggedFig.classList.remove('fig-dragging');
+          draggedFig = null;
+
+          mostrarToast('Gráfico reposicionado com sucesso!', '📊');
+        });
+      });
+    }
+
+    btnAlternarModo.addEventListener('click', () => alternarModo());
+
+    // Atalhos de teclado (Ctrl+S, Ctrl+E, Ctrl+P)
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        salvarNT();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        alternarModo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        window.print();
+      }
+    });
+
+    btnImprimir.addEventListener('click', () => {
+      window.print();
+    });
+
+    // Adicionar novo bloco analítico
+    document.getElementById('btnAddBlock')?.addEventListener('click', () => {
+      const activePage = document.querySelector('.page') || document.getElementById('p1');
+      const newBlock = document.createElement('div');
+      newBlock.className = 'answer';
+      newBlock.setAttribute('data-editable', 'true');
+      newBlock.contentEditable = 'true';
+      newBlock.innerHTML = '<b>Novo Bloco Analítico.</b> Clique aqui para digitar seu texto analítico ou nota metodológica complementar.';
+      activePage.querySelector('.pbody')?.appendChild(newBlock);
+      newBlock.scrollIntoView({ behavior: 'smooth' });
+      newBlock.focus();
+      mostrarToast('Novo bloco inserido!', '➕');
+    });
+
+    // Gerador de HTML Standalone para Salvamento
+    async function gerarHTMLStandalone() {
+      const docClone = document.documentElement.cloneNode(true);
+      docClone.querySelector('.editor-topbar')?.remove();
+      docClone.querySelector('#slidesDrawer')?.remove();
+      docClone.querySelector('#modalAbrir')?.remove();
+      docClone.querySelector('#toast')?.remove();
+      docClone.querySelector('.pe-gradient-line')?.remove();
+
+      const body = docClone.querySelector('body');
+      body.classList.remove('editor-editing');
+
+      docClone.querySelectorAll('[contenteditable="true"]').forEach(el => {
+        el.removeAttribute('contenteditable');
+      });
+
+      // Limpar artefatos de drag-and-drop exclusivos do editor
+      docClone.querySelectorAll('.fig-drag-handle').forEach(el => el.remove());
+      docClone.querySelectorAll('.fig').forEach(el => {
+        el.removeAttribute('draggable');
+        el.classList.remove('fig-draggable', 'fig-dragging', 'fig-drop-above', 'fig-drop-below');
+      });
+
+      try {
+        const cssRes = await fetch('core.css');
+        if (cssRes.ok) {
+          const cssText = await cssRes.text();
+          const linkCss = docClone.querySelector('link[href*="core.css"]');
+          if (linkCss) {
+            const styleTag = document.createElement('style');
+            styleTag.textContent = cssText;
+            linkCss.replaceWith(styleTag);
+          }
+        }
+      } catch (e) {
+        console.warn('Erro ao embutir CSS:', e);
+      }
+
+      return '<!DOCTYPE html>\n' + docClone.outerHTML;
+    }
+
+    function coletarDadosNT() {
+      const fileName = presentationNameInput.value.trim() || 'NT-01-2026_Pobreza_Fome_Desigualdade_PE';
+      const ntTitulo = document.getElementById('ntTitulo')?.innerText.trim() || '';
+      const ntSubtitulo = document.getElementById('ntSubtitulo')?.innerText.trim() || '';
+
+      return {
+        name: fileName,
+        titulo: ntTitulo,
+        subtitulo: ntSubtitulo,
+        data_atualizacao: new Date().toISOString()
+      };
+    }
+
+    async function salvarNT() {
+      const fileName = presentationNameInput.value.trim() || 'NT-01-2026_Pobreza_Fome_Desigualdade_PE';
+      const ntData = coletarDadosNT();
+      const htmlContent = await gerarHTMLStandalone();
+
+      if (servidorOnline) {
+        try {
+          mostrarToast('Gravando no servidor Go...', '⏳');
+          const res = await fetch('/api/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: fileName,
+              nt: ntData,
+              html: htmlContent
+            })
+          });
+
+          if (res.ok) {
+            mostrarToast('Salvo com sucesso em htmls/ e jsons/!', '💾');
+          } else {
+            const err = await res.text();
+            mostrarToast('Erro ao salvar: ' + err, '⚠️');
+          }
+        } catch (e) {
+          mostrarToast('Erro de conexão ao salvar: ' + e.message, '❌');
+        }
+      } else {
+        downloadArquivo(`${fileName}.json`, JSON.stringify(ntData, null, 2), 'application/json');
+        downloadArquivo(`${fileName}.html`, htmlContent, 'text/html');
+        mostrarToast('Arquivos baixados (JSON + HTML Standalone)!', '📥');
+      }
+    }
+
+    btnSalvar.addEventListener('click', salvarNT);
+
+    function downloadArquivo(nome, conteudo, tipo) {
+      const blob = new Blob([conteudo], { type: tipo });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = nome;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Modal de Abertura de NTs
+    btnOpenLoadModal.addEventListener('click', async () => {
+      modalAbrir.style.display = 'flex';
+      if (servidorOnline) {
+        try {
+          const res = await fetch('/api/list');
+          if (res.ok) {
+            const data = await res.json();
+            renderListaNTs(data.nts || []);
+          }
+        } catch (e) {
+          listaNTs.innerHTML = '<li style="padding: 0.75rem; color: red; font-size: 0.8rem;">Erro ao listar NTs do servidor.</li>';
+        }
+      } else {
+        listaNTs.innerHTML = '<li style="padding: 0.75rem; color: #64748B; font-size: 0.8rem;">Servidor local offline. Utilize o botão para carregar arquivo local.</li>';
+      }
+    });
+
+    function fecharModal() {
+      modalAbrir.style.display = 'none';
+    }
+
+    btnFecharModal.addEventListener('click', fecharModal);
+    btnCancelarModal.addEventListener('click', fecharModal);
+
+    function renderListaNTs(nts) {
+      if (nts.length === 0) {
+        listaNTs.innerHTML = '<li style="padding: 0.75rem; color: #64748B; font-size: 0.8rem;">Nenhuma NT encontrada.</li>';
+        return;
+      }
+      listaNTs.innerHTML = nts.map(name => `
+        <li style="padding: 0.6rem 0.8rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; cursor: pointer;" onclick="carregarNTDoServidor('${name}')">
+          <span style="font-size: 0.8rem; font-weight: 600; color: #0C2856;">📄 ${name}</span>
+          <span style="font-size: 0.75rem; font-weight: 700; color: #0066FF;">Abrir &rarr;</span>
+        </li>
+      `).join('');
+    }
+
+    window.carregarNTDoServidor = async function(name) {
+      try {
+        mostrarToast(`Carregando "${name}"...`, '⏳');
+        // 1. Tentar buscar o documento HTML completo em /htmls/<name>.html
+        try {
+          const resHtml = await fetch(`/htmls/${encodeURIComponent(name)}.html`);
+          if (resHtml.ok) {
+            const htmlText = await resHtml.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlText, 'text/html');
+            const pages = doc.querySelectorAll('section.page');
+            
+            if (pages.length > 0) {
+              const ntContainer = document.getElementById('ntContainer');
+              ntContainer.innerHTML = '';
+              
+              pages.forEach(p => {
+                // Adiciona atributos editáveis para o editor
+                p.querySelectorAll('h1, h2, h3, p, td, th, .kpi-box-val, .kpi-box-lbl, .kpi-box-sub, .answer, .qa p, .gl div').forEach(el => {
+                  el.setAttribute('data-editable', 'true');
+                  el.setAttribute('contenteditable', 'true');
+                });
+                ntContainer.appendChild(p);
+              });
+
+              presentationNameInput.value = name;
+              const pageTitle = doc.querySelector('title');
+              if (pageTitle) document.title = 'Editor NT - ' + pageTitle.innerText;
+
+              // Atualizar links na barra .navigation para a nova quantidade de páginas
+              const navEl = document.querySelector('.navigation nav');
+              if (navEl) {
+                navEl.innerHTML = Array.from(pages).map((p, idx) => {
+                  const num = idx + 1;
+                  const pid = p.id || ('p' + num);
+                  return `<a href="#${pid}" class="${num === 1 ? 'active' : ''}">Pág. ${num}</a>`;
+                }).join('\n');
+              }
+
+              // Reativar modo edição e tooltips
+              alternarModo(true);
+              fecharModal();
+              mostrarToast(`NT "${name}" carregada com sucesso (${pages.length} páginas)!`, '✅');
+              return;
+            }
+          }
+        } catch (errHtml) {
+          console.warn('Falha ao carregar HTML direto, tentando JSON...', errHtml);
+        }
+
+        // 2. Fallback para carregar metadados via JSON caso o HTML não esteja disponível
+        const res = await fetch(`/api/nt?name=${encodeURIComponent(name)}`);
+        if (res.ok) {
+          const data = await res.json();
+          presentationNameInput.value = name;
+          const t = data.titulo || (data.metadata && data.metadata.titulo);
+          const s = data.subtitulo || (data.metadata && data.metadata.subtitulo);
+          if (t && document.getElementById('ntTitulo')) document.getElementById('ntTitulo').innerText = t;
+          if (s && document.getElementById('ntSubtitulo')) document.getElementById('ntSubtitulo').innerText = s;
+          fecharModal();
+          mostrarToast(`Metadados da NT "${name}" carregados!`, 'ℹ️');
+        }
+      } catch (e) {
+        mostrarToast('Erro ao carregar: ' + e.message, '❌');
+      }
+    };
+
+    inputJSONLocal.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          if (file.name.endsWith('.html')) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(event.target.result, 'text/html');
+            const pages = doc.querySelectorAll('section.page');
+            if (pages.length > 0) {
+              const ntContainer = document.getElementById('ntContainer');
+              ntContainer.innerHTML = '';
+              pages.forEach(p => {
+                p.querySelectorAll('h1, h2, h3, p, td, th, .kpi-box-val, .kpi-box-lbl, .kpi-box-sub, .answer, .qa p, .gl div').forEach(el => {
+                  el.setAttribute('data-editable', 'true');
+                  el.setAttribute('contenteditable', 'true');
+                });
+                ntContainer.appendChild(p);
+              });
+              presentationNameInput.value = file.name.replace('.html', '');
+              alternarModo(true);
+              fecharModal();
+              mostrarToast(`Arquivo HTML "${file.name}" carregado (${pages.length} páginas)!`, '✅');
+              return;
+            }
+          }
+          const data = JSON.parse(event.target.result);
+          presentationNameInput.value = file.name.replace('.json', '');
+          const t = data.titulo || (data.metadata && data.metadata.titulo);
+          const s = data.subtitulo || (data.metadata && data.metadata.subtitulo);
+          if (t && document.getElementById('ntTitulo')) document.getElementById('ntTitulo').innerText = t;
+          if (s && document.getElementById('ntSubtitulo')) document.getElementById('ntSubtitulo').innerText = s;
+          fecharModal();
+          mostrarToast(`Arquivo local "${file.name}" carregado!`, '✅');
+        } catch (err) {
+          mostrarToast('Erro ao ler arquivo local!', '❌');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await verificarServidor();
+      alternarModo(true); // Inicia com todos os blocos editáveis
+    });
+
+  // =========================================================================
+  // INTERATIVIDADE DOS GRÁFICOS (HOVER TOOLTIP) & NAVEGAÇÃO SCROLL-SPY
+  // =========================================================================
+  (function initChartTooltips() {
+    var tip = document.getElementById('chartTooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'chartTooltip';
+      document.body.appendChild(tip);
+    }
+
+    document.querySelectorAll('.chart-hoverable').forEach(function(el) {
+      el.addEventListener('mouseenter', function(e) {
+        var title = el.getAttribute('data-tip-title') || '';
+        var val = el.getAttribute('data-tip-val') || '';
+        var desc = el.getAttribute('data-tip-desc') || '';
+        tip.innerHTML = '<div class="tt-title"><i class="fas fa-chart-pie" style="font-size:10px;"></i> ' + title + '</div>' +
+                        '<div class="tt-val">' + val + '</div>' +
+                        '<div class="tt-desc">' + desc + '</div>';
+        tip.style.display = 'block';
+        tip.style.opacity = '1';
+      });
+
+      el.addEventListener('mousemove', function(e) {
+        var x = e.pageX + 14;
+        var y = e.pageY - 28;
+        if (x + 290 > window.innerWidth + window.scrollX) {
+          x = e.pageX - 295;
+        }
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+      });
+
+      el.addEventListener('mouseleave', function() {
+        tip.style.display = 'none';
+        tip.style.opacity = '0';
+      });
+    });
+
+    // Scroll spy para a barra .navigation
+    var navLinks = [].slice.call(document.querySelectorAll('.navigation nav a'));
+    var targets = navLinks.map(function(a) { 
+      var href = a.getAttribute('href');
+      return href ? document.querySelector(href) : null; 
+    });
+
+    function updateNavScroll() {
+      var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+      var triggerY = scrollY + 160;
+      var curIdx = 0;
+      targets.forEach(function(target, idx) {
+        if (target && target.offsetTop <= triggerY) {
+          curIdx = idx;
+        }
+      });
+      navLinks.forEach(function(link, idx) {
+        link.classList.toggle('active', idx === curIdx);
+      });
+    }
+
+    window.addEventListener('scroll', updateNavScroll, { passive: true });
+    updateNavScroll();
+  })();
+
+  </script><div id="chartTooltip"></div>
+<div id="chartTooltip"></div>
+
+
+</body></html>

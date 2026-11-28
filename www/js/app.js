@@ -151,6 +151,8 @@ window.mudarAbaAurora = function(nomeAba, elemento) {
     alvo = document.getElementById('aba_ufs');
   } else if (norm.includes('meta')) {
     alvo = document.getElementById('aba_metadados');
+  } else if (norm.includes('nt') || norm.includes('nota')) {
+    alvo = document.getElementById('aba_nts');
   }
 
   // Fallback por data-value
@@ -741,3 +743,58 @@ window.togglePainelExecutivoProgramas = function() {
     $txt.text('Recolher Painel');
   }
 };
+
+/* ==========================================================================
+   MÓDULO: NOTAS TÉCNICAS (NTs)
+   ========================================================================== */
+window.NT_TITULOS = {
+  "NT-01-2026_Pobreza_Fome_Desigualdade_PE.html": "NT 01/2026 - Pobreza, Fome e Desigualdade em PE",
+  "NT-02-2026_Mercado_Trabalho_Emprego_Empresas_PE.html": "NT 02/2026 - Mercado de Trabalho, Emprego e Empresas em PE",
+  "NT-03-2026_Inovacao_Setor_Publico_PE.html": "NT 03/2026 - Inovação no Setor Público (LISPs, Missões e IA)",
+  "NT-04-2026_Pesquisa_Aplicada_DPE_RNPP_PE.html": "NT 04/2026 - Pesquisas Aplicadas em Planejamento (DPE/RNPP)",
+  "NT-05-2026_Economia_Polo_Confeccoes_PE.html": "NT 05/2026 - Economia e Polo de Confecções do Agreste"
+};
+
+window.trocarNT = function(nomeArquivo) {
+  if (!nomeArquivo) return;
+  const caminho = `nts/${nomeArquivo}`;
+  const iframe = document.getElementById('iframe_nt_viewer');
+  const btnNovaAba = document.getElementById('btn_abrir_nt_nova_aba');
+  const selectNT = document.getElementById('select_nt_ativa');
+  const statusIndicador = document.getElementById('nt_status_indicador');
+
+  if (iframe) {
+    iframe.src = caminho;
+  }
+  if (btnNovaAba) {
+    btnNovaAba.href = caminho;
+  }
+  if (selectNT && selectNT.value !== nomeArquivo) {
+    selectNT.value = nomeArquivo;
+  }
+  if (statusIndicador) {
+    const titulo = window.NT_TITULOS[nomeArquivo] || nomeArquivo;
+    statusIndicador.textContent = `Visualizando: ${titulo}`;
+  }
+
+  // Atualizar visual dos cards superiores
+  document.querySelectorAll('.btn-nt-card').forEach(function(card) {
+    card.classList.remove('border-orange-500', 'ring-2', 'ring-orange-200');
+    card.classList.add('border-slate-200');
+  });
+  const cardAtivo = document.getElementById(`card_nt_${nomeArquivo}`);
+  if (cardAtivo) {
+    cardAtivo.classList.remove('border-slate-200');
+    cardAtivo.classList.add('border-orange-500', 'ring-2', 'ring-orange-200');
+  }
+};
+
+window.recarregarIframeNT = function() {
+  const iframe = document.getElementById('iframe_nt_viewer');
+  if (iframe) {
+    const srcAtual = iframe.src;
+    iframe.src = '';
+    setTimeout(() => { iframe.src = srcAtual; }, 50);
+  }
+};
+

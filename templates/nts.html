@@ -1,0 +1,107 @@
+{{ define "nts" }}
+<div class="tab-pane relative" data-value="NTs" id="aba_nts">
+  <div class="container-fluid mt-3 px-4 pb-5">
+    
+    <!-- Cabeçalho com Título e Alternador de NTs -->
+    <div class="d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge rounded-pill bg-orange-100 text-orange-950 font-bold px-3 py-1 text-xs">
+            <i class="fas fa-file-lines text-[#ff5a26] me-1"></i> Publicações Oficiais
+          </span>
+          <span class="badge rounded-pill bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 text-xs">
+            SEPLAG / Aurora
+          </span>
+        </div>
+        <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Notas Técnicas (NTs)</h2>
+        <p class="text-sm font-medium text-slate-500 mb-0">Estudos setoriais, análises empíricas e subsídios para formulação de políticas públicas em Pernambuco</p>
+      </div>
+
+      <!-- Barra de Controle: Seletor de NT e Ações -->
+      <div class="d-flex align-items-center gap-2.5 flex-wrap">
+        <div class="d-flex align-items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-1.5 shadow-2xs">
+          <label for="select_nt_ativa" class="text-xs font-black uppercase text-slate-500 me-1 text-nowrap">
+            <i class="fas fa-bookmark text-orange-600 me-1"></i> Selecionar NT:
+          </label>
+          <select id="select_nt_ativa" class="form-select form-select-sm border-0 font-bold text-xs text-slate-800 bg-transparent cursor-pointer pe-4" style="min-width: 280px; max-width: 480px; outline: none; box-shadow: none;" onchange="window.trocarNT(this.value)">
+            <option value="NT-01-2026_Pobreza_Fome_Desigualdade_PE.html" selected>NT 01/2026 - Pobreza, Fome e Desigualdade em PE</option>
+            <option value="NT-02-2026_Mercado_Trabalho_Emprego_Empresas_PE.html">NT 02/2026 - Mercado de Trabalho, Emprego e Empresas em PE</option>
+            <option value="NT-03-2026_Inovacao_Setor_Publico_PE.html">NT 03/2026 - Inovação no Setor Público (LISPs, Missões e IA)</option>
+            <option value="NT-04-2026_Pesquisa_Aplicada_DPE_RNPP_PE.html">NT 04/2026 - Pesquisas Aplicadas em Planejamento (DPE/RNPP)</option>
+            <option value="NT-05-2026_Economia_Polo_Confeccoes_PE.html">NT 05/2026 - Economia e Polo de Confecções do Agreste</option>
+          </select>
+        </div>
+
+        <!-- Botões auxiliares -->
+        <a id="btn_abrir_nt_nova_aba" href="nts/NT-01-2026_Pobreza_Fome_Desigualdade_PE.html" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5 shadow-2xs" title="Abrir Nota Técnica em nova aba">
+          <i class="fas fa-arrow-up-right-from-square"></i>
+          <span>Nova Aba</span>
+        </a>
+
+        <button type="button" class="btn btn-sm btn-light border border-slate-200 text-slate-700 rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5 shadow-2xs hover:bg-slate-100" onclick="window.recarregarIframeNT()" title="Recarregar visualização">
+          <i class="fas fa-rotate-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cards de Acesso Rápido às NTs (Abas/Pills Superiores) -->
+    <div class="row g-2 mb-3 d-print-none">
+      <div class="col-6 col-md-4 col-lg">
+        <button type="button" class="btn btn-nt-card w-100 p-2.5 rounded-2xl border text-start transition-all bg-white shadow-2xs border-orange-500 ring-2 ring-orange-200" id="card_nt_NT-01-2026_Pobreza_Fome_Desigualdade_PE.html" onclick="window.trocarNT('NT-01-2026_Pobreza_Fome_Desigualdade_PE.html')">
+          <span class="badge bg-orange-100 text-orange-900 font-black text-[10px] mb-1">NT 01/2026</span>
+          <div class="text-xs font-bold text-slate-800 text-truncate" title="Pobreza, Fome e Desigualdade em PE">Pobreza, Fome &amp; Desigualdade</div>
+          <div class="text-[10px] text-slate-400 font-medium">Vulnerabilidade Social</div>
+        </button>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <button type="button" class="btn btn-nt-card w-100 p-2.5 rounded-2xl border text-start transition-all bg-white shadow-2xs border-slate-200 hover:border-slate-300" id="card_nt_NT-02-2026_Mercado_Trabalho_Emprego_Empresas_PE.html" onclick="window.trocarNT('NT-02-2026_Mercado_Trabalho_Emprego_Empresas_PE.html')">
+          <span class="badge bg-slate-100 text-slate-700 font-black text-[10px] mb-1">NT 02/2026</span>
+          <div class="text-xs font-bold text-slate-800 text-truncate" title="Mercado de Trabalho, Emprego e Empresas">Mercado de Trabalho &amp; Empresas</div>
+          <div class="text-[10px] text-slate-400 font-medium">Emprego Formal &amp; Negócios</div>
+        </button>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <button type="button" class="btn btn-nt-card w-100 p-2.5 rounded-2xl border text-start transition-all bg-white shadow-2xs border-slate-200 hover:border-slate-300" id="card_nt_NT-03-2026_Inovacao_Setor_Publico_PE.html" onclick="window.trocarNT('NT-03-2026_Inovacao_Setor_Publico_PE.html')">
+          <span class="badge bg-slate-100 text-slate-700 font-black text-[10px] mb-1">NT 03/2026</span>
+          <div class="text-xs font-bold text-slate-800 text-truncate" title="Inovação no Setor Público - LISPs e IA">Inovação no Setor Público</div>
+          <div class="text-[10px] text-slate-400 font-medium">LISPs, Missões &amp; IA</div>
+        </button>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <button type="button" class="btn btn-nt-card w-100 p-2.5 rounded-2xl border text-start transition-all bg-white shadow-2xs border-slate-200 hover:border-slate-300" id="card_nt_NT-04-2026_Pesquisa_Aplicada_DPE_RNPP_PE.html" onclick="window.trocarNT('NT-04-2026_Pesquisa_Aplicada_DPE_RNPP_PE.html')">
+          <span class="badge bg-slate-100 text-slate-700 font-black text-[10px] mb-1">NT 04/2026</span>
+          <div class="text-xs font-bold text-slate-800 text-truncate" title="Pesquisas Aplicadas em Planejamento">Pesquisas Aplicadas</div>
+          <div class="text-[10px] text-slate-400 font-medium">DPE &amp; RNPP</div>
+        </button>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <button type="button" class="btn btn-nt-card w-100 p-2.5 rounded-2xl border text-start transition-all bg-white shadow-2xs border-slate-200 hover:border-slate-300" id="card_nt_NT-05-2026_Economia_Polo_Confeccoes_PE.html" onclick="window.trocarNT('NT-05-2026_Economia_Polo_Confeccoes_PE.html')">
+          <span class="badge bg-slate-100 text-slate-700 font-black text-[10px] mb-1">NT 05/2026</span>
+          <div class="text-xs font-bold text-slate-800 text-truncate" title="Polo de Confecções do Agreste">Polo de Confecções</div>
+          <div class="text-[10px] text-slate-400 font-medium">Economia &amp; Cadeia Produtiva</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Container do Documento com Iframe de Alta Performance -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden d-flex flex-column" style="height: calc(100vh - 240px); min-height: 650px;">
+      <!-- Barra superior do visualizador -->
+      <div class="px-4 py-2 bg-slate-100/90 border-b border-slate-200 d-flex align-items-center justify-content-between text-xs">
+        <div class="d-flex align-items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span id="nt_status_indicador" class="font-bold text-slate-700">Visualizando: NT 01/2026 - Pobreza, Fome e Desigualdade em PE</span>
+        </div>
+        <div class="text-slate-400 font-medium text-[11px] d-none d-md-block">
+          Use a rolagem interna do documento para leitura completa
+        </div>
+      </div>
+      
+      <!-- Iframe embutido -->
+      <div class="flex-grow-1 position-relative w-100 h-100">
+        <iframe id="iframe_nt_viewer" src="nts/NT-01-2026_Pobreza_Fome_Desigualdade_PE.html" class="w-100 h-100 border-0" title="Visualizador de Nota Técnica" loading="lazy"></iframe>
+      </div>
+    </div>
+
+  </div>
+</div>
+{{ end }}

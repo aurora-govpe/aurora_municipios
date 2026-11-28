@@ -158,7 +158,7 @@
                     </div>
                   </div>
                   <div class="row g-4 mb-5">
-                    <div class="col-lg-5">
+                    <div class="col-lg-6">
                       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 h-100 d-flex flex-column justify-content-between">
                         <div>
                           <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-b border-slate-100">
@@ -215,17 +215,17 @@
                         </div>
                       </div>
                     </div>
-                    <div class="col-lg-7">
-                      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 h-100">
-                        <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-b border-slate-100">
-                          <span class="font-black text-xs uppercase tracking-wider text-slate-500">
-                            <i class="fas fa-earth-americas me-1.5 text-blue-600"></i>
-                            Perfil Territorial &amp; Demográfico
-                          </span>
-                          <span class="text-xs font-bold text-slate-400">Censo 2022 &amp; IBGE 2026</span>
-                        </div>
-                        <div class="row g-3 align-items-center">
-                          <div class="col-md-7">
+                    <div class="col-lg-6">
+                      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                          <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-b border-slate-100">
+                            <span class="font-black text-xs uppercase tracking-wider text-slate-500">
+                              <i class="fas fa-earth-americas me-1.5 text-blue-600"></i>
+                              Perfil Territorial &amp; Demográfico
+                            </span>
+                            <span class="text-xs font-bold text-slate-400">Censo 2022 &amp; IBGE 2026</span>
+                          </div>
+                          <div>
                             <div class="mb-3">
                               <div class="d-flex align-items-baseline gap-2">
                                 <span id="ficha_pop_subtitle" class="text-2xl font-black text-slate-900">Pop: -</span>
@@ -264,18 +264,247 @@
                                 <div id="ficha_pop_indigena_subtitle" class="font-black text-slate-800 text-xs mt-0.5">Pop. Indígena: -</div>
                               </div>
                             </div>
-                            <div class="d-flex align-items-center justify-content-between pt-2 border-t border-slate-100 text-xs">
-                              <span class="text-slate-500 font-bold">
-                                <i class="fas fa-ruler-combined text-slate-400 me-1"></i>
-                                Área Territorial:
-                              </span>
-                              <span id="ficha_area_subtitle" class="font-bold text-slate-800">Área: -</span>
+                          </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 d-flex align-items-center justify-content-between text-xs">
+                          <span class="text-slate-500 font-bold">
+                            <i class="fas fa-ruler-combined text-slate-400 me-1"></i>
+                            Área Territorial:
+                          </span>
+                          <span id="ficha_area_subtitle" class="font-bold text-slate-800">Área: -</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- MAPA TERRITORIAL E CAMADAS GERAIS (LINHA DE BAIXO COM MAIS RESPIRO) -->
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-5">
+                    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-b border-slate-100 flex-wrap gap-2">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="font-black text-sm uppercase tracking-wider text-slate-700">
+                          <i class="fas fa-map-marked-alt me-1.5 text-[#ff5a26]"></i>
+                          Mapeamento Territorial &amp; Camadas Gerais
+                        </span>
+                        <span class="badge bg-slate-100 text-slate-600 text-xs font-semibold rounded-pill px-2.5 py-1">
+                          Limites &amp; Áreas Protegidas
+                        </span>
+                      </div>
+                      <!-- Seletor de Camadas Gerais no Topo do Card -->
+                      <div class="d-flex align-items-center gap-2.5 flex-wrap">
+                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
+                          <input class="form-check-input cursor-pointer" type="checkbox" id="chk_camada_indigena" onchange="window.toggleCamadaIndigena(this.checked)">
+                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #d97706; border: 1px solid #92400e;"></span>
+                            Terras Indígenas
+                          </span>
+                        </label>
+                        <div class="vr my-1 text-slate-300"></div>
+                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
+                          <input class="form-check-input cursor-pointer" type="checkbox" id="chk_camada_rodovias" onchange="window.toggleCamadaRodovias(this.checked)">
+                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #2563eb; border: 1px solid #1d4ed8;"></span>
+                            Rodovias
+                          </span>
+                        </label>
+                        <div class="vr my-1 text-slate-300"></div>
+                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
+                          <input class="form-check-input cursor-pointer" type="checkbox" id="chk_camada_mananciais" onchange="window.toggleCamadaMananciais(this.checked)">
+                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #0284c7; border: 1px solid #0369a1;"></span>
+                            Mananciais
+                          </span>
+                        </label>
+                        <button type="button" class="btn btn-outline-secondary btn-xs font-bold text-xs rounded-pill px-2.5 py-1 ms-1" onclick="window.centralizarMapaFicha()" title="Reajustar visualização">
+                          <i class="fas fa-crosshairs me-1"></i> Enquadrar
+                        </button>
+                      </div>
+                    </div>
+                    <div class="position-relative">
+                      <div class="map-clean-container rounded-xl overflow-hidden border border-slate-200 shadow-2xs" style="height: 440px; width: 100%;">
+                        <div id="ficha_map_container" style="width: 100%; height: 100%;"></div>
+                      </div>
+                      <!-- Painel Flutuante Interativo de Camadas e Legenda (Inferior Esquerdo) -->
+                      <div id="ficha_map_legenda" class="position-absolute bottom-3 start-3 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-xl p-3 shadow-md z-10 text-xs" style="max-width: 320px; min-width: 230px;">
+                        <!-- Base: Municípios -->
+                        <div class="d-flex align-items-center justify-content-between mb-1.5">
+                          <span class="font-black text-slate-700 uppercase tracking-tight text-[10px]">Malha Municipal</span>
+                        </div>
+                        <div class="d-flex flex-column gap-1 mb-2">
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="w-3 h-3 rounded" style="background-color: rgba(37, 99, 235, 0.35); border: 2px solid #0C2856;"></span>
+                            <span class="text-slate-800 text-[11px] font-bold">Município Selecionado</span>
+                          </div>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="w-3 h-3 rounded" style="background-color: #e2e8f0; border: 1.4px solid #64748b;"></span>
+                            <span class="text-slate-600 text-[11px] font-medium">Municípios da mesma RD</span>
+                          </div>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="w-3 h-3 rounded" style="background-color: #f1f5f9; border: 1px solid #94a3b8;"></span>
+                            <span class="text-slate-500 text-[11px] font-medium">Demais Municípios de PE</span>
+                          </div>
+                        </div>
+
+                        <!-- Item Terras Indígenas (Só aparece quando ativa) -->
+                        <div id="legenda_item_indigena" class="pt-2 border-t border-slate-100 d-none">
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded" style="background-color: rgba(217, 119, 6, 0.5); border: 1.5px dashed #92400e;"></span>
+                            <span class="text-amber-900 text-[11px] font-bold">Terras Indígenas (FUNAI)</span>
+                          </div>
+                        </div>
+
+                        <!-- Item Rodovias Interativo (Só aparece quando ativa) -->
+                        <div id="legenda_item_rodovias" class="pt-2 border-t border-slate-100 d-none">
+                          <!-- Alternador TIPO vs SITUAÇÃO dentro da legenda -->
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-slate-800 text-[10px] font-black uppercase tracking-wider">
+                              <i class="fas fa-road text-blue-600 me-1"></i> Rodovias:
+                            </span>
+                            <div class="d-inline-flex align-items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                              <label class="btn btn-xs rounded-md px-2 py-0.5 font-black text-[10px] m-0 cursor-pointer" id="lbl_radio_tipo" style="background-color: #fff; color: #1e293b; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                                <input type="radio" name="opt_rodovia_modo" id="radio_rodovia_tipo" value="tipo" checked class="d-none" onchange="window.alternarModoRodovias('tipo')">
+                                TIPO
+                              </label>
+                              <label class="btn btn-xs rounded-md px-2 py-0.5 font-bold text-[10px] text-slate-500 m-0 cursor-pointer" id="lbl_radio_situacao">
+                                <input type="radio" name="opt_rodovia_modo" id="radio_rodovia_situacao" value="situacao" class="d-none" onchange="window.alternarModoRodovias('situacao')">
+                                SITUAÇÃO
+                              </label>
                             </div>
                           </div>
-                          <div class="col-md-5">
-                            <div class="map-clean-container map-small rounded-xl overflow-hidden border border-slate-200 shadow-2xs" style="height: 240px; width: 100%;">
-                              <div id="ficha_map_container" style="width: 100%; height: 100%;"></div>
+
+                          <!-- Lista de Opções: TIPO -->
+                          <div id="legenda_rodovias_tipo_itens" class="d-flex flex-column gap-1">
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_federais" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 3px; background-color: #0f172a; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Federais (BR)</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_estaduais" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 2.5px; background-color: #0284c7; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Estaduais (PE)</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_vicinais" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 2px; background-color: #f97316; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Vicinais</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_acessos" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 2px; background-color: #9333ea; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Acessos</span>
+                            </label>
+                          </div>
+
+                          <!-- Lista de Opções: SITUAÇÃO -->
+                          <div id="legenda_rodovias_situacao_itens" class="d-none flex-column gap-1">
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_sit_duplicada" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 3px; background-color: #1e3a8a; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Duplicada / Triplicada</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_sit_pavimentada" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 2.5px; background-color: #0284c7; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Pavimentada</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_sit_obra" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 2px; background-color: #eab308; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Em Obra</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_sit_implantada" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 2px; background-color: #f97316; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Implantada</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_sit_leito" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 2px; background-color: #b45309; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Leito Natural</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_rod_sit_planejada" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroRodovia()">
+                              <span class="inline-block" style="width: 16px; height: 1.5px; background-color: #94a3b8; border-radius: 2px;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Planejada</span>
+                            </label>
+                          </div>
+                        </div>
+
+                        <!-- Item Mananciais Interativo (Só aparece quando ativa) -->
+                        <div id="legenda_item_mananciais" class="pt-2 border-t border-slate-100 d-none">
+                          <!-- Alternador VOLUME (FAIXA) vs USO PRINCIPAL dentro da legenda -->
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-slate-800 text-[10px] font-black uppercase tracking-wider">
+                              <i class="fas fa-droplet text-sky-600 me-1"></i> Mananciais:
+                            </span>
+                            <div class="d-inline-flex align-items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                              <label class="btn btn-xs rounded-md px-2 py-0.5 font-black text-[10px] m-0 cursor-pointer" id="lbl_radio_manan_faixa" style="background-color: #fff; color: #1e293b; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                                <input type="radio" name="opt_manan_modo" id="radio_manan_faixa" value="faixa" checked class="d-none" onchange="window.alternarModoMananciais('faixa')">
+                                VOLUME
+                              </label>
+                              <label class="btn btn-xs rounded-md px-2 py-0.5 font-bold text-[10px] text-slate-500 m-0 cursor-pointer" id="lbl_radio_manan_uso">
+                                <input type="radio" name="opt_manan_modo" id="radio_manan_uso" value="uso" class="d-none" onchange="window.alternarModoMananciais('uso')">
+                                FINALIDADE
+                              </label>
                             </div>
+                          </div>
+
+                          <!-- Lista de Opções: VOLUME (FAIXA DE ACÚMULO) -->
+                          <div id="legenda_manan_faixa_itens" class="d-flex flex-column gap-1">
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_vertendo" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #0ea5e9; border: 1.5px solid #0369a1;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Vertendo (&gt; 100%)</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_cheio" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #10b981; border: 1.5px solid #047857;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Cheio (80% a 100%)</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_moderado" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #f59e0b; border: 1.5px solid #b45309;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Moderado (30% a 80%)</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_alerta" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #f97316; border: 1.5px solid #c2410c;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Alerta Severo (10% a 30%)</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_colapso" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #ef4444; border: 1.5px solid #b91c1c;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Colapso (&lt; 10%)</span>
+                            </label>
+                          </div>
+
+                          <!-- Lista de Opções: USO PRINCIPAL / FINALIDADE -->
+                          <div id="legenda_manan_uso_itens" class="d-none flex-column gap-1">
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_uso_humano" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #2563eb; border: 1.5px solid #1e3a8a;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Abastecimento Humano</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_uso_vazao" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #06b6d4; border: 1.5px solid #0e7490;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Regularização de Vazão</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_uso_irrigacao" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #10b981; border: 1.5px solid #047857;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Irrigação</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_uso_secas" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #f59e0b; border: 1.5px solid #b45309;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Combate às Secas</span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_manan_uso_outros" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
+                              <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #8b5cf6; border: 1.5px solid #6d28d9;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Outros / Inundações</span>
+                            </label>
                           </div>
                         </div>
                       </div>
