@@ -51,7 +51,7 @@ var RegioesPadraoPE = []string{
 func carregarConsorciosPE() []ConsorcioItem {
 	consorciosPEOnce.Do(func() {
 		raw, err := readFileFromPaths(
-			"data/consorcios_pe.json",
+			"data/json/consorcios_pe.json",
 			"app_aurora_municipios/data/consorcios_pe.json",
 		)
 		if err == nil {

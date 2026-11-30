@@ -49,9 +49,9 @@ window.carregarRodoviasGeoJSON = async function () {
     if (cacheRodoviasGeoJSON) return cacheRodoviasGeoJSON;
 
     const urls = [
-        `${window.basePath || ''}/data/rodovias_pernambuco.geojson`.replace(/\/+/g, '/'),
-        'data/rodovias_pernambuco.geojson',
-        '/data/rodovias_pernambuco.geojson'
+        `${window.basePath || ''}/data/geojson/rodovias_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/geojson/rodovias_pernambuco.geojson',
+        '/data/geojson/rodovias_pernambuco.geojson'
     ];
 
     for (const u of urls) {
@@ -171,9 +171,9 @@ window.carregarMananciaisGeoJSON = async function () {
     if (cacheMananciaisGeoJSON) return cacheMananciaisGeoJSON;
 
     const urls = [
-        `${window.basePath || ''}/data/mananciais_pernambuco.geojson`.replace(/\/+/g, '/'),
-        'data/mananciais_pernambuco.geojson',
-        '/data/mananciais_pernambuco.geojson',
+        `${window.basePath || ''}/data/geojson/mananciais_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/geojson/mananciais_pernambuco.geojson',
+        '/data/geojson/mananciais_pernambuco.geojson',
         'data/geojson/mananciais_pernambuco.geojson'
     ];
 
@@ -276,9 +276,9 @@ window.carregarTerrasIndigenasGeoJSON = async function () {
     if (cacheTerrasIndigenasGeoJSON) return cacheTerrasIndigenasGeoJSON;
 
     const urls = [
-        `${window.basePath || ''}/data/terras_indigenas.geojson`.replace(/\/+/g, '/'),
-        'data/terras_indigenas.geojson',
-        '/data/terras_indigenas.geojson',
+        `${window.basePath || ''}/data/geojson/terras_indigenas.geojson`.replace(/\/+/g, '/'),
+        'data/geojson/terras_indigenas.geojson',
+        '/data/geojson/terras_indigenas.geojson',
         `${window.basePath || ''}/api/camadas/terras_indigenas`.replace(/\/+/g, '/')
     ];
 

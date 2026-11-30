@@ -104,6 +104,7 @@ func main() {
 		rg.Any("/ufs/ranking", handlers.GetUFsRanking)
     rg.Any("/ufs/metadados", handlers.GetUFsMetadados)
     rg.Any("/data/json/:arquivo", handlers.GetUFsMetadados)
+    rg.Any("/data/geojson/:arquivo", handlers.GetArquivoDataGeoJSON) 
 
 		// Assistente Inteligente Aurora
 		rg.Any("/aurora/perguntar", handlers.PostAuroraPerguntar)

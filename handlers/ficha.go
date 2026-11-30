@@ -49,6 +49,32 @@ func InvalidarCachePcpJSON() {
 	cachePcpCarregado = false
 }
 
+// GetArquivoDataGeoJSON serve arquivos GeoJSON estáticos de data/geojson com busca em múltiplos diretórios
+func GetArquivoDataGeoJSON(c *gin.Context) {
+	arquivo := filepath.Base(c.Param("arquivo")) // filepath.Base bloqueia path traversal (../)
+	ext := strings.ToLower(filepath.Ext(arquivo))
+	if ext != ".geojson" && ext != ".json" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Apenas arquivos .geojson ou .json são permitidos"})
+		return
+	}
+
+	caminhos := []string{
+		filepath.Join("data", "geojson", arquivo),
+		filepath.Join("www", "data", "geojson", arquivo),
+		filepath.Join("etl", "data", "geojson", arquivo),
+		filepath.Join("..", "data", "geojson", arquivo),
+	}
+
+	for _, p := range caminhos {
+		if raw, err := os.ReadFile(p); err == nil && len(raw) > 0 {
+			c.Data(http.StatusOK, "application/geo+json; charset=utf-8", raw)
+			return
+		}
+	}
+
+	c.JSON(http.StatusNotFound, gin.H{"error": "Arquivo GeoJSON não encontrado", "arquivo": arquivo})
+}
+
 // normalizarRegistroPcp converte um objeto JSON genérico em map[string]string (compatível com QueryToMaps)
 func normalizarRegistroPcp(rawObj map[string]interface{}) (string, map[string]string) {
 	ibge6 := ""
