@@ -509,7 +509,8 @@ if (!cardEl) return;
         };
     }
 
-    // Abre o Modal de Série Histórica e Comparação (PE / RD)
+
+// Abre o Modal de Série Histórica e Comparação (PE / RD)
     window.abrirModalSerieHistoricaMun = function (siglaOrKey, titulo, tipoDado) {
         try {
             const mun = window.municipioAtualFicha
@@ -572,10 +573,16 @@ if (!cardEl) return;
     };
     window.abrirModalHistoricoKPI = window.abrirModalSerieHistoricaMun;
 
-    async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs) {
+async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs) {
         try {
             const normStr = (s) => String(s || '').trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
             const normUpper = (s) => String(s || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+            // Normaliza nome de RD removendo prefixos como "RD ", "RD - ", "REGIAO DE DESENVOLVIMENTO "
+            const normRD = (s) => normUpper(s)
+                .replace(/^REGIAO\s+DE\s+DESENVOLVIMENTO\s*[-:]?\s*/i, '')
+                .replace(/^R\.?D\.?\s*[-:]?\s*/i, '')
+                .trim();
+
             const sNorm = String(sigla || '').trim().toLowerCase();
             const cfgAuto = window.obterConfigKPI_Mun(sigla, meta);
 
@@ -587,6 +594,12 @@ if (!cardEl) return;
 
             let escopoComparativo = 'PE';
             let pontoAtualSelecionado = null;
+
+            // Obtém a RD atual da ficha como fallback garantido
+            const rdFichaAtual = (() => {
+                const txt = (typeof $ !== 'undefined' && $('#ficha_rd_subtitle').text().trim()) || '';
+                return (txt && txt !== '-') ? txt : '';
+            })();
 
             const badgeEl = document.getElementById('modal_mun_serie_badge');
             if (badgeEl) {
@@ -664,20 +677,82 @@ if (!cardEl) return;
 
             let serieRows = Array.from(mapaPorPeriodo.values()).sort((a, b) => a.sortKey - b.sortKey);
 
-            // 2. Carrega lista estadual de municípios para comparação PE e RD
-            const carregarListaMunsAno = async (anoRef = 0) => {
+            // Mapa auxiliar de municípios da RD atual (vindos do cacheSociaisRD.demografiaRD)
+            const setMunsRDLocal = new Set();
+            if (window.cacheSociaisRD && Array.isArray(window.cacheSociaisRD.demografiaRD)) {
+                window.cacheSociaisRD.demografiaRD.forEach(d => {
+                    const nm = normUpper(d.municipio);
+                    if (nm) setMunsRDLocal.add(nm);
+                });
+            }
+            setMunsRDLocal.add(normUpper(mun));
+
+            // 2. Carrega lista estadual/RD de municípios para o ano/período selecionado
+            const carregarListaMunsAno = async (pontoRef = null) => {
+                const anoRef = pontoRef ? pontoRef.ano : anoInicial;
+                const mesRef = pontoRef ? pontoRef.mes : 0;
                 const dataMapa = await buscarMapaSigla(siglaApiMapa, anoRef);
                 const lista = [];
 
-                if (dataMapa && dataMapa.municipios) {
+                const anoRetornadoApi = dataMapa && dataMapa.ano ? parseInt(dataMapa.ano, 10) : 0;
+                const apiCorrespondeAoAno = !anoRef || !anoRetornadoApi || anoRetornadoApi === anoRef;
+
+                if (dataMapa && dataMapa.municipios && apiCorrespondeAoAno) {
                     const vistosIbge = new Set();
                     Object.values(dataMapa.municipios).forEach(m => {
                         if (!m || !m.ibge6 || vistosIbge.has(m.ibge6)) return;
                         vistosIbge.add(m.ibge6);
                         if (m.valor !== null && m.valor !== undefined && !isNaN(Number(m.valor))) {
+                            const rdItem = (m.rd && m.rd !== '-')
+                                ? m.rd
+                                : (setMunsRDLocal.has(normUpper(m.municipio)) ? rdFichaAtual : '');
                             lista.push({
                                 municipio: m.municipio,
-                                rd: m.rd,
+                                rd: rdItem,
+                                valor: ajustarValorBruto(Number(m.valor))
+                            });
+                        }
+                    });
+                }
+
+                // Fallback histórico local (indicadoresRD) caso a API não filtre por ano histórico
+                if (lista.length === 0 && window.cacheSociaisRD && Array.isArray(window.cacheSociaisRD.indicadoresRD)) {
+                    const vistosMun = new Set();
+                    window.cacheSociaisRD.indicadoresRD
+                        .filter(i => {
+                            const matchSigla = String(i.sigla_indicador || '').trim().toLowerCase() === siglaSerieOrigem;
+                            const matchAno = !anoRef || parseInt(i.ano, 10) === anoRef;
+                            const matchMes = !mesRef || (parseInt(i.mes_referencia, 10) || 0) === mesRef;
+                            return matchSigla && matchAno && matchMes && i.indicador !== null && i.indicador !== '-';
+                        })
+                        .forEach(i => {
+                            const mNome = i.nm_municipio || i.municipio;
+                            const mKey = normUpper(mNome);
+                            if (!mKey || vistosMun.has(mKey)) return;
+                            const vRaw = parseFloat(String(i.indicador).replace(',', '.'));
+                            if (isNaN(vRaw)) return;
+                            vistosMun.add(mKey);
+                            lista.push({
+                                municipio: mNome,
+                                rd: rdFichaAtual,
+                                valor: ajustarValorBruto(vRaw)
+                            });
+                        });
+                }
+
+                // Último fallback caso não haja histórico multi-ano para os demais municípios
+                if (lista.length === 0 && dataMapa && dataMapa.municipios) {
+                    const vistosIbge = new Set();
+                    Object.values(dataMapa.municipios).forEach(m => {
+                        if (!m || !m.ibge6 || vistosIbge.has(m.ibge6)) return;
+                        vistosIbge.add(m.ibge6);
+                        if (m.valor !== null && m.valor !== undefined && !isNaN(Number(m.valor))) {
+                            const rdItem = (m.rd && m.rd !== '-')
+                                ? m.rd
+                                : (setMunsRDLocal.has(normUpper(m.municipio)) ? rdFichaAtual : '');
+                            lista.push({
+                                municipio: m.municipio,
+                                rd: rdItem,
                                 valor: ajustarValorBruto(Number(m.valor))
                             });
                         }
@@ -687,8 +762,9 @@ if (!cardEl) return;
                 return { dataMapa, lista };
             };
 
-            const anoInicial = serieRows.length > 0 ? serieRows[serieRows.length - 1].ano : 0;
-            const inicialRes = await carregarListaMunsAno(anoInicial);
+            const pontoInicialObj = serieRows.length > 0 ? serieRows[serieRows.length - 1] : null;
+            const anoInicial = pontoInicialObj ? pontoInicialObj.ano : 0;
+            const inicialRes = await carregarListaMunsAno(pontoInicialObj);
 
             if (serieRows.length === 0 && inicialRes.lista.length > 0) {
                 const itemM = inicialRes.lista.find(m => normUpper(m.municipio) === normUpper(mun));
@@ -727,9 +803,8 @@ if (!cardEl) return;
             // Botões de alternância de escopo: Estado (PE) vs Região de Desenvolvimento (RD)
             const configurarCabecalhoRanking = (rdNome = '') => {
                 if (!domRank) return;
-                const rdEfetiva = (rdNome && rdNome !== '-')
-                    ? rdNome
-                    : ((typeof $ !== 'undefined' && $('#ficha_rd_subtitle').text().trim()) || '');
+                const rdBruta = (rdNome && rdNome !== '-') ? rdNome : rdFichaAtual;
+                const rdLimpa = String(rdBruta || '').replace(/^R\.?D\.?\s*[-:]?\s*/i, '').trim();
 
                 const cardContainer = domRank.closest('.card-body') || domRank.closest('.card') || domRank.parentElement;
                 if (!cardContainer) return;
@@ -769,7 +844,7 @@ if (!cardEl) return;
                 if (!btnGroup) {
                     btnGroup = document.createElement('div');
                     btnGroup.id = 'modal_mun_ranking_toggle_escopo';
-                    btnGroup.style.cssText = 'display: inline-flex; align-items: center; border-radius: 8px; overflow: hidden; border: 1px solid #1a3c6e; flex-shrink: 0; z-index: 5;';
+                    btnGroup.style.cssText = 'display: inline-flex; align-items: center; border-radius: 8px; overflow: hidden; border: 1px solid #1a3c6e; flex-shrink: 0; z-index: 10; position: relative;';
                     btnGroup.innerHTML = `
                         <button type="button" data-escopo="PE" style="border: none; padding: 3px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.15s;">
                             <i class="fas fa-map me-1"></i>PE
@@ -785,11 +860,11 @@ if (!cardEl) return;
                 const btnRD = btnGroup.querySelector('[data-escopo="RD"]');
 
                 if (btnRD) {
-                    if (rdEfetiva && rdEfetiva !== '-') {
+                    if (rdLimpa && rdLimpa !== '-') {
                         btnRD.style.display = 'inline-flex';
                         btnRD.style.alignItems = 'center';
-                        btnRD.title = `Comparar entre municípios da RD ${rdEfetiva}`;
-                        btnRD.innerHTML = `<i class="fas fa-layer-group me-1"></i>RD ${rdEfetiva}`;
+                        btnRD.title = `Comparar entre municípios da RD ${rdLimpa}`;
+                        btnRD.innerHTML = `<i class="fas fa-layer-group me-1"></i>RD ${rdLimpa}`;
                     } else {
                         btnRD.style.display = 'none';
                     }
@@ -805,8 +880,8 @@ if (!cardEl) return;
                         btnRD.style.color = escopoComparativo === 'RD' ? '#ffffff' : '#1a3c6e';
                     }
                     if (tituloEl) {
-                        tituloEl.innerHTML = (escopoComparativo === 'RD' && rdEfetiva && rdEfetiva !== '-')
-                            ? `<i class="fas fa-layer-group text-primary me-1"></i> Ranking na RD ${rdEfetiva}`
+                        tituloEl.innerHTML = (escopoComparativo === 'RD' && rdLimpa && rdLimpa !== '-')
+                            ? `<i class="fas fa-layer-group text-primary me-1"></i> Ranking na RD ${rdLimpa}`
                             : `<i class="fas fa-trophy text-warning me-1"></i> Ranking Estadual`;
                     }
                 };
@@ -815,11 +890,16 @@ if (!cardEl) return;
 
                 btnGroup.querySelectorAll('button').forEach(btn => {
                     btn.onclick = (e) => {
+                        e.preventDefault();
                         e.stopPropagation();
                         const novoEscopo = btn.getAttribute('data-escopo');
-                        if (novoEscopo === escopoComparativo) return;
+                        if (!novoEscopo || novoEscopo === escopoComparativo) return;
                         escopoComparativo = novoEscopo;
                         atualizarEstiloBotoes();
+                        // Limpa o gráfico ao trocar entre PE e RD para evitar sobreposição de eixos distintos
+                        if (window.chartModalMunRanking) {
+                            window.chartModalMunRanking.clear();
+                        }
                         atualizarRankingEStorytellingMun(pontoAtualSelecionado);
                     };
                 });
@@ -832,14 +912,13 @@ if (!cardEl) return;
                 window.chartModalMunRanking = echarts.init(domRank);
             }
 
-            // Atualiza gráfico de ranking (PE ou RD) e Diagnóstico Executivo
+            // Atualiza gráfico de ranking (PE ou RD) com animação fluida de colocação por ano
             const atualizarRankingEStorytellingMun = async (pontoRef) => {
                 pontoAtualSelecionado = pontoRef;
                 const boxStory = document.getElementById(refs.storyId);
                 if (!window.chartModalMunRanking) return;
 
-                const anoTarget = pontoRef ? pontoRef.ano : anoInicial;
-                const { dataMapa, lista: todosMunsBase } = await carregarListaMunsAno(anoTarget);
+                const { dataMapa, lista: todosMunsBase } = await carregarListaMunsAno(pontoRef);
 
                 if (!todosMunsBase.length) {
                     window.chartModalMunRanking.clear();
@@ -859,17 +938,27 @@ if (!cardEl) return;
                     return { ...m };
                 });
 
-                todosMuns.sort((a, b) => b.valor - a.valor);
+                const ordenarPorRanking = (a, b) => isLowerBetter ? (a.valor - b.valor) : (b.valor - a.valor);
+
+                todosMuns.sort(ordenarPorRanking);
                 todosMuns.forEach((m, idx) => { m.rankPE = idx + 1; });
 
                 const idxAlvoPE = todosMuns.findIndex(m => normUpper(m.municipio) === munAlvoNorm);
                 const itemAlvo = idxAlvoPE !== -1 ? todosMuns[idxAlvoPE] : null;
-                const rdNome = itemAlvo ? (itemAlvo.rd || '') : '';
+                const rdBruta = (itemAlvo && itemAlvo.rd && itemAlvo.rd !== '-') ? itemAlvo.rd : rdFichaAtual;
+                const rdNome = String(rdBruta || '').replace(/^R\.?D\.?\s*[-:]?\s*/i, '').trim();
+                const rdAlvoNorm = normRD(rdNome);
 
-                const munsDaRD = rdNome
-                    ? todosMuns.filter(m => normUpper(m.rd) === normUpper(rdNome))
+                // Filtra municípios da RD comparando sem prefixo "RD " ou usando o conjunto de municípios da RD carregado na ficha
+                let munsDaRD = rdAlvoNorm
+                    ? todosMuns.filter(m => normRD(m.rd) === rdAlvoNorm)
                     : [];
-                munsDaRD.sort((a, b) => b.valor - a.valor);
+
+                if (munsDaRD.length === 0 && setMunsRDLocal.size > 1) {
+                    munsDaRD = todosMuns.filter(m => setMunsRDLocal.has(normUpper(m.municipio)));
+                }
+
+                munsDaRD.sort(ordenarPorRanking);
                 munsDaRD.forEach((m, idx) => { m.rankRD = idx + 1; });
                 const rankRdCalc = itemAlvo ? (itemAlvo.rankRD || 0) : 0;
                 const totalMunsRD = munsDaRD.length;
@@ -879,34 +968,43 @@ if (!cardEl) return;
                 const listaEscopo = (escopoComparativo === 'RD' && munsDaRD.length > 0) ? munsDaRD : todosMuns;
                 const idxAlvoEscopo = listaEscopo.findIndex(m => normUpper(m.municipio) === munAlvoNorm);
 
-                const rankingArr = listaEscopo.slice(0, 15).map(m => ({
+                // Na RD exibe todos os municípios da região (ou até 20); em PE exibe Top 15 + município atual
+                const limiteExibicao = escopoComparativo === 'RD' ? 25 : 15;
+                const rankingArr = listaEscopo.slice(0, limiteExibicao).map(m => ({
                     nome: m.municipio,
                     rank: escopoComparativo === 'RD' ? m.rankRD : m.rankPE,
                     valor: m.valor,
-                    isAlvo: normUpper(m.municipio) === munAlvoNorm,
-                    isBenchmark: false
+                    isAlvo: normUpper(m.municipio) === munAlvoNorm
                 }));
 
-                if (itemAlvo && idxAlvoEscopo >= 15) {
+                if (itemAlvo && idxAlvoEscopo >= limiteExibicao) {
                     rankingArr.push({
                         nome: itemAlvo.municipio,
                         rank: escopoComparativo === 'RD' ? itemAlvo.rankRD : itemAlvo.rankPE,
                         valor: itemAlvo.valor,
-                        isAlvo: true,
-                        isBenchmark: false
+                        isAlvo: true
                     });
                 }
 
-                rankingArr.sort((a, b) => b.valor - a.valor);
+                rankingArr.sort(ordenarPorRanking);
 
                 const dadosReversos = [...rankingArr].reverse();
                 const categorias = dadosReversos.map(d => d.nome);
                 const valores = dadosReversos.map(d => ({
+                    name: d.nome,
                     value: d.valor,
                     rankPos: d.rank,
                     itemStyle: {
-                        color: d.isAlvo ? '#1a3c6e' : (d.isBenchmark ? '#F39C12' : '#BDC3C7'),
+                        color: d.isAlvo ? '#ff5a26' : '#94a3b8',
                         borderRadius: [0, 4, 4, 0]
+                    },
+                    label: {
+                        show: true,
+                        position: 'right',
+                        formatter: `${d.rank}º`,
+                        fontSize: 10,
+                        fontWeight: d.isAlvo ? 'bold' : 'normal',
+                        color: d.isAlvo ? '#ff5a26' : '#64748b'
                     }
                 }));
 
@@ -916,7 +1014,7 @@ if (!cardEl) return;
                     animation: true,
                     animationDuration: 550,
                     animationEasing: 'cubicOut',
-                    animationDurationUpdate: 600,
+                    animationDurationUpdate: 650,
                     animationEasingUpdate: 'cubicOut',
                     title: periodoLabel ? {
                         text: `Referência: ${periodoLabel}`,
@@ -935,7 +1033,7 @@ if (!cardEl) return;
                             return `<strong>${item.name}${perStr}</strong>${rankInfo}<br/>${nomeExib}: <strong>${vFmt}</strong>`;
                         }
                     },
-                    grid: { left: '3%', right: '8%', bottom: '5%', top: periodoLabel ? '10%' : '5%', containLabel: true },
+                    grid: { left: '3%', right: '11%', bottom: '5%', top: periodoLabel ? '10%' : '5%', containLabel: true },
                     xAxis: {
                         type: 'value',
                         axisLabel: { formatter: formatarEixoX }
@@ -943,16 +1041,21 @@ if (!cardEl) return;
                     yAxis: {
                         type: 'category',
                         data: categorias,
-                        axisLabel: { fontSize: 11, fontWeight: 'bold' }
+                        animationDuration: 500,
+                        animationDurationUpdate: 650,
+                        axisLabel: {
+                            fontSize: 11,
+                            fontWeight: 'bold',
+                            color: (val) => normUpper(val) === munAlvoNorm ? '#ff5a26' : '#334155'
+                        }
                     },
                     series: [{
                         id: 'ranking_barras_mun',
                         type: 'bar',
                         data: valores,
-                        barMaxWidth: 16,
-                        universalTransition: true
+                        barMaxWidth: 16
                     }]
-                }, { notMerge: true });
+                });
 
                 if (boxStory) {
                     const idxPonto = pontoRef
@@ -1059,11 +1162,11 @@ if (!cardEl) return;
                             if (idx === idxAtivo) {
                                 return {
                                     value: v,
-                                    symbolSize: 12,
+                                    symbolSize: 13,
                                     itemStyle: {
                                         color: '#ff5a26',
                                         borderColor: '#ffffff',
-                                        borderWidth: 2
+                                        borderWidth: 2.5
                                     }
                                 };
                             }
@@ -1074,12 +1177,16 @@ if (!cardEl) return;
                     window.chartModalMunSerie.setOption({
                         tooltip: {
                             trigger: 'axis',
+                            axisPointer: {
+                                type: 'line',
+                                lineStyle: { color: '#ff5a26', width: 1.5, type: 'dashed' }
+                            },
                             formatter: function (params) {
                                 const item = params[0];
                                 const idx = item.dataIndex;
                                 const tituloPeriodo = serieRows[idx] ? serieRows[idx].labelCompleto : item.name;
                                 const vFmt = formatarValModal(Number(item.value));
-                                const dicaClique = `<br/><span style="font-size:11px;color:#64748b;"><i class="fas fa-hand-pointer"></i> Clique para destacar este ${isMensal ? 'mês' : 'ano'}</span>`;
+                                const dicaClique = `<br/><span style="font-size:11px;color:#64748b;"><i class="fas fa-hand-pointer"></i> Clique para ver o ranking em ${tituloPeriodo}</span>`;
                                 return `<strong>${mun} (${tituloPeriodo})</strong><br/>${nomeExib}: <strong>${vFmt}</strong>${dicaClique}`;
                             }
                         },
@@ -1105,7 +1212,7 @@ if (!cardEl) return;
                             data: montarDadosSerie(idxSelecionado),
                             smooth: true,
                             symbol: 'circle',
-                            symbolSize: isMensal ? 6 : 8,
+                            symbolSize: isMensal ? 7 : 9,
                             lineStyle: { width: 3, color: cfgAuto.color },
                             itemStyle: { color: cfgAuto.color },
                             areaStyle: {
@@ -1119,18 +1226,37 @@ if (!cardEl) return;
 
                     window.chartModalMunSerie.resize();
 
-                    window.chartModalMunSerie.off('click');
-                    window.chartModalMunSerie.on('click', function (params) {
-                        const idx = params.dataIndex;
+                    const selecionarPontoPorIndice = (idx) => {
                         const ponto = serieRows[idx];
-                        if (!ponto) return;
-
+                        if (!ponto || idx === idxSelecionado) return;
                         idxSelecionado = idx;
                         window.chartModalMunSerie.setOption({
                             series: [{ data: montarDadosSerie(idxSelecionado) }]
                         });
-
                         atualizarRankingEStorytellingMun(ponto);
+                    };
+
+                    window.chartModalMunSerie.off('click');
+                    window.chartModalMunSerie.on('click', function (params) {
+                        selecionarPontoPorIndice(params.dataIndex);
+                    });
+
+                    const zr = window.chartModalMunSerie.getZr();
+                    zr.off('click');
+                    zr.on('click', function (params) {
+                        const pointInPixel = [params.offsetX, params.offsetY];
+                        if (window.chartModalMunSerie.containPixel('grid', pointInPixel)) {
+                            const pointInGrid = window.chartModalMunSerie.convertFromPixel({ seriesIndex: 0 }, pointInPixel);
+                            const xIndex = Math.round(pointInGrid[0]);
+                            if (xIndex >= 0 && xIndex < serieRows.length) {
+                                selecionarPontoPorIndice(xIndex);
+                            }
+                        }
+                    });
+                    zr.off('mousemove');
+                    zr.on('mousemove', function (params) {
+                        const pointInPixel = [params.offsetX, params.offsetY];
+                        zr.setCursorStyle(window.chartModalMunSerie.containPixel('grid', pointInPixel) ? 'pointer' : 'default');
                     });
                 }
             }
@@ -1147,7 +1273,7 @@ if (!cardEl) return;
             }
         }
     }
-
+    
     // Responsividade automática dos gráficos do modal
     window.addEventListener('resize', function () {
         if (window.chartModalMunSerie) window.chartModalMunSerie.resize();
