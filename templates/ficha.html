@@ -45,95 +45,34 @@
                   </div>
                 </div>
                 <div id="subaba_ficha_municipal">
-                  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md py-2 px-3 mb-4 rounded-2xl border border-slate-200/80 shadow-xs d-print-none" style="position: sticky; top: 0; z-index: 1020;">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
-                      <!-- Nome e RD do Município Fixados na Barra de Navegação -->
-                      <div class="d-flex align-items-center gap-1.5 flex-shrink-0 pe-2 border-r border-slate-200">
-                        <div class="d-flex align-items-center gap-1.5 px-3 py-1 bg-slate-900 text-white rounded-pill text-xs font-black shadow-2xs cursor-pointer hover:bg-slate-800 transition-all select-none" onclick="window.rolarParaInicioFicha(); return false;" title="Município em análise (clique para voltar ao início)">
-                          <i class="fas fa-location-dot text-[#ff5a26]"></i>
-                          <span id="ficha_sticky_nome_municipio" class="text-uppercase tracking-tight font-black text-white">MUNICÍPIO</span>
-                          <span id="ficha_sticky_rd_municipio" class="badge bg-slate-700 text-orange-200 text-[10px] font-bold rounded-pill px-2 py-0.5 ms-1 d-none d-md-inline-block">-</span>
-                        </div>
-                      </div>
-
-                      <div class="d-flex align-items-center gap-1.5 overflow-x-auto pb-1 text-nowrap scrollbar-thin flex-grow-1" id="ficha_atalhos_nav">
-                        <span class="text-[11px] font-black uppercase text-slate-400 me-1 tracking-wider d-none d-xl-inline">
-                          <i class="fas fa-compass me-1 text-[#ff5a26]"></i>
-                          Atalhos:
-                        </span>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_mapa_multidimensional&#39;)">
-                          <i class="fas fa-map-marked-alt text-[#ff5a26] me-1"></i>
-                          Mapa Comparativo
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_caracterizacao&#39;)">
-                          <i class="fas fa-landmark text-amber-600 me-1"></i>
-                          Caracterização
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_resumo_executivo&#39;)">
-                          <i class="fas fa-chart-pie text-purple-600 me-1"></i>
-                          Resumo Executivo
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_diagnostico_regional&#39;)">
-                          <i class="fas fa-bullseye text-red-600 me-1"></i>
-                          Diagnóstico
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_demografia&#39;)">
-                          <i class="fas fa-users text-sky-600 me-1"></i>
-                          Demografia
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;subsecao_seguranca&#39;)">
-                          <i class="fas fa-shield-halved text-rose-600 me-1"></i>
-                          Segurança
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;subsecao_educacao&#39;)">
-                          <i class="fas fa-graduation-cap text-indigo-600 me-1"></i>
-                          Educação
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;subsecao_saude&#39;)">
-                          <i class="fas fa-heart-pulse text-emerald-600 me-1"></i>
-                          Saúde
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha('sec_vulnerabilidade_social')">
-                          <i class="fas fa-hand-holding-heart text-pink-600 me-1"></i>
-                          Vulnerabilidade
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;subsecao_saneamento&#39;)">
-                          <i class="fas fa-faucet-droplet text-cyan-600 me-1"></i>
-                          Saneamento &amp; Águas
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_indicadores_economicos&#39;)">
-                          <i class="fas fa-briefcase text-amber-600 me-1"></i>
-                          Economia &amp; Trabalho
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_servicos&#39;)">
-                          <i class="fas fa-store text-blue-600 me-1"></i>
-                          Serviços
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_industria&#39;)">
-                          <i class="fas fa-industry text-indigo-600 me-1"></i>
-                          Indústria
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_agricultura_estiagem&#39;)">
-                          <i class="fas fa-wheat-awn text-emerald-600 me-1"></i>
-                          Agropecuária
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_dinamica_empresas&#39;)">
-                          <i class="fas fa-building text-amber-600 me-1"></i>
-                          Dinâmica das Empresas
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_fiscal&#39;)">
-                          <i class="fas fa-building-columns text-violet-600 me-1"></i>
-                          Fiscal (CAPAG)
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_iniciativas_regionais&#39;)">
-                          <i class="fas fa-diagram-project text-orange-600 me-1"></i>
-                          Programas &amp; Obras
-                        </button>
-                        <button class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all" onclick="window.rolarParaSecaoFicha(&#39;sec_emendas_parlamentares&#39;)">
-                          <i class="fas fa-file-invoice-dollar text-teal-600 me-1"></i>
-                          Emendas
-                        </button>
-                      </div>
+                  <!-- Botão Flutuante/Sticky Compacto de Navegação da Ficha (sem ocupar linha inteira) -->
+                  <div class="d-flex justify-content-end d-print-none" style="position: sticky; top: 10px; z-index: 1020; height: 0; overflow: visible; pointer-events: none;">
+                    <div class="dropdown" style="pointer-events: auto;">
+                      <button class="btn btn-sm bg-white/95 backdrop-blur-md border border-slate-300 shadow-sm rounded-pill px-3 py-1.5 font-bold text-xs text-slate-700 hover:bg-slate-50 d-inline-flex align-items-center gap-1.5 dropdown-toggle" type="button" id="btn_navegacao_ficha_dropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Navegar pelas seções da Ficha Municipal">
+                        <i class="fas fa-compass text-[#ff5a26]"></i>
+                        <span>Navegar</span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end shadow-lg border border-slate-200 rounded-2xl p-2 mt-1" aria-labelledby="btn_navegacao_ficha_dropdown" style="min-width: 245px; max-height: 70vh; overflow-y: auto;">
+                        <li><h6 class="dropdown-header text-[10px] font-black uppercase tracking-wider text-slate-400 px-2 py-1">Ir para Seção</h6></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-bold text-orange-800 bg-orange-50/70 py-1.5 px-2.5 mb-0.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_mapa_multidimensional&#39;)"><i class="fas fa-map-marked-alt text-[#ff5a26] w-4 text-center"></i>Mapa Comparativo</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_caracterizacao&#39;)"><i class="fas fa-landmark text-amber-600 w-4 text-center"></i>Caracterização</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_resumo_executivo&#39;)"><i class="fas fa-chart-pie text-purple-600 w-4 text-center"></i>Resumo Executivo</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_diagnostico_regional&#39;)"><i class="fas fa-bullseye text-red-600 w-4 text-center"></i>Diagnóstico</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_demografia&#39;)"><i class="fas fa-users text-sky-600 w-4 text-center"></i>Demografia</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;subsecao_seguranca&#39;)"><i class="fas fa-shield-halved text-rose-600 w-4 text-center"></i>Segurança</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;subsecao_educacao&#39;)"><i class="fas fa-graduation-cap text-indigo-600 w-4 text-center"></i>Educação</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;subsecao_saude&#39;)"><i class="fas fa-heart-pulse text-emerald-600 w-4 text-center"></i>Saúde</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_vulnerabilidade_social&#39;)"><i class="fas fa-hand-holding-heart text-pink-600 w-4 text-center"></i>Vulnerabilidade</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;subsecao_saneamento&#39;)"><i class="fas fa-faucet-droplet text-cyan-600 w-4 text-center"></i>Saneamento &amp; Águas</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_indicadores_economicos&#39;)"><i class="fas fa-briefcase text-amber-600 w-4 text-center"></i>Economia &amp; Trabalho</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_servicos&#39;)"><i class="fas fa-store text-blue-600 w-4 text-center"></i>Serviços &amp; Comércio</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_agricultura_estiagem&#39;)"><i class="fas fa-wheat-awn text-emerald-600 w-4 text-center"></i>Agropecuária &amp; Meio Rural</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_industria&#39;)"><i class="fas fa-industry text-indigo-600 w-4 text-center"></i>Indústria</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_dinamica_empresas&#39;)"><i class="fas fa-building text-amber-600 w-4 text-center"></i>Dinâmica das Empresas</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_fiscal&#39;)"><i class="fas fa-building-columns text-violet-600 w-4 text-center"></i>Fiscal (CAPAG)</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_iniciativas_regionais&#39;)"><i class="fas fa-diagram-project text-orange-600 w-4 text-center"></i>Programas &amp; Obras</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_emendas_parlamentares&#39;)"><i class="fas fa-file-invoice-dollar text-teal-600 w-4 text-center"></i>Emendas</button></li>
+                      </ul>
                     </div>
                   </div>
                   <div id="sec_caracterizacao" class="border-b-2 border-slate-200 pb-2 mb-4 mt-2">
@@ -311,6 +250,14 @@
                           <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
                             <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #0284c7; border: 1px solid #0369a1;"></span>
                             Mananciais
+                          </span>
+                        </label>
+                        <div class="vr my-1 text-slate-300"></div>
+                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
+                          <input class="form-check-input cursor-pointer" type="checkbox" id="chk_camada_biomas" onchange="window.toggleCamadaBiomas(this.checked)">
+                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #16a34a; border: 1px solid #166534;"></span>
+                            Biomas
                           </span>
                         </label>
                         <button type="button" class="btn btn-outline-secondary btn-xs font-bold text-xs rounded-pill px-2.5 py-1 ms-1" onclick="window.centralizarMapaFicha()" title="Reajustar visualização">
@@ -503,6 +450,32 @@
                               <input type="checkbox" id="chk_manan_uso_outros" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroMananciais()">
                               <span class="inline-block rounded-full" style="width: 9px; height: 9px; background-color: #8b5cf6; border: 1.5px solid #6d28d9;"></span>
                               <span class="text-slate-700 text-[11px] font-semibold">Outros / Inundações</span>
+                            </label>
+                          </div>
+                        </div>
+
+                        <!-- Item Biomas Interativo (Só aparece quando ativa) -->
+                        <div id="legenda_item_biomas" class="pt-2 border-t border-slate-100 d-none">
+                          <div class="d-flex align-items-center justify-content-between mb-1.5">
+                            <span class="text-slate-800 text-[10px] font-black uppercase tracking-wider">
+                              <i class="fas fa-leaf text-emerald-600 me-1"></i> Biomas (IBGE)
+                            </span>
+                          </div>
+                          <div class="d-flex flex-column gap-1">
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_bioma_caatinga" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroBiomas()">
+                              <span class="w-3 h-3 rounded" style="background-color: rgba(234, 179, 8, 0.55); border: 1.5px solid #a16207;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Caatinga <span class="text-slate-400 font-normal">(83,7%)</span></span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_bioma_mata" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroBiomas()">
+                              <span class="w-3 h-3 rounded" style="background-color: rgba(22, 163, 74, 0.55); border: 1.5px solid #166534;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Mata Atlântica <span class="text-slate-400 font-normal">(15,7%)</span></span>
+                            </label>
+                            <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
+                              <input type="checkbox" id="chk_bioma_costeiro" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroBiomas()">
+                              <span class="w-3 h-3 rounded" style="background-color: rgba(13, 148, 136, 0.55); border: 1.5px solid #115e59;"></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Sistema Costeiro <span class="text-slate-400 font-normal">(0,6%)</span></span>
                             </label>
                           </div>
                         </div>
@@ -1477,174 +1450,6 @@
                       </div>
                     </div>
 
-                    <!-- SEÇÃO: DINÂMICA DAS EMPRESAS (SEPLAG) -->
-                    <div id="sec_dinamica_empresas" class="border-b-2 border-slate-200 pb-2 mb-4 mt-8">
-                      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
-                        <div class="d-flex align-items-center gap-2">
-                          <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Dinâmica das Empresas</h2>
-                          <span class="badge bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-pill text-xs font-bold">
-                            <i class="fas fa-building me-1 text-amber-600"></i>
-                            1,93 Milhão de Registros • SEPLAG
-                          </span>
-                        </div>
-                        <span class="text-xs font-bold text-slate-400">Demografia Cadastral e Sobrevivência de Negócios</span>
-                      </div>
-                      <p class="text-sm font-bold text-slate-500 mb-0">Estoque de Estabelecimentos Ativos, Densidade Territorial, Microempreendedorismo (MEI) e Saldo Histórico</p>
-                    </div>
-
-                    <!-- Grid de KPIs de Dinâmica das Empresas -->
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                      <!-- Card 1: Total Ativas & Densidade -->
-                      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs hover:shadow-sm transition-all">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                          <div class="d-flex align-items-center gap-1.5">
-                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 d-flex align-items-center justify-content-center font-bold">
-                              <i class="fas fa-briefcase text-sm"></i>
-                            </div>
-                            <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Parque Empresarial</span>
-                          </div>
-                          <button type="button" class="btn btn-xs btn-light text-slate-400 hover:text-blue-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_total_ativas')" title="Ver Metadados: Total de Empresas Ativas">
-                            <i class="fas fa-info-circle text-sm"></i>
-                          </button>
-                        </div>
-                        <div class="d-flex align-items-baseline gap-2 mb-1">
-                          <div id="ficha_kpi_emp_total_ativas" class="text-2xl font-black text-slate-800">-</div>
-                          <span class="text-xs text-slate-500 font-semibold">empresas ativas</span>
-                        </div>
-                        <div class="pt-2 border-t border-slate-100 d-flex justify-content-between align-items-center text-xs">
-                          <span class="text-slate-500 font-medium">
-                            Densidade:
-                            <button type="button" class="btn btn-link p-0 text-slate-400 hover:text-blue-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_empresas_por_mil_hab')" title="Ver Metadados: Densidade Empresarial">
-                              <i class="fas fa-info-circle text-[11px]"></i>
-                            </button>
-                          </span>
-                          <span id="ficha_kpi_emp_densidade" class="font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-lg">-</span>
-                        </div>
-                        <div class="text-[11px] text-slate-400 mt-1 d-flex justify-content-between">
-                          <span>Média Estadual PE:</span>
-                          <span id="ficha_kpi_emp_densidade_pe" class="font-bold text-slate-600">-</span>
-                        </div>
-                      </div>
-
-                      <!-- Card 2: MEIzação & Idade Média -->
-                      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs hover:shadow-sm transition-all">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                          <div class="d-flex align-items-center gap-1.5">
-                            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 d-flex align-items-center justify-content-center font-bold">
-                              <i class="fas fa-id-badge text-sm"></i>
-                            </div>
-                            <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Perfil &amp; Maturidade</span>
-                          </div>
-                          <button type="button" class="btn btn-xs btn-light text-slate-400 hover:text-amber-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_taxa_meizacao')" title="Ver Metadados: Taxa de MEIzação">
-                            <i class="fas fa-info-circle text-sm"></i>
-                          </button>
-                        </div>
-                        <div class="d-flex align-items-baseline gap-2 mb-1">
-                          <div id="ficha_kpi_emp_taxa_meizacao" class="text-2xl font-black text-slate-800">-</div>
-                          <span class="text-xs text-slate-500 font-semibold">taxa de MEIzação</span>
-                        </div>
-                        <div class="pt-2 border-t border-slate-100 d-flex justify-content-between align-items-center text-xs">
-                          <span class="text-slate-500 font-medium">Total de MEIs:</span>
-                          <span id="ficha_kpi_emp_total_mei" class="font-bold text-slate-700">-</span>
-                        </div>
-                        <div class="mt-1 d-flex justify-content-between align-items-center text-xs">
-                          <span class="text-slate-500 font-medium">
-                            Idade Média do Parque:
-                            <button type="button" class="btn btn-link p-0 text-slate-400 hover:text-amber-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_idade_media_ativas')" title="Ver Metadados: Idade Média do Parque Empresarial">
-                              <i class="fas fa-info-circle text-[11px]"></i>
-                            </button>
-                          </span>
-                          <span id="ficha_kpi_emp_idade_media" class="font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg">-</span>
-                        </div>
-                      </div>
-
-                      <!-- Card 3: Saldo Líquido 12 Meses & Tendência -->
-                      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs hover:shadow-sm transition-all">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                          <div class="d-flex align-items-center gap-1.5">
-                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center font-bold">
-                              <i class="fas fa-arrow-trend-up text-sm"></i>
-                            </div>
-                            <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Saldo Líquido (12 Meses)</span>
-                          </div>
-                          <button type="button" class="btn btn-xs btn-light text-slate-400 hover:text-emerald-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_saldo_12m')" title="Ver Metadados: Saldo Líquido Empresarial">
-                            <i class="fas fa-info-circle text-sm"></i>
-                          </button>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                          <div id="ficha_kpi_emp_saldo_12m" class="text-2xl font-black text-slate-800">-</div>
-                          <span id="ficha_badge_emp_saldo_tendencia" class="badge rounded-pill px-2.5 py-1 text-xs font-bold">-</span>
-                        </div>
-                        <div class="pt-2 border-t border-slate-100 d-flex justify-content-between align-items-center text-xs">
-                          <span class="text-emerald-700 font-semibold">
-                            <i class="fas fa-plus-circle me-1"></i>Aberturas:
-                          </span>
-                          <span id="ficha_kpi_emp_aberturas_12m" class="font-bold text-slate-800">-</span>
-                        </div>
-                        <div class="mt-1 d-flex justify-content-between align-items-center text-xs">
-                          <span class="text-rose-700 font-semibold">
-                            <i class="fas fa-minus-circle me-1"></i>Fechamentos:
-                          </span>
-                          <span id="ficha_kpi_emp_fechamentos_12m" class="font-bold text-slate-800">-</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Gráficos de Dinâmica das Empresas -->
-                    <div class="row g-4 mb-4">
-                      <!-- Gráfico 1: Aberturas vs. Fechamentos e Saldo Líquido Mensal -->
-                      <div class="col-lg-7">
-                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
-                          <div class="d-flex align-items-center justify-content-between mb-2">
-                            <div>
-                              <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                                <i class="fas fa-chart-line text-[#ff5a26] me-2"></i>
-                                Evolução Mensal: Natalidade, Mortalidade e Saldo Líquido
-                              </h5>
-                              <span class="text-[11px] text-slate-500 font-medium">Aberturas (barras verdes), fechamentos (barras vermelhas) e saldo líquido (linha)</span>
-                            </div>
-                            <span class="badge bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-bold rounded-pill px-2.5 py-1">2018-2026</span>
-                          </div>
-                          <div id="ficha_chart_empresas_saldo_mensal" style="width: 100%; height: 350px;"></div>
-                        </div>
-                      </div>
-
-                      <!-- Gráfico 2: Composição por Grande Setor e Porte -->
-                      <div class="col-lg-5">
-                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100 d-flex flex-column">
-                          <div class="d-flex align-items-center justify-content-between mb-2">
-                            <div>
-                              <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                                <i class="fas fa-chart-pie text-amber-600 me-2"></i>
-                                Composição Econômica &amp; Porte
-                              </h5>
-                              <span class="text-[11px] text-slate-500 font-medium">Distribuição por Grande Setor CNAE e Porte</span>
-                            </div>
-                            <div class="btn-group btn-group-sm" role="group">
-                              <button id="btn_toggle_emp_setor" type="button" class="btn btn-xs btn-primary active text-[10px] px-2.5 py-1 font-bold" onclick="window.alternarGraficoEmpresas('setor')">Setor</button>
-                              <button id="btn_toggle_emp_porte" type="button" class="btn btn-xs btn-outline-primary text-[10px] px-2.5 py-1 font-bold" onclick="window.alternarGraficoEmpresas('porte')">Porte</button>
-                            </div>
-                          </div>
-                          <div id="ficha_chart_empresas_setor_porte" style="width: 100%; height: 350px;" class="flex-grow-1"></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Bloco Extra Recife (se for Recife) -->
-                    <div id="ficha_box_empresas_recife" class="d-none bg-slate-50/80 rounded-2xl border border-slate-200 p-4 mb-5">
-                      <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                          <h6 class="font-black text-slate-800 uppercase tracking-tight mb-0.5 text-sm">
-                            <i class="fas fa-city text-primary me-1.5"></i>
-                            Concentração Empresarial por Bairros e Polos do Recife
-                          </h6>
-                          <p class="text-xs font-semibold text-slate-500 mb-0">Top bairros em volume de empresas ativas, MEIs e capital social acumulado</p>
-                        </div>
-                        <span class="badge bg-blue-100 text-blue-800 text-xs font-bold rounded-pill px-3 py-1">Drill-Down Intraurbano</span>
-                      </div>
-                      <div id="ficha_chart_empresas_recife_bairros" style="width: 100%; height: 280px;"></div>
-                    </div>
-
                     <!-- ========================================================= -->
                     <!-- SEÇÃO: AGROPECUÁRIA, PESCA & MEIO RURAL (PAM, PPM, SICOR, LSPA) -->
                     <!-- ========================================================= -->
@@ -1930,6 +1735,174 @@
                           </div>
                         </div>
                       </div>
+                    </div>
+
+                    <!-- SEÇÃO: DINÂMICA DAS EMPRESAS (SEPLAG) -->
+                    <div id="sec_dinamica_empresas" class="border-b-2 border-slate-200 pb-2 mb-4 mt-8">
+                      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+                        <div class="d-flex align-items-center gap-2">
+                          <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Dinâmica das Empresas</h2>
+                          <span class="badge bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-pill text-xs font-bold">
+                            <i class="fas fa-building me-1 text-amber-600"></i>
+                            1,93 Milhão de Registros • SEPLAG
+                          </span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-400">Demografia Cadastral e Sobrevivência de Negócios</span>
+                      </div>
+                      <p class="text-sm font-bold text-slate-500 mb-0">Estoque de Estabelecimentos Ativos, Densidade Territorial, Microempreendedorismo (MEI) e Saldo Histórico</p>
+                    </div>
+
+                    <!-- Grid de KPIs de Dinâmica das Empresas -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                      <!-- Card 1: Total Ativas & Densidade -->
+                      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs hover:shadow-sm transition-all">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <div class="d-flex align-items-center gap-1.5">
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 d-flex align-items-center justify-content-center font-bold">
+                              <i class="fas fa-briefcase text-sm"></i>
+                            </div>
+                            <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Parque Empresarial</span>
+                          </div>
+                          <button type="button" class="btn btn-xs btn-light text-slate-400 hover:text-blue-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_total_ativas')" title="Ver Metadados: Total de Empresas Ativas">
+                            <i class="fas fa-info-circle text-sm"></i>
+                          </button>
+                        </div>
+                        <div class="d-flex align-items-baseline gap-2 mb-1">
+                          <div id="ficha_kpi_emp_total_ativas" class="text-2xl font-black text-slate-800">-</div>
+                          <span class="text-xs text-slate-500 font-semibold">empresas ativas</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 d-flex justify-content-between align-items-center text-xs">
+                          <span class="text-slate-500 font-medium">
+                            Densidade:
+                            <button type="button" class="btn btn-link p-0 text-slate-400 hover:text-blue-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_empresas_por_mil_hab')" title="Ver Metadados: Densidade Empresarial">
+                              <i class="fas fa-info-circle text-[11px]"></i>
+                            </button>
+                          </span>
+                          <span id="ficha_kpi_emp_densidade" class="font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-lg">-</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-1 d-flex justify-content-between">
+                          <span>Média Estadual PE:</span>
+                          <span id="ficha_kpi_emp_densidade_pe" class="font-bold text-slate-600">-</span>
+                        </div>
+                      </div>
+
+                      <!-- Card 2: MEIzação & Idade Média -->
+                      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs hover:shadow-sm transition-all">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <div class="d-flex align-items-center gap-1.5">
+                            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 d-flex align-items-center justify-content-center font-bold">
+                              <i class="fas fa-id-badge text-sm"></i>
+                            </div>
+                            <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Perfil &amp; Maturidade</span>
+                          </div>
+                          <button type="button" class="btn btn-xs btn-light text-slate-400 hover:text-amber-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_taxa_meizacao')" title="Ver Metadados: Taxa de MEIzação">
+                            <i class="fas fa-info-circle text-sm"></i>
+                          </button>
+                        </div>
+                        <div class="d-flex align-items-baseline gap-2 mb-1">
+                          <div id="ficha_kpi_emp_taxa_meizacao" class="text-2xl font-black text-slate-800">-</div>
+                          <span class="text-xs text-slate-500 font-semibold">taxa de MEIzação</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 d-flex justify-content-between align-items-center text-xs">
+                          <span class="text-slate-500 font-medium">Total de MEIs:</span>
+                          <span id="ficha_kpi_emp_total_mei" class="font-bold text-slate-700">-</span>
+                        </div>
+                        <div class="mt-1 d-flex justify-content-between align-items-center text-xs">
+                          <span class="text-slate-500 font-medium">
+                            Idade Média do Parque:
+                            <button type="button" class="btn btn-link p-0 text-slate-400 hover:text-amber-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_idade_media_ativas')" title="Ver Metadados: Idade Média do Parque Empresarial">
+                              <i class="fas fa-info-circle text-[11px]"></i>
+                            </button>
+                          </span>
+                          <span id="ficha_kpi_emp_idade_media" class="font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg">-</span>
+                        </div>
+                      </div>
+
+                      <!-- Card 3: Saldo Líquido 12 Meses & Tendência -->
+                      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs hover:shadow-sm transition-all">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <div class="d-flex align-items-center gap-1.5">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center font-bold">
+                              <i class="fas fa-arrow-trend-up text-sm"></i>
+                            </div>
+                            <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Saldo Líquido (12 Meses)</span>
+                          </div>
+                          <button type="button" class="btn btn-xs btn-light text-slate-400 hover:text-emerald-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_saldo_12m')" title="Ver Metadados: Saldo Líquido Empresarial">
+                            <i class="fas fa-info-circle text-sm"></i>
+                          </button>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                          <div id="ficha_kpi_emp_saldo_12m" class="text-2xl font-black text-slate-800">-</div>
+                          <span id="ficha_badge_emp_saldo_tendencia" class="badge rounded-pill px-2.5 py-1 text-xs font-bold">-</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 d-flex justify-content-between align-items-center text-xs">
+                          <span class="text-emerald-700 font-semibold">
+                            <i class="fas fa-plus-circle me-1"></i>Aberturas:
+                          </span>
+                          <span id="ficha_kpi_emp_aberturas_12m" class="font-bold text-slate-800">-</span>
+                        </div>
+                        <div class="mt-1 d-flex justify-content-between align-items-center text-xs">
+                          <span class="text-rose-700 font-semibold">
+                            <i class="fas fa-minus-circle me-1"></i>Fechamentos:
+                          </span>
+                          <span id="ficha_kpi_emp_fechamentos_12m" class="font-bold text-slate-800">-</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Gráficos de Dinâmica das Empresas -->
+                    <div class="row g-4 mb-4">
+                      <!-- Gráfico 1: Aberturas vs. Fechamentos e Saldo Líquido Mensal -->
+                      <div class="col-lg-7">
+                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div>
+                              <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
+                                <i class="fas fa-chart-line text-[#ff5a26] me-2"></i>
+                                Evolução Mensal: Natalidade, Mortalidade e Saldo Líquido
+                              </h5>
+                              <span class="text-[11px] text-slate-500 font-medium">Aberturas (barras verdes), fechamentos (barras vermelhas) e saldo líquido (linha)</span>
+                            </div>
+                            <span class="badge bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-bold rounded-pill px-2.5 py-1">2018-2026</span>
+                          </div>
+                          <div id="ficha_chart_empresas_saldo_mensal" style="width: 100%; height: 350px;"></div>
+                        </div>
+                      </div>
+
+                      <!-- Gráfico 2: Composição por Grande Setor e Porte -->
+                      <div class="col-lg-5">
+                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100 d-flex flex-column">
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div>
+                              <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
+                                <i class="fas fa-chart-pie text-amber-600 me-2"></i>
+                                Composição Econômica &amp; Porte
+                              </h5>
+                              <span class="text-[11px] text-slate-500 font-medium">Distribuição por Grande Setor CNAE e Porte</span>
+                            </div>
+                            <div class="btn-group btn-group-sm" role="group">
+                              <button id="btn_toggle_emp_setor" type="button" class="btn btn-xs btn-primary active text-[10px] px-2.5 py-1 font-bold" onclick="window.alternarGraficoEmpresas('setor')">Setor</button>
+                              <button id="btn_toggle_emp_porte" type="button" class="btn btn-xs btn-outline-primary text-[10px] px-2.5 py-1 font-bold" onclick="window.alternarGraficoEmpresas('porte')">Porte</button>
+                            </div>
+                          </div>
+                          <div id="ficha_chart_empresas_setor_porte" style="width: 100%; height: 350px;" class="flex-grow-1"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Bloco Extra Recife (se for Recife) -->
+                    <div id="ficha_box_empresas_recife" class="d-none bg-slate-50/80 rounded-2xl border border-slate-200 p-4 mb-5">
+                      <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                          <h6 class="font-black text-slate-800 uppercase tracking-tight mb-0.5 text-sm">
+                            <i class="fas fa-city text-primary me-1.5"></i>
+                            Concentração Empresarial por Bairros e Polos do Recife
+                          </h6>
+                          <p class="text-xs font-semibold text-slate-500 mb-0">Top bairros em volume de empresas ativas, MEIs e capital social acumulado</p>
+                        </div>
+                        <span class="badge bg-blue-100 text-blue-800 text-xs font-bold rounded-pill px-3 py-1">Drill-Down Intraurbano</span>
+                      </div>
+                      <div id="ficha_chart_empresas_recife_bairros" style="width: 100%; height: 280px;"></div>
                     </div>
 
                     <div id="sec_fiscal" class="border-b-2 border-slate-200 pb-2 mb-4 mt-8">

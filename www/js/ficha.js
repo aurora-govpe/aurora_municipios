@@ -40,6 +40,7 @@ var mapFicha = null;
 var cacheTerrasIndigenasGeoJSON = null;
 var cacheRodoviasGeoJSON = null;
 var cacheMananciaisGeoJSON = null;
+var cacheBiomasGeoJSON = null;
 var mapFichaLastBounds = null;
 var modoRodoviasAtivo = 'tipo'; // 'tipo' ou 'situacao'
 var modoMananciaisAtivo = 'faixa'; // 'faixa' ou 'uso'
@@ -49,6 +50,9 @@ window.carregarRodoviasGeoJSON = async function () {
     if (cacheRodoviasGeoJSON) return cacheRodoviasGeoJSON;
 
     const urls = [
+        `${window.basePath || ''}/data/rodovias_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/rodovias_pernambuco.geojson',
+        '/data/rodovias_pernambuco.geojson',
         `${window.basePath || ''}/data/geojson/rodovias_pernambuco.geojson`.replace(/\/+/g, '/'),
         'data/geojson/rodovias_pernambuco.geojson',
         '/data/geojson/rodovias_pernambuco.geojson'
@@ -171,10 +175,12 @@ window.carregarMananciaisGeoJSON = async function () {
     if (cacheMananciaisGeoJSON) return cacheMananciaisGeoJSON;
 
     const urls = [
+        `${window.basePath || ''}/data/mananciais_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/mananciais_pernambuco.geojson',
+        '/data/mananciais_pernambuco.geojson',
         `${window.basePath || ''}/data/geojson/mananciais_pernambuco.geojson`.replace(/\/+/g, '/'),
         'data/geojson/mananciais_pernambuco.geojson',
-        '/data/geojson/mananciais_pernambuco.geojson',
-        'data/geojson/mananciais_pernambuco.geojson'
+        '/data/geojson/mananciais_pernambuco.geojson'
     ];
 
     for (const u of urls) {
@@ -271,11 +277,75 @@ window.toggleSubfiltroMananciais = function () {
     }
 };
 
+/* ==========================================================================
+   CAMADA DE BIOMAS DE PERNAMBUCO (IBGE)
+   ========================================================================== */
+window.carregarBiomasGeoJSON = async function () {
+    if (cacheBiomasGeoJSON) return cacheBiomasGeoJSON;
+
+    const urls = [
+        `${window.basePath || ''}/data/biomas_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/biomas_pernambuco.geojson',
+        '/data/biomas_pernambuco.geojson',
+        `${window.basePath || ''}/data/geojson/biomas_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/geojson/biomas_pernambuco.geojson',
+        '/data/geojson/biomas_pernambuco.geojson'
+    ];
+
+    for (const u of urls) {
+        try {
+            const resp = await fetch(u);
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && (data.features || data.type === 'FeatureCollection')) {
+                    cacheBiomasGeoJSON = data;
+                    return cacheBiomasGeoJSON;
+                }
+            }
+        } catch (e) {
+            // Tenta próxima URL
+        }
+    }
+    console.warn('[Ficha] Não foi possível carregar biomas_pernambuco.geojson.');
+    return null;
+};
+
+window.toggleCamadaBiomas = function (visivel) {
+    if (!mapFicha) return;
+    const visibility = visivel ? 'visible' : 'none';
+    if (mapFicha.getLayer('biomas_pe_fill')) {
+        mapFicha.setLayoutProperty('biomas_pe_fill', 'visibility', visibility);
+    }
+    if (mapFicha.getLayer('biomas_pe_line')) {
+        mapFicha.setLayoutProperty('biomas_pe_line', 'visibility', visibility);
+    }
+    const legItem = document.getElementById('legenda_item_biomas');
+    if (legItem) {
+        if (visivel) {
+            legItem.classList.remove('d-none');
+        } else {
+            legItem.classList.add('d-none');
+        }
+    }
+    if (visivel && typeof window.atualizarEstiloBiomas === 'function') {
+        window.atualizarEstiloBiomas();
+    }
+};
+
+window.toggleSubfiltroBiomas = function () {
+    if (mapFicha && typeof window.atualizarEstiloBiomas === 'function') {
+        window.atualizarEstiloBiomas();
+    }
+};
+
 // Função assíncrona para obter as Terras Indígenas a partir do GeoJSON
 window.carregarTerrasIndigenasGeoJSON = async function () {
     if (cacheTerrasIndigenasGeoJSON) return cacheTerrasIndigenasGeoJSON;
 
     const urls = [
+        `${window.basePath || ''}/data/terras_indigenas.geojson`.replace(/\/+/g, '/'),
+        'data/terras_indigenas.geojson',
+        '/data/terras_indigenas.geojson',
         `${window.basePath || ''}/data/geojson/terras_indigenas.geojson`.replace(/\/+/g, '/'),
         'data/geojson/terras_indigenas.geojson',
         '/data/geojson/terras_indigenas.geojson',
@@ -3409,6 +3479,99 @@ const aplicarKPIVab = () => {
             }
         };
 
+        const carregarCamadaBiomasNoMapa = async (mapInst) => {
+            try {
+                const fcBiomas = await window.carregarBiomasGeoJSON();
+                if (!fcBiomas || !mapInst) return;
+
+                if (!mapInst.getSource('biomas_pe_source')) {
+                    mapInst.addSource('biomas_pe_source', {
+                        type: 'geojson',
+                        data: fcBiomas
+                    });
+                } else {
+                    mapInst.getSource('biomas_pe_source').setData(fcBiomas);
+                }
+
+                // Insere abaixo das divisas municipais para manter os limites nítidos
+                const beforeLayer = mapInst.getLayer('muns_todos_line_suave') ? 'muns_todos_line_suave' : undefined;
+
+                if (!mapInst.getLayer('biomas_pe_fill')) {
+                    mapInst.addLayer({
+                        id: 'biomas_pe_fill',
+                        type: 'fill',
+                        source: 'biomas_pe_source',
+                        layout: {
+                            'visibility': 'none'
+                        },
+                        paint: {
+                            'fill-color': [
+                                'match',
+                                ['get', 'name_biome'],
+                                'Caatinga', '#eab308',
+                                'Mata Atlântica', '#16a34a',
+                                'Sistema Costeiro', '#0d9488',
+                                '#94a3b8'
+                            ],
+                            'fill-opacity': 0.38
+                        }
+                    }, beforeLayer);
+                }
+
+                if (!mapInst.getLayer('biomas_pe_line')) {
+                    mapInst.addLayer({
+                        id: 'biomas_pe_line',
+                        type: 'line',
+                        source: 'biomas_pe_source',
+                        layout: {
+                            'visibility': 'none'
+                        },
+                        paint: {
+                            'line-color': [
+                                'match',
+                                ['get', 'name_biome'],
+                                'Caatinga', '#a16207',
+                                'Mata Atlântica', '#166534',
+                                'Sistema Costeiro', '#115e59',
+                                '#64748b'
+                            ],
+                            'line-width': 1.5,
+                            'line-opacity': 0.75
+                        }
+                    }, beforeLayer);
+                }
+
+                window.atualizarEstiloBiomas = function () {
+                    if (!mapInst || !mapInst.getLayer('biomas_pe_fill')) return;
+                    const caat = document.getElementById('chk_bioma_caatinga')?.checked ?? true;
+                    const mata = document.getElementById('chk_bioma_mata')?.checked ?? true;
+                    const cost = document.getElementById('chk_bioma_costeiro')?.checked ?? true;
+
+                    const biomasAtivos = [];
+                    if (caat) biomasAtivos.push('Caatinga');
+                    if (mata) biomasAtivos.push('Mata Atlântica');
+                    if (cost) biomasAtivos.push('Sistema Costeiro');
+
+                    const filtro = biomasAtivos.length > 0
+                        ? ['in', ['get', 'name_biome'], ['literal', biomasAtivos]]
+                        : ['==', ['get', 'name_biome'], '__NONE__'];
+
+                    mapInst.setFilter('biomas_pe_fill', filtro);
+                    if (mapInst.getLayer('biomas_pe_line')) {
+                        mapInst.setFilter('biomas_pe_line', filtro);
+                    }
+                };
+
+                window.atualizarEstiloBiomas();
+
+                // Sincronizar com estado do checkbox principal (padrão desligado/off)
+                const chkB = document.getElementById('chk_camada_biomas');
+                window.toggleCamadaBiomas(chkB ? chkB.checked : false);
+            } catch (err) {
+                console.error("[Ficha] Erro ao adicionar camada de biomas no mapa:", err);
+            }
+        };
+
         const setupLayers = (mapInst) => {
             if (!geoDataTodos) return;
             if (!mapInst.getSource('muns_todos_source')) {
@@ -3520,6 +3683,7 @@ const aplicarKPIVab = () => {
             });
 
             fitBoundsToRD(mapInst);
+            carregarCamadaBiomasNoMapa(mapInst);
             carregarCamadaIndigenaNoMapa(mapInst);
             carregarCamadaRodoviasNoMapa(mapInst);
             carregarCamadaMananciaisNoMapa(mapInst);
