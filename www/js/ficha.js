@@ -41,6 +41,8 @@ var cacheTerrasIndigenasGeoJSON = null;
 var cacheRodoviasGeoJSON = null;
 var cacheMananciaisGeoJSON = null;
 var cacheBiomasGeoJSON = null;
+var cacheQuilombolasGeoJSON = null;
+var cacheSemiaridoGeoJSON = null;
 var mapFichaLastBounds = null;
 var modoRodoviasAtivo = 'tipo'; // 'tipo' ou 'situacao'
 var modoMananciaisAtivo = 'faixa'; // 'faixa' ou 'uso'
@@ -335,6 +337,110 @@ window.toggleCamadaBiomas = function (visivel) {
 window.toggleSubfiltroBiomas = function () {
     if (mapFicha && typeof window.atualizarEstiloBiomas === 'function') {
         window.atualizarEstiloBiomas();
+    }
+};
+
+/* ==========================================================================
+   CAMADA DE TERRITÓRIOS QUILOMBOLAS (INCRA)
+   ========================================================================== */
+window.carregarQuilombolasGeoJSON = async function () {
+    if (cacheQuilombolasGeoJSON) return cacheQuilombolasGeoJSON;
+
+    const urls = [
+        `${window.basePath || ''}/data/territorios_quilombolas.geojson`.replace(/\/+/g, '/'),
+        'data/territorios_quilombolas.geojson',
+        '/data/territorios_quilombolas.geojson',
+        `${window.basePath || ''}/data/geojson/territorios_quilombolas.geojson`.replace(/\/+/g, '/'),
+        'data/geojson/territorios_quilombolas.geojson',
+        '/data/geojson/territorios_quilombolas.geojson'
+    ];
+
+    for (const u of urls) {
+        try {
+            const resp = await fetch(u);
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && (data.features || data.type === 'FeatureCollection')) {
+                    cacheQuilombolasGeoJSON = data;
+                    return cacheQuilombolasGeoJSON;
+                }
+            }
+        } catch (e) {
+            // Tenta próxima URL
+        }
+    }
+    console.warn('[Ficha] Não foi possível carregar territorios_quilombolas.geojson.');
+    return null;
+};
+
+window.toggleCamadaQuilombolas = function (visivel) {
+    if (!mapFicha) return;
+    const visibility = visivel ? 'visible' : 'none';
+    if (mapFicha.getLayer('territorios_quilombolas_fill')) {
+        mapFicha.setLayoutProperty('territorios_quilombolas_fill', 'visibility', visibility);
+    }
+    if (mapFicha.getLayer('territorios_quilombolas_line')) {
+        mapFicha.setLayoutProperty('territorios_quilombolas_line', 'visibility', visibility);
+    }
+    const legItem = document.getElementById('legenda_item_quilombolas');
+    if (legItem) {
+        if (visivel) {
+            legItem.classList.remove('d-none');
+        } else {
+            legItem.classList.add('d-none');
+        }
+    }
+};
+
+/* ==========================================================================
+   CAMADA DE SEMIÁRIDO DE PERNAMBUCO (SUDENE / IBGE)
+   ========================================================================== */
+window.carregarSemiaridoGeoJSON = async function () {
+    if (cacheSemiaridoGeoJSON) return cacheSemiaridoGeoJSON;
+
+    const urls = [
+        `${window.basePath || ''}/data/semiarido_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/semiarido_pernambuco.geojson',
+        '/data/semiarido_pernambuco.geojson',
+        `${window.basePath || ''}/data/geojson/semiarido_pernambuco.geojson`.replace(/\/+/g, '/'),
+        'data/geojson/semiarido_pernambuco.geojson',
+        '/data/geojson/semiarido_pernambuco.geojson'
+    ];
+
+    for (const u of urls) {
+        try {
+            const resp = await fetch(u);
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && (data.features || data.type === 'FeatureCollection')) {
+                    cacheSemiaridoGeoJSON = data;
+                    return cacheSemiaridoGeoJSON;
+                }
+            }
+        } catch (e) {
+            // Tenta próxima URL
+        }
+    }
+    console.warn('[Ficha] Não foi possível carregar semiarido_pernambuco.geojson.');
+    return null;
+};
+
+window.toggleCamadaSemiarido = function (visivel) {
+    if (!mapFicha) return;
+    const visibility = visivel ? 'visible' : 'none';
+    if (mapFicha.getLayer('semiarido_pe_fill')) {
+        mapFicha.setLayoutProperty('semiarido_pe_fill', 'visibility', visibility);
+    }
+    if (mapFicha.getLayer('semiarido_pe_line')) {
+        mapFicha.setLayoutProperty('semiarido_pe_line', 'visibility', visibility);
+    }
+    const legItem = document.getElementById('legenda_item_semiarido');
+    if (legItem) {
+        if (visivel) {
+            legItem.classList.remove('d-none');
+        } else {
+            legItem.classList.add('d-none');
+        }
     }
 };
 
@@ -2204,10 +2310,14 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
         const htmlResumo = `
             <div class="resumo-exec-banner mb-4">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="badge bg-white text-orange-950 font-black px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs shadow-xs">
                             <i class="fas fa-file-signature me-1 text-[#ff5a26]"></i> Síntese Estratégica Executiva
                         </span>
+                        <button type="button" class="btn btn-xs bg-white/95 hover:bg-white text-orange-950 font-black px-2.5 py-1 rounded-pill text-[11px] shadow-xs d-inline-flex align-items-center gap-1.5 border border-orange-200 transition-all" data-bs-toggle="modal" data-bs-target="#modalDiagnosticoRegional" title="Abrir Diagnóstico de Desenvolvimento Regional">
+                            <i class="fas fa-bullseye text-[#ff5a26]"></i>
+                            <span>Diagnóstico Regional</span>
+                        </button>
                         <span class="text-orange-100 font-semibold text-xs">${nomeMun} &bull; Região de Desenvolvimento ${extrairValor(demo, 'regiao_de_desenvolvimento', '-')}</span>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -3572,6 +3682,143 @@ const aplicarKPIVab = () => {
             }
         };
 
+        const carregarCamadaQuilombolasNoMapa = async (mapInst) => {
+            try {
+                const fcQuilombolas = await window.carregarQuilombolasGeoJSON();
+                if (!fcQuilombolas || !mapInst) return;
+
+                if (!mapInst.getSource('territorios_quilombolas_source')) {
+                    mapInst.addSource('territorios_quilombolas_source', {
+                        type: 'geojson',
+                        data: fcQuilombolas
+                    });
+                } else {
+                    mapInst.getSource('territorios_quilombolas_source').setData(fcQuilombolas);
+                }
+
+                if (!mapInst.getLayer('territorios_quilombolas_fill')) {
+                    mapInst.addLayer({
+                        id: 'territorios_quilombolas_fill',
+                        type: 'fill',
+                        source: 'territorios_quilombolas_source',
+                        layout: {
+                            'visibility': 'none'
+                        },
+                        paint: {
+                            'fill-color': '#9333ea',
+                            'fill-opacity': 0.45
+                        }
+                    });
+                }
+
+                if (!mapInst.getLayer('territorios_quilombolas_line')) {
+                    mapInst.addLayer({
+                        id: 'territorios_quilombolas_line',
+                        type: 'line',
+                        source: 'territorios_quilombolas_source',
+                        layout: {
+                            'visibility': 'none'
+                        },
+                        paint: {
+                            'line-color': '#6b21a8',
+                            'line-width': 2,
+                            'line-dasharray': [2, 1.5]
+                        }
+                    });
+                }
+
+                // Popup ao clicar no território quilombola
+                mapInst.on('click', 'territorios_quilombolas_fill', (e) => {
+                    if (e.features && e.features.length > 0) {
+                        const p = e.features[0].properties;
+                        const areaFmt = p.area_ha ? Number(p.area_ha).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' ha' : '-';
+                        const famFmt = p.n_families ? Math.round(Number(p.n_families)).toLocaleString('pt-BR') : '-';
+                        const popupHtml = `
+                            <div class="p-2" style="font-family: 'Jost', sans-serif;">
+                                <div class="text-[10px] font-black uppercase text-purple-700 tracking-wider mb-1">
+                                    <i class="fas fa-people-group me-1"></i> Território Quilombola
+                                </div>
+                                <div class="text-sm font-black text-slate-800 mb-1">${p.name_quilombo || 'Não identificado'}</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Município(s):</strong> ${p.name_muni || '-'}</div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Estágio:</strong> <span class="badge bg-purple-100 text-purple-800">${p.stage || '-'}</span></div>
+                                <div class="text-xs text-slate-600 mb-0.5"><strong>Famílias:</strong> ${famFmt} • <strong>Área:</strong> ${areaFmt}</div>
+                                <div class="text-xs text-slate-500"><strong>Órgão:</strong> ${p.responsible_unit || '-'}</div>
+                            </div>
+                        `;
+                        new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: '300px' })
+                            .setLngLat(e.lngLat)
+                            .setHTML(popupHtml)
+                            .addTo(mapInst);
+                    }
+                });
+
+                mapInst.on('mouseenter', 'territorios_quilombolas_fill', () => { mapInst.getCanvas().style.cursor = 'pointer'; });
+                mapInst.on('mouseleave', 'territorios_quilombolas_fill', () => { mapInst.getCanvas().style.cursor = ''; });
+
+                // Sincronizar com estado do checkbox (padrão desligado/off)
+                const chkQ = document.getElementById('chk_camada_quilombolas');
+                window.toggleCamadaQuilombolas(chkQ ? chkQ.checked : false);
+            } catch (err) {
+                console.error("[Ficha] Erro ao adicionar camada de territórios quilombolas no mapa:", err);
+            }
+        };
+
+        const carregarCamadaSemiaridoNoMapa = async (mapInst) => {
+            try {
+                const fcSemiarido = await window.carregarSemiaridoGeoJSON();
+                if (!fcSemiarido || !mapInst) return;
+
+                if (!mapInst.getSource('semiarido_pe_source')) {
+                    mapInst.addSource('semiarido_pe_source', {
+                        type: 'geojson',
+                        data: fcSemiarido
+                    });
+                } else {
+                    mapInst.getSource('semiarido_pe_source').setData(fcSemiarido);
+                }
+
+                // Insere abaixo das divisas municipais para manter os limites nítidos
+                const beforeLayer = mapInst.getLayer('muns_todos_line_suave') ? 'muns_todos_line_suave' : undefined;
+
+                if (!mapInst.getLayer('semiarido_pe_fill')) {
+                    mapInst.addLayer({
+                        id: 'semiarido_pe_fill',
+                        type: 'fill',
+                        source: 'semiarido_pe_source',
+                        layout: {
+                            'visibility': 'none'
+                        },
+                        paint: {
+                            'fill-color': '#ea580c',
+                            'fill-opacity': 0.28
+                        }
+                    }, beforeLayer);
+                }
+
+                if (!mapInst.getLayer('semiarido_pe_line')) {
+                    mapInst.addLayer({
+                        id: 'semiarido_pe_line',
+                        type: 'line',
+                        source: 'semiarido_pe_source',
+                        layout: {
+                            'visibility': 'none'
+                        },
+                        paint: {
+                            'line-color': '#c2410c',
+                            'line-width': 1.2,
+                            'line-opacity': 0.7
+                        }
+                    }, beforeLayer);
+                }
+
+                // Sincronizar com estado do checkbox (padrão desligado/off)
+                const chkS = document.getElementById('chk_camada_semiarido');
+                window.toggleCamadaSemiarido(chkS ? chkS.checked : false);
+            } catch (err) {
+                console.error("[Ficha] Erro ao adicionar camada de semiárido no mapa:", err);
+            }
+        };
+
         const setupLayers = (mapInst) => {
             if (!geoDataTodos) return;
             if (!mapInst.getSource('muns_todos_source')) {
@@ -3684,7 +3931,9 @@ const aplicarKPIVab = () => {
 
             fitBoundsToRD(mapInst);
             carregarCamadaBiomasNoMapa(mapInst);
+            carregarCamadaSemiaridoNoMapa(mapInst);
             carregarCamadaIndigenaNoMapa(mapInst);
+            carregarCamadaQuilombolasNoMapa(mapInst);
             carregarCamadaRodoviasNoMapa(mapInst);
             carregarCamadaMananciaisNoMapa(mapInst);
         };
@@ -4858,10 +5107,18 @@ function renderizarIndicadoresInovacao(ind, demo) {
 
     const normText = (str) => String(str || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
+    const siglasInovacaoConhecidas = [
+        'estab_alta_tec', 'pct_estab_alta_tec', 'pct_emp_alta_tec', 'cresc_trienal_hightec', 'sal_avg_alta_tec',
+        'pct_emp_criativas', 'pct_estab_ind_criativas', 'sal_avg_criativas',
+        'emp_me_do', 'pct_emp_me_do', 'pct_estab_me_do', 'sal_avg_me_do',
+        'pct_emp_me_do_alta_tec', 'pct_emp_me_do_criativas', 'pct_emp_me_do_ind', 'pct_emp_me_do_infocom',
+        'pct_estab_infocom', 'pct_emp_infocom', 'sal_avg_infocom', 'sal_avg_sup'
+    ];
+
     const itensInovacao = (ind || []).filter(i => {
         const g = normText(i.grupo);
         const s = String(i.sigla_indicador || '').toLowerCase().trim();
-        return (g.includes('inova') || s.includes('infocom')) && !g.includes('comex') && !g.includes('comercio') && !s.startsWith('exp_') && !s.startsWith('imp_') && !s.includes('corrente_comercio') && !s.includes('saldo_comercial');
+        return (g.includes('inova') || s.includes('infocom') || siglasInovacaoConhecidas.includes(s)) && !g.includes('comex') && !g.includes('comercio') && !s.startsWith('exp_') && !s.startsWith('imp_') && !s.includes('corrente_comercio') && !s.includes('saldo_comercial');
     });
 
     if (!itensInovacao.length) {
@@ -5050,9 +5307,14 @@ function renderizarIndicadoresComercio(ind, demo) {
     const $containerKpis = $('#ficha_container_kpis_comercio'), $containerBtns = $('#ficha_btns_metrica_comercio');
     $containerKpis.empty(); $containerBtns.empty();
 
+    const siglasComercioConhecidas = [
+        'exp_total', 'exp_alta_tec', 'pct_exp_alta_tec', 'hh_exp_alta_tec', 'div_exp_alta_tec',
+        'imp_total', 'imp_alta_tec', 'pct_imp_alta_tec', 'corrente_comercio', 'saldo_comercial'
+    ];
     const itensComercio = (ind || []).filter(i => {
         const g = String(i.grupo || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-        return g === 'comex e tecnologia' || g === 'comercio exterior' || g === 'comércio exterior';
+        const s = String(i.sigla_indicador || '').toLowerCase().trim();
+        return g === 'comex e tecnologia' || g === 'comercio exterior' || g === 'comércio exterior' || siglasComercioConhecidas.includes(s) || s.startsWith('exp_') || s.startsWith('imp_');
     });
 
     if (!itensComercio.length) {
@@ -5183,7 +5445,7 @@ function renderizarIndicadoresConectividade(ind, demo) {
     if ($containerBtns.length) $containerBtns.empty();
 
     const normText = (str) => String(str || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-    const siglasConectConhecidas = ['ibc_anatel', 'cob_pop_4g5g', 'cob_fibra', 'dens_scm', 'dens_smp', 'adens_estacoes'];
+    const siglasConectConhecidas = ['ibc_anatel', 'cob_pop_4g5g', 'cob_fibra', 'dens_scm', 'dens_smp', 'adens_estacoes', 'hhi_smp', 'hhi_scm', 'cob_area_agric'];
     const baseGeral = (Array.isArray(ind) && ind.length > 0) ? ind : (window.dadosBrutosFicha || []);
 
     const itensConect = baseGeral.filter(i => {
@@ -5465,7 +5727,7 @@ function renderizarServicos(vocServ, ind, demo) {
 
     // 3. InfoCom em relação a Serviços
     const $containerInfocom = $('#ficha_container_kpis_infocom_serv').empty();
-    const siglasInfocom = ['pct_estab_infocom_serv', 'pct_emp_infocom_serv', 'estab_infocom', 'emp_infocom'];
+    const siglasInfocom = ['pct_estab_infocom', 'pct_emp_infocom', 'pct_emp_me_do_infocom', 'sal_avg_infocom'];
     siglasInfocom.forEach(sigla => {
         const itens = (ind || []).filter(i => String(i.sigla_indicador || '').trim().toLowerCase() === sigla.toLowerCase());
         if (!itens.length) return;
@@ -5476,6 +5738,8 @@ function renderizarServicos(vocServ, ind, demo) {
         if (!isNaN(val)) {
             if (siglaLow.startsWith('pct_')) {
                 textoValor = val.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + "%";
+            } else if (siglaLow.startsWith('sal_')) {
+                textoValor = "R$ " + val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             } else {
                 textoValor = val.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
             }
@@ -5484,7 +5748,7 @@ function renderizarServicos(vocServ, ind, demo) {
         }
         const meta = (window.dadosMetadados || []).find(m => String(m.cd_indicador || '').trim().toLowerCase() === siglaLow);
         const iconInfo = meta ? ` <i class="fas fa-info-circle icon-metadado text-slate-300 hover:text-cyan-600 cursor-pointer ms-1 transition-colors" onclick="window.abrirModalMetadado('${sigla}')" title="Ver Metadados"></i>` : '';
-        const unidadeTexto = siglaLow.startsWith('pct_') ? '%' : 'Vínculos';
+        const unidadeTexto = siglaLow.startsWith('pct_') ? '%' : (siglaLow.startsWith('sal_') ? 'R$' : 'Vínculos');
 
         $containerInfocom.append(`
             <div class="kpi-modern-card" style="border-left-color: #0891b2;">
@@ -5501,7 +5765,7 @@ function renderizarIndicadoresTrabalho(ind, demo) {
     const $containerBtns = $('#ficha_btns_metrica_trabalho');
     $containerKpis.empty(); $containerBtns.empty();
 
-    const ordemDesejada = ['estab_total', 'emp_total', 'sal_avg', 'sal_med'];
+    const ordemDesejada = ['estab_total', 'emp_total', 'sal_avg', 'sal_med', 'sal_avg_sup', 'emp_me_do', 'pct_emp_me_do', 'sal_avg_me_do'];
     const normText = (str) => String(str || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
     let itensTrabalho = (ind || []).filter(i => {

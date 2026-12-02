@@ -62,9 +62,42 @@
   color: #0f172a !important;
 }
 
-/* Ajuste responsivo das logos em telas menores */
+/* Ajuste responsivo das logos e controles em telas menores */
 @media (max-width: 768px) {
   .aurora-navbar-logo {
     height: 26px !important;
+  }
+  .aurora-brand-sol {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 5px !important;
+  }
+  .aurora-brand-title {
+    font-size: 0.95rem !important;
+  }
+  .ficha-sticky-nav-wrap {
+    height: auto !important;
+    margin-bottom: 0.75rem !important;
+  }
+  .ficha-map-wrapper {
+    height: 260px !important;
+  }
+  .ficha-mapa-multi-wrapper {
+    height: 290px !important;
+    min-height: 290px !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .ficha-sticky-nav-wrap {
+    height: 0;
+    overflow: visible;
+  }
+  .ficha-map-wrapper {
+    height: 330px;
+  }
+  .ficha-mapa-multi-wrapper {
+    height: 390px;
+    min-height: 390px;
   }
 }

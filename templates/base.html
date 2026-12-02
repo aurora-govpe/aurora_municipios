@@ -39,32 +39,92 @@
       <div class="aurora-main-wrapper">
         <header class="aurora-topbar bg-white border-b border-slate-200 shadow-2xs d-flex flex-column w-100" style="position: relative; z-index: 1050; overflow: visible !important; height: auto !important;">
           
-          <!-- LINHA 1: MARCA AURORA, HUB SEPLAG E LOGOS INSTITUCIONAIS (CONDEPE < SEPLAG < GOVERNO) -->
-          <div class="d-flex justify-content-between align-items-center gap-3 px-4 py-2.5 border-b border-slate-200/80 w-100">
+          <!-- BARRA ÚNICA: MARCA AURORA, MENU SUSPENSO, HUB SEPLAG E LOGOS INSTITUCIONAIS -->
+          <div class="d-flex justify-content-between align-items-center gap-2 gap-md-3 px-3 px-md-4 py-2 w-100">
             
-            <!-- Marca Plataforma Aurora & Hub Seplag -->
-            <div class="d-flex align-items-center gap-3 gap-sm-4 flex-shrink-0">
+            <!-- Marca Plataforma Aurora, Menu Suspenso & Hub Seplag -->
+            <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
               
               <!-- Marca Aurora (Sol Oficial) -->
-              <div class="d-flex align-items-center gap-2.5 sm:gap-3 cursor-pointer select-none flex-shrink-0" onclick="window.mudarAbaAurora('Início', null)" title="Ir para o Início">
-                <div class="rounded-full d-flex align-items-center justify-content-center shadow-xs flex-shrink-0" style="width: 42px; height: 42px; background: linear-gradient(135deg, #f59e0b, #ff5a26); padding: 7px; box-sizing: border-box; box-shadow: 0 2px 8px rgba(255,90,38,0.25);">
-                  <div style="width: 100%; height: 100%;"><svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;"><circle cx="50" cy="45" r="28" fill="#ffaa00" /><path d="M50 8 L50 2M22 22 L17 17M8 50 L2 50M78 22 L83 17M92 50 L98 50" stroke="#ffaa00" stroke-width="4" stroke-linecap="round"/><path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"/><path d="M28 75 V 52 Q 28 50 30 50 Q 32 50 32 52 V 75 M25 60 H 35 M25 60 V 55 M35 60 V 57" stroke="#231b18" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M72 75 V 46 Q 72 44 74 44 Q 76 44 76 46 V 75 M68 56 H 80 M68 56 V 51 M80 56 V 53" stroke="#231b18" stroke-width="3" stroke-linecap="round" fill="none"/></svg></div>
+              <div class="d-flex align-items-center gap-2 sm:gap-2.5 cursor-pointer select-none flex-shrink-0" onclick="window.mudarAbaAurora('Início', null)" title="Ir para o Início">
+                <div class="aurora-brand-sol rounded-full d-flex align-items-center justify-content-center shadow-xs flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #f59e0b, #ff5a26); padding: 6px; box-sizing: border-box; box-shadow: 0 2px 8px rgba(255,90,38,0.25);">
+                  <div style="width: 100%; height: 100%;"><svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;"><circle cx="50" cy="45" r="28" fill="#ffaa00" /><path d="M50 8 L50 2M22 22 L17 17M8 50 L2 50M78 22 L83 17M92 50 L98 50" stroke="#ffaa00" stroke-width="4" stroke-linecap="round"/><path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"/></svg></div>
                 </div>
                 <div class="d-flex flex-column justify-content-center">
                   <div class="d-flex align-items-center leading-none">
-                    <span class="fw-black text-slate-900 tracking-tight" style="font-size: 1.25rem; letter-spacing: -0.3px;">Plataforma</span>
-                    <span class="fw-black ms-1.5 tracking-tight" style="font-size: 1.25rem; letter-spacing: -0.3px; color: #ff5a26;">Aurora</span>
+                    <span class="fw-black text-slate-900 tracking-tight aurora-brand-title" style="font-size: 1.15rem; letter-spacing: -0.3px;">Plataforma</span>
+                    <span class="fw-black ms-1 tracking-tight aurora-brand-title" style="font-size: 1.15rem; letter-spacing: -0.3px; color: #ff5a26;">Aurora</span>
                   </div>
-                  <span class="font-black text-slate-500 uppercase" style="font-size: 0.65rem; letter-spacing: 0.12em; margin-top: 2px;">INTELIGÊNCIA GOVERNAMENTAL</span>
+                  <span class="font-black text-slate-500 uppercase d-none d-sm-block" style="font-size: 0.6rem; letter-spacing: 0.12em; margin-top: 2px;">INTELIGÊNCIA GOVERNAMENTAL</span>
                 </div>
               </div>
 
               <!-- Divisor vertical discreto -->
-              <div class="d-none d-sm-block bg-slate-200" style="width: 1px; height: 32px;"></div>
+              <div class="bg-slate-200" style="width: 1px; height: 28px;"></div>
+
+              <!-- Menu Suspenso (Dropdown) de Navegação das Abas -->
+              <div class="dropdown aurora-topbar-tabs d-print-none">
+                <button id="btn_aurora_nav_dropdown" type="button"
+                        class="btn btn-sm btn-primary rounded-3 px-2.5 px-md-3 py-1.5 font-bold text-xs shadow-sm d-inline-flex align-items-center gap-1.5 dropdown-toggle"
+                        data-bs-toggle="dropdown" aria-expanded="false"
+                        style="background-color: #ff5a26; border-color: #ff5a26; color: #ffffff;">
+                  <i id="aurora_nav_ativa_icon" class="fas fa-house"></i>
+                  <span id="aurora_nav_ativa_label">Início</span>
+                </button>
+                <ul class="dropdown-menu shadow-lg border border-slate-200 rounded-2xl p-2 mt-1" aria-labelledby="btn_aurora_nav_dropdown" style="min-width: 215px; z-index: 99999;">
+                  <li><h6 class="dropdown-header text-[10px] font-black uppercase tracking-wider text-slate-400 px-2 py-1">Navegação</h6></li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-primary shadow-sm aurora-default-tab" onclick="mudarAbaAurora('Início', this)">
+                      <i class="fas fa-house w-4 text-center"></i>Início
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Regiões', this)">
+                      <i class="fas fa-map-location-dot w-4 text-center"></i>Regiões
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Programas', this)">
+                      <i class="fas fa-layer-group w-4 text-center"></i>Programas
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Municípios', this)">
+                      <i class="fas fa-city w-4 text-center"></i>Municípios
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('UFs', this)">
+                      <i class="fas fa-chart-column w-4 text-center"></i>UFs
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Metadados', this)">
+                      <i class="fas fa-book w-4 text-center"></i>Metadados
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('NTs', this)">
+                      <i class="fas fa-file-lines w-4 text-center"></i>NTs
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Nosso Time', this)">
+                      <i class="fas fa-users w-4 text-center"></i>Sobre
+                    </button>
+                  </li>
+                  <li class="d-md-none"><hr class="dropdown-divider my-1"></li>
+                  <li class="d-md-none">
+                    <a href="https://digital.seplag.pe.gov.br/" target="_blank" rel="noopener noreferrer" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 text-slate-700">
+                      <i class="fas fa-th-large text-[#ff5a26] w-4 text-center"></i>Hub Seplag
+                    </a>
+                  </li>
+                </ul>
+              </div>
 
               <!-- Botão Hub Seplag Oficial -->
               <a href="https://digital.seplag.pe.gov.br/" target="_blank" rel="noopener noreferrer" 
-                 class="d-none d-sm-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-950 text-xs font-bold transition-all shadow-2xs hover:shadow-xs text-decoration-none group" 
+                 class="d-none d-md-inline-flex align-items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-950 text-xs font-bold transition-all shadow-2xs hover:shadow-xs text-decoration-none group" 
                  title="Acessar o Hub da Plataforma Digital Seplag (https://digital.seplag.pe.gov.br/)">
                 <i class="fas fa-th-large text-[#ff5a26] transition-transform group-hover:scale-110"></i>
                 <span>Hub Seplag</span>
@@ -74,59 +134,14 @@
             </div>
 
             <!-- Logos Institucionais na ordem: CONDEPE < SEPLAG < GOVERNO -->
-            <div class="d-flex align-items-center gap-3 gap-md-4 gap-lg-5 flex-shrink-0">
-              <img src="logos/logo_condepe_colorida.svg" alt="CONDEPE/FIDEM" class="aurora-navbar-logo" style="height: 42px; width: auto; object-fit: contain;"/>
-              <div class="d-none d-sm-block vr bg-slate-300" style="width: 1px; height: 32px; opacity: 0.45;"></div>
-              <img src="logos/seplag-nome-positivo.svg" alt="SEPLAG Pernambuco" class="aurora-navbar-logo" style="height: 46px; width: auto; object-fit: contain;"/>
-              <div class="d-none d-sm-block vr bg-slate-300" style="width: 1px; height: 32px; opacity: 0.45;"></div>
-              <img src="logos/governo-pe-colorido-cmyk.svg" alt="Governo de Pernambuco" class="aurora-navbar-logo" style="height: 46px; width: auto; object-fit: contain;"/>
+            <div class="d-flex align-items-center gap-2 gap-sm-3 gap-lg-4 flex-shrink-0">
+              <img src="logos/logo_condepe_colorida.svg" alt="CONDEPE/FIDEM" class="aurora-navbar-logo d-none d-sm-block" style="height: 38px; width: auto; object-fit: contain;"/>
+              <div class="d-none d-sm-block vr bg-slate-300" style="width: 1px; height: 28px; opacity: 0.45;"></div>
+              <img src="logos/seplag-nome-positivo.svg" alt="SEPLAG Pernambuco" class="aurora-navbar-logo d-none d-md-block" style="height: 42px; width: auto; object-fit: contain;"/>
+              <div class="d-none d-md-block vr bg-slate-300" style="width: 1px; height: 28px; opacity: 0.45;"></div>
+              <img src="logos/governo-pe-colorido-cmyk.svg" alt="Governo de Pernambuco" class="aurora-navbar-logo" style="height: 42px; width: auto; object-fit: contain;"/>
             </div>
 
-          </div>
-
-          <!-- LINHA 2: BOTÕES DE NAVEGAÇÃO (Preservados integralmente) -->
-          <div class="d-flex align-items-center justify-content-between px-4 py-2 bg-white w-100 overflow-x-auto d-print-none gap-2">
-            <div class="d-flex align-items-center gap-2 aurora-topbar-tabs flex-nowrap">
-              <button class="btn btn-sm btn-primary rounded-3 px-3.5 py-2 font-bold text-xs shadow-sm aurora-default-tab d-inline-flex align-items-center gap-1.5" onclick="mudarAbaAurora('Início', this)">
-                <i class="fas fa-house"></i>
-                Início
-              </button>
-              <button class="btn btn-sm btn-light text-slate-700 rounded-3 px-3.5 py-2 font-bold text-xs border-0 d-inline-flex align-items-center gap-1.5" onclick="mudarAbaAurora('Regiões', this)">
-                <i class="fas fa-map-location-dot"></i>
-                Regiões
-              </button>
-              <button class="btn btn-sm btn-light text-slate-700 rounded-3 px-3.5 py-2 font-bold text-xs border-0 d-inline-flex align-items-center gap-1.5" onclick="mudarAbaAurora('Programas', this)">
-                <i class="fas fa-layer-group"></i>
-                Programas
-              </button>
-              <button class="btn btn-sm btn-light text-slate-700 rounded-3 px-3.5 py-2 font-bold text-xs border-0 d-inline-flex align-items-center gap-1.5" onclick="mudarAbaAurora('Municípios', this)">
-                <i class="fas fa-city"></i>
-                Municípios
-              </button>
-              <button class="btn btn-sm btn-light text-slate-700 rounded-3 px-3.5 py-2 font-bold text-xs border-0 d-inline-flex align-items-center gap-1.5" onclick="mudarAbaAurora('UFs', this)">
-                <i class="fas fa-chart-column"></i>
-                UFs
-              </button>
-              <button class="btn btn-sm btn-light text-slate-700 rounded-3 px-3.5 py-2 font-bold text-xs border-0 d-inline-flex align-items-center gap-1.5" onclick="mudarAbaAurora('Metadados', this)">
-                <i class="fas fa-book"></i>
-                Metadados
-              </button>
-              <button class="btn btn-sm btn-light text-slate-700 rounded-3 px-3.5 py-2 font-bold text-xs border-0 d-inline-flex align-items-center gap-1.5" onclick="mudarAbaAurora('NTs', this)">
-                <i class="fas fa-file-lines"></i>
-                NTs
-              </button>
-              <button class="btn btn-sm btn-light text-slate-700 rounded-3 px-3.5 py-2 font-bold text-xs border-0 d-inline-flex align-items-center gap-1.5" onclick="mudarAbaAurora('Nosso Time', this)">
-                <i class="fas fa-users"></i>
-                Sobre
-              </button>
-            </div>
-            
-            <!-- Badge fixo do Município Ativo no Topbar Global -->
-            <div id="topbar_mun_badge" class="d-none align-items-center gap-1.5 bg-orange-50/90 border border-orange-200 px-3 py-1 rounded-pill text-xs flex-shrink-0 shadow-2xs cursor-pointer select-none" onclick="window.mudarAbaAurora('Municípios', null); window.rolarParaInicioFicha();" title="Município em análise (clique para ir ao início da Ficha)">
-              <i class="fas fa-location-dot text-[#ff5a26]"></i>
-              <span class="text-[10px] uppercase font-bold text-slate-500 d-none d-sm-inline">Município:</span>
-              <strong id="topbar_nome_municipio" class="font-black text-uppercase text-orange-950">RECIFE</strong>
-            </div>
           </div>
 
         </header>

@@ -177,10 +177,10 @@ window.mudarAbaAurora = function(nomeAba, elemento) {
   const mainContent = document.querySelector('.aurora-content-area');
   if (mainContent) mainContent.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // 4. Sincroniza estilo ativo no botão do Topbar
+  // 4. Sincroniza estilo ativo no botão/dropdown do Topbar
   let botaoAtivar = elemento;
   if (!botaoAtivar) {
-    document.querySelectorAll('.aurora-topbar-tabs button').forEach(function(btn) {
+    document.querySelectorAll('.aurora-topbar-tabs .dropdown-menu button').forEach(function(btn) {
       const btnNorm = normalizarAba(btn.textContent);
       if (btnNorm.includes(norm) || norm.includes(btnNorm)) {
         botaoAtivar = btn;
@@ -191,12 +191,23 @@ window.mudarAbaAurora = function(nomeAba, elemento) {
   if (botaoAtivar) {
     const parentContainer = botaoAtivar.closest('.aurora-topbar-tabs') || botaoAtivar.parentElement;
     if (parentContainer) {
-      parentContainer.querySelectorAll('button').forEach(function(btn) {
+      parentContainer.querySelectorAll('.dropdown-menu button').forEach(function(btn) {
         btn.classList.remove('btn-primary', 'shadow-sm');
         btn.classList.add('btn-light', 'text-slate-700');
       });
       botaoAtivar.classList.remove('btn-light', 'text-slate-700');
       botaoAtivar.classList.add('btn-primary', 'shadow-sm');
+    }
+
+    const labelEl = document.getElementById('aurora_nav_ativa_label');
+    if (labelEl) {
+      labelEl.textContent = botaoAtivar.textContent.trim();
+    }
+    const iconEl = document.getElementById('aurora_nav_ativa_icon');
+    const srcIcon = botaoAtivar.querySelector('i');
+    if (iconEl && srcIcon) {
+      const cls = Array.from(srcIcon.classList).filter(c => c !== 'w-4' && c !== 'text-center').join(' ');
+      iconEl.className = cls;
     }
   }
 
