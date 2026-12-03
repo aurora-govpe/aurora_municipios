@@ -914,7 +914,13 @@ function renderizarModuloRegional(data) {
     // Atualiza cabeçalhos e rodapés dos KPIs
     const $kpiCardMun = $('#rd_kpi_qtd_muns').closest('.kpi-modern-card');
     if ($kpiCardMun.length) {
-        $kpiCardMun.find('.kpi-modern-header').text(isCons ? 'MUNICÍPIOS NO CONSÓRCIO' : (tipoAtivo === 'rd' ? 'MUNICÍPIOS NA RD' : 'MUNICÍPIOS NO RECORTE'));
+        const $titleMun = $kpiCardMun.find('.kpi-modern-title');
+        const novoTituloMun = isCons ? 'MUNICÍPIOS NO CONSÓRCIO' : (tipoAtivo === 'rd' ? 'MUNICÍPIOS NA RD' : 'MUNICÍPIOS NO RECORTE');
+        if ($titleMun.length) {
+            $titleMun.text(novoTituloMun);
+        } else {
+            $kpiCardMun.find('.kpi-modern-header').text(novoTituloMun);
+        }
     }
     const $kpiCardInv = $('#rd_kpi_investimento_total').closest('.kpi-modern-card');
     if ($kpiCardInv.length) {
@@ -2866,11 +2872,13 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
                     <div class="mt-2.5 text-xs text-slate-600 leading-relaxed text-start">${sinteseCompleta}</div>
                 </details>` : '';
             return `
-                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between h-100">
+                <div class="aurora-info-card">
                     <div>
                         <div class="d-flex align-items-center justify-content-between mb-3">
-                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">${num} &middot; ${titulo}</span>
-                            <i class="${icone} text-slate-400 text-sm" aria-hidden="true"></i>
+                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">${num} &middot; ${titulo}</span>
+                            <div class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center text-xs">
+                                <i class="${icone}" aria-hidden="true"></i>
+                            </div>
                         </div>
                         <div class="mb-3 pb-3 border-b border-slate-100">
                             <div class="text-2xl font-black text-slate-900 tracking-tight leading-tight">${valorAncora}</div>
@@ -2885,7 +2893,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
 
         const htmlResumo = `
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
-                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 p-6 md:p-8 shadow-2xs d-flex flex-column justify-content-center">
+                <div class="lg:col-span-8 aurora-bento-narrative d-flex flex-column justify-content-center">
                     <div class="d-flex align-items-center gap-2 mb-2.5">
                         <span class="w-2 h-2 rounded-full bg-[#ff5a26]"></span>
                         <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Síntese Multidimensional &middot; ${nomeRD}</span>
@@ -2894,7 +2902,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
                         A Região de Desenvolvimento <strong>${nomeRD}</strong> congrega <strong>${muns.length} municípios</strong> e polarização central exercida por <strong>${poloPrincipal}</strong>. Representa <strong>${pctPopPE}% da população</strong> e <strong>${pctPibPE}% da economia</strong> pernambucana, com taxa de urbanização de <strong>${safeFmt(pctUrbMed, 1, '%')}</strong> e dinamismo produtivo liderado pelo setor de <strong>${setorLider}</strong>.
                     </p>
                 </div>
-                <div class="lg:col-span-4 bg-orange-50/45 rounded-2xl border border-orange-200/70 p-6 shadow-2xs d-flex flex-column justify-content-center">
+                <div class="lg:col-span-4 aurora-bento-highlights d-flex flex-column justify-content-center">
                     <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-3">Destaques da Região</div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>

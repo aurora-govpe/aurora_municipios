@@ -13,11 +13,6 @@
                 </div>
                 <div class="d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
                   <div>
-                    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                      <span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2.5 py-1 text-xs font-bold">
-                        <i class="fas fa-database text-[#ff5a26] me-1" aria-hidden="true"></i>Fonte: Bases Oficiais (IBGE, CONDEPE/FIDEM, STN, Governo de PE)
-                      </span>
-                    </div>
                     <h2 id="regional_titulo_rd" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">REGIÃO DE DESENVOLVIMENTO</h2>
                     <p class="text-sm font-bold text-slate-500 mb-0">Relatório de Diagnóstico Territorial — Arquitetura por Clusters Tipológicos</p>
                   </div>
@@ -64,37 +59,57 @@
                   </nav>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-5">
-                  <div class="kpi-modern-card" style="border-left-color: #ff5a26;">
-                    <div class="kpi-modern-header">MUNICÍPIOS NA RD</div>
+                  <div class="kpi-modern-card">
+                    <div class="kpi-modern-header">
+                      <span class="kpi-modern-title">MUNICÍPIOS NA RD</span>
+                      <div class="kpi-modern-icon" style="background-color: #fff7ed !important; color: #ff5a26 !important;">
+                        <i class="fas fa-city"></i>
+                      </div>
+                    </div>
                     <div class="kpi-modern-body">
-                      <i class="fas fa-city kpi-modern-icon" style="color: #ff5a26;"></i>
                       <span class="kpi-modern-number" id="rd_kpi_qtd_muns">0</span>
+                      <span class="kpi-modern-subtitle">Municípios Integrantes</span>
                     </div>
-                    <div class="kpi-modern-footer text-uppercase">Municípios Integrantes</div>
+                    <div class="kpi-modern-footer">Municípios Integrantes</div>
                   </div>
-                  <div class="kpi-modern-card" style="border-left-color: #f59e0b;">
-                    <div class="kpi-modern-header">POPULAÇÃO REGIONAL</div>
+                  <div class="kpi-modern-card">
+                    <div class="kpi-modern-header">
+                      <span class="kpi-modern-title">POPULAÇÃO REGIONAL</span>
+                      <div class="kpi-modern-icon" style="background-color: #fffbeb !important; color: #d97706 !important;">
+                        <i class="fas fa-users"></i>
+                      </div>
+                    </div>
                     <div class="kpi-modern-body">
-                      <i class="fas fa-users kpi-modern-icon" style="color: #f59e0b;"></i>
                       <span class="kpi-modern-number" id="rd_kpi_pop_total">0</span>
+                      <span class="kpi-modern-subtitle">Habitantes Estimados (2026)</span>
                     </div>
-                    <div class="kpi-modern-footer text-uppercase">Habitantes Estimados (2026)</div>
+                    <div class="kpi-modern-footer">Habitantes Estimados (2026)</div>
                   </div>
-                  <div class="kpi-modern-card" style="border-left-color: #27AE60;">
-                    <div class="kpi-modern-header">PIB REGIONAL CONSOLIDADO</div>
+                  <div class="kpi-modern-card">
+                    <div class="kpi-modern-header">
+                      <span class="kpi-modern-title">PIB REGIONAL CONSOLIDADO</span>
+                      <div class="kpi-modern-icon" style="background-color: #ecfdf5 !important; color: #16a34a !important;">
+                        <i class="fas fa-sack-dollar"></i>
+                      </div>
+                    </div>
                     <div class="kpi-modern-body">
-                      <i class="fas fa-sack-dollar kpi-modern-icon" style="color: #27AE60;"></i>
                       <span class="kpi-modern-number" id="rd_kpi_pib_total">R$ 0</span>
+                      <span class="kpi-modern-subtitle">Soma dos PIB Municipais</span>
                     </div>
-                    <div class="kpi-modern-footer text-uppercase">Soma dos PIB Municipais</div>
+                    <div class="kpi-modern-footer">Soma dos PIB Municipais</div>
                   </div>
-                  <div class="kpi-modern-card" style="border-left-color: #8E44AD;">
-                    <div class="kpi-modern-header">AÇÕES E INVESTIMENTOS ESTADUAIS</div>
-                    <div class="kpi-modern-body">
-                      <i class="fas fa-hand-holding-usd kpi-modern-icon" style="color: #8E44AD;"></i>
-                      <span class="kpi-modern-number" id="rd_kpi_investimento_total">R$ 0</span>
+                  <div class="kpi-modern-card">
+                    <div class="kpi-modern-header">
+                      <span class="kpi-modern-title">AÇÕES E INVESTIMENTOS ESTADUAIS</span>
+                      <div class="kpi-modern-icon" style="background-color: #f5f3ff !important; color: #7c3aed !important;">
+                        <i class="fas fa-hand-holding-usd"></i>
+                      </div>
                     </div>
-                    <div class="kpi-modern-footer text-uppercase">Recursos Alocados na RD</div>
+                    <div class="kpi-modern-body">
+                      <span class="kpi-modern-number" id="rd_kpi_investimento_total">R$ 0</span>
+                      <span class="kpi-modern-subtitle">Recursos Alocados na RD</span>
+                    </div>
+                    <div class="kpi-modern-footer">Recursos Alocados na RD</div>
                   </div>
                 </div>
                 <div id="sec_rd_resumo_executivo" class="border-b-2 border-slate-200 pb-2 mb-4 mt-2">

@@ -335,14 +335,14 @@ body .card {
 .kpi-modern-card {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
-  border-radius: 20px !important;
+  border-radius: 24px !important;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
-  padding: 16px 18px !important;
+  padding: 20px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
-  gap: 8px !important;
-  min-height: 120px !important;
+  gap: 10px !important;
+  min-height: 140px !important;
   position: relative !important;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
 }
@@ -359,36 +359,45 @@ body .card {
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
+  gap: 8px !important;
   width: 100% !important;
-  font-size: 0.72rem !important;
+  font-size: 0.75rem !important;
   font-weight: 800 !important;
   color: #64748b !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   margin: 0 !important;
-  line-height: 1.2 !important;
+  line-height: 1.25 !important;
 }
 
 .aurora-kpi-body,
 .kpi-modern-body { 
   display: flex !important;
-  align-items: baseline !important;
-  justify-content: flex-start !important;
-  gap: 10px !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 4px !important;
   margin: 4px 0 !important;
   width: 100% !important;
 }
 
+.aurora-kpi-body:has(> .aurora-kpi-icon),
+.kpi-modern-body:has(> .kpi-modern-icon) {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+}
+
 .aurora-kpi-icon,
 .kpi-modern-icon {
-  font-size: 0.95rem !important;
-  width: 34px !important;
-  height: 34px !important;
+  font-size: 1.05rem !important;
+  width: 40px !important;
+  height: 40px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: 12px !important;
-  background-color: #f1f5f9 !important;
+  border-radius: 14px !important;
   color: #ea580c !important;
   background-color: #fff7ed !important;
   flex-shrink: 0 !important;
@@ -397,27 +406,163 @@ body .card {
 
 .aurora-kpi-number,
 .kpi-modern-number {
-  font-size: 1.65rem !important;
+  font-size: 1.875rem !important;
   font-weight: 900 !important;
   color: #0f172a !important;
   line-height: 1.1 !important;
-  letter-spacing: -0.02em !important;
+  letter-spacing: -0.025em !important;
+}
+
+.aurora-kpi-subtitle,
+.kpi-modern-subtitle {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: #64748b !important;
+  line-height: 1.3 !important;
 }
 
 .aurora-kpi-footer,
 .kpi-modern-footer {
-  font-size: 0.72rem !important;
-  color: #475569 !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.03em !important;
+  font-size: 0.75rem !important;
+  color: #64748b !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
   border-top: 1px solid #f1f5f9 !important;
-  padding-top: 8px !important;
+  padding-top: 10px !important;
   margin-top: auto !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
+  gap: 8px !important;
   width: 100% !important;
+}
+
+.aurora-kpi-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding-top: 8px !important;
+  width: 100% !important;
+}
+
+.aurora-kpi-action-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 0.72rem !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.aurora-kpi-action-btn:hover {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+.aurora-bento-narrative {
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 20px;
+  padding: 24px 28px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+}
+
+.aurora-bento-highlights {
+  background: rgba(255, 247, 237, 0.55);
+  border: 1px solid rgba(254, 215, 170, 0.75);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+}
+
+.aurora-info-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.aurora-info-card:hover {
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+}
+
+/* Combo Card (Infos + Sub-KPIs em 2x2) */
+.aurora-combo-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.aurora-combo-card:hover {
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+}
+
+.aurora-combo-subkpi {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.aurora-combo-subkpi-label {
+  display: block;
+  color: #94a3b8;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  letter-spacing: 0.02em;
+}
+
+.aurora-combo-subkpi-value {
+  color: #1e293b;
+  font-size: 0.875rem;
+  font-weight: 900;
+}
+
+/* Variante compacta para grades densas (ex: Fichas e Temáticas) */
+.aurora-kpi-card.kpi-compact,
+.kpi-modern-card.kpi-compact {
+  padding: 14px 16px !important;
+  border-radius: 18px !important;
+  min-height: 112px !important;
+  gap: 6px !important;
+}
+
+.kpi-compact .aurora-kpi-icon,
+.kpi-compact .kpi-modern-icon {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  font-size: 0.9rem !important;
+}
+
+.kpi-compact .aurora-kpi-number,
+.kpi-compact .kpi-modern-number {
+  font-size: 1.45rem !important;
+}
+
+.kpi-compact .aurora-kpi-footer,
+.kpi-compact .kpi-modern-footer {
+  padding-top: 8px !important;
+  font-size: 0.7rem !important;
 }
 
 /* Deixa as tabelas mais limpas, sem bordas pesadas */

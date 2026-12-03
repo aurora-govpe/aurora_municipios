@@ -2333,124 +2333,136 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
         const pibpcFmt = pibpcVal > 0 ? `R$ ${pibpcVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '-';
         const ivcadFmt = ivcadVal > 0 ? safeFmt(ivcadVal, 3) : '-';
 
+        const renderInfoCardMun = (num, titulo, icone, iconeCorClass, valorAncora, subAncora, linhas, sinteseCompleta) => {
+            const rowsHtml = linhas.map(([lbl, val]) => `
+                <div class="d-flex justify-content-between align-items-center py-1.5 border-b border-slate-100 text-xs">
+                    <span class="text-slate-600">${lbl}</span>
+                    <strong class="text-slate-900 font-bold text-end">${val}</strong>
+                </div>`).join('');
+            const detalheHtml = sinteseCompleta ? `
+                <details class="mt-3 pt-2.5 border-t border-slate-100 rd-card-details">
+                    <summary class="text-xs font-bold text-[#c2410c] cursor-pointer select-none list-none d-flex align-items-center justify-content-between">
+                        <span>Ver diagnóstico completo</span>
+                        <i class="fas fa-chevron-down text-[10px]" aria-hidden="true"></i>
+                    </summary>
+                    <div class="mt-2.5 text-xs text-slate-600 leading-relaxed text-start">${sinteseCompleta}</div>
+                </details>` : '';
+            return `
+                <div class="aurora-info-card">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">${num} &middot; ${titulo}</span>
+                            <div class="w-8 h-8 rounded-xl ${iconeCorClass} flex items-center justify-center text-xs">
+                                <i class="${icone}" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3 pb-3 border-b border-slate-100">
+                            <div class="text-2xl font-black text-slate-900 tracking-tight leading-none">${valorAncora}</div>
+                            <div class="text-xs font-semibold text-slate-500 mt-1">${subAncora}</div>
+                        </div>
+                        <div class="mb-1">${rowsHtml}</div>
+                    </div>
+                    ${detalheHtml}
+                </div>`;
+        };
+
+        const rdNomeMun = extrairValor(demo, 'regiao_de_desenvolvimento', '-');
         const htmlResumo = `
-            <div class="resumo-exec-banner mb-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span class="badge bg-white text-orange-950 font-black px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs shadow-xs">
-                            <i class="fas fa-file-signature me-1 text-[#ff5a26]"></i> Síntese Estratégica Executiva
-                        </span>
-                        <button type="button" class="btn btn-xs bg-white/95 hover:bg-white text-orange-950 font-black px-2.5 py-1 rounded-pill text-[11px] shadow-xs d-inline-flex align-items-center gap-1.5 border border-orange-200 transition-all" data-bs-toggle="modal" data-bs-target="#modalDiagnosticoRegional" title="Abrir Diagnóstico de Desenvolvimento Regional">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+                <div class="lg:col-span-8 aurora-bento-narrative d-flex flex-column justify-content-center">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2.5">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#ff5a26]"></span>
+                            <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Síntese Estratégica &middot; ${nomeMun} (RD ${rdNomeMun})</span>
+                        </div>
+                        <button type="button" class="btn btn-xs bg-orange-50 hover:bg-orange-100 text-[#c2410c] font-bold px-2.5 py-1 rounded-pill text-[11px] d-inline-flex align-items-center gap-1.5 border border-orange-200 transition-all" data-bs-toggle="modal" data-bs-target="#modalDiagnosticoRegional" title="Abrir Diagnóstico de Desenvolvimento Regional">
                             <i class="fas fa-bullseye text-[#ff5a26]"></i>
                             <span>Diagnóstico Regional</span>
                         </button>
-                        <span class="text-orange-100 font-semibold text-xs">${nomeMun} &bull; Região de Desenvolvimento ${extrairValor(demo, 'regiao_de_desenvolvimento', '-')}</span>
                     </div>
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-users me-1 text-cyan-300"></i> Pop: ${popVal.toLocaleString('pt-BR')} (${rankPop || '-'}º PE)
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-sack-dollar me-1 text-emerald-300"></i> PIB: ${pibFormatado || '-'} (${rankPib || '-'}º PE)
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-user-tag me-1 text-amber-300"></i> PIB pc: ${pibpcFmt} (${rankPibpc}º PE)
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-shield-heart me-1 text-purple-300"></i> IVCAD: ${ivcadFmt} (${rankIvcad}º PE)
-                        </span>
+                    <p class="text-sm md:text-base text-slate-700 leading-relaxed mb-0 max-w-3xl text-start">
+                        ${nomeMun} consolida-se como a <strong>${rankPop || '-'}ª maior população</strong> e o <strong>${rankPib || '-'}º maior PIB</strong> de Pernambuco, com PIB per capita de <strong>${pibpcFmt}</strong> (${rankPibpc}º no Estado) e matriz produtiva liderada por <strong>${setorLider}</strong>. Apresenta IDHM de <strong>${safeFmt(idhmVal, 3, '-')}</strong> (${faixaIdhm}), IVCAD em <strong>${ivcadFmt}</strong> (${rankIvcad}º PE), solvência fiscal <strong>CAPAG ${capagNota}</strong> e cobertura por fibra de <strong>${fibraPct}%</strong>.
+                    </p>
+                </div>
+                <div class="lg:col-span-4 aurora-bento-highlights d-flex flex-column justify-content-center">
+                    <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-3">Destaques do Município</div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">População (${rankPop || '-'}º PE)</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${popVal.toLocaleString('pt-BR')}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">PIB (${rankPib || '-'}º PE)</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${pibFormatado || '-'}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">PIB per Capita (${rankPibpc}º PE)</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${pibpcFmt}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">IVCAD / Solvência</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${ivcadFmt} &bull; CAPAG ${capagNota}</div>
+                        </div>
                     </div>
                 </div>
-                <p class="text-sm text-white leading-relaxed mb-0 font-medium" style="text-align: justify;">
-                    ${nomeMun} consolida-se como a <strong>${rankPop || '-'}ª maior população</strong> e o <strong>${rankPib || '-'}º maior PIB</strong> de Pernambuco, com PIB per capita de <strong>${pibpcFmt}</strong> (${rankPibpc}º no Estado) e forte inserção na RD ${extrairValor(demo, 'regiao_de_desenvolvimento', '-')}. Apresenta matriz produtiva com liderança de <strong>${setorLider}</strong>, IDHM de <strong>${safeFmt(idhmVal, 3, '-')}</strong> (${faixaIdhm}), vulnerabilidade social aferida pelo IVCAD em <strong>${ivcadFmt}</strong> (${rankIvcad}º em PE), capacidade fiscal classificada como <strong>CAPAG ${capagNota}</strong> e taxa de cobertura por fibra de <strong>${fibraPct}%</strong>.
-                </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-                <!-- 1. DEMOGRAFIA -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #3B82F6;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-users text-blue-500 me-1.5"></i> Demografia</span>
-                        <span class="badge bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold rounded-pill px-2">${rankPop || '-'}º em PE</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Pop. 2026:</span> <strong class="text-slate-800">${popVal.toLocaleString('pt-BR')}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Densidade:</span> <strong class="text-slate-800">${densidade} hab/km²</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Urbanização:</span> <strong class="text-slate-800">${safeFmt(pctUrb, 1, '0.0')}%</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">PIA (15-64):</span> <strong class="text-slate-800">${safeFmt(pctPia, 1, '0.0')}%</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoDemografia}
-                    </div>
-                </div>
-
-                <!-- 2. ECONOMIA -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #10B981;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-chart-line text-emerald-500 me-1.5"></i> Economia</span>
-                        <span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold rounded-pill px-2">${rankPib || '-'}º em PE</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">PIB Total:</span> <strong class="text-slate-800">${pibFormatado || '-'}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">PIB per Capita:</span> <strong class="text-slate-800">R$ ${pibpcVal.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">QL Indústria:</span> <strong class="text-slate-800">${qlIndFmt} <span class="text-[10px] ${isQLEspecializado ? 'text-emerald-600 font-bold' : 'text-slate-400'}">(${isQLEspecializado ? 'Espec. >1' : '< 1'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Tipo Terciário:</span> <strong class="text-slate-800" title="${perfilServico}">${rotuloServico}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoEconomia}
-                    </div>
-                </div>
-
-                <!-- 3. SOCIAL -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #F59E0B;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-hand-holding-heart text-amber-500 me-1.5"></i> Social</span>
-                        <span class="badge bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold rounded-pill px-2">IDHM: ${safeFmt(idhmVal, 3, '-')}</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">IDHM:</span> <strong class="text-slate-800">${safeFmt(idhmVal, 3, '-')} (${faixaIdhm})</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Pop. no CadÚnico:</span> <strong class="text-slate-800">${txCadVal > 0 ? safeFmt(txCadVal, 1) + '%' : '-'}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Dep. Recursos (DR):</span> <strong class="text-slate-800">${drVal > 0 ? drPctStr : '-'}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Água Tratada:</span> <strong class="text-slate-800">${aguaVal > 0 ? safeFmt(aguaVal, 1) + '%' : '-'}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoSocial}
-                    </div>
-                </div>
-
-                <!-- 4. FISCAL -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #8B5CF6;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-landmark text-purple-500 me-1.5"></i> Fiscal</span>
-                        <span class="badge text-white text-[10px] font-bold rounded-pill px-2.5 py-1" style="background-color: ${obterCorCapag(capagNota)};">CAPAG: ${capagNota}</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">CAPAG STN:</span> <strong class="badge text-white px-2 py-0.5 rounded-pill" style="background-color: ${obterCorCapag(capagNota)}; font-size: 11px;">${capagNota}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Desp. Investimento:</span> <strong class="text-slate-800">${despInvestFmt}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Rec. Investimento:</span> <strong class="text-slate-800">${recInvestFmt}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Despesa c/ Dívida:</span> <strong class="text-slate-800">${dividaFmt}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoFiscal}
-                    </div>
-                </div>
-
-                <!-- 5. TECNOLOGIA & INOVAÇÃO -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #06B6D4;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-microchip text-cyan-500 me-1.5"></i> Inovação &amp; TI</span>
-                        <span class="badge ${isQlInfocomEspec ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-cyan-50 text-cyan-700 border-cyan-200'} border text-[10px] font-bold rounded-pill px-2">QL InfoCom: ${safeFmt(qlInfocomServ, 2, '0.00')}</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500" title="Participação de InfoCom em relação a Serviços no VAB">% InfoCom / Serv (VAB):</span> <strong class="text-slate-800">${safeFmt(pctVabInfocomServ, 2, '0.00')}%</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500" title="Participação de InfoCom nos Estabelecimentos de Serviços">% InfoCom / Serv (Estab.):</span> <strong class="text-slate-800">${safeFmt(pctEstabInfocomServ, 2, '0.00')}% <span class="text-[10px] text-slate-400">(${empresasTi})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500" title="Participação de InfoCom nos Empregados de Serviços">% InfoCom / Serv (Empreg.):</span> <strong class="text-slate-800">${safeFmt(pctEmpInfocomServ, 2, '0.00')}% <span class="text-[10px] text-slate-400">(${empInfocomTot})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500" title="Quociente Locacional específico de InfoCom em relação a Serviços">QL InfoCom / Serviços:</span> <strong class="text-slate-800">${safeFmt(qlInfocomServ, 2, '0.00')} <span class="text-[10px] ${isQlInfocomEspec ? 'text-emerald-600 font-bold' : 'text-slate-400'}">(${isQlInfocomEspec ? 'Espec. ≥1' : '< 1'})</span></strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoTech}
-                    </div>
-                </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${renderInfoCardMun(
+                    '01', 'Demografia', 'fas fa-users', 'bg-blue-50 text-blue-600',
+                    popVal.toLocaleString('pt-BR'),
+                    `População Estimada 2026 (${rankPop || '-'}º em PE)`,
+                    [
+                        ['Densidade Demográfica', `${densidade} hab/km²`],
+                        ['Taxa de Urbanização', `${safeFmt(pctUrb, 1, '0.0')}%`],
+                        ['PIA (15–64 anos)', `${safeFmt(pctPia, 1, '0.0')}%`]
+                    ],
+                    textoDemografia
+                )}
+                ${renderInfoCardMun(
+                    '02', 'Economia', 'fas fa-chart-line', 'bg-emerald-50 text-emerald-600',
+                    pibFormatado || '-',
+                    `PIB Municipal (${rankPib || '-'}º em PE)`,
+                    [
+                        ['PIB per Capita', `R$ ${pibpcVal.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}`],
+                        ['QL Indústria', `${qlIndFmt} (${isQLEspecializado ? 'Espec. >1' : '< 1'})`],
+                        ['Tipo Terciário', rotuloServico]
+                    ],
+                    textoEconomia
+                )}
+                ${renderInfoCardMun(
+                    '03', 'Social', 'fas fa-hand-holding-heart', 'bg-amber-50 text-amber-600',
+                    safeFmt(idhmVal, 3, '-'),
+                    `IDHM (${faixaIdhm})`,
+                    [
+                        ['Pop. no CadÚnico', txCadVal > 0 ? safeFmt(txCadVal, 1) + '%' : '-'],
+                        ['Dep. Recursos (DR)', drVal > 0 ? drPctStr : '-'],
+                        ['Água Tratada', aguaVal > 0 ? safeFmt(aguaVal, 1) + '%' : '-']
+                    ],
+                    textoSocial
+                )}
+                ${renderInfoCardMun(
+                    '04', 'Fiscal', 'fas fa-landmark', 'bg-purple-50 text-purple-600',
+                    `CAPAG ${capagNota}`,
+                    'Capacidade de Pagamento (STN)',
+                    [
+                        ['Desp. Investimento', despInvestFmt],
+                        ['Rec. Investimento', recInvestFmt],
+                        ['Despesa c/ Dívida', dividaFmt]
+                    ],
+                    textoFiscal
+                )}
+                ${renderInfoCardMun(
+                    '05', 'Inovação & TI', 'fas fa-microchip', 'bg-cyan-50 text-cyan-600',
+                    safeFmt(qlInfocomServ, 2, '0.00'),
+                    `QL InfoCom / Serviços (${isQlInfocomEspec ? 'Espec. ≥1' : '< 1'})`,
+                    [
+                        ['% InfoCom / Serv (VAB)', `${safeFmt(pctVabInfocomServ, 2, '0.00')}%`],
+                        ['% InfoCom / Serv (Estab.)', `${safeFmt(pctEstabInfocomServ, 2, '0.00')}% (${empresasTi})`],
+                        ['% InfoCom / Serv (Empreg.)', `${safeFmt(pctEmpInfocomServ, 2, '0.00')}% (${empInfocomTot})`]
+                    ],
+                    textoTech
+                )}
             </div>
         `;
 
@@ -5698,7 +5710,7 @@ function renderizarVocacoes(vocacoes) {
         }
 
         $container.append(`
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="aurora-combo-card">
                 <div class="mb-3">
                     <div class="mb-1.5">
                         <span class="badge bg-slate-800 text-white rounded-pill px-2.5 py-1 text-xs font-bold uppercase tracking-wider">${tag}</span>
@@ -5708,21 +5720,21 @@ function renderizarVocacoes(vocacoes) {
                 </div>
                 
                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
-                    <div class="bg-slate-50 p-2 rounded-xl">
-                        <span class="text-slate-400 font-bold uppercase block text-[0.65rem]">Estabelecimentos</span>
-                        <strong class="text-slate-800 text-sm font-black">${formatInt(estab)}</strong>
+                    <div class="aurora-combo-subkpi">
+                        <span class="aurora-combo-subkpi-label">Estabelecimentos</span>
+                        <strong class="aurora-combo-subkpi-value">${formatInt(estab)}</strong>
                     </div>
-                    <div class="bg-slate-50 p-2 rounded-xl">
-                        <span class="text-slate-400 font-bold uppercase block text-[0.65rem]">Empregos Formais</span>
-                        <strong class="text-slate-800 text-sm font-black">${formatInt(emp)}</strong>
+                    <div class="aurora-combo-subkpi">
+                        <span class="aurora-combo-subkpi-label">Empregos Formais</span>
+                        <strong class="aurora-combo-subkpi-value">${formatInt(emp)}</strong>
                     </div>
-                    <div class="bg-slate-50 p-2 rounded-xl">
-                        <span class="text-slate-400 font-bold uppercase block text-[0.65rem]">Média Salarial</span>
-                        <strong class="text-slate-800 text-sm font-black">${formatMoeda(salAvg)}</strong>
+                    <div class="aurora-combo-subkpi">
+                        <span class="aurora-combo-subkpi-label">Média Salarial</span>
+                        <strong class="aurora-combo-subkpi-value">${formatMoeda(salAvg)}</strong>
                     </div>
-                    <div class="bg-slate-50 p-2 rounded-xl">
-                        <span class="text-slate-400 font-bold uppercase block text-[0.65rem]">Massa Salarial</span>
-                        <strong class="text-slate-800 text-sm font-black">${formatMoeda(massaSal)}</strong>
+                    <div class="aurora-combo-subkpi">
+                        <span class="aurora-combo-subkpi-label">Massa Salarial</span>
+                        <strong class="aurora-combo-subkpi-value">${formatMoeda(massaSal)}</strong>
                     </div>
                 </div>
             </div>
@@ -6902,7 +6914,7 @@ function renderizarCardsCnaeSetor(containerId, listaVocacoes, indLista, tipo) {
             const cnaeBadge = v.cnae_divisao ? `<span class="text-xs text-slate-400 font-bold">CNAE ${v.cnae_divisao}</span>` : '';
 
             $container.append(`
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-all flex flex-col justify-between" style="border-top: 4px solid ${corTema};">
+                <div class="aurora-combo-card" style="border-top: 4px solid ${corTema};">
                     <div class="mb-3">
                         <div class="mb-1.5 d-flex justify-content-between align-items-center">
                             <span class="badge rounded-pill px-2.5 py-1 text-xs font-bold uppercase tracking-wider" style="background-color: ${corTema}; color: #fff;">${tag}</span>
@@ -6912,21 +6924,21 @@ function renderizarCardsCnaeSetor(containerId, listaVocacoes, indLista, tipo) {
                         <h6 class="font-black text-slate-800 text-sm leading-tight mb-0" title="${titulo}">${titulo}</h6>
                     </div>
                     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
-                        <div class="bg-slate-50 p-2 rounded-xl">
-                            <span class="text-slate-400 font-bold uppercase block text-[0.65rem]">Estabelecimentos</span>
-                            <strong class="text-slate-800 text-sm font-black">${formatInt(estab)}</strong>
+                        <div class="aurora-combo-subkpi">
+                            <span class="aurora-combo-subkpi-label">Estabelecimentos</span>
+                            <strong class="aurora-combo-subkpi-value">${formatInt(estab)}</strong>
                         </div>
-                        <div class="bg-slate-50 p-2 rounded-xl">
-                            <span class="text-slate-400 font-bold uppercase block text-[0.65rem]">Empregos Formais</span>
-                            <strong class="text-slate-800 text-sm font-black">${formatInt(emp)}</strong>
+                        <div class="aurora-combo-subkpi">
+                            <span class="aurora-combo-subkpi-label">Empregos Formais</span>
+                            <strong class="aurora-combo-subkpi-value">${formatInt(emp)}</strong>
                         </div>
-                        <div class="bg-slate-50 p-2 rounded-xl">
-                            <span class="text-slate-400 font-bold uppercase block text-[0.65rem]">Média Salarial</span>
-                            <strong class="text-slate-800 text-sm font-black">${formatMoeda(salAvg)}</strong>
+                        <div class="aurora-combo-subkpi">
+                            <span class="aurora-combo-subkpi-label">Média Salarial</span>
+                            <strong class="aurora-combo-subkpi-value">${formatMoeda(salAvg)}</strong>
                         </div>
-                        <div class="bg-slate-50 p-2 rounded-xl">
-                            <span class="text-slate-400 font-bold uppercase block text-[0.65rem]">Massa Salarial</span>
-                            <strong class="text-slate-800 text-sm font-black">${formatMoeda(massaSal)}</strong>
+                        <div class="aurora-combo-subkpi">
+                            <span class="aurora-combo-subkpi-label">Massa Salarial</span>
+                            <strong class="aurora-combo-subkpi-value">${formatMoeda(massaSal)}</strong>
                         </div>
                     </div>
                 </div>

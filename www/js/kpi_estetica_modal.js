@@ -120,44 +120,33 @@
         return Math.round(v).toLocaleString('pt-BR');
     };
 
-    // Badge de polaridade (Maior melhor / Menor melhor / Contextual)
+    // Badge compacto de polaridade (Maior melhor, Menor melhor ou Contextual)
     function obterTextoPolaridade(sigla) {
+        const mkBadge = (bg, color, icon, title) =>
+            `<span class="inline-flex items-center justify-center rounded-pill border" style="width: 24px; height: 22px; background: ${bg}; color: ${color}; border-color: ${color}33; font-size: 0.7rem;" title="${title}"><i class="fas ${icon}" aria-hidden="true"></i></span>`;
+
+        const badgeMaior = mkBadge('#dcfce7', '#15803d', 'fa-arrow-up', 'Maior melhor');
+        const badgeMenor = mkBadge('#dcfce7', '#15803d', 'fa-arrow-down', 'Menor melhor');
+        const badgeContextual = mkBadge('#f1f5f9', '#475569', 'fa-arrows-left-right', 'Contextual (perfil estrutural)');
+
         const meta = window.buscarMetadadoMun(sigla);
-        if (!meta) {
-            return `<span class="badge-polaridade badge-polaridade-neutra" title="Indicador de perfil estrutural / contextual">
-                        <i class="fas fa-circle-info"></i> Contextual
-                    </span>`;
-        }
+        if (!meta) return badgeContextual;
 
         const pol = window.normKeyMun(meta.polaridade || '');
-        if (pol === 'positiva') {
-            return `<span class="badge-polaridade badge-polaridade-alta" title="Direção desejável: Quanto maior, melhor">
-                        <i class="fas fa-arrow-trend-up"></i> Maior melhor
-                    </span>`;
-        }
-        if (pol === 'negativa') {
-            return `<span class="badge-polaridade badge-polaridade-baixa" title="Direção desejável: Quanto menor, melhor">
-                        <i class="fas fa-arrow-trend-down"></i> Menor melhor
-                    </span>`;
-        }
+        if (pol === 'positiva') return badgeMaior;
+        if (pol === 'negativa') return badgeMenor;
 
         const dirRaw = String(meta?.referencia_analise?.direcao_desejavel || meta?.direcao_desejavel || '').trim();
         const dir = window.normKeyMun(dirRaw);
 
         if (dir.includes('aumento') || dir.includes('maior') || dir.includes('crescimento')) {
-            return `<span class="badge-polaridade badge-polaridade-alta" title="Direção desejável: ${dirRaw}">
-                        <i class="fas fa-arrow-trend-up"></i> Maior melhor
-                    </span>`;
+            return mkBadge('#dcfce7', '#15803d', 'fa-arrow-up', `Maior melhor (${dirRaw})`);
         }
         if (dir.includes('reducao') || dir.includes('menor') || dir.includes('queda')) {
-            return `<span class="badge-polaridade badge-polaridade-baixa" title="Direção desejável: ${dirRaw}">
-                        <i class="fas fa-arrow-trend-down"></i> Menor melhor
-                    </span>`;
+            return mkBadge('#dcfce7', '#15803d', 'fa-arrow-down', `Menor melhor (${dirRaw})`);
         }
 
-        return `<span class="badge-polaridade badge-polaridade-neutra" title="Indicador de perfil estrutural / contextual">
-                    <i class="fas fa-circle-info"></i> Contextual
-                </span>`;
+        return badgeContextual;
     }
     window.obterBadgePolaridade = obterTextoPolaridade;
     window.obterTextoPolaridade = obterTextoPolaridade;
@@ -249,18 +238,14 @@
             : '-';
 
         const badgeRankHtml = (dadosSerie.rank && Number(dadosSerie.rank) > 0)
-            ? `<span class="badge bg-slate-100 text-slate-700 border" style="font-size: 0.65rem; padding: 2px 6px; font-weight: 700; border-radius: 6px;"><i class="fas fa-trophy text-amber-500 me-0.5"></i> ${dadosSerie.rank}º em PE</span>`
+            ? `<span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2 py-0.5 font-bold" style="font-size: 0.68rem;"><i class="fas fa-trophy text-amber-500 me-1"></i>${dadosSerie.rank}º PE</span>`
             : '';
 
         const badgePolaridadeHtml = obterTextoPolaridade(siglaOrKey);
 
-        const refAnoHtml = (dadosSerie.anoAtual && dadosSerie.anoAtual !== '-')
-            ? `<div class="mt-1"><span class="badge bg-white text-slate-500 border" style="font-size: 0.62rem; padding: 2px 6px;"><i class="far fa-calendar-alt me-1 text-slate-400"></i>Ref: ${dadosSerie.anoAtual}</span></div>`
-            : '';
-
         const isClp = window.normKeyMun(meta.clp) === 'sim';
         const logoClpHtml = isClp
-            ? `<img src="images/logo_clp_ranking.png" alt="Indicador CLP" title="Indicador do Ranking de Competitividade (CLP)" style="height: 32px; width: auto; max-width: 75px; object-fit: contain;">`
+            ? `<img src="images/logo_clp_ranking.png" alt="Indicador CLP" title="Indicador do Ranking de Competitividade (CLP)" style="height: 24px; width: auto; max-width: 64px; object-fit: contain;">`
             : '';
 
         const cor = config.color || cfgAuto.color;
@@ -269,62 +254,54 @@
         const tituloEsc = String(tituloFinal).replace(/'/g, "\\'").replace(/"/g, '&quot;');
         const siglaEsc = String(siglaOrKey).replace(/'/g, "\\'");
 
+        const unidadeBase = meta.unidade || (tipoDado === 'fiscal' ? 'Execução orçamentária (R$)' : 'Indicador municipal');
+        const refAnoTxt = (dadosSerie.anoAtual && dadosSerie.anoAtual !== '-') ? `Ref: ${dadosSerie.anoAtual}` : '';
+        const unidadeResumo = refAnoTxt ? `${unidadeBase} · ${refAnoTxt}` : unidadeBase;
+
         const cardInner = `
-            <div class="card h-100 kpi-card-aurora" data-uf-style="1">
-                <div class="card-body p-3 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <div class="d-flex gap-2 align-items-center" style="min-width: 0; flex: 1;">
-                                <div class="rounded-circle d-flex justify-content-center align-items-center flex-shrink-0"
-                                     style="width: 40px; height: 40px; background-color: ${cor}18; color: ${cor};">
-                                    <i class="${icone}" style="font-size: 1.05rem;"></i>
-                                </div>
-                                <div style="min-width: 0; flex: 1; padding-right: 4px;">
-                                    <div class="fw-bold text-dark text-truncate" style="font-size: 1.15rem; letter-spacing: -0.5px; line-height: 1.2;">${strAtual}</div>
-                                    <div class="text-muted fw-semibold" style="font-size: 0.74rem; line-height: 1.25; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; max-height: 2.5em; word-break: break-word;" title="${tituloEsc}">${tituloFinal}</div>
-                                </div>
-                            </div>
-                            <div class="d-flex gap-1 align-items-center flex-shrink-0 d-print-none">
-                                <button type="button" class="btn btn-light bg-white border shadow-sm d-flex justify-content-center align-items-center"
-                                        onclick="event.stopPropagation(); window.abrirModalMetadado('${siglaEsc}')"
-                                        style="width: 28px; height: 28px; border-radius: 8px; transition: all 0.2s;" title="Ver Metadados e Informações">
-                                    <i class="fas fa-info text-slate-500" style="font-size: 0.75rem;"></i>
-                                </button>
-                                <button type="button" class="btn btn-light bg-white border shadow-sm d-flex justify-content-center align-items-center"
-                                        onclick="event.stopPropagation(); window.abrirModalSerieHistoricaMun('${siglaEsc}', '${tituloEsc}', '${tipoDado}')"
-                                        style="width: 28px; height: 28px; border-radius: 8px; transition: all 0.2s;" title="Ver Série Histórica e Ranking Estadual">
-                                    <i class="fas fa-arrow-right" style="color: #1a3c6e; font-size: 0.75rem;"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Linha 1: Ranking (troféu) + Polaridade -->
-                        <div class="d-flex flex-wrap align-items-center gap-1 pt-1" style="min-height: 22px;">
-                            ${badgeRankHtml}
-                            ${badgePolaridadeHtml}
-                        </div>
-                        <!-- Linha 2: Referência do Ano logo abaixo do Ranking -->
-                        <div class="mb-2">
-                            ${refAnoHtml}
-                        </div>
-                        ${extraHtml}
+            <div class="aurora-kpi-card kpi-compact h-100" data-uf-style="1">
+                <!-- Linha 1: Nome e Símbolo -->
+                <div class="aurora-kpi-header">
+                    <span class="text-slate-600 flex-1 pe-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em;" title="${tituloEsc}">${tituloFinal}</span>
+                    <div class="aurora-kpi-icon" style="background-color: ${cor}18 !important; color: ${cor} !important;">
+                        <i class="${icone}" aria-hidden="true"></i>
                     </div>
+                </div>
 
-                    <hr class="my-2" style="opacity: 0.08; border-top: 1.5px solid #000;">
+                <!-- Linha 2: KPI e Linha 3: Unidade / Referência -->
+                <div class="aurora-kpi-body">
+                    <span class="aurora-kpi-number">${strAtual}</span>
+                    <span class="aurora-kpi-subtitle text-truncate w-100" title="${unidadeResumo}">${unidadeResumo}</span>
+                    ${extraHtml}
+                </div>
 
-                    <div class="d-flex justify-content-between align-items-end pt-1 gap-2">
-                        <div style="min-width: 0; flex: 1;">
-                            <span class="d-block text-muted text-truncate" style="font-size: 0.68rem; font-weight: 600;">
-                                Período Anterior ${dadosSerie.anoAnt && dadosSerie.anoAnt !== '-' ? `(${dadosSerie.anoAnt})` : ''}
-                            </span>
-                            <div class="d-flex align-items-baseline gap-2 flex-wrap">
-                                <span class="fw-bold text-secondary" style="font-size: 0.82rem;">${strAnt}</span>
-                                <span class="fw-bold" style="font-size: 0.76rem; color: ${corVar};" title="Variação em relação ao período anterior">${strVar}</span>
-                            </div>
-                        </div>
-                        <div class="flex-shrink-0 d-flex align-items-center">
-                            ${logoClpHtml}
-                        </div>
+                <!-- Linha 4: Período Anterior + Variação % (separada por linha cinza) -->
+                <div class="aurora-kpi-footer">
+                    <div class="d-flex align-items-baseline gap-1.5 flex-wrap" style="min-width: 0; flex: 1;">
+                        <span class="text-slate-400" style="font-size: 0.68rem;">Ant.${dadosSerie.anoAnt && dadosSerie.anoAnt !== '-' ? ` (${dadosSerie.anoAnt})` : ''}:</span>
+                        <span class="fw-bold text-slate-700" style="font-size: 0.78rem;">${strAnt}</span>
+                        <span class="fw-bold" style="font-size: 0.74rem; color: ${corVar};" title="Variação em relação ao período anterior">${strVar}</span>
+                    </div>
+                    ${logoClpHtml ? `<div class="flex-shrink-0 d-flex align-items-center">${logoClpHtml}</div>` : ''}
+                </div>
+
+                <!-- Linha 5: 2 Badges (Ranking PE + Polaridade) e 2 Botões (Metadados + Série) -->
+                <div class="aurora-kpi-actions">
+                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                        ${badgeRankHtml}
+                        ${badgePolaridadeHtml}
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0 d-print-none">
+                        <button type="button" class="aurora-kpi-action-btn"
+                                onclick="event.stopPropagation(); window.abrirModalMetadado('${siglaEsc}')"
+                                title="Ver Metadados e Informações">
+                            <i class="fas fa-info text-slate-500" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="aurora-kpi-action-btn"
+                                onclick="event.stopPropagation(); window.abrirModalSerieHistoricaMun('${siglaEsc}', '${tituloEsc}', '${tipoDado}')"
+                                title="Ver Série Histórica e Ranking Estadual">
+                            <i class="fas fa-arrow-right" style="color: #1a3c6e;" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
             </div>

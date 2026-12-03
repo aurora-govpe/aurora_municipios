@@ -215,8 +215,13 @@ window.normalizarAba = window.normalizarAba || function (str) {
   return String(str || '').trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 };
 
+window.AURORA_ENABLE_PROGRAMAS = false;
+
 window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
-  const norm = normalizarAba(nomeAba);
+  let norm = normalizarAba(nomeAba);
+  if (!window.AURORA_ENABLE_PROGRAMAS && (norm.includes('programa') || norm.includes('temat') || norm.includes('pauta'))) {
+    norm = 'inicio';
+  }
   console.log("[Navegação] Mudando para aba:", nomeAba, "-> normalizado:", norm);
 
   // 1. Oculta todos os tab-panes

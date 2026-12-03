@@ -227,48 +227,35 @@ window.abrirModalMetadadoUFs = function(siglaOrKey, tipoDado) {
     }
 };
 
-// Retorna o Badge de Polaridade / Sinalização no padrão de Municípios
+// Retorna o Badge compacto de Polaridade / Sinalização (Maior melhor, Menor melhor ou Contextual)
 function obterBadgePolaridadeUFs(siglaOrKey, tipoDado, config, polaridadeDb) {
+    const mkBadge = (bg, color, icon, title) =>
+        `<span class="inline-flex items-center justify-center rounded-pill border" style="width: 24px; height: 22px; background: ${bg}; color: ${color}; border-color: ${color}33; font-size: 0.7rem;" title="${title}"><i class="fas ${icon}" aria-hidden="true"></i></span>`;
+
+    const badgeMaior = mkBadge('#dcfce7', '#15803d', 'fa-arrow-up', 'Maior melhor');
+    const badgeMenor = mkBadge('#dcfce7', '#15803d', 'fa-arrow-down', 'Menor melhor');
+    const badgeContextual = mkBadge('#f1f5f9', '#475569', 'fa-arrows-left-right', 'Contextual (perfil estrutural)');
+
     // 1. Prioridade absoluta: coluna polaridade do banco de dados ('positiva' ou 'negativa')
     if (polaridadeDb) {
         const pol = String(polaridadeDb).toLowerCase();
-        if (pol === 'positiva') {
-            return `<span class="badge-polaridade badge-polaridade-alta" title="Direção desejável: Quanto maior, melhor">
-                        <i class="fas fa-arrow-trend-up"></i> Maior melhor
-                    </span>`;
-        } else if (pol === 'negativa') {
-            return `<span class="badge-polaridade badge-polaridade-baixa" title="Direção desejável: Quanto menor, melhor">
-                        <i class="fas fa-arrow-trend-down"></i> Menor melhor
-                    </span>`;
-        }
+        if (pol === 'positiva') return badgeMaior;
+        if (pol === 'negativa') return badgeMenor;
     }
 
     // 2. Busca no dicionário de metadados
     const meta = buscarMetadadoUFs(siglaOrKey);
-    let dirRaw = meta?.referencia_analise?.direcao_desejavel || '';
+    const dirRaw = meta?.referencia_analise?.direcao_desejavel || '';
     if (dirRaw) {
         const dir = normKeyUFs(dirRaw);
-        if (dir.includes('maior') || dir.includes('aumento')) {
-            return `<span class="badge-polaridade badge-polaridade-alta" title="Direção desejável: Quanto maior, melhor">
-                        <i class="fas fa-arrow-trend-up"></i> Maior melhor
-                    </span>`;
-        } else if (dir.includes('menor') || dir.includes('reducao')) {
-            return `<span class="badge-polaridade badge-polaridade-baixa" title="Direção desejável: Quanto menor, melhor">
-                        <i class="fas fa-arrow-trend-down"></i> Menor melhor
-                    </span>`;
-        }
+        if (dir.includes('maior') || dir.includes('aumento')) return badgeMaior;
+        if (dir.includes('menor') || dir.includes('reducao')) return badgeMenor;
     }
 
     // 3. Fallback pela configuração de isLowerBetter
-    if (config && config.isLowerBetter) {
-        return `<span class="badge-polaridade badge-polaridade-baixa" title="Direção desejável: Quanto menor, melhor">
-                    <i class="fas fa-arrow-trend-down"></i> Menor melhor
-                </span>`;
-    }
+    if (config && config.isLowerBetter) return badgeMenor;
 
-    return `<span class="badge-polaridade badge-polaridade-neutra" title="Indicador de perfil estrutural / contextual">
-                <i class="fas fa-circle-info"></i> Contextual
-            </span>`;
+    return badgeContextual;
 }
 
 // Inicialização Lazy do Módulo
@@ -439,12 +426,15 @@ window.filtrarUFsLocal = function() {
         flagEl.style.display = 'inline-block';
     }
 
+    const nomeExtenso = NOMES_UFS_COMPLETOS[uf.toUpperCase()] ? `${NOMES_UFS_COMPLETOS[uf.toUpperCase()]} (${uf.toUpperCase()})` : uf;
     const titleEl = document.getElementById('ufs_header_titulo');
     if (titleEl) {
         let textoIPCA = window.usarValoresReaisUFs ? " (Valores Reais / IPCA)" : "";
-        const nomeExtenso = NOMES_UFS_COMPLETOS[uf.toUpperCase()] ? `${NOMES_UFS_COMPLETOS[uf.toUpperCase()]} (${uf.toUpperCase()})` : uf;
         titleEl.innerText = `BENCHMARKING DAS UFs — ${nomeExtenso}${textoIPCA}`;
     }
+
+    const stickyUfEl = document.getElementById('ufs_sticky_nome_atual');
+    if (stickyUfEl) stickyUfEl.innerText = nomeExtenso.toUpperCase();
 
     const capaUfEl = document.getElementById('capa_nome_uf');
     if (capaUfEl) capaUfEl.innerText = uf;
@@ -530,75 +520,70 @@ function gerarHTMLCardUFs(titulo, valAtual, valAnt, varPct, config, siglaOrKey, 
         : '-';
 
     let badgeRankHtml = (rank && rank > 0)
-        ? `<span class="badge bg-slate-100 text-slate-700 border" style="font-size: 0.65rem; padding: 2px 6px; font-weight: 700; border-radius: 6px;"><i class="fas fa-trophy text-amber-500 me-0.5"></i> ${rank}º no Brasil</span>`
+        ? `<span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2 py-0.5 font-bold" style="font-size: 0.68rem;"><i class="fas fa-trophy text-amber-500 me-1"></i>${rank}º BR</span>`
         : '';
 
     let badgePolaridadeHtml = obterBadgePolaridadeUFs(siglaOrKey, tipoDado, config, polaridadeDb);
 
-    // Verifica nos metadados se o indicador pertence ao CLP ("Sim")
+    // Verifica nos metadados unidade de medida e se o indicador pertence ao CLP ("Sim")
     const meta = buscarMetadadoUFs(siglaOrKey) || {};
     const isClp = normKeyUFs(meta.clp) === 'sim';
-    
-    // Define o caminho da logo (ajuste o diretório caso o SVG não esteja em images/)
     const logoClpHtml = isClp 
-        ? `<img src="images/logo_clp_ranking.png" alt="Indicador CLP" title="Indicador do Ranking de Competitividade dos Estados (CLP)" style="height: 32px; width: auto; max-width: 75px; object-fit: contain;">` 
+        ? `<img src="images/logo_clp_ranking.png" alt="Indicador CLP" title="Indicador do Ranking de Competitividade dos Estados (CLP)" style="height: 24px; width: auto; max-width: 64px; object-fit: contain;">` 
         : '';
+
+    const tituloFinal = (titulo === 'DTP/RCL' || siglaOrKey === 'DTP/RCL' || siglaOrKey === 'dtp_rcl') ? 'Pessoal' : titulo;
+    const unidadeResumo = meta.unidade
+        || (config?.isPct ? 'Percentual (%)'
+            : config?.isPerCapita ? 'Valor por habitante (R$/hab.)'
+            : config?.isMoedaUnit ? `Valor unitário (R$${config.suffix || ''})`
+            : config?.isPotencia ? 'Potência instalada (kW)'
+            : config?.isToneladas ? 'Movimentação (toneladas)'
+            : config?.isIndice ? 'Índice / Taxa'
+            : config?.isAbs ? 'Contagem absoluta'
+            : (tipoDado === 'fiscal' ? 'Execução orçamentária (R$)' : 'Indicador estadual'));
 
     return `
     <div class="col-12 col-md-6 col-lg-4 col-xl-3 mb-2" style="page-break-inside: avoid;">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 14px; background-color: #fafbfc; transition: transform 0.2s;">
-            <div class="card-body p-3 d-flex flex-column justify-content-between">
-                
-                <!-- Linha 1: Ícone, Valor Atual, Título (até 2 linhas) e Botões de Ação -->
-                <div>
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <div class="d-flex gap-2 align-items-center" style="min-width: 0; flex: 1;">
-                            <div class="rounded-circle d-flex justify-content-center align-items-center flex-shrink-0" 
-                                 style="width: 40px; height: 40px; background-color: ${config.color}18; color: ${config.color};">
-                                <i class="${config.icon}" style="font-size: 1.05rem;"></i>
-                            </div>
-                            <div style="min-width: 0; flex: 1; padding-right: 4px;">
-                                <div class="fw-bold text-dark text-truncate" style="font-size: 1.15rem; letter-spacing: -0.5px; line-height: 1.2;">${strAtual}</div>
-                                <div class="text-muted fw-semibold" style="font-size: 0.74rem; line-height: 1.25; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; max-height: 2.5em; word-break: break-word;" title="${(titulo === 'DTP/RCL' || siglaOrKey === 'DTP/RCL' || siglaOrKey === 'dtp_rcl') ? 'Pessoal' : titulo}">${(titulo === 'DTP/RCL' || siglaOrKey === 'DTP/RCL' || siglaOrKey === 'dtp_rcl') ? 'Pessoal' : titulo}</div>
-                            </div>
-                        </div>
-                        <div class="d-flex gap-1 align-items-center flex-shrink-0 d-print-none">
-                            <button class="btn btn-light bg-white border shadow-sm d-flex justify-content-center align-items-center" 
-                                    onclick="window.abrirModalMetadadoUFs('${siglaOrKey}', '${tipoDado}')" 
-                                    style="width: 28px; height: 28px; border-radius: 8px; transition: all 0.2s;" title="Ver Metadados e Informações">
-                                <i class="fas fa-info text-slate-500" style="font-size: 0.75rem;"></i>
-                            </button>
-                            <button class="btn btn-light bg-white border shadow-sm d-flex justify-content-center align-items-center" 
-                                    onclick="window.abrirModalUFs('${siglaOrKey}', '${tipoDado}')" 
-                                    style="width: 28px; height: 28px; border-radius: 8px; transition: all 0.2s;" title="Ver Série Histórica e Ranking">
-                                <i class="fas fa-arrow-right" style="color: #1a3c6e; font-size: 0.75rem;"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Badges de Ranking Nacional e Polaridade / Sinalização -->
-                    <div class="d-flex flex-wrap align-items-center gap-1 mb-2 pt-1" style="min-height: 24px;">
-                        ${badgeRankHtml}
-                        ${badgePolaridadeHtml}
-                    </div>
+        <div class="aurora-kpi-card kpi-compact h-100">
+            <!-- Linha 1: Nome e Símbolo -->
+            <div class="aurora-kpi-header">
+                <span class="text-slate-600 flex-1 pe-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em;" title="${tituloFinal}">${tituloFinal}</span>
+                <div class="aurora-kpi-icon" style="background-color: ${config.color}18 !important; color: ${config.color} !important;">
+                    <i class="${config.icon}" aria-hidden="true"></i>
                 </div>
-                
-                <hr class="my-2" style="opacity: 0.08; border-top: 1.5px solid #000;">
-                
-                <!-- Linha 2: Período Anterior + Variação (à esquerda) e Logo CLP (à direita) -->
-                <div class="d-flex justify-content-between align-items-end pt-1 gap-2">
-                    <div style="min-width: 0; flex: 1;">
-                        <span class="d-block text-muted text-truncate" style="font-size: 0.68rem; font-weight: 600;">Período Anterior</span>
-                        <div class="d-flex align-items-baseline gap-2 flex-wrap">
-                            <span class="fw-bold text-secondary" style="font-size: 0.82rem;">${strAnt}</span>
-                            <span class="fw-bold" style="font-size: 0.76rem; color: ${corVar};" title="Variação em relação ao período anterior">${strVar}</span>
-                        </div>
-                    </div>
-                    <div class="flex-shrink-0 d-flex align-items-center">
-                        ${logoClpHtml}
-                    </div>
-                </div>
+            </div>
 
+            <!-- Linha 2: KPI e Linha 3: Unidade de medida -->
+            <div class="aurora-kpi-body">
+                <span class="aurora-kpi-number">${strAtual}</span>
+                <span class="aurora-kpi-subtitle text-truncate w-100" title="${unidadeResumo}">${unidadeResumo}</span>
+            </div>
+
+            <!-- Linha 4: Período Anterior + Variação % (separada por linha cinza) -->
+            <div class="aurora-kpi-footer">
+                <div class="d-flex align-items-baseline gap-1.5 flex-wrap" style="min-width: 0; flex: 1;">
+                    <span class="text-slate-400" style="font-size: 0.68rem;">Ant.:</span>
+                    <span class="fw-bold text-slate-700" style="font-size: 0.78rem;">${strAnt}</span>
+                    <span class="fw-bold" style="font-size: 0.74rem; color: ${corVar};" title="Variação em relação ao período anterior">${strVar}</span>
+                </div>
+                ${logoClpHtml ? `<div class="flex-shrink-0 d-flex align-items-center">${logoClpHtml}</div>` : ''}
+            </div>
+
+            <!-- Linha 5: 2 Badges (Ranking BR + Polaridade) e 2 Botões (Metadados + Série) -->
+            <div class="aurora-kpi-actions">
+                <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                    ${badgeRankHtml}
+                    ${badgePolaridadeHtml}
+                </div>
+                <div class="d-flex align-items-center gap-1 flex-shrink-0 d-print-none">
+                    <button type="button" class="aurora-kpi-action-btn" onclick="window.abrirModalMetadadoUFs('${siglaOrKey}', '${tipoDado}')" title="Ver Metadados e Informações">
+                        <i class="fas fa-info text-slate-500" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="aurora-kpi-action-btn" onclick="window.abrirModalUFs('${siglaOrKey}', '${tipoDado}')" title="Ver Série Histórica e Ranking">
+                        <i class="fas fa-arrow-right" style="color: #1a3c6e;" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1689,139 +1674,129 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
 
         let textoEixo5 = `No pilar de gestão fiscal e responsabilidade governamental, a UF registra Receita Corrente Líquida (RCL) de <strong>${formataMoedaCompacta(rcl.valAtual)}</strong> e investimentos de <strong>${formataMoedaCompacta(invest.valAtual)}</strong> (${invest.rank > 0 ? invest.rank + 'º maior volume de investimentos do país' : '-'}). O comprometimento com despesa de pessoal situa-se em <strong>${safeFmt(dtpVal.valAtual, 1, '%')} da RCL</strong>, assegurando equilíbrio perante a LRF e classificação de solvência fiscal STN.`;
 
-        const htmlResumo = `
-            <div class="resumo-exec-banner mb-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-white text-orange-950 font-black px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs shadow-xs">
-                            <i class="fas fa-chart-column me-1 text-[#ff5a26]"></i> Síntese Estratégica de Benchmarking
-                        </span>
-                        <span class="text-orange-100 font-semibold text-xs">${nomeUF} (${uf}) &bull; Benchmarking Nacional (27 UFs)</span>
+        const renderInfoCardUF = (num, titulo, icone, iconeCorClass, secaoId, valorAncora, subAncora, linhas, sinteseCompleta) => {
+            const rowsHtml = linhas.map(([lbl, val]) => `
+                <div class="d-flex justify-content-between align-items-center py-1.5 border-b border-slate-100 text-xs">
+                    <span class="text-slate-600">${lbl}</span>
+                    <strong class="text-slate-900 font-bold text-end">${val}</strong>
+                </div>`).join('');
+            const detalheHtml = sinteseCompleta ? `
+                <details class="mt-3 pt-2.5 border-t border-slate-100 rd-card-details" onclick="event.stopPropagation()">
+                    <summary class="text-xs font-bold text-[#c2410c] cursor-pointer select-none list-none d-flex align-items-center justify-content-between">
+                        <span>Ver diagnóstico completo</span>
+                        <i class="fas fa-chevron-down text-[10px]" aria-hidden="true"></i>
+                    </summary>
+                    <div class="mt-2.5 text-xs text-slate-600 leading-relaxed text-start">${sinteseCompleta}</div>
+                </details>` : '';
+            return `
+                <div class="aurora-info-card">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-3 cursor-pointer" onclick="window.scrollToSection('${secaoId}')" title="Ir para os indicadores de ${titulo}">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-500 hover:text-[#c2410c] transition-colors">${num} &middot; ${titulo}</span>
+                            <div class="w-8 h-8 rounded-xl ${iconeCorClass} flex items-center justify-center text-xs">
+                                <i class="${icone}" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3 pb-3 border-b border-slate-100">
+                            <div class="text-2xl font-black text-slate-900 tracking-tight leading-none">${valorAncora}</div>
+                            <div class="text-xs font-semibold text-slate-500 mt-1">${subAncora}</div>
+                        </div>
+                        <div class="mb-1">${rowsHtml}</div>
                     </div>
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-graduation-cap me-1 text-amber-300"></i> IDEB Médio: ${safeFmt(ideb3.valAtual, 1)} (${ideb3.rank > 0 ? ideb3.rank + 'º BR' : '-'})
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-shield-halved me-1 text-rose-300"></i> Taxa MVI: ${safeFmt(txMviItem.valAtual, 1)} (${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : '-'})
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-briefcase me-1 text-emerald-300"></i> Desocupação: ${safeFmt(desemp.valAtual, 1, '%')}
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-landmark me-1 text-cyan-300"></i> RCL: ${formataMoedaCompacta(rcl.valAtual)}
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-scale-balanced me-1 text-purple-300"></i> Pessoal: ${safeFmt(dtpVal.valAtual, 1, '%')}
-                        </span>
+                    ${detalheHtml}
+                </div>`;
+        };
+
+        const htmlResumo = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+                <div class="lg:col-span-8 aurora-bento-narrative d-flex flex-column justify-content-center">
+                    <div class="d-flex align-items-center gap-2 mb-2.5">
+                        <span class="w-2 h-2 rounded-full bg-[#ff5a26]"></span>
+                        <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Síntese Estratégica &middot; ${nomeUF} (${uf})</span>
+                    </div>
+                    <p class="text-sm md:text-base text-slate-700 leading-relaxed mb-0 max-w-3xl text-start">
+                        A Unidade Federativa <strong>${nomeUF} (${uf})</strong> posiciona-se no benchmarking nacional com Taxa de MVI de <strong>${safeFmt(txMviItem.valAtual, 1)}</strong> por 100k hab. (${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : 'referência'}), IDEB do Ensino Médio em <strong>${safeFmt(ideb3.valAtual, 1)}</strong> e taxa de desocupação de <strong>${safeFmt(desemp.valAtual, 1, '%')}</strong>. No campo fiscal, mobiliza RCL de <strong>${formataMoedaCompacta(rcl.valAtual)}</strong>, executando <strong>${formataMoedaCompacta(despSeg.valAtual)}</strong> em Segurança e <strong>${formataMoedaCompacta(invest.valAtual)}</strong> em investimentos, com folha em <strong>${safeFmt(dtpVal.valAtual, 1, '%')}</strong> da RCL.
+                    </p>
+                </div>
+                <div class="lg:col-span-4 aurora-bento-highlights d-flex flex-column justify-content-center">
+                    <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-3">Destaques da UF</div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">IDEB Médio</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${safeFmt(ideb3.valAtual, 1)} (${ideb3.rank > 0 ? ideb3.rank + 'º BR' : '-'})</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">Taxa MVI (/100k)</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${safeFmt(txMviItem.valAtual, 1)} (${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : '-'})</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">Desocupação</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${safeFmt(desemp.valAtual, 1, '%')}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">RCL / Solvência</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${formataMoedaCompacta(rcl.valAtual)} &bull; CAPAG ${capagNota}</div>
+                        </div>
                     </div>
                 </div>
-                <p class="text-sm text-white leading-relaxed mb-0 font-medium" style="text-align: justify;">
-                    A Unidade Federativa <strong>${nomeUF} (${uf})</strong> posiciona-se no benchmarking nacional com Taxa de MVI de <strong>${safeFmt(txMviItem.valAtual, 1)}</strong> por 100k hab. (${txMviItem.rank > 0 ? txMviItem.rank + 'º maior no Brasil' : 'referência'}), IDEB do Ensino Médio em <strong>${safeFmt(ideb3.valAtual, 1)}</strong> e taxa de desocupação de <strong>${safeFmt(desemp.valAtual, 1, '%')}</strong>. No campo orçamentário e fiscal, mobiliza uma Receita Corrente Líquida de <strong>${formataMoedaCompacta(rcl.valAtual)}</strong>, executando <strong>${formataMoedaCompacta(despSeg.valAtual)}</strong> em Segurança Pública e <strong>${formataMoedaCompacta(invest.valAtual)}</strong> em investimentos, mantendo a folha salarial em <strong>${safeFmt(dtpVal.valAtual, 1, '%')}</strong> da RCL.
-                </p>
             </div>
 
-           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-                <!-- EIXO 1: CONHECIMENTO E INOVAÇÃO -->
-                <div class="resumo-dim-card cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5" 
-                     onclick="window.scrollToSection('sec_ufs_conhecimento')" 
-                     style="border-top: 4px solid #D97706; cursor: pointer;"
-                     title="Clique para ir aos indicadores de Conhecimento e Inovação">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-lightbulb text-amber-500 me-1.5"></i> Conhecimento</span>
-                        <span class="badge bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold rounded-pill px-2">Eixo 1</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">IDEB Médio (3º):</span> <strong class="text-slate-800">${safeFmt(ideb3.valAtual, 1)} <span class="text-[10px] text-slate-400">(${ideb3.rank > 0 ? ideb3.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">IDEB Iniciais (5º):</span> <strong class="text-slate-800">${safeFmt(ideb5.valAtual, 1)} <span class="text-[10px] text-slate-400">(${ideb5.rank > 0 ? ideb5.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Abandono Escolar:</span> <strong class="text-slate-800">${safeFmt(abaEM.valAtual, 1, '%')}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Despesa Educação:</span> <strong class="text-slate-800">${formataMoedaCompacta(despEdu.valAtual)}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoEixo1}
-                    </div>
-                </div>
-
-                <!-- EIXO 2: SEGURANÇA E CIDADANIA -->
-                <div class="resumo-dim-card cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5" 
-                     onclick="window.scrollToSection('sec_ufs_seguranca')" 
-                     style="border-top: 4px solid #DC2626; cursor: pointer;"
-                     title="Clique para ir aos indicadores de Segurança e Cidadania">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-shield-halved text-rose-600 me-1.5"></i> Segurança</span>
-                        <span class="badge bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold rounded-pill px-2">Eixo 2</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Taxa MVI (/100k):</span> <strong class="text-slate-800">${safeFmt(txMviItem.valAtual, 1)} <span class="text-[10px] text-slate-400">(${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Taxa CVP:</span> <strong class="text-slate-800">${safeFmt(txCvpItem.valAtual, 1)} <span class="text-[10px] text-slate-400">(${txCvpItem.rank > 0 ? txCvpItem.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Taxa Celulares:</span> <strong class="text-slate-800">${safeFmt(txCelItem.valAtual, 1)} <span class="text-[10px] text-slate-400">(${txCelItem.rank > 0 ? txCelItem.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Pop. Carcerária:</span> <strong class="text-slate-800">${safeFmtInt(popCarcItem.valAtual)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Desp. Segurança:</span> <strong class="text-slate-800">${formataMoedaCompacta(despSeg.valAtual)}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoEixo2}
-                    </div>
-                </div>
-
-                <!-- EIXO 3: SAÚDE E QUALIDADE DE VIDA -->
-                <div class="resumo-dim-card cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5" 
-                     onclick="window.scrollToSection('sec_ufs_saude')" 
-                     style="border-top: 4px solid #2563EB; cursor: pointer;"
-                     title="Clique para ir aos indicadores de Saúde e Qualidade de Vida">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-heartbeat text-blue-600 me-1.5"></i> Saúde &amp; Vida</span>
-                        <span class="badge bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold rounded-pill px-2">Eixo 3</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Despesa Saúde:</span> <strong class="text-slate-800">${formataMoedaCompacta(despSaude.valAtual)} <span class="text-[10px] text-slate-400">(${despSaude.rank > 0 ? despSaude.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Desp. Urbanismo:</span> <strong class="text-slate-800">${formataMoedaCompacta(despUrb.valAtual)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Desp. Habitação:</span> <strong class="text-slate-800">${formataMoedaCompacta(despHab.valAtual)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Água Tratada:</span> <strong class="text-slate-800">${safeFmt(agua.valAtual, 1, '%')}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoEixo3}
-                    </div>
-                </div>
-
-                <!-- EIXO 4: DESENVOLVIMENTO SUSTENTÁVEL -->
-                <div class="resumo-dim-card cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5" 
-                     onclick="window.scrollToSection('sec_ufs_sustentabilidade')" 
-                     style="border-top: 4px solid #059669; cursor: pointer;"
-                     title="Clique para ir aos indicadores de Desenvolvimento Sustentável">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-tree text-emerald-600 me-1.5"></i> Sustentabilidade</span>
-                        <span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold rounded-pill px-2">Eixo 4</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">PIB per Capita:</span> <strong class="text-slate-800">${pibpc.valAtual > 0 ? 'R$ ' + Number(pibpc.valAtual).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-'} <span class="text-[10px] text-slate-400">(${pibpc.rank > 0 ? pibpc.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Desocupação:</span> <strong class="text-slate-800">${safeFmt(desemp.valAtual, 1, '%')} <span class="text-[10px] text-slate-400">(${desemp.rank > 0 ? desemp.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Desp. Agricultura:</span> <strong class="text-slate-800">${formataMoedaCompacta(despAgro.valAtual)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Desp. Ambiental:</span> <strong class="text-slate-800">${formataMoedaCompacta(despAmb.valAtual)}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoEixo4}
-                    </div>
-                </div>
-
-                <!-- EIXO 5: GESTÃO FISCAL -->
-                <div class="resumo-dim-card cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5" 
-                     onclick="window.scrollToSection('sec_ufs_gestao')" 
-                     style="border-top: 4px solid #7C3AED; cursor: pointer;"
-                     title="Clique para ir aos indicadores de Gestão Fiscal">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-scale-balanced text-purple-600 me-1.5"></i> Gestão Fiscal</span>
-                        <span class="badge bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold rounded-pill px-2">Eixo 5</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">RCL do Estado:</span> <strong class="text-slate-800">${formataMoedaCompacta(rcl.valAtual)} <span class="text-[10px] text-slate-400">(${rcl.rank > 0 ? rcl.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">DTP (% da RCL):</span> <strong class="text-slate-800">${safeFmt(dtpVal.valAtual, 1, '%')}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Investimentos:</span> <strong class="text-slate-800">${formataMoedaCompacta(invest.valAtual)} <span class="text-[10px] text-slate-400">(${invest.rank > 0 ? invest.rank + 'º BR' : '-'})</span></strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Solvência STN:</span> <strong class="badge bg-purple-100 text-purple-800 px-2 py-0.5 rounded-pill text-[11px]">CAPAG ${capagNota}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoEixo5}
-                    </div>
-                </div>
+           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${renderInfoCardUF(
+                    '01', 'Conhecimento', 'fas fa-lightbulb', 'bg-amber-50 text-amber-600', 'sec_ufs_conhecimento',
+                    safeFmt(ideb3.valAtual, 1),
+                    `IDEB Ensino Médio (${ideb3.rank > 0 ? ideb3.rank + 'º no Brasil' : 'Referência'})`,
+                    [
+                        ['IDEB Anos Iniciais (5º)', `${safeFmt(ideb5.valAtual, 1)}${ideb5.rank > 0 ? ' (' + ideb5.rank + 'º BR)' : ''}`],
+                        ['Abandono Escolar EM', safeFmt(abaEM.valAtual, 1, '%')],
+                        ['Despesa Educação', formataMoedaCompacta(despEdu.valAtual)]
+                    ],
+                    textoEixo1
+                )}
+                ${renderInfoCardUF(
+                    '02', 'Segurança', 'fas fa-shield-halved', 'bg-rose-50 text-rose-600', 'sec_ufs_seguranca',
+                    safeFmt(txMviItem.valAtual, 1),
+                    `Taxa MVI / 100k hab. (${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : '-'})`,
+                    [
+                        ['Crimes Patrimoniais (CVP)', `${safeFmt(txCvpItem.valAtual, 1)}${txCvpItem.rank > 0 ? ' (' + txCvpItem.rank + 'º BR)' : ''}`],
+                        ['Furto/Roubo Celulares', safeFmt(txCelItem.valAtual, 1)],
+                        ['População Carcerária', safeFmtInt(popCarcItem.valAtual)],
+                        ['Despesa Segurança', formataMoedaCompacta(despSeg.valAtual)]
+                    ],
+                    textoEixo2
+                )}
+                ${renderInfoCardUF(
+                    '03', 'Saúde & Vida', 'fas fa-heartbeat', 'bg-blue-50 text-blue-600', 'sec_ufs_saude',
+                    formataMoedaCompacta(despSaude.valAtual),
+                    `Despesa Saúde (${despSaude.rank > 0 ? despSaude.rank + 'º no Brasil' : '-'})`,
+                    [
+                        ['Despesa Urbanismo', formataMoedaCompacta(despUrb.valAtual)],
+                        ['Despesa Habitação', formataMoedaCompacta(despHab.valAtual)],
+                        ['Água Tratada', safeFmt(agua.valAtual, 1, '%')]
+                    ],
+                    textoEixo3
+                )}
+                ${renderInfoCardUF(
+                    '04', 'Sustentabilidade', 'fas fa-tree', 'bg-emerald-50 text-emerald-600', 'sec_ufs_sustentabilidade',
+                    pibpc.valAtual > 0 ? 'R$ ' + Number(pibpc.valAtual).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-',
+                    `PIB per Capita (${pibpc.rank > 0 ? pibpc.rank + 'º no Brasil' : '-'})`,
+                    [
+                        ['Taxa de Desocupação', `${safeFmt(desemp.valAtual, 1, '%')}${desemp.rank > 0 ? ' (' + desemp.rank + 'º BR)' : ''}`],
+                        ['Despesa Agricultura', formataMoedaCompacta(despAgro.valAtual)],
+                        ['Despesa Ambiental', formataMoedaCompacta(despAmb.valAtual)]
+                    ],
+                    textoEixo4
+                )}
+                ${renderInfoCardUF(
+                    '05', 'Gestão Fiscal', 'fas fa-scale-balanced', 'bg-purple-50 text-purple-600', 'sec_ufs_gestao',
+                    `CAPAG ${capagNota}`,
+                    `RCL: ${formataMoedaCompacta(rcl.valAtual)} (${rcl.rank > 0 ? rcl.rank + 'º BR' : '-'})`,
+                    [
+                        ['DTP (% da RCL)', safeFmt(dtpVal.valAtual, 1, '%')],
+                        ['Investimentos', `${formataMoedaCompacta(invest.valAtual)}${invest.rank > 0 ? ' (' + invest.rank + 'º BR)' : ''}`]
+                    ],
+                    textoEixo5
+                )}
             </div>
         `;
 
@@ -1833,10 +1808,57 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
 
 window.scrollToSection = function(sectionId) {
     const el = document.getElementById(sectionId);
-    if (el) {
+    const contentArea = document.querySelector('.aurora-content-area');
+    if (!el) return;
+    if (contentArea) {
+        const elRect = el.getBoundingClientRect();
+        const parentRect = contentArea.getBoundingClientRect();
+        contentArea.scrollTo({ top: Math.max(0, contentArea.scrollTop + (elRect.top - parentRect.top) - 64), behavior: 'smooth' });
+    } else {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 };
+
+window.inicializarScrollspyUFs = function() {
+    const contentArea = document.querySelector('.aurora-content-area');
+    const nav = document.getElementById('ufs_scrollspy_nav');
+    if (!contentArea || !nav || nav.dataset.spyBound) return;
+    nav.dataset.spyBound = '1';
+
+    const ids = [
+        'sec_ufs_resumo_executivo',
+        'sec_ufs_conhecimento',
+        'sec_ufs_seguranca',
+        'sec_ufs_saude',
+        'sec_ufs_sustentabilidade',
+        'sec_ufs_gestao'
+    ];
+    contentArea.addEventListener('scroll', () => {
+        const aba = document.getElementById('aba_ufs');
+        if (!aba || !aba.classList.contains('active')) return;
+        const parentTop = contentArea.getBoundingClientRect().top;
+        let ativo = ids[0];
+        for (let i = 0; i < ids.length; i++) {
+            const el = document.getElementById(ids[i]);
+            if (el && el.getBoundingClientRect().top - parentTop <= 140) {
+                ativo = ids[i];
+            }
+        }
+        nav.querySelectorAll('.ufs-spy-btn').forEach(btn => {
+            const isAtivo = btn.getAttribute('data-ufs-spy') === ativo;
+            btn.classList.toggle('border-[#ff5a26]', isAtivo);
+            btn.classList.toggle('text-[#c2410c]', isAtivo);
+            btn.classList.toggle('border-transparent', !isAtivo);
+            btn.classList.toggle('text-slate-600', !isAtivo);
+        });
+    }, { passive: true });
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.inicializarScrollspyUFs);
+} else {
+    window.inicializarScrollspyUFs();
+}
 
 // =========================================================================
 // CONTROLE DE ROLAGEM: SUBIR AO TOPO (UFs)
