@@ -449,9 +449,9 @@ window.carregarTerrasIndigenasGeoJSON = async function () {
     if (cacheTerrasIndigenasGeoJSON) return cacheTerrasIndigenasGeoJSON;
 
     const urls = [
-        `${window.basePath || ''}/data/terras_indigenas.geojson`.replace(/\/+/g, '/'),
-        'data/terras_indigenas.geojson',
-        '/data/terras_indigenas.geojson',
+        //`${window.basePath || ''}/data/terras_indigenas.geojson`.replace(/\/+/g, '/'),
+       // 'data/terras_indigenas.geojson',
+       // '/data/terras_indigenas.geojson',
         `${window.basePath || ''}/data/geojson/terras_indigenas.geojson`.replace(/\/+/g, '/'),
         'data/geojson/terras_indigenas.geojson',
         '/data/geojson/terras_indigenas.geojson',
