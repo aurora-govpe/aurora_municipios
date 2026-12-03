@@ -37,7 +37,7 @@
     <div class="aurora-app-container p-0">
       <nav id="aurora-sidebar" class="d-none"></nav>
       <div class="aurora-main-wrapper">
-        <header class="aurora-topbar bg-white border-b border-slate-200 shadow-2xs d-flex flex-column w-100" style="position: relative; z-index: 1050; overflow: visible !important; height: auto !important;">
+        <header class="aurora-topbar bg-white border-b border-slate-200 shadow-2xs d-flex flex-column w-100" style="position: relative; z-index: 1040; overflow: visible !important; height: auto !important;">
           
           <!-- BARRA ÚNICA: MARCA AURORA, MENU SUSPENSO, HUB SEPLAG E LOGOS INSTITUCIONAIS -->
           <div class="d-flex justify-content-between align-items-center gap-2 gap-md-3 px-3 px-md-4 py-2 w-100">
@@ -46,18 +46,18 @@
             <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
               
               <!-- Marca Aurora (Sol Oficial) -->
-              <div class="d-flex align-items-center gap-2 sm:gap-2.5 cursor-pointer select-none flex-shrink-0" onclick="window.mudarAbaAurora('Início', null)" title="Ir para o Início">
+              <button type="button" class="btn p-0 border-0 bg-transparent text-start d-flex align-items-center gap-2 sm:gap-2.5 cursor-pointer select-none flex-shrink-0" onclick="window.mudarAbaAurora('Início', null)" title="Ir para o Início" aria-label="Plataforma Aurora — Ir para o Início">
                 <div class="aurora-brand-sol rounded-full d-flex align-items-center justify-content-center shadow-xs flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #f59e0b, #ff5a26); padding: 6px; box-sizing: border-box; box-shadow: 0 2px 8px rgba(255,90,38,0.25);">
-                  <div style="width: 100%; height: 100%;"><svg viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;"><circle cx="50" cy="45" r="28" fill="#ffaa00" /><path d="M50 8 L50 2M22 22 L17 17M8 50 L2 50M78 22 L83 17M92 50 L98 50" stroke="#ffaa00" stroke-width="4" stroke-linecap="round"/><path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"/></svg></div>
+                  <div style="width: 100%; height: 100%;"><svg aria-hidden="true" viewBox="0 0 100 100" style="width: 100%; height: 100%; fill: #231b18;"><circle cx="50" cy="45" r="28" fill="#ffaa00" /><path d="M50 8 L50 2M22 22 L17 17M8 50 L2 50M78 22 L83 17M92 50 L98 50" stroke="#ffaa00" stroke-width="4" stroke-linecap="round"/><path d="M10 75 Q 35 60, 60 75 T 100 70 L 100 90 Z" fill="#231b18"/></svg></div>
                 </div>
                 <div class="d-flex flex-column justify-content-center">
                   <div class="d-flex align-items-center leading-none">
                     <span class="fw-black text-slate-900 tracking-tight aurora-brand-title" style="font-size: 1.15rem; letter-spacing: -0.3px;">Plataforma</span>
                     <span class="fw-black ms-1 tracking-tight aurora-brand-title" style="font-size: 1.15rem; letter-spacing: -0.3px; color: #ff5a26;">Aurora</span>
                   </div>
-                  <span class="font-black text-slate-500 uppercase d-none d-sm-block" style="font-size: 0.6rem; letter-spacing: 0.12em; margin-top: 2px;">INTELIGÊNCIA GOVERNAMENTAL</span>
+                  <span class="font-black text-slate-600 uppercase d-none d-sm-block" style="font-size: 0.65rem; letter-spacing: 0.1em; margin-top: 2px;">INTELIGÊNCIA GOVERNAMENTAL</span>
                 </div>
-              </div>
+              </button>
 
               <!-- Divisor vertical discreto -->
               <div class="bg-slate-200" style="width: 1px; height: 28px;"></div>
@@ -72,25 +72,10 @@
                   <span id="aurora_nav_ativa_label">Início</span>
                 </button>
                 <ul class="dropdown-menu shadow-lg border border-slate-200 rounded-2xl p-2 mt-1" aria-labelledby="btn_aurora_nav_dropdown" style="min-width: 215px; z-index: 99999;">
-                  <li><h6 class="dropdown-header text-[10px] font-black uppercase tracking-wider text-slate-400 px-2 py-1">Navegação</h6></li>
+                  <li><h6 class="dropdown-header text-[11px] font-black uppercase tracking-wider text-slate-600 px-2 py-1">Navegação</h6></li>
                   <li>
                     <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-primary shadow-sm aurora-default-tab" onclick="mudarAbaAurora('Início', this)">
                       <i class="fas fa-house w-4 text-center"></i>Início
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Regiões', this)">
-                      <i class="fas fa-map-location-dot w-4 text-center"></i>Regiões
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Programas', this)">
-                      <i class="fas fa-layer-group w-4 text-center"></i>Programas
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Municípios', this)">
-                      <i class="fas fa-city w-4 text-center"></i>Municípios
                     </button>
                   </li>
                   <li>
@@ -99,13 +84,28 @@
                     </button>
                   </li>
                   <li>
-                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Metadados', this)">
-                      <i class="fas fa-book w-4 text-center"></i>Metadados
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Regiões', this)">
+                      <i class="fas fa-map-location-dot w-4 text-center"></i>Regiões
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Municípios', this)">
+                      <i class="fas fa-city w-4 text-center"></i>Municípios
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Programas', this)">
+                      <i class="fas fa-layer-group w-4 text-center"></i>Programas
                     </button>
                   </li>
                   <li>
                     <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('NTs', this)">
                       <i class="fas fa-file-lines w-4 text-center"></i>NTs
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-light text-slate-700" onclick="mudarAbaAurora('Metadados', this)">
+                      <i class="fas fa-book w-4 text-center"></i>Metadados
                     </button>
                   </li>
                   <li>
@@ -133,10 +133,8 @@
 
             </div>
 
-            <!-- Logos Institucionais na ordem: CONDEPE < SEPLAG < GOVERNO -->
+            <!-- Logos Institucionais na ordem: SEPLAG < GOVERNO -->
             <div class="d-flex align-items-center gap-2 gap-sm-3 gap-lg-4 flex-shrink-0">
-              <img src="logos/logo_condepe_colorida.svg" alt="CONDEPE/FIDEM" class="aurora-navbar-logo d-none d-sm-block" style="height: 38px; width: auto; object-fit: contain;"/>
-              <div class="d-none d-sm-block vr bg-slate-300" style="width: 1px; height: 28px; opacity: 0.45;"></div>
               <img src="logos/seplag-nome-positivo.svg" alt="SEPLAG Pernambuco" class="aurora-navbar-logo d-none d-md-block" style="height: 42px; width: auto; object-fit: contain;"/>
               <div class="d-none d-md-block vr bg-slate-300" style="width: 1px; height: 28px; opacity: 0.45;"></div>
               <img src="logos/governo-pe-colorido-cmyk.svg" alt="Governo de Pernambuco" class="aurora-navbar-logo" style="height: 42px; width: auto; object-fit: contain;"/>
@@ -160,35 +158,48 @@
         </main>
       </div>
     </div>
-    <div id="aurora-chat-container" class="fixed bottom-24 right-6 w-[580px] max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden transition-all duration-300 transform scale-0 origin-bottom-right z-[9999]" style="height: 520px; max-height: 82vh;">
+    <div id="aurora-chat-container" class="d-print-none fixed bottom-24 right-4 sm:right-6 w-[460px] lg:w-[540px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden transition-all duration-300 transform scale-0 origin-bottom-right z-[9999]" style="height: 500px; max-height: 80vh;" role="dialog" aria-label="Assistente de Dados Aurora">
       <div class="text-white p-3 px-4 flex justify-between items-center flex-shrink-0" style="background: linear-gradient(135deg, #1c1917 0%, #292524 60%, #431407 100%); border-bottom: 2px solid #ff5a26;">
         <div class="flex items-center gap-3">
-          <img src="images/aurora_simbolo.svg" class="w-10 h-10 rounded-full border-2 border-white object-cover"/>
+          <img src="images/aurora_simbolo.svg" alt="Símbolo da Assistente Aurora" class="w-10 h-10 rounded-full border-2 border-white object-cover"/>
           <div>
             <h4 class="font-bold m-0 text-sm">Aurora</h4>
             <span class="text-xs text-blue-200">Assistente de Dados</span>
           </div>
         </div>
-        <button onclick="toggleAuroraChat()" class="text-white hover:text-red-400 p-1">
-          <i class="fas fa-times"></i>
-        </button>
+        <div class="d-flex items-center gap-2">
+          <button type="button" onclick="limparChatAurora()" class="text-stone-300 hover:text-white p-1.5 rounded-lg text-xs" title="Limpar conversa" aria-label="Limpar conversa">
+            <i class="fas fa-rotate-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" onclick="toggleAuroraChat()" class="text-white hover:text-red-400 p-1.5" aria-label="Fechar assistente Aurora">
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
-      <div id="aurora-chat-messages" class="flex-1 p-4 overflow-y-auto bg-slate-50 flex flex-col gap-3 text-sm"></div>
-      <div class="p-3 bg-slate-100/90 border-t border-slate-200 flex flex-wrap gap-1.5 text-xs flex-shrink-0">
-        <button onclick="usarPerguntaPronta(&#39;Quais os municípios com melhores resultados?&#39;)" class="bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-full hover:bg-blue-50 hover:border-blue-400 transition-colors cursor-pointer">Quais os municípios com melhores resultados?</button>
-        <button onclick="usarPerguntaPronta(&#39;Quem mais cresceu nos últimos anos?&#39;)" class="bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-full hover:bg-blue-50 hover:border-blue-400 transition-colors cursor-pointer">Quem mais cresceu nos últimos anos?</button>
-        <button onclick="usarPerguntaPronta(&#39;Como está meu município?&#39;)" class="bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-full hover:bg-blue-50 hover:border-blue-400 transition-colors cursor-pointer">Como está meu município?</button>
-        <button onclick="usarPerguntaPronta(&#39;Como está minha RD?&#39;)" class="bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-full hover:bg-blue-50 hover:border-blue-400 transition-colors cursor-pointer">Como está minha RD?</button>
+      <div id="aurora-chat-messages" class="flex-1 p-4 overflow-y-auto bg-slate-50 flex flex-col gap-3 text-sm">
+        <div class="self-start bg-white border border-slate-200 text-slate-700 p-3 rounded-2xl rounded-tl-none max-w-[90%] shadow-sm">
+          <p class="font-bold text-slate-900 mb-1">Olá! Eu sou a Aurora.</p>
+          <p class="text-xs text-slate-600 mb-0 leading-relaxed">Pergunte sobre indicadores municipais, Regiões de Desenvolvimento, rankings ou comparações em Pernambuco — ou escolha uma sugestão abaixo.</p>
+        </div>
+      </div>
+      <div id="aurora-chat-sugestoes" class="p-3 bg-slate-100/90 border-t border-slate-200 flex flex-wrap gap-1.5 text-xs flex-shrink-0">
+        <button type="button" onclick="usarPerguntaPronta(&#39;Quais os municípios com melhores resultados?&#39;)" class="bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-full hover:bg-orange-50 hover:border-orange-400 transition-colors cursor-pointer">Quais os municípios com melhores resultados?</button>
+        <button type="button" onclick="usarPerguntaPronta(&#39;Quem mais cresceu nos últimos anos?&#39;)" class="bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-full hover:bg-orange-50 hover:border-orange-400 transition-colors cursor-pointer">Quem mais cresceu nos últimos anos?</button>
+        <button type="button" onclick="usarPerguntaPronta(&#39;Como está meu município?&#39;)" class="bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-full hover:bg-orange-50 hover:border-orange-400 transition-colors cursor-pointer">Como está meu município?</button>
+        <button type="button" onclick="usarPerguntaPronta(&#39;Como está minha RD?&#39;)" class="bg-white border border-slate-300 text-slate-700 px-2.5 py-1 rounded-full hover:bg-orange-50 hover:border-orange-400 transition-colors cursor-pointer">Como está minha RD?</button>
       </div>
       <div class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 flex-shrink-0">
-        <input id="aurora-chat-input" type="text" class="flex-1 border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#ff5a26]" placeholder="Pergunte aos dados..."/>
-        <button onclick="enviarMensagemAurora()" class="bg-[#ff5a26] text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#e04010] shadow-sm transition-all flex-shrink-0">
-          <i class="fas fa-paper-plane"></i>
+        <input id="aurora-chat-input" type="text" aria-label="Pergunte aos dados" class="flex-1 border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#ff5a26]" placeholder="Pergunte aos dados..."/>
+        <button type="button" onclick="enviarMensagemAurora()" aria-label="Enviar mensagem para a Aurora" class="bg-[#ff5a26] text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#e04010] shadow-sm transition-all flex-shrink-0">
+          <i class="fas fa-paper-plane" aria-hidden="true"></i>
         </button>
       </div>
     </div>
-    <button onclick="toggleAuroraChat()" class="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all z-[9998] hover:scale-105" style="background: linear-gradient(135deg, #ff5a26 0%, #ea580c 100%); box-shadow: 0 8px 24px rgba(255, 90, 38, 0.45); border: 2px solid #ffffff;">
-      <img src="images/aurora_simbolo.svg" class="w-14 h-14 rounded-full border-0 object-cover hover:scale-110 transition-transform"/>
+    <button id="btn-back-to-top" type="button" class="d-print-none" aria-label="Voltar ao topo" title="Voltar ao topo">
+      <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+    <button id="aurora-chat-toggle-btn" type="button" onclick="toggleAuroraChat()" aria-label="Abrir Assistente de Dados Aurora" aria-expanded="false" aria-controls="aurora-chat-container" class="d-print-none fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all z-[9998] hover:scale-105" style="background: linear-gradient(135deg, #ff5a26 0%, #ea580c 100%); box-shadow: 0 8px 24px rgba(255, 90, 38, 0.45); border: 2px solid #ffffff;">
+      <img src="images/aurora_simbolo.svg" alt="Assistente Aurora" class="w-14 h-14 rounded-full border-0 object-cover hover:scale-110 transition-transform"/>
     </button>
   </body>
 </html>

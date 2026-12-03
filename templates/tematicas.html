@@ -2,6 +2,11 @@
             <div class="tab-pane relative" data-value="Programas" id="aba_tematicas">
               <div class="container-fluid mt-3 px-4 pb-5">
                 <div class="border-b-2 border-slate-200 pb-3 mb-4 mt-2">
+                  <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                    <span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2.5 py-1 text-xs font-bold">
+                      <i class="fas fa-database text-[#ff5a26] me-1" aria-hidden="true"></i>Fonte: Secretarias Estaduais, STN e Governo de Pernambuco
+                    </span>
+                  </div>
                   <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Programas Prioritários</h2>
                   <p class="text-sm font-bold text-slate-500 mb-0">Programas Prioritários, Investimentos Estruturadores e Visão Territorial do Estado</p>
                 </div>
@@ -16,47 +21,47 @@
                   </button>
                 </div>
                 <div id="tematicas_container_resumo_executivo" class="mb-4"></div>
-                <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                  <div class="d-flex align-items-center gap-2">
-                    <i class="fas fa-sliders text-[#ff5a26] text-sm"></i>
+                <div class="bg-white p-3 p-md-4 rounded-2xl border border-slate-200 shadow-2xs mb-4">
+                  <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="fas fa-sliders text-[#ff5a26] text-sm" aria-hidden="true"></i>
                     <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Selecionar Pauta Prioritária:</span>
                   </div>
-                  <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 gap-1 flex-wrap">
-                    <button id="btn_pauta_resumo_cozinhas" class="btn btn-sm btn-primary rounded-pill px-3 py-1 font-bold text-xs shadow-xs transition-all" onclick="window.alternarPautaResumos(&#39;cozinhas&#39;, this)">
-                      <i class="fas fa-utensils me-1.5 text-slate-900"></i>
-                      Superação da Pobreza, Segurança Alimentar e Proteção Social
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 w-100">
+                    <button id="btn_pauta_resumo_cozinhas" class="btn btn-sm btn-primary rounded-xl px-3 py-2 font-bold text-xs shadow-xs transition-all text-start d-flex align-items-center gap-2" onclick="window.alternarPautaResumos(&#39;cozinhas&#39;, this)">
+                      <i class="fas fa-utensils flex-shrink-0"></i>
+                      <span>Superação da Pobreza, Segurança Alimentar e Proteção Social</span>
                     </button>
-                    <button id="btn_pauta_resumo_obras" class="btn btn-sm btn-light text-slate-600 rounded-pill px-3 py-1 font-bold text-xs transition-all" onclick="window.alternarPautaResumos(&#39;obras&#39;, this)">
-                      <i class="fas fa-helmet-safety me-1.5 text-[#ff5a26]"></i>
-                      Obras e Equipamentos Públicos
+                    <button id="btn_pauta_resumo_obras" class="btn btn-sm btn-light text-slate-700 border border-slate-200 rounded-xl px-3 py-2 font-bold text-xs transition-all text-start d-flex align-items-center gap-2" onclick="window.alternarPautaResumos(&#39;obras&#39;, this)">
+                      <i class="fas fa-helmet-safety text-[#ff5a26] flex-shrink-0"></i>
+                      <span>Obras e Equipamentos Públicos</span>
                     </button>
-                    <button id="btn_pauta_resumo_creches" class="btn btn-sm btn-light text-slate-600 rounded-pill px-3 py-1 font-bold text-xs transition-all" onclick="window.alternarPautaResumos(&#39;creches&#39;, this)">
-                      <i class="fas fa-shapes me-1.5 text-rose-500"></i>
-                      Creches e Educação Infantil
+                    <button id="btn_pauta_resumo_creches" class="btn btn-sm btn-light text-slate-700 border border-slate-200 rounded-xl px-3 py-2 font-bold text-xs transition-all text-start d-flex align-items-center gap-2" onclick="window.alternarPautaResumos(&#39;creches&#39;, this)">
+                      <i class="fas fa-shapes text-rose-500 flex-shrink-0"></i>
+                      <span>Creches e Educação Infantil</span>
                     </button>
-                    <button id="btn_pauta_resumo_educacao" class="btn btn-sm btn-light text-slate-600 rounded-pill px-3 py-1 font-bold text-xs transition-all" onclick="window.alternarPautaResumos(&#39;educacao&#39;, this)">
-                      <i class="fas fa-bus-school me-1.5 text-yellow-500"></i>
-                      Educação (Transporte Escolar)
+                    <button id="btn_pauta_resumo_educacao" class="btn btn-sm btn-light text-slate-700 border border-slate-200 rounded-xl px-3 py-2 font-bold text-xs transition-all text-start d-flex align-items-center gap-2" onclick="window.alternarPautaResumos(&#39;educacao&#39;, this)">
+                      <i class="fas fa-bus-school text-yellow-600 flex-shrink-0"></i>
+                      <span>Educação (Transporte Escolar)</span>
                     </button>
-                    <button id="btn_pauta_resumo_iluminacao" class="btn btn-sm btn-light text-slate-600 rounded-pill px-3 py-1 font-bold text-xs transition-all" onclick="window.alternarPautaResumos(&#39;iluminacao&#39;, this)">
-                      <i class="fas fa-lightbulb me-1.5 text-emerald-500"></i>
-                      Eficiência Energética e Sustentabilidade
+                    <button id="btn_pauta_resumo_iluminacao" class="btn btn-sm btn-light text-slate-700 border border-slate-200 rounded-xl px-3 py-2 font-bold text-xs transition-all text-start d-flex align-items-center gap-2" onclick="window.alternarPautaResumos(&#39;iluminacao&#39;, this)">
+                      <i class="fas fa-lightbulb text-emerald-600 flex-shrink-0"></i>
+                      <span>Eficiência Energética e Sustentabilidade</span>
                     </button>
-                    <button id="btn_pauta_resumo_habitacao" class="btn btn-sm btn-light text-slate-600 rounded-pill px-3 py-1 font-bold text-xs transition-all" onclick="window.alternarPautaResumos(&#39;habitacao&#39;, this)">
-                      <i class="fas fa-house-chimney me-1.5 text-slate-900"></i>
-                      Habitação e Regularização Fundiária
+                    <button id="btn_pauta_resumo_habitacao" class="btn btn-sm btn-light text-slate-700 border border-slate-200 rounded-xl px-3 py-2 font-bold text-xs transition-all text-start d-flex align-items-center gap-2" onclick="window.alternarPautaResumos(&#39;habitacao&#39;, this)">
+                      <i class="fas fa-house-chimney text-slate-700 flex-shrink-0"></i>
+                      <span>Habitação e Regularização Fundiária</span>
                     </button>
-                    <button id="btn_pauta_resumo_aguas" class="btn btn-sm btn-light text-slate-600 rounded-pill px-3 py-1 font-bold text-xs transition-all" onclick="window.alternarPautaResumos(&#39;aguas&#39;, this)">
-                      <i class="fas fa-droplet me-1.5 text-slate-900"></i>
-                      Segurança Hídrica e Saneamento Básico
+                    <button id="btn_pauta_resumo_aguas" class="btn btn-sm btn-light text-slate-700 border border-slate-200 rounded-xl px-3 py-2 font-bold text-xs transition-all text-start d-flex align-items-center gap-2" onclick="window.alternarPautaResumos(&#39;aguas&#39;, this)">
+                      <i class="fas fa-droplet text-blue-600 flex-shrink-0"></i>
+                      <span>Segurança Hídrica e Saneamento Básico</span>
                     </button>
-                    <button id="btn_pauta_resumo_capag" class="btn btn-sm btn-light text-slate-600 rounded-pill px-3 py-1 font-bold text-xs transition-all" onclick="window.alternarPautaResumos(&#39;capag&#39;, this)">
-                      <i class="fas fa-building-columns me-1.5 text-slate-900"></i>
-                      Governança e Sustentabilidade Fiscal, Parcerias e Apoio aos Municípios
+                    <button id="btn_pauta_resumo_capag" class="btn btn-sm btn-light text-slate-700 border border-slate-200 rounded-xl px-3 py-2 font-bold text-xs transition-all text-start d-flex align-items-center gap-2" onclick="window.alternarPautaResumos(&#39;capag&#39;, this)">
+                      <i class="fas fa-building-columns text-purple-700 flex-shrink-0"></i>
+                      <span>Governança e Sustentabilidade Fiscal (CAPAG)</span>
                     </button>
-                    <button id="btn_pauta_resumo_estradas" class="btn btn-sm btn-light text-slate-600 rounded-pill px-3 py-1 font-bold text-xs transition-all" onclick="window.alternarPautaResumos(&#39;estradas&#39;, this)">
-                      <i class="fas fa-road me-1.5 text-slate-900"></i>
-                      Conectividade Logística, Eixos Viários e Mobilidade Regional
+                    <button id="btn_pauta_resumo_estradas" class="btn btn-sm btn-light text-slate-700 border border-slate-200 rounded-xl px-3 py-2 font-bold text-xs transition-all text-start d-flex align-items-center gap-2" onclick="window.alternarPautaResumos(&#39;estradas&#39;, this)">
+                      <i class="fas fa-road text-slate-700 flex-shrink-0"></i>
+                      <span>Conectividade Logística e Mobilidade Regional</span>
                     </button>
                   </div>
                 </div>
@@ -177,7 +182,7 @@
                         <div class="aurora-kpi-body">
                           <span id="maes_kpi_municipios" class="aurora-kpi-number">185</span>
                         </div>
-                        <div class="aurora-kpi-footer">100% de Cobertura Estadual</div>
+                        <div class="aurora-kpi-footer">184 Muns + Noronha (100%)</div>
                       </div>
                       <div class="aurora-kpi-card">
                         <div class="aurora-kpi-header">
@@ -331,7 +336,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pt-2 border-t border-slate-100">
                       <div>
                         <h5 class="font-bold text-slate-700 text-sm md:text-base mb-0">Mapa de Cobertura Territorial e Equipamentos</h5>
-                        <span id="sem_fome_camada_label" class="text-xs text-slate-400 font-semibold">Exibindo: Localização das Cozinhas Comunitárias</span>
+                        <span id="sem_fome_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Localização das Cozinhas Comunitárias</span>
                       </div>
                       <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 gap-1 flex-wrap">
@@ -411,19 +416,19 @@
                             <p class="text-xs text-slate-500 mb-3 px-2 leading-relaxed">Passe o cursor sobre os municípios ou cozinhas no mapa para inspecionar os indicadores locais em tempo real.</p>
                             <div class="grid grid-cols-2 gap-2 text-left pt-3 border-t border-slate-200/80">
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Municípios</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Municípios</span>
                                 <span class="text-sm font-black text-slate-700">185</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Cozinhas</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Cozinhas</span>
                                 <span class="text-sm font-black text-amber-600">402</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Mães de PE</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Mães de PE</span>
                                 <span class="text-sm font-black text-pink-600">157.196</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Cofinanciamento</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Cofinanciamento</span>
                                 <span class="text-sm font-black text-blue-600">R$ 3,0 Bi</span>
                               </div>
                             </div>
@@ -439,7 +444,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Série Histórica do Cofinanciamento</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Valores Validados vs. Pagos por ano de competência (2024-2026)</span>
+                                <span class="text-xs text-slate-600 font-semibold">Valores Validados vs. Pagos por ano de competência (2024-2026)</span>
                               </div>
                               <span class="badge bg-blue-100 text-blue-800 text-xs font-bold rounded-pill px-2.5 py-1">Evolução Anual</span>
                             </div>
@@ -451,7 +456,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Cofinanciamento por Município</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Top municípios com maior volume financeiro recebido</span>
+                                <span class="text-xs text-slate-600 font-semibold">Top municípios com maior volume financeiro recebido</span>
                               </div>
                               <span class="badge bg-slate-100 text-slate-700 text-xs font-bold rounded-pill px-2.5 py-1">Top 20 Municípios</span>
                             </div>
@@ -464,7 +469,7 @@
                       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                           <h5 id="sem_fome_chart_title" class="font-bold text-slate-700 text-sm md:text-base mb-0">Cozinhas Comunitárias por Município</h5>
-                          <span id="sem_fome_chart_subtitle" class="text-xs text-slate-400 font-semibold">Top municípios com maior número de unidades do programa</span>
+                          <span id="sem_fome_chart_subtitle" class="text-xs text-slate-600 font-semibold">Top municípios com maior número de unidades do programa</span>
                         </div>
                         <span id="cozinhas_badge_total_muns" class="badge bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 text-xs rounded-pill font-bold">
                           <i class="fas fa-map-pin text-slate-900 me-1"></i>
@@ -568,7 +573,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pt-2 border-t border-slate-100">
                       <div>
                         <h5 class="font-bold text-slate-700 text-sm md:text-base mb-0">Mapa de Distribuição Territorial de Obras</h5>
-                        <span id="obras_camada_label" class="text-xs text-slate-400 font-semibold">Exibindo: Localização e Clusters de Canteiros</span>
+                        <span id="obras_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Localização e Clusters de Canteiros</span>
                       </div>
                       <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 gap-1">
@@ -637,19 +642,19 @@
                             <p class="text-xs text-slate-500 mb-3 px-2 leading-relaxed">Passe o cursor sobre os municípios ou canteiros de obras no mapa para visualizar os indicadores locais em tempo real.</p>
                             <div class="grid grid-cols-2 gap-2 text-left pt-3 border-t border-slate-200/80">
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Municípios</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Municípios</span>
                                 <span id="obras_box_stat_muns" class="text-sm font-black text-slate-700">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Obras Ativas</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Obras Ativas</span>
                                 <span id="obras_box_stat_ativas" class="text-sm font-black text-amber-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Concluídas</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Concluídas</span>
                                 <span id="obras_box_stat_concluidas" class="text-sm font-black text-emerald-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Investimento</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Investimento</span>
                                 <span id="obras_box_stat_investimento" class="text-sm font-black text-blue-600">-</span>
                               </div>
                             </div>
@@ -665,7 +670,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Status das Obras Públicas</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Distribuição das obras por estágio de execução</span>
+                                <span class="text-xs text-slate-600 font-semibold">Distribuição das obras por estágio de execução</span>
                               </div>
                               <span class="badge bg-orange-100 text-[#c2410c] text-xs font-bold rounded-pill px-2.5 py-1">Obras SEDUH/CEHAB</span>
                             </div>
@@ -677,7 +682,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Obras e Investimentos por Município</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Top municípios com maior volume de obras e investimento</span>
+                                <span class="text-xs text-slate-600 font-semibold">Top municípios com maior volume de obras e investimento</span>
                               </div>
                               <span class="badge bg-slate-100 text-slate-700 text-xs font-bold rounded-pill px-2.5 py-1">Top 20 Municípios</span>
                             </div>
@@ -690,7 +695,7 @@
                       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                           <h5 class="font-black text-slate-800 text-base mb-0">Carteira Detalhada de Obras Públicas</h5>
-                          <p class="text-xs text-slate-400 mb-0">Relação de contratos, intervenções, status executivo e investimento contratado</p>
+                          <p class="text-xs text-slate-600 mb-0">Relação de contratos, intervenções, status executivo e investimento contratado</p>
                         </div>
                         <div id="obras_filtro_ativo_badge_container" class="d-none align-items-center gap-2">
                           <span class="badge bg-orange-100 text-[#c2410c] font-bold px-3 py-1.5 rounded-pill" id="obras_filtro_ativo_badge">Filtro Ativo</span>
@@ -784,7 +789,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pt-2 border-t border-slate-100">
                       <div>
                         <h5 class="font-bold text-slate-700 text-sm md:text-base mb-0">Mapa Territorial de Creches e Pré-Escolas</h5>
-                        <span id="creches_camada_label" class="text-xs text-slate-400 font-semibold">Exibindo: Localização e Clusters de Creches</span>
+                        <span id="creches_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Localização e Clusters de Creches</span>
                       </div>
                       <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 gap-1">
@@ -842,19 +847,19 @@
                             <p class="text-xs text-slate-500 mb-3 px-2 leading-relaxed">Passe o cursor sobre os municípios ou canteiros de creches no mapa para visualizar os indicadores.</p>
                             <div class="grid grid-cols-2 gap-2 text-left pt-3 border-t border-slate-200/80">
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Municípios</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Municípios</span>
                                 <span id="creches_box_stat_muns" class="text-sm font-black text-slate-700">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Em Obras</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Em Obras</span>
                                 <span id="creches_box_stat_ativas" class="text-sm font-black text-amber-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Concluídas</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Concluídas</span>
                                 <span id="creches_box_stat_concluidas" class="text-sm font-black text-emerald-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Investimento</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Investimento</span>
                                 <span id="creches_box_stat_investimento" class="text-sm font-black text-rose-600">-</span>
                               </div>
                             </div>
@@ -870,7 +875,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Status das Obras de Creches</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Distribuição das unidades por estágio de execução</span>
+                                <span class="text-xs text-slate-600 font-semibold">Distribuição das unidades por estágio de execução</span>
                               </div>
                               <span class="badge bg-rose-100 text-rose-800 text-xs font-bold rounded-pill px-2.5 py-1">Educação Infantil</span>
                             </div>
@@ -882,7 +887,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Creches por Município</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Top municípios com maior número de creches pactuadas</span>
+                                <span class="text-xs text-slate-600 font-semibold">Top municípios com maior número de creches pactuadas</span>
                               </div>
                               <span class="badge bg-slate-100 text-slate-700 text-xs font-bold rounded-pill px-2.5 py-1">Top 20 Municípios</span>
                             </div>
@@ -895,7 +900,7 @@
                       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                           <h5 class="font-black text-slate-800 text-base mb-0">Carteira Detalhada de Creches e Pré-Escolas</h5>
-                          <p class="text-xs text-slate-400 mb-0">Relação de canteiros, contratos, avanço físico e investimento</p>
+                          <p class="text-xs text-slate-600 mb-0">Relação de canteiros, contratos, avanço físico e investimento</p>
                         </div>
                         <div id="creches_filtro_ativo_badge_container" class="d-none align-items-center gap-2">
                           <span class="badge bg-rose-100 text-rose-800 font-bold px-3 py-1.5 rounded-pill" id="creches_filtro_ativo_badge">Filtro Ativo</span>
@@ -989,7 +994,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pt-2 border-t border-slate-100">
                       <div>
                         <h5 class="font-bold text-slate-700 text-sm md:text-base mb-0">Mapa de Cobertura da Frota Escolar por Município</h5>
-                        <span id="educacao_camada_label" class="text-xs text-slate-400 font-semibold">Exibindo: Total de Veículos Entregues (Ônibus + Vans)</span>
+                        <span id="educacao_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Total de Veículos Entregues (Ônibus + Vans)</span>
                       </div>
                       <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 gap-1">
@@ -1048,19 +1053,19 @@
                             <p class="text-xs text-slate-500 mb-3 px-2 leading-relaxed">Passe o cursor sobre os municípios ou clique em um para fixar as informações.</p>
                             <div class="grid grid-cols-2 gap-2 text-left pt-3 border-t border-slate-200/80">
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Municípios</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Municípios</span>
                                 <span id="educacao_box_stat_muns" class="text-sm font-black text-slate-700">185</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Ônibus</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Ônibus</span>
                                 <span id="educacao_box_stat_onibus" class="text-sm font-black text-yellow-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Vans</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Vans</span>
                                 <span id="educacao_box_stat_vans" class="text-sm font-black text-sky-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Investimento</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Investimento</span>
                                 <span id="educacao_box_stat_investimento" class="text-sm font-black text-emerald-600">-</span>
                               </div>
                             </div>
@@ -1076,7 +1081,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Composição da Frota Escolar</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Distribuição entre Ônibus e Vans Escolares</span>
+                                <span class="text-xs text-slate-600 font-semibold">Distribuição entre Ônibus e Vans Escolares</span>
                               </div>
                               <span class="badge bg-amber-100 text-amber-800 text-xs font-bold rounded-pill px-2.5 py-1">Frota SEE</span>
                             </div>
@@ -1088,7 +1093,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Frota Escolar por Município</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Top 20 municípios com maior quantidade de veículos entregues</span>
+                                <span class="text-xs text-slate-600 font-semibold">Top 20 municípios com maior quantidade de veículos entregues</span>
                               </div>
                               <span class="badge bg-slate-100 text-slate-700 text-xs font-bold rounded-pill px-2.5 py-1">Top 20 Municípios</span>
                             </div>
@@ -1101,7 +1106,7 @@
                       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                           <h5 class="font-black text-slate-800 text-base mb-0">Detalhamento da Entrega de Ônibus e Vans por Município</h5>
-                          <p class="text-xs text-slate-400 mb-0">Relação de municípios, quantidades de ônibus e vans entregues e valor total investido</p>
+                          <p class="text-xs text-slate-600 mb-0">Relação de municípios, quantidades de ônibus e vans entregues e valor total investido</p>
                         </div>
                         <div id="educacao_filtro_ativo_badge_container" class="d-none align-items-center gap-2">
                           <span class="badge bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-pill" id="educacao_filtro_ativo_badge">Filtro Ativo</span>
@@ -1199,7 +1204,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pt-2 border-t border-slate-100">
                       <div>
                         <h5 class="font-bold text-slate-700 text-sm md:text-base mb-0">Mapa de Cobertura e Canteiros do Ilumina PE</h5>
-                        <span id="iluminacao_camada_label" class="text-xs text-slate-400 font-semibold">Exibindo: Localização e Clusters de Contratos de Iluminação</span>
+                        <span id="iluminacao_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Localização e Clusters de Contratos de Iluminação</span>
                       </div>
                       <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 gap-1">
@@ -1257,19 +1262,19 @@
                             <p class="text-xs text-slate-500 mb-3 px-2 leading-relaxed">Passe o cursor sobre os municípios ou canteiros no mapa para inspecionar os indicadores locais.</p>
                             <div class="grid grid-cols-2 gap-2 text-left pt-3 border-t border-slate-200/80">
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Municípios</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Municípios</span>
                                 <span id="ilumina_box_stat_muns" class="text-sm font-black text-slate-700">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Pontos LED</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Pontos LED</span>
                                 <span id="ilumina_box_stat_exec" class="text-sm font-black text-emerald-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Previstos</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Previstos</span>
                                 <span id="ilumina_box_stat_prev" class="text-sm font-black text-slate-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Investimento</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Investimento</span>
                                 <span id="ilumina_box_stat_investimento" class="text-sm font-black text-blue-600">-</span>
                               </div>
                             </div>
@@ -1285,7 +1290,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Status das Obras de Iluminação</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Distribuição das etapas por estágio de execução</span>
+                                <span class="text-xs text-slate-600 font-semibold">Distribuição das etapas por estágio de execução</span>
                               </div>
                               <span class="badge bg-emerald-100 text-emerald-800 text-xs font-bold rounded-pill px-2.5 py-1">Ilumina PE</span>
                             </div>
@@ -1297,7 +1302,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Pontos de LED por Município</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Top 20 municípios com maior quantidade de pontos executados</span>
+                                <span class="text-xs text-slate-600 font-semibold">Top 20 municípios com maior quantidade de pontos executados</span>
                               </div>
                               <span class="badge bg-slate-100 text-slate-700 text-xs font-bold rounded-pill px-2.5 py-1">Top 20 Municípios</span>
                             </div>
@@ -1310,7 +1315,7 @@
                       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                           <h5 class="font-black text-slate-800 text-base mb-0">Carteira Detalhada do Ilumina Pernambuco</h5>
-                          <p class="text-xs text-slate-400 mb-0">Relação de etapas, contratos, pontos executados vs. previstos e valores</p>
+                          <p class="text-xs text-slate-600 mb-0">Relação de etapas, contratos, pontos executados vs. previstos e valores</p>
                         </div>
                         <div id="iluminacao_filtro_ativo_badge_container" class="d-none align-items-center gap-2">
                           <span class="badge bg-emerald-100 text-emerald-800 font-bold px-3 py-1.5 rounded-pill" id="iluminacao_filtro_ativo_badge">Filtro Ativo</span>
@@ -1385,7 +1390,7 @@
                           </tbody>
                         </table>
                       </div>
-                      <div class="text-center text-slate-400 text-xs mt-2">Fonte: Secretaria do Tesouro Nacional (STN). Classificação da Capacidade de Pagamento (CAPAG). n.d. = Não Disponível; n.e. = Não Elegível.</div>
+                      <div class="text-center text-slate-600 text-xs mt-2">Fonte: Secretaria do Tesouro Nacional (STN). Classificação da Capacidade de Pagamento (CAPAG). n.d. = Não Disponível; n.e. = Não Elegível.</div>
                     </div>
                   </div>
                 </div>
@@ -1596,14 +1601,14 @@
                         <div class="col-lg-7">
                           <div class="bg-white p-4 rounded-2xl border border-slate-200 h-100 shadow-xs">
                             <h6 class="font-extrabold text-slate-800 text-sm mb-1">Impacto no Rodízio de Abastecimento: Situação Atual vs. Pós-Obras</h6>
-                            <p class="text-xs text-slate-400 mb-3">Migração de municípios saindo do rodízio crítico e alcançando abastecimento diário pleno</p>
+                            <p class="text-xs text-slate-600 mb-3">Migração de municípios saindo do rodízio crítico e alcançando abastecimento diário pleno</p>
                             <div id="resumo_aguas_chart_rodizio_comp" style="width: 100%; height: 340px;"></div>
                           </div>
                         </div>
                         <div class="col-lg-5">
                           <div class="bg-white p-4 rounded-2xl border border-slate-200 h-100 shadow-xs">
                             <h6 class="font-extrabold text-slate-800 text-sm mb-1">Distribuição por Situação C2 e Categoria A/B/C</h6>
-                            <p class="text-xs text-slate-400 mb-3">Classificação de porte municipal e resolução de déficits hídricos</p>
+                            <p class="text-xs text-slate-600 mb-3">Classificação de porte municipal e resolução de déficits hídricos</p>
                             <div id="resumo_aguas_chart_situacao_c2" style="width: 100%; height: 340px;"></div>
                           </div>
                         </div>
@@ -1624,14 +1629,14 @@
                         <div class="col-lg-6">
                           <div class="bg-white p-4 rounded-2xl border border-slate-200 h-100 shadow-xs">
                             <h6 class="font-extrabold text-slate-800 text-sm mb-1">Necessidade de Recursos por Fonte Agrupadora (R$ Bi)</h6>
-                            <p class="text-xs text-slate-400 mb-3">Soma de Total Geral (filtrando subtotais agrupados para evitar dupla contagem)</p>
+                            <p class="text-xs text-slate-600 mb-3">Soma de Total Geral (filtrando subtotais agrupados para evitar dupla contagem)</p>
                             <div id="resumo_aguas_chart_recursos_fonte" style="width: 100%; height: 340px;"></div>
                           </div>
                         </div>
                         <div class="col-lg-6">
                           <div class="bg-white p-4 rounded-2xl border border-slate-200 h-100 shadow-xs">
                             <h6 class="font-extrabold text-slate-800 text-sm mb-1">Necessidade de Recursos por Status da Ação</h6>
-                            <p class="text-xs text-slate-400 mb-3">Alocação financeira conforme estágio de contratação e execução</p>
+                            <p class="text-xs text-slate-600 mb-3">Alocação financeira conforme estágio de contratação e execução</p>
                             <div id="resumo_aguas_chart_recursos_status" style="width: 100%; height: 340px;"></div>
                           </div>
                         </div>
@@ -1640,14 +1645,14 @@
                         <div class="col-lg-6">
                           <div class="bg-white p-4 rounded-2xl border border-slate-200 h-100 shadow-xs">
                             <h6 class="font-extrabold text-slate-800 text-sm mb-1">Municípios com Déficit Persistente (Análise BNDES)</h6>
-                            <p class="text-xs text-slate-400 mb-3">Top intervenções e microrregiões mais demandantes nos 40 municípios críticos</p>
+                            <p class="text-xs text-slate-600 mb-3">Top intervenções e microrregiões mais demandantes nos 40 municípios críticos</p>
                             <div id="resumo_aguas_chart_deficit_bndes" style="width: 100%; height: 340px;"></div>
                           </div>
                         </div>
                         <div class="col-lg-6">
                           <div class="bg-white p-4 rounded-2xl border border-slate-200 h-100 shadow-xs">
                             <h6 class="font-extrabold text-slate-800 text-sm mb-1">Iniciativas Estruturantes da SRHS (R$ 5,45 Bi)</h6>
-                            <p class="text-xs text-slate-400 mb-3">Ações prioritárias de segurança hídrica por fonte financiadora</p>
+                            <p class="text-xs text-slate-600 mb-3">Ações prioritárias de segurança hídrica por fonte financiadora</p>
                             <div id="resumo_aguas_chart_iniciativas_srhs" style="width: 100%; height: 340px;"></div>
                           </div>
                         </div>
@@ -1718,14 +1723,14 @@
                         <div class="col-lg-7">
                           <div class="bg-white p-4 rounded-2xl border border-slate-200 h-100 shadow-xs">
                             <h6 class="font-extrabold text-slate-800 text-sm mb-1">Volume Armazenado e Capacidade por Bacia Hidrográfica (Mi m³)</h6>
-                            <p class="text-xs text-slate-400 mb-3">Comparativo entre capacidade máxima de projeto e volume acumulado atual</p>
+                            <p class="text-xs text-slate-600 mb-3">Comparativo entre capacidade máxima de projeto e volume acumulado atual</p>
                             <div id="resumo_aguas_chart_bacias_volume" style="width: 100%; height: 350px;"></div>
                           </div>
                         </div>
                         <div class="col-lg-5">
                           <div class="bg-white p-4 rounded-2xl border border-slate-200 h-100 shadow-xs">
                             <h6 class="font-extrabold text-slate-800 text-sm mb-1">Distribuição da Capacidade Hídrica por Faixa Operacional</h6>
-                            <p class="text-xs text-slate-400 mb-3">Alocação do volume estadual segundo classificação oficial da APAC</p>
+                            <p class="text-xs text-slate-600 mb-3">Alocação do volume estadual segundo classificação oficial da APAC</p>
                             <div id="resumo_aguas_chart_faixas_capacidade" style="width: 100%; height: 350px;"></div>
                           </div>
                         </div>
@@ -1737,7 +1742,7 @@
                               <i class="fas fa-table-list text-cyan-600 me-2"></i>
                               Inventário Completo dos 99 Reservatórios Monitorados
                             </h6>
-                            <p class="text-xs text-slate-400 mb-0">Cotas, capacidade nominal, volume acumulado e status em tempo real</p>
+                            <p class="text-xs text-slate-600 mb-0">Cotas, capacidade nominal, volume acumulado e status em tempo real</p>
                           </div>
                         </div>
                         <div class="table-responsive">
@@ -1748,28 +1753,28 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 mt-4 flex-wrap gap-2">
                       <div>
                         <h5 class="font-black text-slate-800 text-base mb-0">Portfólio de Obras &amp; Cronograma de Desembolso (560 Projetos)</h5>
-                        <p class="text-xs text-slate-400 mb-0">Acompanhamento físico-financeiro por diretoria e município beneficiado</p>
+                        <p class="text-xs text-slate-600 mb-0">Acompanhamento físico-financeiro por diretoria e município beneficiado</p>
                       </div>
                     </div>
                     <div class="row g-4 mb-5">
                       <div class="col-lg-6">
                         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 h-100">
                           <h6 class="font-extrabold text-slate-700 text-sm mb-1">Cronograma Plurianual de Desembolso Financeiro</h6>
-                          <p class="text-xs text-slate-400 mb-3">Necessidade de recursos projetada por ano (em R$ Milhões)</p>
+                          <p class="text-xs text-slate-600 mb-3">Necessidade de recursos projetada por ano (em R$ Milhões)</p>
                           <div id="resumo_aguas_chart_desembolso" style="width: 100%; height: 320px;"></div>
                         </div>
                       </div>
                       <div class="col-lg-6">
                         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 h-100">
                           <h6 class="font-extrabold text-slate-700 text-sm mb-1">Carteira de Projetos por Situação</h6>
-                          <p class="text-xs text-slate-400 mb-3">Distribuição do número de projetos por status de execução</p>
+                          <p class="text-xs text-slate-600 mb-3">Distribuição do número de projetos por status de execução</p>
                           <div id="resumo_aguas_chart_status" style="width: 100%; height: 320px;"></div>
                         </div>
                       </div>
                       <div class="col-12">
                         <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
                           <h6 class="font-extrabold text-slate-700 text-sm mb-1">Top 15 Municípios com Maior Volume de Recursos Rateados</h6>
-                          <p class="text-xs text-slate-400 mb-3">Soma dos valores rateados das obras e intervenções hídricas (em R$ Milhões)</p>
+                          <p class="text-xs text-slate-600 mb-3">Soma dos valores rateados das obras e intervenções hídricas (em R$ Milhões)</p>
                           <div id="resumo_aguas_chart_top_muns" style="width: 100%; height: 380px;"></div>
                         </div>
                       </div>
@@ -1778,7 +1783,7 @@
                       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                           <h5 class="font-bold text-slate-800 text-base mb-0">Portfólio Detalhado de Projetos e Obras da Compesa</h5>
-                          <p class="text-xs text-slate-400 mb-0">Listagem consolidada de todas as intervenções com diretoria, orçamento e execução</p>
+                          <p class="text-xs text-slate-600 mb-0">Listagem consolidada de todas as intervenções com diretoria, orçamento e execução</p>
                         </div>
                         <div id="aguas_filtro_municipio_ativo" class="d-none align-items-center gap-2">
                           <span class="badge bg-blue-100 text-blue-800 font-bold px-3 py-1.5 rounded-pill" id="aguas_filtro_municipio_badge">Filtro: Todos</span>
@@ -1921,7 +1926,7 @@
                       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                           <h5 class="font-black text-slate-800 text-base mb-0">Portfólio de Obras e Intervenções Rodoviárias</h5>
-                          <p class="text-xs text-slate-400 mb-0">Listagem completa dos contratos do DER-PE com status e avanço físico</p>
+                          <p class="text-xs text-slate-600 mb-0">Listagem completa dos contratos do DER-PE com status e avanço físico</p>
                         </div>
                         <div id="estradas_filtro_ativo_badge_container" class="d-none align-items-center gap-2">
                           <span class="badge bg-indigo-100 text-indigo-800 font-bold px-3 py-1.5 rounded-pill" id="estradas_filtro_ativo_badge">Filtro Ativo</span>
@@ -2509,7 +2514,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pt-2 border-t border-slate-100">
                       <div>
                         <h5 class="font-bold text-slate-700 text-sm md:text-base mb-0">Mapa de Cobertura Territorial e Empreendimentos</h5>
-                        <span id="habitacao_camada_label" class="text-xs text-slate-400 font-semibold">Exibindo: Clusters de Empreendimentos e Obras</span>
+                        <span id="habitacao_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Clusters de Empreendimentos e Obras</span>
                       </div>
                       <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 gap-1">
@@ -2578,19 +2583,19 @@
                             <p class="text-xs text-slate-500 mb-3 px-2 leading-relaxed">Passe o cursor sobre os municípios ou empreendimentos habitacionais no mapa para visualizar os indicadores locais.</p>
                             <div class="grid grid-cols-2 gap-2 text-left pt-3 border-t border-slate-200/80">
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Municípios</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Municípios</span>
                                 <span id="hab_box_stat_muns" class="text-sm font-black text-slate-700">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Unidades</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Unidades</span>
                                 <span id="hab_box_stat_unidades" class="text-sm font-black text-teal-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Títulos REURB</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Títulos REURB</span>
                                 <span id="hab_box_stat_titulos" class="text-sm font-black text-blue-600">-</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Investimento</span>
+                                <span class="text-[11px] font-bold text-slate-600 uppercase block">Investimento</span>
                                 <span id="hab_box_stat_investimento" class="text-sm font-black text-purple-600">-</span>
                               </div>
                             </div>
@@ -2606,7 +2611,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Status das Obras Habitacionais</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Distribuição das unidades habitacionais por estágio de execução</span>
+                                <span class="text-xs text-slate-600 font-semibold">Distribuição das unidades habitacionais por estágio de execução</span>
                               </div>
                               <span class="badge bg-teal-100 text-teal-800 text-xs font-bold rounded-pill px-2.5 py-1">Morar Bem PE</span>
                             </div>
@@ -2618,7 +2623,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                               <div>
                                 <h5 class="font-bold text-slate-800 text-sm md:text-base mb-0">Habitação e REURB por Município</h5>
-                                <span class="text-xs text-slate-400 font-semibold">Top municípios com maior volume de unidades e títulos</span>
+                                <span class="text-xs text-slate-600 font-semibold">Top municípios com maior volume de unidades e títulos</span>
                               </div>
                               <span class="badge bg-slate-100 text-slate-700 text-xs font-bold rounded-pill px-2.5 py-1">Top 20 Municípios</span>
                             </div>

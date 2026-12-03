@@ -38,6 +38,66 @@
   overflow-y: auto;
 }
 
+/* Unificação global da cor primária Aurora (substitui azul padrão do Bootstrap) */
+.btn-primary {
+  background-color: var(--aurora-orange, #ff5a26) !important;
+  border-color: var(--aurora-orange, #ff5a26) !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible,
+.btn-primary:active {
+  background-color: var(--aurora-orange-hover, #e04010) !important;
+  border-color: var(--aurora-orange-hover, #e04010) !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-primary {
+  color: var(--aurora-orange-dark, #c2410c) !important;
+  border-color: var(--aurora-orange, #ff5a26) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible,
+.btn-outline-primary:active {
+  background-color: var(--aurora-orange, #ff5a26) !important;
+  border-color: var(--aurora-orange, #ff5a26) !important;
+  color: #ffffff !important;
+}
+
+.text-primary {
+  color: var(--aurora-orange, #ff5a26) !important;
+}
+
+/* Foco visível acessível para navegação por teclado */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--aurora-orange, #ff5a26) !important;
+  outline-offset: 2px !important;
+}
+
+/* Siglas governamentais com explicação ao passar o mouse */
+abbr[title] {
+  text-decoration: underline dotted #94a3b8;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+/* Acordeão limpo nos Information Cards de Regiões */
+details.rd-card-details summary::-webkit-details-marker {
+  display: none;
+}
+details.rd-card-details summary i {
+  transition: transform 0.2s ease;
+}
+details.rd-card-details[open] summary i {
+  transform: rotate(180deg);
+}
+
 /* Estilo dos botões da Linha 2 idêntico ao layout de referência */
 .aurora-topbar-tabs .btn {
   border-radius: 10px !important;
@@ -90,7 +150,8 @@
 
 @media (min-width: 769px) {
   .ficha-sticky-nav-wrap {
-    height: 0;
+    height: auto;
+    margin-bottom: 0.5rem;
     overflow: visible;
   }
   .ficha-map-wrapper {

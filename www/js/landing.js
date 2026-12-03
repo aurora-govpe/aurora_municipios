@@ -185,8 +185,13 @@ window.executarBuscaLanding = function() {
         }
     }
 
-    // 3. Fallback: tenta buscar como município
-    window.irParaMunicipio(termo);
+    // 3. Sem correspondência: exibe feedback inline sem navegar às cegas
+    const box = document.getElementById("landing_search_suggestions");
+    if (box) {
+        box.innerHTML = `<div class="px-4 py-3 text-xs text-slate-600 font-semibold">Nenhum município ou região encontrado para "${termo.replace(/</g, "&lt;")}".</div>`;
+        box.classList.remove("d-none");
+    }
+    input.focus();
 };
 
 // ==========================================================================
@@ -332,14 +337,128 @@ window.carregarDadosLanding = async function() {
     console.log("✅ [Landing] Grandes Números de Pernambuco atualizados a partir de df_indicadores_ufs!");
 };
 
+// Autocomplete em tempo real para a busca da Landing Page
+window.inicializarAutocompleteLanding = function() {
+    const input = document.getElementById("landing_search_input");
+    const box = document.getElementById("landing_search_suggestions");
+    if (!input || !box || input.dataset.autocompleteBound) return;
+    input.dataset.autocompleteBound = "1";
+
+    let indiceAtivo = -1;
+
+    const fechar = () => {
+        box.classList.add("d-none");
+        box.innerHTML = "";
+        indiceAtivo = -1;
+    };
+
+    const selecionarItem = (tipo, nome) => {
+        input.value = nome;
+        fechar();
+        if (tipo === "rd") {
+            window.irParaRD(nome);
+        } else {
+            window.irParaMunicipio(nome);
+        }
+    };
+
+    const renderizar = (termo) => {
+        const norm = normalizarTexto(termo);
+        if (!norm || norm.length < 2) {
+            fechar();
+            return;
+        }
+
+        const rds = (window.rdsPernambuco || [])
+            .filter(r => normalizarTexto(r).includes(norm))
+            .map(r => ({ tipo: "rd", nome: r }));
+
+        const muns = (window.municipiosPernambuco || [])
+            .filter(m => normalizarTexto(m).includes(norm))
+            .sort((a, b) => {
+                const aStarts = normalizarTexto(a).startsWith(norm) ? 0 : 1;
+                const bStarts = normalizarTexto(b).startsWith(norm) ? 0 : 1;
+                return aStarts - bStarts || a.localeCompare(b, "pt-BR");
+            })
+            .map(m => ({ tipo: "mun", nome: m }));
+
+        const resultados = [...rds, ...muns].slice(0, 8);
+        if (resultados.length === 0) {
+            box.innerHTML = `<div class="px-4 py-3 text-xs text-slate-500 font-semibold">Nenhum município ou região encontrado para "${termo.replace(/</g, "&lt;")}".</div>`;
+            box.classList.remove("d-none");
+            indiceAtivo = -1;
+            return;
+        }
+
+        box.innerHTML = resultados.map((item, idx) => {
+            const badge = item.tipo === "rd"
+                ? `<span class="badge bg-orange-100 text-orange-900 rounded-pill text-[10px] font-bold px-2 py-0.5">Região (RD)</span>`
+                : `<span class="badge bg-slate-100 text-slate-700 rounded-pill text-[10px] font-bold px-2 py-0.5">Município</span>`;
+            const icon = item.tipo === "rd" ? "fa-map-location-dot text-[#ff5a26]" : "fa-city text-slate-500";
+            return `
+                <button type="button" role="option" data-idx="${idx}" data-tipo="${item.tipo}" data-nome="${item.nome}"
+                    class="w-100 text-start px-4 py-2.5 border-0 border-bottom border-slate-100 bg-white hover:bg-orange-50 d-flex align-items-center justify-content-between gap-2 text-xs font-bold text-slate-800 cursor-pointer transition-colors">
+                    <span class="d-flex align-items-center gap-2"><i class="fas ${icon}"></i>${item.nome}</span>
+                    ${badge}
+                </button>`;
+        }).join("");
+
+        box.querySelectorAll("button[role='option']").forEach(btn => {
+            btn.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                selecionarItem(btn.dataset.tipo, btn.dataset.nome);
+            });
+        });
+
+        box.classList.remove("d-none");
+        indiceAtivo = -1;
+    };
+
+    input.addEventListener("input", () => renderizar(input.value));
+    input.addEventListener("focus", () => { if (input.value.trim().length >= 2) renderizar(input.value); });
+    input.addEventListener("keydown", (e) => {
+        const items = box.querySelectorAll("button[role='option']");
+        if (box.classList.contains("d-none") || items.length === 0) return;
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            indiceAtivo = (indiceAtivo + 1) % items.length;
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            indiceAtivo = (indiceAtivo - 1 + items.length) % items.length;
+        } else if (e.key === "Escape") {
+            fechar();
+            return;
+        } else if (e.key === "Enter" && indiceAtivo >= 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            const sel = items[indiceAtivo];
+            selecionarItem(sel.dataset.tipo, sel.dataset.nome);
+            return;
+        } else {
+            return;
+        }
+        items.forEach((el, i) => {
+            el.classList.toggle("bg-orange-50", i === indiceAtivo);
+        });
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!input.contains(e.target) && !box.contains(e.target)) {
+            fechar();
+        }
+    });
+};
+
 // Inicialização automática ao carregar o script ou DOM
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
+        window.inicializarAutocompleteLanding();
         if (typeof window.carregarDadosLanding === 'function') {
             window.carregarDadosLanding();
         }
     });
 } else {
+    window.inicializarAutocompleteLanding();
     if (typeof window.carregarDadosLanding === 'function') {
         window.carregarDadosLanding();
     }

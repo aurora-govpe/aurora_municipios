@@ -14,3 +14,10 @@ Este repositório contém o backend Go de alta performance do projeto Aurora Mun
    - Nunca use caminhos absolutos locais do sistema de arquivos (ex: `C:\Users\...`).
    - Use caminhos relativos ao executável/projeto ou obtenha caminhos e configurações dinamicamente via variáveis de ambiente (`os.Getenv`).
    - Não inclua listas estáticas de metadados hardcoded no código; carregue-as a partir dos arquivos de configuração, banco de dados ou schemas dinâmicos.
+
+4. **Controle de versão, Docker e servidores locais sob responsabilidade humana (economia de tokens)**:
+   - Não execute `git commit`, `git push`, `git pull`, `docker build`, `docker push` ou `docker pull` automaticamente.
+   - Não suba servidores locais (`localhost:8000`, `localhost:8080`) por conta própria, salvo quando solicitado explicitamente para testar um endpoint ou interface.
+   - Para validação de código local no Windows, restrinja-se a `go vet ./...` e `go test ./...` (não rode `go build` local, pois o link com `libduckdb.a` via MinGW falha; a compilação do binário é feita via Docker) e informe quando estiver pronto para revisão humana.
+
+5. **Memória do projeto:** Antes de iniciar tarefas de backend ou frontend, consulte `.antigravity/knowledge/aurora_municipios_contexto_backend.md` e `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`.

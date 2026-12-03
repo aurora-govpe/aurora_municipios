@@ -334,6 +334,9 @@ window.iniciarModuloUFs = async function() {
 
     } catch (e) {
         console.error("Erro ao inicializar módulo UFs:", e);
+        if (typeof window.mostrarAlertaAurora === 'function') {
+            window.mostrarAlertaAurora('#aba_ufs .container-fluid', 'Erro ao carregar Benchmarking das UFs', 'Não foi possível carregar os indicadores comparativos.', () => window.iniciarModuloUFs());
+        }
     }
 };
 
@@ -1851,26 +1854,6 @@ window.subirAoTopoUFs = function() {
     document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
     document.body.scrollTo({ top: 0, behavior: 'smooth' });
 };
-
-// Função unificada para checar a rolagem
-function checarScrollTopoUFs() {
-    const btn = document.getElementById('ufs_btn_subir_topo');
-    if (!btn) return;
-
-    // Detecta scroll no window, body, html ou containers internos
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    const containerScroll = document.querySelector('main')?.scrollTop || document.getElementById('aba_ufs')?.scrollTop || 0;
-    const scrollFinal = Math.max(scrollY, containerScroll);
-
-    if (scrollFinal > 300) {
-        btn.style.display = 'flex';
-    } else {
-        btn.style.display = 'none';
-    }
-}
-
-// Escuta rolagem na janela e com captura em containers filhos
-window.addEventListener('scroll', checarScrollTopoUFs, true);
 
 
 // =========================================================================

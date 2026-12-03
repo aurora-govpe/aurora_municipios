@@ -30,7 +30,7 @@
                     </div>
                     <div id="box_filtro_municipio_individual" class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
                       <i class="fas fa-location-dot text-[#ff5a26]"></i>
-                      <select id="ficha_f_municipio" class="form-select-municipio" data-live-search="true" data-live-search-normalize="true" data-live-search-placeholder="Buscar município..." data-none-results-text="Nenhum município encontrado" data-size="10" data-style="btn-sm btn-light fw-bold text-slate-800 border-0 bg-transparent py-0 px-1 shadow-none" data-width="240px"></select>
+                      <select id="ficha_f_municipio" aria-label="Selecionar município" class="form-select-municipio" data-live-search="true" data-live-search-normalize="true" data-live-search-placeholder="Buscar município..." data-none-results-text="Nenhum município encontrado" data-size="10" data-style="btn-sm btn-light fw-bold text-slate-800 border-0 bg-transparent py-0 px-1 shadow-none" data-width="240px"></select>
                     </div>
                   </div>
                   <div class="d-flex align-items-center gap-2">
@@ -45,20 +45,30 @@
                   </div>
                 </div>
                 <div id="subaba_ficha_municipal">
-                  <!-- Tag do Município e Botão Compacto de Navegação da Ficha -->
-                  <div class="ficha-sticky-nav-wrap d-flex justify-content-end align-items-start gap-2 d-print-none" style="position: sticky; top: 10px; z-index: 1020; pointer-events: none;">
-                    <div id="topbar_mun_badge" class="d-none align-items-center gap-1.5 bg-orange-50/95 backdrop-blur-md border border-orange-200 px-2.5 py-1.5 rounded-pill text-xs flex-shrink-0 shadow-sm cursor-pointer select-none" style="pointer-events: auto;" onclick="window.rolarParaInicioFicha();" title="Município em análise (clique para voltar ao início)">
+                  <!-- Barra Sticky de Navegação Rápida e Scrollspy da Ficha -->
+                  <div class="ficha-sticky-nav-wrap d-flex justify-content-between align-items-center gap-2 bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm rounded-2xl px-3 py-2 mb-3 d-print-none" style="position: sticky; top: 0; z-index: 1020;">
+                    <div id="topbar_mun_badge" class="d-none align-items-center gap-1.5 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-pill text-xs flex-shrink-0 cursor-pointer select-none" onclick="window.rolarParaInicioFicha();" title="Município em análise (clique para voltar ao início)">
                       <i class="fas fa-location-dot text-[#ff5a26]"></i>
-                      <span class="text-[10px] uppercase font-bold text-slate-500 d-none d-sm-inline">Município:</span>
+                      <span class="text-[11px] uppercase font-bold text-slate-600 d-none d-sm-inline">Município:</span>
                       <strong id="topbar_nome_municipio" class="font-black text-uppercase text-orange-950">RECIFE</strong>
                     </div>
-                    <div class="dropdown" style="pointer-events: auto;">
-                      <button class="btn btn-sm bg-white/95 backdrop-blur-md border border-slate-300 shadow-sm rounded-pill px-3 py-1.5 font-bold text-xs text-slate-700 hover:bg-slate-50 d-inline-flex align-items-center gap-1.5 dropdown-toggle" type="button" id="btn_navegacao_ficha_dropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Navegar pelas seções da Ficha Municipal">
+
+                    <nav aria-label="Seções da Ficha Municipal" class="d-none d-lg-flex align-items-center gap-1 flex-wrap" id="ficha_scrollspy_nav">
+                      <button type="button" data-spy-group="caracterizacao" class="ficha-spy-btn btn btn-sm rounded-pill px-2.5 py-1 font-bold text-xs btn-primary shadow-xs" onclick="window.rolarParaSecaoFicha(&#39;sec_caracterizacao&#39;)">Caracterização</button>
+                      <button type="button" data-spy-group="mapas" class="ficha-spy-btn btn btn-sm rounded-pill px-2.5 py-1 font-bold text-xs btn-light text-slate-700" onclick="window.rolarParaSecaoFicha(&#39;sec_mapa_geral&#39;)">Mapas</button>
+                      <button type="button" data-spy-group="resumo" class="ficha-spy-btn btn btn-sm rounded-pill px-2.5 py-1 font-bold text-xs btn-light text-slate-700" onclick="window.rolarParaSecaoFicha(&#39;sec_resumo_executivo&#39;)">Resumo</button>
+                      <button type="button" data-spy-group="social" class="ficha-spy-btn btn btn-sm rounded-pill px-2.5 py-1 font-bold text-xs btn-light text-slate-700" onclick="window.rolarParaSecaoFicha(&#39;sec_demografia&#39;)">Social</button>
+                      <button type="button" data-spy-group="economia" class="ficha-spy-btn btn btn-sm rounded-pill px-2.5 py-1 font-bold text-xs btn-light text-slate-700" onclick="window.rolarParaSecaoFicha(&#39;sec_indicadores_economicos&#39;)">Economia</button>
+                      <button type="button" data-spy-group="fiscal" class="ficha-spy-btn btn btn-sm rounded-pill px-2.5 py-1 font-bold text-xs btn-light text-slate-700" onclick="window.rolarParaSecaoFicha(&#39;sec_fiscal&#39;)">Fiscal &amp; Obras</button>
+                    </nav>
+
+                    <div class="dropdown ms-auto ms-lg-0 flex-shrink-0">
+                      <button class="btn btn-sm bg-slate-50 border border-slate-300 rounded-pill px-3 py-1 font-bold text-xs text-slate-700 hover:bg-slate-100 d-inline-flex align-items-center gap-1.5 dropdown-toggle" type="button" id="btn_navegacao_ficha_dropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Navegar pelas 19 seções da Ficha Municipal">
                         <i class="fas fa-compass text-[#ff5a26]"></i>
-                        <span>Navegar</span>
+                        <span>Seções</span>
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end shadow-lg border border-slate-200 rounded-2xl p-2 mt-1" aria-labelledby="btn_navegacao_ficha_dropdown" style="min-width: 245px; max-height: 70vh; overflow-y: auto;">
-                        <li><h6 class="dropdown-header text-[10px] font-black uppercase tracking-wider text-slate-400 px-2 py-1">Ir para Seção</h6></li>
+                        <li><h6 class="dropdown-header text-[11px] font-black uppercase tracking-wider text-slate-600 px-2 py-1">Ir para Seção</h6></li>
                         <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_caracterizacao&#39;)"><i class="fas fa-landmark text-amber-600 w-4 text-center"></i>Caracterização</button></li>
                         <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_mapa_geral&#39;)"><i class="fas fa-map text-blue-600 w-4 text-center"></i>Mapa Geral</button></li>
                         <li><button class="dropdown-item rounded-xl text-xs font-bold text-orange-800 bg-orange-50/70 py-1.5 px-2.5 my-0.5 d-flex align-items-center gap-2" type="button" onclick="window.rolarParaSecaoFicha(&#39;sec_mapa_multidimensional&#39;)"><i class="fas fa-map-marked-alt text-[#ff5a26] w-4 text-center"></i>Mapa Multidimensional</button></li>
@@ -120,17 +130,17 @@
                               <div class="w-10 h-10 rounded-full bg-orange-100 text-[#c2410c] d-flex align-items-center justify-content-center font-bold text-lg">
                                 <i class="fas fa-user-tie"></i>
                               </div>
-                              <div>
-                                <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Chefe do Executivo Municipal</div>
-                                <div id="ficha_prefeito_subtitle" class="text-sm font-black text-slate-900">Prefeito(a): -</div>
-                              </div>
+                                <div>
+                                  <div class="text-[11px] uppercase font-bold text-slate-600 tracking-wider">Chefe do Executivo Municipal</div>
+                                  <div id="ficha_prefeito_subtitle" class="text-sm font-black text-slate-900">Prefeito(a): -</div>
+                                </div>
                             </div>
                           </div>
                           <div class="space-y-2.5">
                             <div class="d-flex align-items-center justify-content-between text-xs py-1.5 border-b border-slate-50">
                               <span class="text-slate-500 font-bold">
                                 <i class="fas fa-industry text-purple-500 me-1.5"></i>
-                                Arranjo Produtivo (APL):
+                                Arranjo Produtivo (<abbr title="Arranjo Produtivo Local">APL</abbr>):
                               </span>
                               <span id="ficha_apl_subtitle" class="font-bold text-slate-800">Sem APL</span>
                             </div>
@@ -154,7 +164,7 @@
                           </div>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 d-flex align-items-center justify-content-between">
-                          <span class="text-xs text-slate-400 font-bold">Região de Desenvolvimento:</span>
+                          <span class="text-xs text-slate-600 font-bold">Região de Desenvolvimento:</span>
                           <span id="ficha_rd_subtitle" class="text-xs font-black text-slate-800 text-uppercase">RD</span>
                         </div>
                       </div>
@@ -167,14 +177,14 @@
                               <i class="fas fa-earth-americas me-1.5 text-blue-600"></i>
                               Perfil Territorial &amp; Demográfico
                             </span>
-                            <span class="text-xs font-bold text-slate-400">Censo 2022 &amp; IBGE 2026</span>
+                            <span class="text-xs font-bold text-slate-600">Censo 2022 &amp; IBGE 2026</span>
                           </div>
                           <div>
                             <div class="mb-3">
                               <div class="d-flex align-items-baseline gap-2">
                                 <span id="ficha_pop_subtitle" class="text-2xl font-black text-slate-900">Pop: -</span>
                               </div>
-                              <div class="text-[11px] text-slate-400 font-medium mt-0.5">Estimativa IBGE/TCU 2026</div>
+                              <div class="text-[11px] text-slate-600 font-medium mt-0.5">Estimativa IBGE/TCU 2026</div>
                             </div>
                             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 mb-3">
                               <div class="d-flex justify-content-between text-[11px] font-bold text-slate-600 mb-1.5">
@@ -194,14 +204,14 @@
                             </div>
                             <div class="grid grid-cols-2 gap-2 text-xs mb-2">
                               <div class="p-2 rounded-lg bg-orange-50/40 border border-orange-100">
-                                <div class="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
+                                <div class="text-[11px] font-bold text-slate-600 uppercase tracking-tight">
                                   <i class="fas fa-people-group me-1 text-[#ff5a26]"></i>
                                   Quilombolas
                                 </div>
                                 <div id="ficha_pop_quilombola_subtitle" class="font-black text-slate-800 text-xs mt-0.5">Pop. Quilombola: -</div>
                               </div>
                               <div class="p-2 rounded-lg bg-amber-50/40 border border-amber-100">
-                                <div class="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
+                                <div class="text-[11px] font-bold text-slate-600 uppercase tracking-tight">
                                   <i class="fas fa-feather-pointed me-1 text-[#ff5a26]"></i>
                                   Indígenas
                                 </div>
@@ -212,7 +222,7 @@
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 d-flex align-items-center justify-content-between text-xs">
                           <span class="text-slate-500 font-bold">
-                            <i class="fas fa-ruler-combined text-slate-400 me-1"></i>
+                            <i class="fas fa-ruler-combined text-slate-600 me-1"></i>
                             Área Territorial:
                           </span>
                           <span id="ficha_area_subtitle" class="font-bold text-slate-800">Área: -</span>
@@ -503,17 +513,17 @@
                             <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
                               <input type="checkbox" id="chk_bioma_caatinga" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroBiomas()">
                               <span class="w-3 h-3 rounded" style="background-color: rgba(234, 179, 8, 0.55); border: 1.5px solid #a16207;"></span>
-                              <span class="text-slate-700 text-[11px] font-semibold">Caatinga <span class="text-slate-400 font-normal">(83,7%)</span></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Caatinga <span class="text-slate-600 font-normal">(83,7%)</span></span>
                             </label>
                             <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
                               <input type="checkbox" id="chk_bioma_mata" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroBiomas()">
                               <span class="w-3 h-3 rounded" style="background-color: rgba(22, 163, 74, 0.55); border: 1.5px solid #166534;"></span>
-                              <span class="text-slate-700 text-[11px] font-semibold">Mata Atlântica <span class="text-slate-400 font-normal">(15,7%)</span></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Mata Atlântica <span class="text-slate-600 font-normal">(15,7%)</span></span>
                             </label>
                             <label class="d-flex align-items-center gap-1.5 cursor-pointer select-none mb-0">
                               <input type="checkbox" id="chk_bioma_costeiro" checked class="form-check-input m-0 cursor-pointer" style="width: 12px; height: 12px;" onchange="window.toggleSubfiltroBiomas()">
                               <span class="w-3 h-3 rounded" style="background-color: rgba(13, 148, 136, 0.55); border: 1.5px solid #115e59;"></span>
-                              <span class="text-slate-700 text-[11px] font-semibold">Sistema Costeiro <span class="text-slate-400 font-normal">(0,6%)</span></span>
+                              <span class="text-slate-700 text-[11px] font-semibold">Sistema Costeiro <span class="text-slate-600 font-normal">(0,6%)</span></span>
                             </label>
                           </div>
                         </div>
@@ -532,7 +542,7 @@
                           <span id="mapa_multi_badge_polaridade" class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-pill px-2.5 py-1">Maior é Melhor</span>
                         </div>
                         <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mt-1 mb-0">Mapa Multidimensional de Pernambuco</h3>
-                        <p class="text-xs font-bold text-slate-400 mb-0">Todos os 184 municípios de Pernambuco coloridos pelo indicador selecionado, com demarcação da RD e foco municipal.</p>
+                        <p class="text-xs font-bold text-slate-600 mb-0">Todos os 184 municípios de Pernambuco coloridos pelo indicador selecionado, com demarcação da RD e foco municipal.</p>
                       </div>
                       <div class="d-flex align-items-center gap-1.5 flex-wrap">
                         <button type="button" class="btn btn-outline-secondary btn-sm font-bold text-xs rounded-pill px-3 py-1.5" onclick="window.mapaMultiResetZoom(&#39;estado&#39;)">
@@ -610,11 +620,11 @@
                           </div>
                           <div class="grid grid-cols-2 gap-2 text-xs">
                             <div class="p-1.5 rounded-xl bg-white border border-orange-100">
-                              <div class="text-[10px] font-bold text-slate-400 uppercase">Posição em PE</div>
+                              <div class="text-[11px] font-bold text-slate-600 uppercase">Posição em PE</div>
                               <div id="mapa_multi_card_mun_rank_pe" class="text-xs font-black text-slate-800 mt-0.5">-º de 184</div>
                             </div>
                             <div class="p-1.5 rounded-xl bg-white border border-orange-100">
-                              <div class="text-[10px] font-bold text-slate-400 uppercase">Posição na RD</div>
+                              <div class="text-[11px] font-bold text-slate-600 uppercase">Posição na RD</div>
                               <div id="mapa_multi_card_mun_rank_rd" class="text-xs font-black text-slate-800 mt-0.5">-º de -</div>
                             </div>
                           </div>
@@ -631,7 +641,7 @@
                             <h5 id="mapa_multi_hover_mun_nome" class="text-sm font-black text-slate-800 uppercase tracking-tight mb-0.5">Selecione no mapa</h5>
                             <div class="d-flex align-items-baseline gap-2 mb-2">
                               <span id="mapa_multi_hover_valor" class="text-lg font-black text-blue-600">-</span>
-                              <span id="mapa_multi_hover_tipo" class="text-xs font-bold text-slate-400"></span>
+                              <span id="mapa_multi_hover_tipo" class="text-xs font-bold text-slate-600"></span>
                             </div>
                             <div class="space-y-1 text-xs">
                               <div class="d-flex justify-content-between align-items-center py-0.5 border-b border-slate-50">
@@ -648,8 +658,8 @@
                               </div>
                             </div>
                           </div>
-                          <div class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] text-slate-400 italic text-center">
-                            <i class="fas fa-arrow-pointer me-1 text-slate-400"></i>
+                          <div class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] text-slate-600 italic text-center">
+                            <i class="fas fa-arrow-pointer me-1 text-slate-500"></i>
                             Clique em qualquer município para carregar sua ficha.
                           </div>
                         </div>
@@ -1178,7 +1188,7 @@
                       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 mt-6">
                         <div>
                           <h5 id="subsecao_saneamento" class="font-black text-slate-700 uppercase tracking-tight mb-0 text-base">Condições Habitacionais e Saneamento</h5>
-                          <p class="text-xs font-semibold text-slate-400 mb-0">Indicadores baseados nas dimensões do Cadastro Único (IVCAD). Em breve complementados com dados municipais censitários gerais.</p>
+                          <p class="text-xs font-semibold text-slate-600 mb-0">Indicadores baseados nas dimensões do Cadastro Único (IVCAD). Em breve complementados com dados municipais censitários gerais.</p>
                         </div>
                         <span class="badge bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold rounded-pill px-2.5 py-1">Dimensões IVCAD / Compesa</span>
                       </div>
@@ -1239,7 +1249,7 @@
                       <div class="d-flex align-items-center justify-content-between pb-2 mb-3 border-b border-slate-200">
                         <div>
                           <h3 class="text-lg font-black text-slate-800 uppercase tracking-tight mb-0">Estrutura Econômica &amp; Desenvolvimento</h3>
-                          <p class="text-xs font-bold text-slate-400 mb-0">Grandezas Macroeconômicas, Renda per Capita e Matriz Setorial do VAB</p>
+                          <p class="text-xs font-bold text-slate-600 mb-0">Grandezas Macroeconômicas, Renda per Capita e Matriz Setorial do VAB</p>
                         </div>
                       </div>
                       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-4">
@@ -1280,7 +1290,7 @@
                         <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-b border-slate-100 flex-wrap gap-2">
                           <div>
                             <span class="font-black text-xs uppercase tracking-wider text-slate-700">Composição do Valor Adicionado Bruto (VAB Setorial)</span>
-                            <span class="text-[11px] text-slate-400 ms-2 font-medium">Distribuição relativa e Quocientes Locacionais (QL)</span>
+                            <span class="text-[11px] text-slate-600 ms-2 font-medium">Distribuição relativa e Quocientes Locacionais (QL)</span>
                           </div>
                           <span class="badge bg-slate-100 text-slate-600 border text-[11px] font-bold rounded-pill px-2.5 py-0.5">Soma: 100% do VAB</span>
                         </div>
@@ -1469,7 +1479,7 @@
                         </div>
                         <div class="d-flex align-items-baseline gap-1 mb-1">
                           <span class="text-2xl font-black text-slate-800 tracking-tight" id="ficha_kpi_ppm_rebanho_total">-</span>
-                          <span class="text-[10px] font-bold text-slate-400">cabeças</span>
+                          <span class="text-[11px] font-bold text-slate-600">cabeças</span>
                         </div>
                         <div class="d-flex align-items-center justify-content-between text-[11px] pt-1.5 border-t border-slate-100">
                           <span class="text-slate-500 font-semibold" id="ficha_kpi_ppm_principal_rebanho">Efetivo</span>
@@ -1658,7 +1668,7 @@
                             </div>
                             <div class="d-flex align-items-baseline gap-2 mb-1">
                               <span class="text-3xl font-black text-indigo-700 tracking-tight" id="ficha_kpi_pim_indice_pe">-</span>
-                              <span class="text-[11px] font-bold text-slate-400">índice físico (base 2022=100)</span>
+                              <span class="text-[11px] font-bold text-slate-600">índice físico (base 2022=100)</span>
                             </div>
                             <div class="d-flex align-items-center justify-content-between text-[11px] pt-2 border-t border-slate-100">
                               <span class="text-slate-600 font-semibold" id="ficha_kpi_pim_mes_ref">Mês Ref.</span>
@@ -1697,7 +1707,7 @@
                             1,93 Milhão de Registros • SEPLAG
                           </span>
                         </div>
-                        <span class="text-xs font-bold text-slate-400">Demografia Cadastral e Sobrevivência de Negócios</span>
+                        <span class="text-xs font-bold text-slate-600">Demografia Cadastral e Sobrevivência de Negócios</span>
                       </div>
                       <p class="text-sm font-bold text-slate-500 mb-0">Estoque de Estabelecimentos Ativos, Densidade Territorial, Microempreendedorismo (MEI) e Saldo Histórico</p>
                     </div>
@@ -1713,7 +1723,7 @@
                             </div>
                             <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Parque Empresarial</span>
                           </div>
-                          <button type="button" class="btn btn-xs btn-light text-slate-400 hover:text-blue-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_total_ativas')" title="Ver Metadados: Total de Empresas Ativas">
+                          <button type="button" class="btn btn-xs btn-light text-slate-600 hover:text-blue-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_total_ativas')" title="Ver Metadados: Total de Empresas Ativas">
                             <i class="fas fa-info-circle text-sm"></i>
                           </button>
                         </div>
@@ -1724,13 +1734,13 @@
                         <div class="pt-2 border-t border-slate-100 d-flex justify-content-between align-items-center text-xs">
                           <span class="text-slate-500 font-medium">
                             Densidade:
-                            <button type="button" class="btn btn-link p-0 text-slate-400 hover:text-blue-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_empresas_por_mil_hab')" title="Ver Metadados: Densidade Empresarial">
+                            <button type="button" class="btn btn-link p-0 text-slate-600 hover:text-blue-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_empresas_por_mil_hab')" title="Ver Metadados: Densidade Empresarial">
                               <i class="fas fa-info-circle text-[11px]"></i>
                             </button>
                           </span>
                           <span id="ficha_kpi_emp_densidade" class="font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-lg">-</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 mt-1 d-flex justify-content-between">
+                        <div class="text-[11px] text-slate-600 mt-1 d-flex justify-content-between">
                           <span>Média Estadual PE:</span>
                           <span id="ficha_kpi_emp_densidade_pe" class="font-bold text-slate-600">-</span>
                         </div>
@@ -1745,7 +1755,7 @@
                             </div>
                             <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Perfil &amp; Maturidade</span>
                           </div>
-                          <button type="button" class="btn btn-xs btn-light text-slate-400 hover:text-amber-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_taxa_meizacao')" title="Ver Metadados: Taxa de MEIzação">
+                          <button type="button" class="btn btn-xs btn-light text-slate-600 hover:text-amber-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_taxa_meizacao')" title="Ver Metadados: Taxa de MEIzação">
                             <i class="fas fa-info-circle text-sm"></i>
                           </button>
                         </div>
@@ -1760,7 +1770,7 @@
                         <div class="mt-1 d-flex justify-content-between align-items-center text-xs">
                           <span class="text-slate-500 font-medium">
                             Idade Média do Parque:
-                            <button type="button" class="btn btn-link p-0 text-slate-400 hover:text-amber-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_idade_media_ativas')" title="Ver Metadados: Idade Média do Parque Empresarial">
+                            <button type="button" class="btn btn-link p-0 text-slate-600 hover:text-amber-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_idade_media_ativas')" title="Ver Metadados: Idade Média do Parque Empresarial">
                               <i class="fas fa-info-circle text-[11px]"></i>
                             </button>
                           </span>
@@ -1777,7 +1787,7 @@
                             </div>
                             <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Saldo Líquido (12 Meses)</span>
                           </div>
-                          <button type="button" class="btn btn-xs btn-light text-slate-400 hover:text-emerald-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_saldo_12m')" title="Ver Metadados: Saldo Líquido Empresarial">
+                          <button type="button" class="btn btn-xs btn-light text-slate-600 hover:text-emerald-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_saldo_12m')" title="Ver Metadados: Saldo Líquido Empresarial">
                             <i class="fas fa-info-circle text-sm"></i>
                           </button>
                         </div>
@@ -2108,7 +2118,7 @@
                             <span class="badge bg-[#ff5a26] text-white rounded-pill px-2.5 py-1 text-xs font-bold">Município 1 (Base)</span>
                             <span id="comp_badge_rd_mun1" class="badge bg-orange-100 text-orange-900 text-[11px] font-semibold">-</span>
                           </div>
-                          <select id="comp_select_mun1" class="form-select form-select-sm fw-bold border-orange-200 text-orange-950 rounded-xl" onchange="window.aoMudarMunicipioComparacao(1)"></select>
+                          <select id="comp_select_mun1" aria-label="Selecionar Município 1 para comparação" class="form-select form-select-sm fw-bold border-orange-200 text-orange-950 rounded-xl" onchange="window.aoMudarMunicipioComparacao(1)"></select>
                           <div id="comp_meta_mun1" class="mt-2.5 pt-2 border-t border-orange-200/60 d-flex justify-content-between text-xs text-orange-950">
                             <span>
                               População:
@@ -2127,7 +2137,7 @@
                             <span class="badge bg-emerald-600 text-white rounded-pill px-2.5 py-1 text-xs font-bold">Município 2</span>
                             <span id="comp_badge_rd_mun2" class="badge bg-emerald-100 text-emerald-800 text-[11px] font-semibold">-</span>
                           </div>
-                          <select id="comp_select_mun2" class="form-select form-select-sm fw-bold border-emerald-200 text-emerald-900 rounded-xl" onchange="window.aoMudarMunicipioComparacao(2)"></select>
+                          <select id="comp_select_mun2" aria-label="Selecionar Município 2 para comparação" class="form-select form-select-sm fw-bold border-emerald-200 text-emerald-900 rounded-xl" onchange="window.aoMudarMunicipioComparacao(2)"></select>
                           <div id="comp_meta_mun2" class="mt-2.5 pt-2 border-t border-emerald-200/60 d-flex justify-content-between text-xs text-emerald-950">
                             <span>
                               População:
@@ -2333,15 +2343,15 @@
                       </div>
                       <div class="modal-body p-4 bg-slate-50">
                         <div class="mb-3 bg-white p-3 rounded-xl border border-slate-200">
-                          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider d-block mb-1">Órgão / Autoria Responsável</span>
+                          <span class="text-xs font-bold text-slate-600 uppercase tracking-wider d-block mb-1">Órgão / Autoria Responsável</span>
                           <div class="font-bold text-slate-800 text-sm" id="modalFonteOrgao">-</div>
                         </div>
                         <div class="mb-3 bg-white p-3 rounded-xl border border-slate-200">
-                          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider d-block mb-1">Tipo de Documento / Corpus</span>
+                          <span class="text-xs font-bold text-slate-600 uppercase tracking-wider d-block mb-1">Tipo de Documento / Corpus</span>
                           <div class="font-bold text-slate-800 text-sm" id="modalFonteTipo">-</div>
                         </div>
                         <div class="bg-white p-3 rounded-xl border border-slate-200">
-                          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider d-block mb-1">Arquivo de Referência no Repositório</span>
+                          <span class="text-xs font-bold text-slate-600 uppercase tracking-wider d-block mb-1">Arquivo de Referência no Repositório</span>
                           <code class="text-xs text-blue-700 font-mono" id="modalFonteArquivo">-</code>
                         </div>
                       </div>
@@ -2418,14 +2428,5 @@
                   </div>
                 </div>
               </div>
-              <button id="btn_voltar_topo_aurora"
-                        type="button"
-                        onclick="window.rolarParaInicioFicha(); return false;"
-                        title="Voltar ao topo"
-                        aria-label="Voltar ao topo"
-                        class="d-print-none shadow-lg border-0 d-flex align-items-center justify-content-center"
-                        style="position: fixed; bottom: 24px; right: 92px; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #ff5a26 0%, #e04312 100%); color: #ffffff; z-index: 1055; cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(12px); transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);">
-                  <i class="fas fa-arrow-up" style="font-size: 1.1rem;"></i>
-                </button>
             </div>
 {{ end }}

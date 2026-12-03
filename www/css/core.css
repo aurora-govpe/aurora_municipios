@@ -99,7 +99,7 @@ body, h1, h2, h3, h4, h5, h6, p, span, div, button, input, select, textarea {
 .aurora-content-area {
   flex-grow: 1;
   overflow-y: auto;
-  padding-bottom: 2rem;
+  padding-bottom: 5.5rem;
 }
 
 ul#aurora_tabs, .nav-hidden {
@@ -270,7 +270,7 @@ ul#aurora_tabs, .nav-hidden {
 ========================================================================== */
 .aurora-topbar {
   position: relative;
-  z-index: 1050;
+  z-index: 1040;
   overflow: visible !important;
   height: var(--topbar-height);
   background-color: #fff;
@@ -407,7 +407,7 @@ body .card {
 .aurora-kpi-footer,
 .kpi-modern-footer {
   font-size: 0.72rem !important;
-  color: #94a3b8 !important;
+  color: #475569 !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.03em !important;
@@ -456,17 +456,20 @@ div.dataTables_filter input[type='search'] {
 }
 
 .bootstrap-select .dropdown-menu { 
-  z-index: 9999 !important; 
+  z-index: 1025 !important; 
   font-family: 'Jost', sans-serif !important; 
   font-size: 13px !important; 
 }
 .bootstrap-select { 
   position: relative !important; 
-  z-index: 1070 !important; 
+  z-index: 20 !important; 
+}
+.bootstrap-select.show { 
+  z-index: 1020 !important; 
 }
 .aurora-content-area .row:has(.bootstrap-select) { 
   position: relative; 
-  z-index: 1060; 
+  z-index: 15; 
 }
 
 .bootstrap-select > .dropdown-toggle {
@@ -481,16 +484,16 @@ div.dataTables_filter input[type='search'] {
 ========================================================================== */
 #btn-back-to-top {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
-  width: 45px;
-  height: 45px;
+  bottom: 28px;
+  right: 92px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background-color: #ff5a26;
-  color: white;
-  border: none;
-  box-shadow: 0 4px 14px rgba(255, 90, 38, 0.4);
-  font-size: 1.2rem;
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  font-size: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -498,8 +501,8 @@ div.dataTables_filter input[type='search'] {
   opacity: 0;
   visibility: hidden;
   transform: translateY(20px);
-  transition: all 0.3s ease;
-  z-index: 9999;
+  transition: all 0.25s ease;
+  z-index: 9997;
 }
 
 #btn-back-to-top.show {
@@ -509,9 +512,11 @@ div.dataTables_filter input[type='search'] {
 }
 
 #btn-back-to-top:hover {
-  background-color: #e04010;
+  background-color: #ff5a26;
+  color: #ffffff;
+  border-color: #ff5a26;
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(255, 90, 38, 0.5);
+  box-shadow: 0 6px 18px rgba(255, 90, 38, 0.35);
 }
 
 /* ==========================================================================

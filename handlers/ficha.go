@@ -377,31 +377,31 @@ func PostFichaData(c *gin.Context) {
 	log.Printf("[Ficha] Solicitado município: '%s'", req.Municipio)
 
 	// 1. Demografia do Município
-	var munReal, ibge6, rdTarget, geojsonFeature string
+	var munReal, ibge6, rdTarget string
 	row := DuckDB.QueryRow(`
-		SELECT municipio, ibge6_clean, COALESCE(regiao_de_desenvolvimento, ''), COALESCE(geojson_feature, '')
+		SELECT municipio, ibge6_clean, COALESCE(regiao_de_desenvolvimento, '')
 		FROM v_demografia 
 		WHERE LOWER(municipio) = LOWER(?)
 		LIMIT 1
 	`, req.Municipio)
 
-	err := row.Scan(&munReal, &ibge6, &rdTarget, &geojsonFeature)
+	err := row.Scan(&munReal, &ibge6, &rdTarget)
 	if err != nil {
 		// Fallback para Recife
 		log.Printf("[Ficha] Município '%s' não encontrado. Aplicando fallback 'Recife'", req.Municipio)
 		req.Municipio = "Recife"
 		rowRecife := DuckDB.QueryRow(`
-			SELECT municipio, ibge6_clean, COALESCE(regiao_de_desenvolvimento, ''), COALESCE(geojson_feature, '')
+			SELECT municipio, ibge6_clean, COALESCE(regiao_de_desenvolvimento, '')
 			FROM v_demografia 
 			WHERE LOWER(municipio) = 'recife'
 			LIMIT 1
 		`)
-		_ = rowRecife.Scan(&munReal, &ibge6, &rdTarget, &geojsonFeature)
+		_ = rowRecife.Scan(&munReal, &ibge6, &rdTarget)
 	}
 
 	// Consulta demografia no formato map[string][]string com CAPAG incorporada
 	demoMap, _ := QueryToSingleRowColumns(DuckDB, `
-		SELECT d.* EXCLUDE (geojson_feature, ibge6_clean),
+		SELECT d.* EXCLUDE (ibge6_clean),
 		       COALESCE(c.indicador, 'n.d.') AS capag
 		FROM v_demografia d
 		LEFT JOIN (
@@ -414,8 +414,8 @@ func PostFichaData(c *gin.Context) {
 	`, munReal)
 
 	var geoJSONMun interface{} = nil
-	if geojsonFeature != "" {
-		geoJSONMun = json.RawMessage(geojsonFeature)
+	if feat := ObterGeoJSONFeaturePorIBGE6(ibge6); len(feat) > 0 {
+		geoJSONMun = feat
 	}
 
 	// 1b. Demografia e GeoJSON da RD
@@ -425,33 +425,26 @@ func PostFichaData(c *gin.Context) {
 
 	if rdTarget != "" && rdTarget != "-" {
 		rowsRD, err := DuckDB.Query(`
-			SELECT ibge6_clean, COALESCE(geojson_feature, '')
+			SELECT ibge6_clean
 			FROM v_demografia
 			WHERE regiao_de_desenvolvimento = ?
 		`, rdTarget)
 		if err == nil {
-			var featuresRD []string
 			for rowsRD.Next() {
-				var ibge, feat string
-				if err := rowsRD.Scan(&ibge, &feat); err == nil {
-					if ibge != "" {
-						munsRDIbge6 = append(munsRDIbge6, ibge)
-					}
-					if feat != "" {
-						featuresRD = append(featuresRD, feat)
-					}
+				var ibge string
+				if err := rowsRD.Scan(&ibge); err == nil && ibge != "" {
+					munsRDIbge6 = append(munsRDIbge6, ibge)
 				}
 			}
 			rowsRD.Close()
+		}
 
-			if len(featuresRD) > 0 {
-				fcRD := fmt.Sprintf(`{"type":"FeatureCollection","features":[%s]}`, strings.Join(featuresRD, ","))
-				geoJSONRD = json.RawMessage(fcRD)
-			}
+		if fcRD := ConstruirGeoJSONPorIBGE6(munsRDIbge6); len(fcRD) > 0 {
+			geoJSONRD = fcRD
 		}
 
 		dfDemoRD, _ = QueryToMaps(DuckDB, `
-			SELECT * EXCLUDE (geojson_feature, ibge6_clean)
+			SELECT * EXCLUDE (ibge6_clean)
 			FROM v_demografia
 			WHERE regiao_de_desenvolvimento = ?
 		`, rdTarget)

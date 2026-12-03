@@ -1,8 +1,10 @@
 {{ define "landing" }}
             <div class="tab-pane active show relative" data-value="Início" id="aba_inicio">
               <div class="container-fluid mt-3 px-4 pb-5">
-                <div class="relative rounded-3xl p-6 md:p-10 mb-5 overflow-hidden shadow-xl text-white" style="background: linear-gradient(135deg, #ff5a26 0%, #ea580c 55%, #c2410c 100%); border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 16px 36px -8px rgba(255, 90, 38, 0.35);">
-                  <div class="absolute -right-12 -bottom-16 w-80 h-80 rounded-full opacity-10 pointer-events-none" style="background: radial-gradient(circle, #fbbf24 0%, transparent 70%); filter: blur(30px); opacity: 0.18;"></div>
+                <div class="relative rounded-3xl p-6 md:p-10 mb-5 shadow-xl text-white" style="background: linear-gradient(135deg, #ff5a26 0%, #ea580c 55%, #c2410c 100%); border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 16px 36px -8px rgba(255, 90, 38, 0.35);">
+                  <div class="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
+                    <div class="absolute -right-12 -bottom-16 w-80 h-80 rounded-full opacity-10 pointer-events-none" style="background: radial-gradient(circle, #fbbf24 0%, transparent 70%); filter: blur(30px); opacity: 0.18;"></div>
+                  </div>
                   <div class="d-flex align-items-center justify-content-between gap-3 mb-3 flex-wrap">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                       <span class="badge rounded-pill px-3 py-1.5 text-xs font-bold tracking-wider uppercase text-white shadow-sm" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.25);">
@@ -36,9 +38,10 @@
                     <div class="row g-2 align-items-center">
                       <div class="col-md-7 col-lg-8">
                         <div class="relative flex items-center">
-                          <i class="fas fa-search absolute left-4 text-slate-400 text-sm pointer-events-none"></i>
-                          <input id="landing_search_input" type="text" class="w-full bg-white text-slate-800 placeholder-slate-400 pl-11 pr-28 py-3 rounded-2xl text-sm font-semibold shadow-lg focus:outline-none focus:ring-2 focus:ring-[#ff5a26] border-0 transition-all" placeholder="Buscar município (ex: Caruaru, Petrolina, Serra Talhada) ou Região (ex: Agreste Central)..." onkeydown="if(event.key===&#39;Enter&#39;) window.executarBuscaLanding();"/>
+                          <i class="fas fa-search absolute left-4 text-slate-400 text-sm pointer-events-none" aria-hidden="true"></i>
+                          <input id="landing_search_input" type="text" autocomplete="off" aria-label="Buscar município ou Região de Desenvolvimento" aria-autocomplete="list" aria-controls="landing_search_suggestions" class="w-full bg-white text-slate-800 placeholder-slate-400 pl-11 pr-28 py-3 rounded-2xl text-sm font-semibold shadow-lg focus:outline-none focus:ring-2 focus:ring-[#ff5a26] border-0 transition-all" placeholder="Buscar município (ex: Caruaru, Petrolina, Serra Talhada) ou Região (ex: Agreste Central)..." onkeydown="if(event.key===&#39;Enter&#39;) window.executarBuscaLanding();"/>
                           <button id="btn_executar_busca_landing" type="button" class="absolute right-2 btn btn-primary btn-sm rounded-xl px-3.5 py-1.5 font-bold text-xs shadow-sm cursor-pointer" onclick="window.executarBuscaLanding()">Acessar</button>
+                          <div id="landing_search_suggestions" role="listbox" class="d-none position-absolute start-0 end-0 mt-1 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 z-50" style="max-height: 260px; overflow-y: auto; top: 100%;"></div>
                         </div>
                       </div>
                       <div class="col-md-5 col-lg-4 d-flex align-items-center gap-1.5 flex-wrap">
@@ -150,8 +153,8 @@
                           <i class="fas fa-map-location-dot"></i>
                         </div>
                         <span class="badge bg-blue-50 text-blue-700 border border-blue-200 rounded-pill text-xs font-bold mb-2 uppercase px-2.5 py-1">Escala Regional</span>
-                        <h4 class="font-black text-slate-800 text-lg mb-2">Regiões de Desenvolvimento (RDs)</h4>
-                        <p class="text-slate-600 text-sm leading-relaxed mb-4">Diagnóstico territorial consolidado das 12 RDs e Consórcios Intermunicipais. Analise clusters de desenvolvimento, redes de influência (REGIC), fluxos pendulares e recursos estaduais alocados.</p>
+                        <h4 class="font-black text-slate-800 text-lg mb-2">Regiões de Desenvolvimento (<abbr title="Regiões de Desenvolvimento">RDs</abbr>)</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">Diagnóstico territorial consolidado das 12 <abbr title="Regiões de Desenvolvimento">RDs</abbr> e Consórcios Intermunicipais. Analise clusters de desenvolvimento, redes de influência (<abbr title="Regiões de Influência das Cidades — IBGE">REGIC</abbr>), fluxos pendulares e recursos estaduais alocados.</p>
                       </div>
                       <button type="button" class="btn btn-primary rounded-xl font-bold text-xs py-2.5 px-4 w-full d-flex align-items-center justify-content-center gap-2 shadow-sm" onclick="window.mudarAbaAurora(&#39;Regiões&#39;, null)">
                         <i class="fas fa-arrow-right"></i>
@@ -165,7 +168,7 @@
                         </div>
                         <span class="badge bg-amber-50 text-amber-800 border border-amber-200 rounded-pill text-xs font-bold mb-2 uppercase px-2.5 py-1">Pautas Estruturadoras</span>
                         <h4 class="font-black text-slate-800 text-lg mb-2">Programas Prioritários</h4>
-                        <p class="text-slate-600 text-sm leading-relaxed mb-4">Acompanhamento em profundidade dos programas centrais do Governo de Pernambuco: Superação da Pobreza, Segurança Alimentar e Proteção Social (Cozinhas e Mães de PE), Segurança Hídrica e Saneamento Básico (Compesa e Adutoras), Governança e Sustentabilidade Fiscal (CAPAG) e Conectividade Logística, Eixos Viários e Mobilidade Regional.</p>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">Acompanhamento em profundidade dos programas centrais do Governo de Pernambuco: Superação da Pobreza, Segurança Alimentar e Proteção Social (Cozinhas e Mães de PE), Segurança Hídrica e Saneamento Básico (Compesa e Adutoras), Governança e Sustentabilidade Fiscal (<abbr title="Capacidade de Pagamento — Secretaria do Tesouro Nacional">CAPAG</abbr>) e Conectividade Logística, Eixos Viários e Mobilidade Regional.</p>
                       </div>
                       <button type="button" class="btn btn-outline-primary rounded-xl font-bold text-xs py-2.5 px-4 w-full d-flex align-items-center justify-content-center gap-2" onclick="window.mudarAbaAurora(&#39;Programas&#39;, null)">
                         <i class="fas fa-arrow-right"></i>
@@ -193,7 +196,7 @@
                         </div>
                         <span class="badge bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-pill text-xs font-bold mb-2 uppercase px-2.5 py-1">Escala Inter-Regional / Nacional</span>
                         <h4 class="font-black text-slate-800 text-lg mb-2">UFs (Benchmarking Nacional)</h4>
-                        <p class="text-slate-600 text-sm leading-relaxed mb-4">Benchmarking das 27 Unidades da Federação estruturado em 5 Eixos Estratégicos: Conhecimento e Inovação (IDEB), Segurança e Cidadania, Saúde e Qualidade de Vida, Desenvolvimento Sustentável e Gestão Fiscal.</p>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">Benchmarking das 27 Unidades da Federação estruturado em 5 Eixos Estratégicos: Conhecimento e Inovação (<abbr title="Índice de Desenvolvimento da Educação Básica">IDEB</abbr>), Segurança e Cidadania, Saúde e Qualidade de Vida, Desenvolvimento Sustentável e Gestão Fiscal.</p>
                       </div>
                       <button type="button" class="btn btn-outline-primary rounded-xl font-bold text-xs py-2.5 px-4 w-full d-flex align-items-center justify-content-center gap-2" onclick="window.mudarAbaAurora(&#39;UFs&#39;, null)">
                         <i class="fas fa-arrow-right"></i>

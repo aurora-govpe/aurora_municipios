@@ -271,6 +271,11 @@ window.pautaResumoAtiva = 'capag';
 window.alternarPautaResumos = function (pauta, btn) {
     window.pautaResumoAtiva = pauta || 'cozinhas';
     const p = window.pautaResumoAtiva;
+    if (window.location.hash.startsWith('#programas')) {
+        try {
+            history.replaceState(null, '', '#programas?p=' + encodeURIComponent(p));
+        } catch (e) {}
+    }
 
     // 1. Sincroniza botões no Topbar
     const topCapag = document.getElementById('topbar_btn_pauta_capag');

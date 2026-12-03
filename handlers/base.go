@@ -15,9 +15,10 @@ import (
 var (
 	DuckDB     *sql.DB
 	SQLiteDB   *sql.DB
-	GeminiKey           string
-	GeoJSONPE           json.RawMessage
-	GeoJSONRegic        json.RawMessage
+	GeminiKey              string
+	GeoJSONPE              json.RawMessage
+	GeoJSONFeaturesByIBGE6 = make(map[string]json.RawMessage)
+	GeoJSONRegic           json.RawMessage
 	DfRegicPE           []map[string]string
 	DfFluxosPE          []map[string]string
 	DiagnosticoRegional map[string]interface{}
@@ -111,6 +112,7 @@ func InitData() error {
 		clean string
 	}{
 		{"v_indicadores", "data/parquet/df_indicadores.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},
+		{"v_metadados_mun", "data/parquet/metadados_indicadores_mun.parquet", ""},
 		{"v_iniciativas", "data/parquet/df_iniciativas.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},
 		{"v_emendas", caminhoEmendas, cleanEmendas},
 		{"v_pcp", "data/parquet/df_pcp.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},
@@ -175,28 +177,37 @@ func InitData() error {
 		log.Printf("✅ data/base_painel.json carregado em RAM (%d bytes).", len(BasePainelJSON))
 	}
 
-	// Pré-computar GeoJSON completo de Pernambuco (todos os municípios) para a Dimensão 0
+	// Pré-computar GeoJSON completo de Pernambuco (todos os municípios) e indexar por ibge6
 	log.Println("⚡ Pré-computando GeoJSON estadual completo...")
-	if empGeo, errGeo := readFileFromPaths("data/geojson/empresas_municipios_pe.geojson", "C:/dados/aurora/geojson/empresas_municipios_pe.geojson"); errGeo == nil && len(empGeo) > 0 {
+	if empGeo, errGeo := readFileFromPaths("data/geojson/empresas_municipios_pe.geojson", "data/df_demografia_pe.geojson", "www/data/empresas_municipios_pe.geojson"); errGeo == nil && len(empGeo) > 0 {
 		GeoJSONPE = json.RawMessage(empGeo)
-		log.Printf("✅ GeoJSON estadual carregado a partir de empresas_municipios_pe.geojson (%d bytes).", len(empGeo))
-	} else {
-		rows, err := DuckDB.Query("SELECT geojson_feature FROM v_demografia WHERE geojson_feature IS NOT NULL AND geojson_feature != ''")
-		if err == nil {
-			defer rows.Close()
-			var features []string
-			for rows.Next() {
-				var feat string
-				if err := rows.Scan(&feat); err == nil && feat != "" {
-					features = append(features, feat)
+		var fc struct {
+			Features []json.RawMessage `json:"features"`
+		}
+		if errParse := json.Unmarshal(empGeo, &fc); errParse == nil {
+			GeoJSONFeaturesByIBGE6 = make(map[string]json.RawMessage, len(fc.Features))
+			for _, rawFeat := range fc.Features {
+				var meta struct {
+					Properties struct {
+						IBGE6   interface{} `json:"ibge6"`
+						CodIBGE interface{} `json:"cod_ibge"`
+					} `json:"properties"`
+				}
+				if json.Unmarshal(rawFeat, &meta) == nil {
+					cod := fmt.Sprintf("%v", meta.Properties.IBGE6)
+					if cod == "" || cod == "<nil>" {
+						cod = fmt.Sprintf("%v", meta.Properties.CodIBGE)
+					}
+					cod = strings.TrimSpace(cod)
+					if len(cod) >= 6 {
+						GeoJSONFeaturesByIBGE6[cod[:6]] = rawFeat
+					}
 				}
 			}
-			fcStr := fmt.Sprintf(`{"type":"FeatureCollection","features":[%s]}`, strings.Join(features, ","))
-			GeoJSONPE = json.RawMessage(fcStr)
-			log.Printf("✅ GeoJSON estadual pré-computado com %d features.", len(features))
-		} else {
-			log.Printf("⚠️ Erro ao pré-computar GeoJSON PE: %v", err)
 		}
+		log.Printf("✅ GeoJSON estadual carregado (%d bytes) e indexado (%d features por ibge6).", len(empGeo), len(GeoJSONFeaturesByIBGE6))
+	} else {
+		log.Printf("⚠️ Erro ao carregar GeoJSON estadual estático: %v", errGeo)
 	}
 
 	// Pré-carregar GeoJSON da Rede REGIC expandida (399 municípios)
@@ -398,4 +409,43 @@ func QueryToSingleRowColumns(db *sql.DB, query string, args ...interface{}) (map
 	}
 
 	return colMap, nil
+}
+
+// ObterGeoJSONFeaturePorIBGE6 retorna a feature GeoJSON de um município indexada pelo código IBGE de 6 dígitos
+func ObterGeoJSONFeaturePorIBGE6(ibge6 string) json.RawMessage {
+	cod := strings.TrimSpace(ibge6)
+	if len(cod) > 6 {
+		cod = cod[:6]
+	}
+	if feat, ok := GeoJSONFeaturesByIBGE6[cod]; ok {
+		return feat
+	}
+	return nil
+}
+
+// ConstruirGeoJSONPorIBGE6 monta um FeatureCollection GeoJSON em RAM para uma lista de códigos IBGE6
+func ConstruirGeoJSONPorIBGE6(ibges []string) json.RawMessage {
+	if len(ibges) == 0 || len(GeoJSONFeaturesByIBGE6) == 0 {
+		return nil
+	}
+	var features []string
+	vistos := make(map[string]bool, len(ibges))
+	for _, rawCod := range ibges {
+		cod := strings.TrimSpace(rawCod)
+		if len(cod) > 6 {
+			cod = cod[:6]
+		}
+		if cod == "" || vistos[cod] {
+			continue
+		}
+		vistos[cod] = true
+		if feat, ok := GeoJSONFeaturesByIBGE6[cod]; ok && len(feat) > 0 {
+			features = append(features, string(feat))
+		}
+	}
+	if len(features) == 0 {
+		return nil
+	}
+	fcStr := fmt.Sprintf(`{"type":"FeatureCollection","features":[%s]}`, strings.Join(features, ","))
+	return json.RawMessage(fcStr)
 }

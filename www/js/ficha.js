@@ -1021,6 +1021,64 @@ window.rolarParaSecaoFicha = function (secaoId) {
     }
 };
 
+window.inicializarScrollspyFicha = function () {
+    const contentArea = document.querySelector('.aurora-content-area');
+    const nav = document.getElementById('ficha_scrollspy_nav');
+    if (!contentArea || !nav || nav.dataset.spyBound) return;
+    nav.dataset.spyBound = '1';
+
+    const secoesGrupo = [
+        { id: 'sec_caracterizacao', grupo: 'caracterizacao' },
+        { id: 'sec_mapa_geral', grupo: 'mapas' },
+        { id: 'sec_mapa_multidimensional', grupo: 'mapas' },
+        { id: 'sec_resumo_executivo', grupo: 'resumo' },
+        { id: 'sec_demografia', grupo: 'social' },
+        { id: 'subsecao_seguranca', grupo: 'social' },
+        { id: 'subsecao_educacao', grupo: 'social' },
+        { id: 'subsecao_saude', grupo: 'social' },
+        { id: 'sec_vulnerabilidade_social', grupo: 'social' },
+        { id: 'subsecao_saneamento', grupo: 'social' },
+        { id: 'sec_indicadores_economicos', grupo: 'economia' },
+        { id: 'sec_servicos', grupo: 'economia' },
+        { id: 'sec_agricultura_estiagem', grupo: 'economia' },
+        { id: 'sec_industria', grupo: 'economia' },
+        { id: 'sec_dinamica_empresas', grupo: 'economia' },
+        { id: 'sec_fiscal', grupo: 'fiscal' },
+        { id: 'sec_iniciativas_regionais', grupo: 'fiscal' },
+        { id: 'sec_emendas_parlamentares', grupo: 'fiscal' }
+    ];
+
+    const atualizarSpy = () => {
+        const abaFicha = document.getElementById('aba_ficha');
+        if (!abaFicha || !abaFicha.classList.contains('active')) return;
+        const parentTop = contentArea.getBoundingClientRect().top;
+        let grupoAtivo = 'caracterizacao';
+        for (let i = 0; i < secoesGrupo.length; i++) {
+            const el = document.getElementById(secoesGrupo[i].id);
+            if (!el || el.offsetParent === null) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.top - parentTop <= 140) {
+                grupoAtivo = secoesGrupo[i].grupo;
+            }
+        }
+        nav.querySelectorAll('.ficha-spy-btn').forEach(btn => {
+            const ativo = btn.getAttribute('data-spy-group') === grupoAtivo;
+            btn.classList.toggle('btn-primary', ativo);
+            btn.classList.toggle('shadow-xs', ativo);
+            btn.classList.toggle('btn-light', !ativo);
+            btn.classList.toggle('text-slate-700', !ativo);
+        });
+    };
+
+    contentArea.addEventListener('scroll', atualizarSpy, { passive: true });
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.inicializarScrollspyFicha);
+} else {
+    window.inicializarScrollspyFicha();
+}
+
 window.rolarParaInicioFicha = function () {
     try {
         const contentArea = document.querySelector('.aurora-content-area');
@@ -1077,59 +1135,12 @@ window.rolarParaInicioFicha = function () {
 })();
 
 /* ==========================================================================
-   BOTÃO FLUTUANTE LARANJA DE VOLTAR AO TOPO (AO LADO DO CHATBOT)
+   BOTÃO FLUTUANTE DE VOLTAR AO TOPO (UNIFICADO EM #btn-back-to-top NO base.html)
    ========================================================================== */
 (function configurarBotaoTopoAurora() {
     function criarOuObterBotaoTopo() {
-        // Remove instâncias antigas presas dentro de tab-panes
-        document.querySelectorAll('#btn_voltar_topo_aurora').forEach((el, idx) => {
-            if (idx > 0 || el.parentElement !== document.body) {
-                el.remove();
-            }
-        });
-
-        let btn = document.getElementById('btn_voltar_topo_aurora');
-        if (!btn) {
-            btn = document.createElement('button');
-            btn.id = 'btn_voltar_topo_aurora';
-            btn.type = 'button';
-            btn.title = 'Voltar ao topo';
-            btn.setAttribute('aria-label', 'Voltar ao topo');
-            btn.className = 'd-print-none shadow-lg border-0 d-flex align-items-center justify-content-center';
-            btn.innerHTML = '<i class="fas fa-arrow-up" style="font-size: 1.15rem;"></i>';
-            btn.onclick = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                window.rolarParaInicioFicha();
-            };
-            document.body.appendChild(btn);
-        }
-
-        // Aplica posicionamento fixo ao lado do ícone do chatbot (canto inferior direito)
-        Object.assign(btn.style, {
-            position: 'fixed',
-            bottom: '24px',
-            right: '92px',
-            width: '48px',
-            height: '48px',
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #ff5a26 0%, #e04312 100%)',
-            color: '#ffffff',
-            zIndex: '9999',
-            cursor: 'pointer',
-            boxShadow: '0 6px 18px rgba(255, 90, 38, 0.42)',
-            transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)'
-        });
-
-        // Garante remoção de qualquer botão "Início" remanescente na barra de atalhos
-        const barraAtalhos = document.getElementById('ficha_atalhos_nav');
-        if (barraAtalhos && barraAtalhos.parentElement) {
-            barraAtalhos.parentElement.querySelectorAll('button').forEach(b => {
-                if (b.textContent.trim() === 'Início') b.remove();
-            });
-        }
-
-        return btn;
+        document.querySelectorAll('#btn_voltar_topo_aurora').forEach(el => el.remove());
+        return null;
     }
 
     function verificarScrollEVisibilidade() {
@@ -1589,6 +1600,7 @@ function renderizarMapaMultiComDados(data) {
     $('#mapa_multi_legenda_min').text(`Mín: ${fmtDec(data.min_pe)}`);
     $('#mapa_multi_legenda_med').text(`Média: ${fmtDec(data.media_pe)}`);
     $('#mapa_multi_legenda_max').text(`Máx: ${fmtDec(data.max_pe)}`);
+    atualizarGradienteLegendaMulti(data);
 
     // 3. Atualizar Card do Município em Tela
     atualizarCardMunicipioEmTelaMulti(data);
@@ -1773,6 +1785,22 @@ function aplicarCamadasMapLibreMulti(data) {
     atualizarCoresCamadaMulti(data);
 }
 
+const PALETA_MULTI_NEG = ['#fef2f2', '#fca5a5', '#ef4444', '#b91c1c', '#7f1d1d'];
+const PALETA_MULTI_POS = ['#eff6ff', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'];
+
+function atualizarGradienteLegendaMulti(data) {
+    const gradEl = document.getElementById('mapa_multi_legenda_grad');
+    if (!gradEl || !data) return;
+    const isNeg = String(data.polaridade).toLowerCase() === 'negativa';
+    const isCapag = String(data.sigla || '').toLowerCase().startsWith('capag');
+    if (isCapag) {
+        gradEl.style.background = 'linear-gradient(to right, #ef4444, #f59e0b, #0ea5e9, #10b981)';
+    } else {
+        const cores = isNeg ? PALETA_MULTI_NEG : PALETA_MULTI_POS;
+        gradEl.style.background = `linear-gradient(to right, ${cores.join(', ')})`;
+    }
+}
+
 function calcularExpressaoCorMulti(data) {
     const minVal = Number(data.min_pe) || 0;
     const maxVal = Number(data.max_pe) || 0;
@@ -1792,10 +1820,8 @@ function calcularExpressaoCorMulti(data) {
         ];
     }
 
-    // Paleta de cores moderna (azuis suaves a profundos, ou tons ajustados)
-    const paleta = isNeg
-        ? ['#fef2f2', '#fca5a5', '#ef4444', '#b91c1c', '#7f1d1d'] // alerta para negativa
-        : ['#eff6ff', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a']; // progressão azul
+    // Paleta de cores moderna (compartilhada com a barra da legenda)
+    const paleta = isNeg ? PALETA_MULTI_NEG : PALETA_MULTI_POS;
 
     const diff = maxVal - minVal;
     // Se todos os municípios têm o mesmo valor ou se não há dados válidos, renderiza cor neutra sem quebrar
@@ -2764,6 +2790,13 @@ window.carregarDadosFicha = async function (munParam) {
     const municipio = $select.val();
     if (!municipio) return;
 
+    if (window.location.hash.startsWith('#municipios')) {
+        try {
+            history.replaceState(null, '', '#municipios?m=' + encodeURIComponent(municipio));
+        } catch (e) {}
+    }
+
+    if (typeof window.limparAlertaAurora === 'function') window.limparAlertaAurora('#subaba_ficha_municipal');
     if (typeof window.mostrarCarregamento === 'function') window.mostrarCarregamento("CARREGANDO ANÁLISE...");
 
     try {
@@ -2830,6 +2863,9 @@ window.carregarDadosFicha = async function (munParam) {
         );
     } catch (e) {
         console.error("[Ficha] Erro ao buscar dados:", e);
+        if (typeof window.mostrarAlertaAurora === 'function') {
+            window.mostrarAlertaAurora('#subaba_ficha_municipal', 'Erro ao carregar Ficha Municipal', 'Não foi possível obter os dados deste município no momento.', () => window.carregarDadosFicha(municipio));
+        }
     } finally {
         if (typeof window.ocultarCarregamento === 'function') window.ocultarCarregamento();
     }

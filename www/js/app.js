@@ -4,27 +4,88 @@ window.onload = function() {
   window.iniciarApp(); 
 };
 
+window.aplicarHashRota = function(hashRaw) {
+  const clean = (hashRaw || '').replace(/^#\/?/, '').trim();
+  if (!clean) {
+    window.mudarAbaAurora('Início', null, true);
+    return;
+  }
+  const parts = clean.split('?');
+  const slug = parts[0];
+  const params = new URLSearchParams(parts[1] || '');
+  const mun = params.get('m');
+  const rd = params.get('rd');
+  const pauta = params.get('p');
+  if (mun) window.municipioAlvoBusca = mun;
+  if (rd) window.rdAlvoBusca = rd;
+  if (pauta) window.pautaResumoAtiva = pauta;
+  window.mudarAbaAurora(slug, null, true);
+  if (mun && window.moduloFichaIniciado && typeof window.carregarDadosFicha === 'function') {
+    window.carregarDadosFicha(mun);
+  }
+  if (rd && window.moduloRegioesIniciado && typeof window.carregarDadosRegioes === 'function') {
+    const $sel = $('#regioes_f_rd');
+    if ($sel.length && $sel.val() !== rd) {
+      $sel.val(rd).trigger('change');
+    }
+  }
+};
+
 window.iniciarApp = function() {
   console.log("[MASTER] Iniciando App Aurora...");
   document.body.classList.add('logado');
-  if (typeof window.carregarDadosLanding === 'function') {
+  const hashInicial = (window.location.hash || '').replace(/^#\/?/, '').trim();
+  if (hashInicial) {
+    window.aplicarHashRota(hashInicial);
+  } else if (typeof window.carregarDadosLanding === 'function') {
     window.carregarDadosLanding();
   }
 };
+
+window.addEventListener('hashchange', function() {
+  window.aplicarHashRota(window.location.hash);
+});
 
 // ==========================================
 // LÓGICA DO CHAT AURORA
 // ==========================================
 
+window.limparChatAurora = function() {
+  const msgArea = document.getElementById("aurora-chat-messages");
+  const sugestoesEl = document.getElementById("aurora-chat-sugestoes");
+  if (msgArea) {
+    msgArea.innerHTML = `
+      <div class="self-start bg-white border border-slate-200 text-slate-700 p-3 rounded-2xl rounded-tl-none max-w-[90%] shadow-sm">
+        <p class="font-bold text-slate-900 mb-1">Olá! Eu sou a Aurora.</p>
+        <p class="text-xs text-slate-600 mb-0 leading-relaxed">Pergunte sobre indicadores municipais, Regiões de Desenvolvimento, rankings ou comparações em Pernambuco — ou escolha uma sugestão abaixo.</p>
+      </div>`;
+  }
+  if (sugestoesEl) sugestoesEl.classList.remove("d-none");
+  document.getElementById("aurora-chat-input")?.focus();
+};
+
+function escapeHtmlAurora(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 window.toggleAuroraChat = function() {
   const container = document.getElementById("aurora-chat-container");
+  const toggleBtn = document.getElementById("aurora-chat-toggle-btn");
   if (!container) return;
   if (container.classList.contains("scale-0")) {
     container.classList.remove("scale-0");
     container.classList.add("scale-100");
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "true");
+    setTimeout(() => document.getElementById("aurora-chat-input")?.focus(), 120);
   } else {
     container.classList.remove("scale-100");
     container.classList.add("scale-0");
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
   }
 };
 
@@ -35,9 +96,12 @@ window.enviarMensagemAurora = async function() {
   
   if (!mensagem) return;
 
+  const sugestoesEl = document.getElementById("aurora-chat-sugestoes");
+  if (sugestoesEl) sugestoesEl.classList.add("d-none");
+
   msgArea.insertAdjacentHTML('beforeend', `
-    <div class="self-end bg-[#ff5a26] text-white p-3 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] shadow-sm">
-      ${mensagem}
+    <div class="self-end bg-[#ff5a26] text-white p-3 rounded-2xl rounded-tr-none shadow-sm max-w-[85%]">
+      ${escapeHtmlAurora(mensagem)}
     </div>
   `);
   inputEl.value = "";
@@ -93,6 +157,24 @@ document.addEventListener("DOMContentLoaded", function() {
   document.getElementById("aurora-chat-input")?.addEventListener("keypress", function(e) {
     if (e.key === "Enter") window.enviarMensagemAurora();
   });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+      const container = document.getElementById("aurora-chat-container");
+      if (container && container.classList.contains("scale-100")) {
+        window.toggleAuroraChat();
+      }
+    }
+  });
+  const contentArea = document.querySelector(".aurora-content-area");
+  const btnTop = document.getElementById("btn-back-to-top");
+  if (contentArea && btnTop) {
+    contentArea.addEventListener("scroll", function() {
+      btnTop.classList.toggle("show", contentArea.scrollTop > 350);
+    }, { passive: true });
+    btnTop.addEventListener("click", function() {
+      contentArea.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
 });
 
 window.usarPerguntaPronta = function(texto) {
@@ -133,7 +215,7 @@ window.normalizarAba = window.normalizarAba || function (str) {
   return String(str || '').trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 };
 
-window.mudarAbaAurora = function(nomeAba, elemento) {
+window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
   const norm = normalizarAba(nomeAba);
   console.log("[Navegação] Mudando para aba:", nomeAba, "-> normalizado:", norm);
 
@@ -142,22 +224,33 @@ window.mudarAbaAurora = function(nomeAba, elemento) {
     el.classList.remove('active', 'show'); 
   });
 
-  // 2. Determina qual o ID alvo
+  // 2. Determina qual o ID alvo e o slug da URL
   let alvo = null;
+  let slugHash = 'inicio';
   if (norm.includes('inicio')) {
     alvo = document.getElementById('aba_inicio');
+    slugHash = 'inicio';
   } else if (norm.includes('regio')) {
     alvo = document.getElementById('aba_regioes');
+    slugHash = 'regioes';
   } else if (norm.includes('programa') || norm.includes('temat') || norm.includes('pauta')) {
     alvo = document.getElementById('aba_tematicas');
+    slugHash = 'programas';
   } else if (norm.includes('municip') || norm.includes('ficha')) {
     alvo = document.getElementById('aba_ficha');
-  } else if (norm.includes('uf') || norm.includes('uf') || norm.includes('comparativ') || norm.includes('bench')) {
+    slugHash = 'municipios';
+  } else if (norm.includes('uf') || norm.includes('comparativ') || norm.includes('bench')) {
     alvo = document.getElementById('aba_ufs');
+    slugHash = 'ufs';
   } else if (norm.includes('meta')) {
     alvo = document.getElementById('aba_metadados');
+    slugHash = 'metadados';
   } else if (norm.includes('nt') || norm.includes('nota')) {
     alvo = document.getElementById('aba_nts');
+    slugHash = 'nts';
+  } else if (norm.includes('sobre') || norm.includes('time')) {
+    alvo = document.getElementById('aba_sobre');
+    slugHash = 'sobre';
   }
 
   // Fallback por data-value
@@ -173,16 +266,24 @@ window.mudarAbaAurora = function(nomeAba, elemento) {
     alvo.classList.add('active', 'show');
   }
 
+  if (!skipHash && window.location.hash !== '#' + slugHash) {
+    try {
+      history.pushState(null, '', '#' + slugHash);
+    } catch (e) {
+      window.location.hash = slugHash;
+    }
+  }
+
   // 3. Rola o container para o topo
   const mainContent = document.querySelector('.aurora-content-area');
   if (mainContent) mainContent.scrollTo({ top: 0, behavior: 'smooth' });
 
   // 4. Sincroniza estilo ativo no botão/dropdown do Topbar
-  let botaoAtivar = elemento;
+  let botaoAtivar = (elemento && elemento.closest('.aurora-topbar-tabs')) ? elemento : null;
   if (!botaoAtivar) {
     document.querySelectorAll('.aurora-topbar-tabs .dropdown-menu button').forEach(function(btn) {
       const btnNorm = normalizarAba(btn.textContent);
-      if (btnNorm.includes(norm) || norm.includes(btnNorm)) {
+      if (btnNorm === slugHash || btnNorm.includes(norm) || (norm && norm.includes(btnNorm))) {
         botaoAtivar = btn;
       }
     });
@@ -213,14 +314,13 @@ window.mudarAbaAurora = function(nomeAba, elemento) {
 
   // 5. Exibição estrita dos Filtros contextuais na Topbar
   const controlesRegional = document.getElementById('controles_regioes');
-  const controlesFicha = document.getElementById('controles_ficha_municipal');
   const controlesUFs = document.getElementById('controles_ufs');
 
   const isAbaInicio = norm.includes('inicio');
   const isAbaRegioes = norm.includes('regio');
   const isAbaProgramas = norm.includes('programa') || norm.includes('temat') || norm.includes('pauta');
   const isAbaMunicipios = norm.includes('municip') || norm.includes('ficha');
-  const isAbaUFs = norm.includes('uf') || norm.includes('uf') || norm.includes('comparativ') || norm.includes('bench');
+  const isAbaUFs = norm.includes('uf') || norm.includes('comparativ') || norm.includes('bench');
   const isAbaMetadados = norm.includes('meta');
 
   if (controlesRegional) {
@@ -230,16 +330,6 @@ window.mudarAbaAurora = function(nomeAba, elemento) {
     } else {
       controlesRegional.classList.remove('d-flex');
       controlesRegional.classList.add('d-none');
-    }
-  }
-
-  if (controlesFicha) {
-    if (isAbaMunicipios) {
-      controlesFicha.classList.remove('d-none');
-      controlesFicha.classList.add('d-flex');
-    } else {
-      controlesFicha.classList.remove('d-flex');
-      controlesFicha.classList.add('d-none');
     }
   }
 
@@ -775,11 +865,16 @@ window.trocarNT = function(nomeArquivo) {
   if (!nomeArquivo) return;
   const caminho = `nts/${nomeArquivo}`;
   const iframe = document.getElementById('iframe_nt_viewer');
+  const spinner = document.getElementById('nt_iframe_spinner');
   const btnNovaAba = document.getElementById('btn_abrir_nt_nova_aba');
   const selectNT = document.getElementById('select_nt_ativa');
   const statusIndicador = document.getElementById('nt_status_indicador');
 
   if (iframe) {
+    if (spinner) spinner.classList.remove('d-none');
+    iframe.onload = function() {
+      if (spinner) spinner.classList.add('d-none');
+    };
     iframe.src = caminho;
   }
   if (btnNovaAba) {
@@ -807,7 +902,12 @@ window.trocarNT = function(nomeArquivo) {
 
 window.recarregarIframeNT = function() {
   const iframe = document.getElementById('iframe_nt_viewer');
+  const spinner = document.getElementById('nt_iframe_spinner');
   if (iframe) {
+    if (spinner) spinner.classList.remove('d-none');
+    iframe.onload = function() {
+      if (spinner) spinner.classList.add('d-none');
+    };
     const srcAtual = iframe.src;
     iframe.src = '';
     setTimeout(() => { iframe.src = srcAtual; }, 50);

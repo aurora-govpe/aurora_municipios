@@ -135,11 +135,12 @@ func buscarContextoDados(mensagem string) string {
 
 			// Indicadores Socioeconômicos (Saúde, Educação, Segurança, Economia, TI, etc.)
 			ind, err := QueryToMaps(DuckDB, `
-				SELECT grupo, nm_indicador, sigla_indicador, indicador, ano, rank_pe
-				FROM v_indicadores
-				WHERE LOWER(nm_municipio) = LOWER(?)
-				QUALIFY ROW_NUMBER() OVER (PARTITION BY nm_indicador ORDER BY ano DESC) = 1
-				ORDER BY grupo, nm_indicador
+				SELECT COALESCE(m.grupo, '') AS grupo, i.nm_indicador, i.sigla_indicador, i.indicador, i.ano, i.rank_pe
+				FROM v_indicadores i
+				LEFT JOIN v_metadados_mun m ON LOWER(i.sigla_indicador) = LOWER(m.sigla_indicador)
+				WHERE LOWER(i.nm_municipio) = LOWER(?)
+				QUALIFY ROW_NUMBER() OVER (PARTITION BY i.nm_indicador ORDER BY i.ano DESC) = 1
+				ORDER BY grupo, i.nm_indicador
 				LIMIT 25
 			`, mun)
 			if err == nil && len(ind) > 0 {

@@ -15,14 +15,19 @@
                   <div class="d-flex align-items-center gap-3">
                     <img id="ufs_img_bandeira" src="images/bandeiras/PE.png" alt="Bandeira Pernambuco" class="rounded-lg shadow-sm border border-slate-200 object-cover flex-shrink-0 transition-all" style="width: 52px; height: 36px;"/>
                     <div>
-                      <h2 id="ufs_header_titulo" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">BENCHMARKING DAS UFs — PERNAMBUCO (PE)</h2>
-                      <p id="ufs_header_subtitulo" class="text-sm font-bold text-slate-500 mb-0">Comparativo Socioeconômico, Ambiental e Fiscal entre os 26 Estados e o DF</p>
+                      <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                        <span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2.5 py-1 text-xs font-bold">
+                          <i class="fas fa-database text-[#ff5a26] me-1" aria-hidden="true"></i>Fonte: Bases Oficiais (IBGE, INEP, STN/Siconfi, FBSP, Ministério do Meio Ambiente)
+                        </span>
+                      </div>
+                      <h2 id="ufs_header_titulo" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">BENCHMARKING DAS <abbr title="Unidades da Federação">UFs</abbr> — PERNAMBUCO (PE)</h2>
+                      <p id="ufs_header_subtitulo" class="text-sm font-bold text-slate-500 mb-0">Comparativo Socioeconômico, Ambiental e Fiscal entre os 26 Estados e o <abbr title="Distrito Federal">DF</abbr></p>
                     </div>
                   </div>
                   <div id="controles_ufs" class="d-flex align-items-center gap-2 d-print-none flex-wrap">
                     <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
                       <i class="fas fa-flag text-[#ff5a26]"></i>
-                      <select id="ufs_f_uf" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 190px; font-size: 0.85rem; outline: none; box-shadow: none;"></select>
+                      <select id="ufs_f_uf" aria-label="Selecionar Unidade da Federação" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 190px; font-size: 0.85rem; outline: none; box-shadow: none;"></select>
                     </div>
                     <div class="dropdown">
                       <button class="btn btn-sm btn-white bg-white border border-slate-200 text-slate-700 fw-bold rounded-pill d-flex align-items-center gap-1.5 px-3 py-1.5 shadow-2xs" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" title="Navegar pelos 5 Eixos do Benchmarking" style="font-size: 0.8rem; height: 34px;">
@@ -30,7 +35,7 @@
                         <span>Eixos</span>
                         <i class="fas fa-chevron-down text-slate-400 ms-1" style="font-size: 0.65rem;"></i>
                       </button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow-xl border border-slate-200 py-2 text-xs rounded-2xl" style="min-width: 260px; z-index: 1060;">
+                      <ul class="dropdown-menu dropdown-menu-end shadow-xl border border-slate-200 py-2 text-xs rounded-2xl" style="min-width: 260px; z-index: 1020;">
                         <li>
                           <a class="dropdown-item py-1.5 px-3 fw-bold text-slate-700 d-flex align-items-center gap-2" href="javascript:void(0)" onclick="window.scrollToSection(&#39;sec_ufs_conhecimento&#39;)">
                             <i class="fas fa-lightbulb text-warning w-4 text-center"></i>
@@ -84,7 +89,7 @@
                       <i class="fas fa-lightbulb text-warning me-2"></i>
                       Eixo 1: Conhecimento e Inovação
                     </h3>
-                    <p class="text-xs font-bold text-slate-500 mb-0">Desempenho Educacional (IDEB, Abandono, Distorção, Creches e Pré-escola) e Investimentos em C&amp;T e Educação</p>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Desempenho Educacional (<abbr title="Índice de Desenvolvimento da Educação Básica">IDEB</abbr>, Abandono, Distorção, Creches e Pré-escola) e Investimentos em <abbr title="Ciência e Tecnologia">C&amp;T</abbr> e Educação</p>
                   </div>
                   <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 mb-4">
                     <div class="d-flex align-items-center gap-2 mb-1">
@@ -159,7 +164,7 @@
                       <span class="badge bg-purple-700 text-white text-xs uppercase px-2.5 py-1 rounded-pill">Responsabilidade Fiscal</span>
                       <h6 class="font-black text-slate-800 text-sm mb-0">Equilíbrio Fiscal e Gestão Orçamentária</h6>
                     </div>
-                    <p id="ufs_sintese_gestao" class="text-sm text-slate-700 leading-relaxed mb-0">Métricas de solvência fiscal, cumprimento dos limites da LRF (Pessoal e DCL), arrecadação própria (impostos), transferências da União e execução de investimentos públicos.</p>
+                    <p id="ufs_sintese_gestao" class="text-sm text-slate-700 leading-relaxed mb-0">Métricas de solvência fiscal, cumprimento dos limites da <abbr title="Lei de Responsabilidade Fiscal">LRF</abbr> (Pessoal e <abbr title="Dívida Consolidada Líquida">DCL</abbr>), arrecadação própria (impostos), transferências da União e execução de investimentos públicos.</p>
                   </div>
                   <h5 class="fw-black text-slate-700 text-sm uppercase tracking-wider mb-2">
                     <i class="fas fa-chart-pie me-1 text-primary"></i>
@@ -214,8 +219,5 @@
                   </div>
                 </div>
               </div>
-              <button id="ufs_btn_subir_topo" class="btn btn-primary rounded-circle shadow-lg d-print-none" type="button" onclick="window.subirAoTopoUFs()" title="Voltar ao topo" style="position: fixed; bottom: 30px; right: 95px; width: 46px; height: 46px; z-index: 1040; display: none; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 14px rgba(0,0,0,0.25);">
-                <i class="fas fa-arrow-up text-white" style="font-size: 1.1rem;"></i>
-              </button>
             </div>
 {{ end }}

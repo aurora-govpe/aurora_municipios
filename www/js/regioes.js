@@ -35,7 +35,7 @@ if (typeof window.obterEstiloBaseMapa !== 'function') {
 var mapasRD = { 0: null, 1: null, 2: null, 3: null, 4: null, 5: null };
 var chartsRD = { 0: null, 1: null, 2: null, 3: null, 4: null, 5: null };
 var histChartsRD = { 1: null, 2: null, 3: null, 4: null, 5: null }; // A Dimensão 0 (REGIC) não possui evolução temporal
-var varAtivaCluster = { 0: 'indice_acessibilidade_from', 1: 'pop_2026', 2: 'cob_fibra', 3: 'pibpc', 4: 'ivcad', 5: 'fisc_rcl' };
+var varAtivaCluster = { 0: 'cgt', 1: 'pop_2026', 2: 'cob_fibra', 3: 'pibpc', 4: 'ivcad', 5: 'fisc_rcl' };
 var dtMatrizRD = null;
 var dadosBrutosRD = null;
 var clusterRenderizado = { 0: false, 1: false, 2: false, 3: false, 4: false, 5: false };
@@ -88,13 +88,17 @@ function ocultarTodosSpinnersRD() {
 window.ocultarTodosSpinnersRD = ocultarTodosSpinnersRD;
 
 const INDICADORES_CLUSTER0_PADRAO = [
-    'indice_acessibilidade_from', 'indice_acessibilidade_to', 'cgt', 'ia', 'indice_centralidade_interm_tempo', 'indice_centralidade_interm_dist'
+    'indice_acessibilidade_from', 'indice_acessibilidade_to', 'cgt', 'indice_centralidade_interm_tempo', 'indice_centralidade_interm_dist'
 ];
 
 const INDICADORES_CLUSTER0_FLUXOS = [
     'peso_geral', 'peso_saude_alta', 'peso_saude_baixa_media', 'peso_ensino_superior',
     'peso_vestuario_calcados', 'peso_moveis_eletro', 'peso_transporte_publico',
-    'peso_aeroportos', 'peso_ativ_culturais', 'peso_ativ_esportivas', 'peso_jornais'
+    'peso_aeroportos', 'peso_ativ_culturais', 'peso_ativ_esportivas', 'peso_jornais',
+    'pct_peso_geral', 'pct_intensidade_geral', 'pct_peso_saude_alta', 'pct_peso_saude_baixa_media',
+    'pct_peso_ensino_superior', 'pct_peso_vestuario_calcados', 'pct_peso_moveis_eletro',
+    'pct_peso_transporte_publico', 'pct_peso_aeroportos', 'pct_peso_ativ_culturais',
+    'pct_peso_ativ_esportivas', 'pct_peso_jornais'
 ];
 
 const DICIONARIO_INDICADORES = {
@@ -118,6 +122,18 @@ const DICIONARIO_INDICADORES = {
     'peso_ativ_culturais': { nome: 'Atividades Culturais', tipo: 'absoluto', sufixo: 'ligações' },
     'peso_ativ_esportivas': { nome: 'Atividades Esportivas', tipo: 'absoluto', sufixo: 'ligações' },
     'peso_jornais': { nome: 'Jornais e Periódicos', tipo: 'absoluto', sufixo: 'ligações' },
+    'pct_peso_geral': { nome: '% Peso Geral (Abrangência Temática)', tipo: 'percentual', sufixo: '%' },
+    'pct_intensidade_geral': { nome: '% Intensidade Geral (Força Combinada)', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_saude_alta': { nome: '% Saúde (Alta Complexidade)', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_saude_baixa_media': { nome: '% Saúde (Baixa e Média Complexidade)', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_ensino_superior': { nome: '% Ensino Superior', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_vestuario_calcados': { nome: '% Vestuário e Calçados', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_moveis_eletro': { nome: '% Móveis e Eletrodomésticos', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_transporte_publico': { nome: '% Transporte Público', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_aeroportos': { nome: '% Aeroportos', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_ativ_culturais': { nome: '% Atividades Culturais', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_ativ_esportivas': { nome: '% Atividades Esportivas', tipo: 'percentual', sufixo: '%' },
+    'pct_peso_jornais': { nome: '% Jornais e Periódicos', tipo: 'percentual', sufixo: '%' },
 
     // Cluster 1
     'pop_2026': { nome: 'População Estimada (2026)', tipo: 'absoluto', sufixo: 'hab.' },
@@ -180,7 +196,7 @@ const DICIONARIO_INDICADORES = {
     'atliq_creche': { nome: 'Atendimento em Creche (Líquido)', tipo: 'percentual', sufixo: '%' },
     'pre_natal': { nome: 'Cobertura Pré-Natal', tipo: 'percentual', sufixo: '%' },
     'razao_mm': { nome: 'Mortalidade Materna', tipo: 'indice', sufixo: '' },
-    'mvi': { nome: 'Mortes Violentas Intencionais (MVI)', type: 'absoluto', sufixo: 'casos' },
+    'mvi': { nome: 'Mortes Violentas Intencionais (MVI)', tipo: 'absoluto', sufixo: 'casos' },
     'cvp': { nome: 'Crimes Contra Patrimônio (CVP)', tipo: 'absoluto', sufixo: 'casos' },
     'vcm_ameaca': { nome: 'VCM - Ameaças', tipo: 'absoluto', sufixo: 'casos' },
     'vcm_lesao': { nome: 'VCM - Lesões', tipo: 'absoluto', sufixo: 'casos' },
@@ -197,7 +213,7 @@ const DICIONARIO_INDICADORES = {
     'fisc_investimentos': { nome: 'Despesas com Investimentos (Liq.)', tipo: 'moeda_brl', sufixo: 'R$' },
     'fisc_desp_correntes': { nome: 'Despesas Correntes (Liq.)', tipo: 'moeda_brl', sufixo: 'R$' },
     'fisc_desp_pessoal': { nome: 'Despesas com Pessoal (Liq.)', tipo: 'moeda_brl', sufixo: 'R$' },
-    'fisc_dtp_rcl': { nome: 'Pessoal', tipo: 'percentual', sufixo: '%' },
+    'fisc_dtp_rcl': { nome: 'Despesa com Pessoal (% RCL)', tipo: 'percentual', sufixo: '%' },
     'fisc_resultado_orcamentario': { nome: 'Resultado Orçamentário', tipo: 'moeda_brl', sufixo: 'R$' },
     'fisc_resultado_primario': { nome: 'Resultado Primário', tipo: 'moeda_brl', sufixo: 'R$' },
     'fisc_divida_liq': { nome: 'Dívida Consolidada Líquida', tipo: 'moeda_brl', sufixo: 'R$' },
@@ -207,7 +223,7 @@ const DICIONARIO_INDICADORES = {
 };
 
 const GRUPOS_CLUSTER_SELECT = {
-    0: ['indice_acessibilidade_from', 'indice_acessibilidade_to', 'cgt', 'ia', 'indice_centralidade_interm_tempo', 'indice_centralidade_interm_dist'],
+    0: ['indice_acessibilidade_from', 'indice_acessibilidade_to', 'cgt', 'indice_centralidade_interm_tempo', 'indice_centralidade_interm_dist'],
     1: ['pop_2026', 'perc_pop_urb', 'perc_pop_rur', 'rd_pop', 'rd_jovem', 'rd_idosa', 'ind_envelhecimento', 'pct_longevidade', 'pct_pia', 'ind_ir_pia', 'ind_renov_trabalho', 'pct_jovem'],
     2: ['ibc_anatel', 'cob_fibra', 'pct_estab_alta_tec', 'pct_estab_infocom', 'pct_estab_ind_criativas', 'exp_alta_tec', 'imp_alta_tec', 'sal_avg_alta_tec', 'sal_avg_infocom', 'pct_emp_me_do_alta_tec'],
     3: ['pibpc', 'vab_agro', 'vab_ind', 'vab_serv', 'vab_adm', 'estab_agro', 'estab_ind', 'estab_serv', 'emp_agro', 'emp_ind', 'emp_serv', 'sal_avg_agro', 'sal_avg_ind', 'sal_avg_serv', 'cob_area_agric', 'cob_pop_4g5g'],
@@ -365,7 +381,8 @@ const LISTA_RDS_PADRAO = [
 
 window.iniciarModuloRegioes = async function () {
     try {
-        if (typeof window.mostrarCarregamento === 'function') window.mostrarCarregamento("CARREGANDO REGIONAL...");
+        if (typeof window.limparAlertaAurora === 'function') window.limparAlertaAurora('#aba_regioes .container-fluid');
+    if (typeof window.mostrarCarregamento === 'function') window.mostrarCarregamento("CARREGANDO REGIONAL...");
 
         // Execução paralela: consulta filtros e dados de Agreste Central simultaneamente
         const pFiltros = (async () => {
@@ -419,6 +436,17 @@ window.iniciarModuloRegioes = async function () {
             "COMRIO – Consórcio Intermunicipal do Submédio São Francisco",
             "PORTAL SUL – Consórcio Intermunicipal Porta da Mata Sul"
         ];
+        window.categoriasRegionalizacoesCache = (jsonFiltros && jsonFiltros.categorias) ? jsonFiltros.categorias : {
+            rd: window.listaRDsCache,
+            consorcio: window.listaConsorciosCache
+        };
+        window.tiposRegionalizacaoCache = (jsonFiltros && jsonFiltros.tipos) ? jsonFiltros.tipos : [];
+
+        const $tipoSel = $('#regioes_tipo_agrupamento');
+        if ($tipoSel.length && window.tiposRegionalizacaoCache.length > 0) {
+            $tipoSel.empty().html(window.tiposRegionalizacaoCache.map(t => `<option value="${t.key}">${t.label}</option>`).join(''));
+            $tipoSel.val('rd');
+        }
 
         const $select = $('#regioes_f_rd');
         if ($select.length) {
@@ -450,51 +478,42 @@ window.iniciarModuloRegioes = async function () {
 
 window.trocarTipoAgrupamentoRegioes = function (tipo) {
     window.tipoAgrupamentoRegioes = tipo || 'rd';
-    const btnRD = document.getElementById('regioes_btn_tipo_rd');
-    const btnConsorcio = document.getElementById('regioes_btn_tipo_consorcio');
     const icone = document.getElementById('regioes_filtro_icone');
     const $select = $('#regioes_f_rd');
+    const $tipoSel = $('#regioes_tipo_agrupamento');
+    if ($tipoSel.length && $tipoSel.val() !== window.tipoAgrupamentoRegioes) {
+        $tipoSel.val(window.tipoAgrupamentoRegioes);
+    }
 
-    if (window.tipoAgrupamentoRegioes === 'consorcio') {
-        if (btnConsorcio) {
-            btnConsorcio.classList.remove('text-slate-600', 'bg-transparent', 'border-0');
-            btnConsorcio.classList.add('btn-primary', 'text-white', 'shadow-xs');
-        }
-        if (btnRD) {
-            btnRD.classList.remove('btn-primary', 'text-white', 'shadow-xs');
-            btnRD.classList.add('text-slate-600', 'bg-transparent', 'border-0');
-        }
-        if (icone) {
-            icone.className = 'fas fa-handshake text-primary';
-        }
-        if ($select.length) {
-            const lista = window.listaConsorciosCache && window.listaConsorciosCache.length > 0 ? window.listaConsorciosCache : [];
-            $select.empty().html(lista.map(c => `<option value="${c}">${c}</option>`).join(''));
-            if (lista.length > 0) $select.val(lista[0]);
-        }
-    } else {
-        if (btnRD) {
-            btnRD.classList.remove('text-slate-600', 'bg-transparent', 'border-0');
-            btnRD.classList.add('btn-primary', 'text-white', 'shadow-xs');
-        }
-        if (btnConsorcio) {
-            btnConsorcio.classList.remove('btn-primary', 'text-white', 'shadow-xs');
-            btnConsorcio.classList.add('text-slate-600', 'bg-transparent', 'border-0');
-        }
-        if (icone) {
-            icone.className = 'fas fa-location-dot text-primary';
-        }
-        if ($select.length) {
-            const lista = window.listaRDsCache && window.listaRDsCache.length > 0 ? window.listaRDsCache : LISTA_RDS_PADRAO;
-            $select.empty().html(lista.map(r => `<option value="${r}">${r}</option>`).join(''));
-            let rdInicial = "Agreste Central";
+    const tipoDef = (window.tiposRegionalizacaoCache || []).find(t => t.key === window.tipoAgrupamentoRegioes);
+    if (icone) {
+        icone.className = tipoDef && tipoDef.icon
+            ? `fas ${tipoDef.icon} text-[#ff5a26]`
+            : (window.tipoAgrupamentoRegioes === 'consorcio' ? 'fas fa-handshake text-[#ff5a26]' : 'fas fa-location-dot text-[#ff5a26]');
+    }
+
+    let lista = [];
+    if (window.categoriasRegionalizacoesCache && Array.isArray(window.categoriasRegionalizacoesCache[window.tipoAgrupamentoRegioes])) {
+        lista = window.categoriasRegionalizacoesCache[window.tipoAgrupamentoRegioes];
+    } else if (window.tipoAgrupamentoRegioes === 'consorcio') {
+        lista = window.listaConsorciosCache || [];
+    } else if (window.tipoAgrupamentoRegioes === 'rd') {
+        lista = window.listaRDsCache && window.listaRDsCache.length > 0 ? window.listaRDsCache : LISTA_RDS_PADRAO;
+    }
+
+    if ($select.length) {
+        $select.empty().html(lista.map(item => `<option value="${item}">${item}</option>`).join(''));
+        if (window.tipoAgrupamentoRegioes === 'rd') {
+            let rdInicial = lista.includes("Agreste Central") ? "Agreste Central" : (lista[0] || "");
             if (window.rdAlvoBusca) {
                 const alvoNorm = String(window.rdAlvoBusca).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-                const encontrado = window.listaRDsCache.find(r => String(r).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(alvoNorm));
+                const encontrado = lista.find(r => String(r).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(alvoNorm));
                 if (encontrado) rdInicial = encontrado;
                 window.rdAlvoBusca = null;
             }
-            $select.val(rdInicial);
+            if (rdInicial) $select.val(rdInicial);
+        } else if (lista.length > 0) {
+            $select.val(lista[0]);
         }
     }
     window.carregarDadosRegioes();
@@ -505,13 +524,21 @@ window.carregarDadosRegioes = async function () {
     const tipo = window.tipoAgrupamentoRegioes || "rd";
     if (!agrupamento) return;
 
+    if (window.location.hash.startsWith('#regioes')) {
+        try {
+            history.replaceState(null, '', '#regioes?rd=' + encodeURIComponent(agrupamento));
+        } catch (e) {}
+    }
+
+    if (typeof window.limparAlertaAurora === 'function') window.limparAlertaAurora('#aba_regioes .container-fluid');
     if (typeof window.mostrarCarregamento === 'function') window.mostrarCarregamento("CARREGANDO REGIONAL...");
 
     try {
+        const payload = JSON.stringify({ rd: agrupamento, tipo: tipo, consorcio: agrupamento, valor: agrupamento });
         let res = await window.fetchSeguro(`${window.basePath || ''}/api/regioes/data`.replace(/\/+/g, '/'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ rd: agrupamento, tipo: tipo, consorcio: agrupamento })
+            body: payload
         });
 
         if (!res || !res.ok) {
@@ -519,7 +546,7 @@ window.carregarDadosRegioes = async function () {
             res = await window.fetchSeguro(`api/regioes/data`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ rd: agrupamento, tipo: tipo, consorcio: agrupamento })
+                body: payload
             });
         }
 
@@ -532,6 +559,9 @@ window.carregarDadosRegioes = async function () {
 
     } catch (e) {
         console.error("[Regiões] Erro ao carregar dados da RD:", e);
+        if (typeof window.mostrarAlertaAurora === 'function') {
+            window.mostrarAlertaAurora('#aba_regioes .container-fluid', 'Erro ao carregar Diagnóstico Regional', 'Não foi possível obter os dados desta região no momento.', () => window.carregarDadosRegioes());
+        }
     } finally {
         if (typeof window.ocultarCarregamento === 'function') window.ocultarCarregamento();
         setTimeout(function() {
@@ -542,22 +572,68 @@ window.carregarDadosRegioes = async function () {
     }
 };
 
-function populaSelectsClusters() {
-    [0, 1, 2, 3, 4, 5].forEach(cNum => {
-        const $sel = $(`#rd_select_cluster${cNum}`);
-        if ($sel.length) {
-            $sel.empty();
-            let lista = GRUPOS_CLUSTER_SELECT[cNum] || [];
-            if (cNum === 0) {
-                lista = modoRotasCluster0 ? INDICADORES_CLUSTER0_FLUXOS : INDICADORES_CLUSTER0_PADRAO;
-            }
-            lista.forEach(sig => {
-                const label = obterNomeAmigavel(sig);
-                $sel.append(`<option value="${sig}" ${sig === varAtivaCluster[cNum] ? 'selected' : ''}>${label}</option>`);
-            });
-        }
-    });
+window.clusterMultiAtivoRD = 1;
+
+function obterIndicadoresCluster0Validos() {
+    const regic = dadosBrutosRD?.regic_rd || [];
+    if (!regic.length) return INDICADORES_CLUSTER0_PADRAO;
+    const validos = INDICADORES_CLUSTER0_PADRAO.filter(sig =>
+        regic.some(r => {
+            const v = r[sig];
+            if (v === undefined || v === null || v === '' || v === '-') return false;
+            const n = parseFloat(String(v).replace(',', '.'));
+            return !isNaN(n);
+        })
+    );
+    return validos.length ? validos : INDICADORES_CLUSTER0_PADRAO;
 }
+
+function populaSelectsClusters() {
+    // 1. Mapa 1 (REGIC)
+    const $sel0 = $('#rd_select_cluster0');
+    if ($sel0.length) {
+        $sel0.empty();
+        const lista0 = modoRotasCluster0 ? INDICADORES_CLUSTER0_FLUXOS : obterIndicadoresCluster0Validos();
+        if (!lista0.includes(varAtivaCluster[0]) && lista0.length > 0) {
+            varAtivaCluster[0] = lista0[0];
+        }
+        lista0.forEach(sig => {
+            $sel0.append(`<option value="${sig}" ${sig === varAtivaCluster[0] ? 'selected' : ''}>${obterNomeAmigavel(sig)}</option>`);
+        });
+    }
+
+    // 2. Mapa 2 (Multidimensional: Clusters 1 a 5)
+    const cAtivo = Number(window.clusterMultiAtivoRD) || 1;
+    const $selMulti = $('#rd_select_cluster1');
+    if ($selMulti.length) {
+        $selMulti.empty();
+        const lista = GRUPOS_CLUSTER_SELECT[cAtivo] || [];
+        if (!lista.includes(varAtivaCluster[cAtivo]) && lista.length > 0) {
+            varAtivaCluster[cAtivo] = lista[0];
+        }
+        lista.forEach(sig => {
+            $selMulti.append(`<option value="${sig}" ${sig === varAtivaCluster[cAtivo] ? 'selected' : ''}>${obterNomeAmigavel(sig)}</option>`);
+        });
+    }
+}
+
+window.trocarClusterMultiRD = function (novoCluster) {
+    const c = parseInt(novoCluster, 10) || 1;
+    window.clusterMultiAtivoRD = c;
+    populaSelectsClusters();
+    window.atualizarIndicadorMultiRD(varAtivaCluster[c]);
+};
+
+window.atualizarIndicadorMultiRD = function (novaSigla) {
+    const c = Number(window.clusterMultiAtivoRD) || 1;
+    if (novaSigla) varAtivaCluster[c] = novaSigla;
+    mostrarSpinnerRD('rd_spinner_map_cluster1');
+    mostrarSpinnerRD('rd_spinner_chart_cluster1');
+    mostrarSpinnerRD('rd_spinner_hist_cluster1');
+    if (dadosBrutosRD) {
+        renderizarClusterEspecifico(c);
+    }
+};
 
 window.selecionarModoRegicCluster0 = function (modo) {
     window.modoRegicCluster0 = modo || 'poligonos';
@@ -569,7 +645,7 @@ window.selecionarModoRegicCluster0 = function (modo) {
         if (m === window.modoRegicCluster0) {
             $b.removeClass('text-slate-700 bg-transparent')
               .addClass('active text-white shadow-xs')
-              .css({ 'background': '#7c3aed', 'color': '#ffffff', 'border': 'none' });
+              .css({ 'background': '#ff5a26', 'color': '#ffffff', 'border': 'none' });
         } else {
             $b.removeClass('active text-white shadow-xs')
               .addClass('text-slate-700 bg-transparent')
@@ -578,8 +654,9 @@ window.selecionarModoRegicCluster0 = function (modo) {
     });
 
     if (modo === 'poligonos') {
-        if (!INDICADORES_CLUSTER0_PADRAO.includes(varAtivaCluster[0])) {
-            varAtivaCluster[0] = 'indice_acessibilidade_from';
+        const validos0 = obterIndicadoresCluster0Validos();
+        if (!validos0.includes(varAtivaCluster[0])) {
+            varAtivaCluster[0] = validos0[0] || 'cgt';
         }
     } else {
         if (!INDICADORES_CLUSTER0_FLUXOS.includes(varAtivaCluster[0])) {
@@ -605,7 +682,16 @@ function renderizarClusterEspecifico(cNum) {
     const muns = data.demografia_rd || [];
     const ind = data.indicadores_rd || [];
     const sig = varAtivaCluster[cNum];
-    $(`#rd_map_cluster${cNum}_var_label`).text(obterNomeAmigavel(sig));
+    const slot = (cNum === 0) ? 0 : 1;
+    $(`#rd_map_cluster${slot}_var_label`).text(obterNomeAmigavel(sig));
+
+    if (slot === 1) {
+        const metaInd = DICIONARIO_INDICADORES[sig] || {};
+        const $badgeAbs = $('#rd_badge_tipo_valor_multi');
+        if ($badgeAbs.length) {
+            $badgeAbs.toggleClass('d-none', metaInd.tipo !== 'absoluto');
+        }
+    }
 
     // A Dimensão 0 utiliza sempre o GeoJSON de todo o Estado de Pernambuco
     const geoJsonTarget = cNum === 0 ? (data.geojson_pe || data.geojson_rd) : data.geojson_rd;
@@ -619,7 +705,7 @@ function renderizarClusterEspecifico(cNum) {
                 geoJsonRegic || geoJsonTarget,
                 data.fluxos_pe || [],
                 mapasRD[0],
-                (m) => mapasRD[0] = m,
+                (m) => { mapasRD[0] = m; window.reaplicarCamadasTerritoriaisRegioes(); },
                 nomeRD
             );
             renderizarChartCluster0RD(sig, data.regic_rd, nomeRD);
@@ -627,14 +713,17 @@ function renderizarClusterEspecifico(cNum) {
     } else {
         renderizarMapaClusterRD(
             cNum,
-            `rd_map_cluster${cNum}`,
-            `rd_legenda_cluster${cNum}`,
+            `rd_map_cluster${slot}`,
+            `rd_legenda_cluster${slot}`,
             sig,
             geoJsonTarget,
             ind,
             muns,
-            mapasRD[cNum],
-            (m) => mapasRD[cNum] = m,
+            mapasRD[slot],
+            (m) => {
+                mapasRD[slot] = m;
+                if (slot === 0) window.reaplicarCamadasTerritoriaisRegioes();
+            },
             GRUPOS_CLUSTER_SELECT[cNum]
         );
 
@@ -649,11 +738,12 @@ function renderizarClusterEspecifico(cNum) {
 }
 
 window.atualizarVariavelCluster = function (clusterNum, novaSigla) {
+    const slot = (clusterNum === 0) ? 0 : 1;
     varAtivaCluster[clusterNum] = novaSigla;
-    mostrarSpinnerRD(`rd_spinner_map_cluster${clusterNum}`);
-    mostrarSpinnerRD(`rd_spinner_chart_cluster${clusterNum}`);
-    if (clusterNum > 0) {
-        mostrarSpinnerRD(`rd_spinner_hist_cluster${clusterNum}`);
+    mostrarSpinnerRD(`rd_spinner_map_cluster${slot}`);
+    mostrarSpinnerRD(`rd_spinner_chart_cluster${slot}`);
+    if (slot > 0) {
+        mostrarSpinnerRD(`rd_spinner_hist_cluster${slot}`);
     }
     if (dadosBrutosRD) {
         renderizarClusterEspecifico(clusterNum);
@@ -812,20 +902,24 @@ function gerarSinteseCluster(numCluster, muns, ind, nomeRD) {
 }
 
 function renderizarModuloRegional(data) {
-    const isCons = data.is_consorcio || window.tipoAgrupamentoRegioes === 'consorcio';
-    const nomeRD = data.rd || (isCons ? "Consórcio Intermunicipal" : "Região de Desenvolvimento");
-    const labelTitulo = isCons ? `Consórcio: ${nomeRD}` : nomeRD;
+    const tipoAtivo = data.tipo || window.tipoAgrupamentoRegioes || 'rd';
+    const isCons = data.is_consorcio || tipoAtivo === 'consorcio';
+    const nomeRD = data.rd || (isCons ? "Consórcio Intermunicipal" : "Recorte Regional");
+    const tipoLabel = data.tipo_label || ((window.tiposRegionalizacaoCache || []).find(t => t.key === tipoAtivo)?.label) || '';
+    const labelTitulo = isCons ? `Consórcio: ${nomeRD}` : (tipoAtivo !== 'rd' && tipoLabel ? `${tipoLabel}: ${nomeRD}` : nomeRD);
     $('#regional_titulo_rd').text(labelTitulo);
     if (document.getElementById('capa_nome_rd')) document.getElementById('capa_nome_rd').innerText = labelTitulo;
+    if (document.getElementById('rd_sticky_nome_atual')) document.getElementById('rd_sticky_nome_atual').innerText = labelTitulo;
 
     // Atualiza cabeçalhos e rodapés dos KPIs
     const $kpiCardMun = $('#rd_kpi_qtd_muns').closest('.kpi-modern-card');
     if ($kpiCardMun.length) {
-        $kpiCardMun.find('.kpi-modern-header').text(isCons ? 'MUNICÍPIOS NO CONSÓRCIO' : 'MUNICÍPIOS NA RD');
+        $kpiCardMun.find('.kpi-modern-header').text(isCons ? 'MUNICÍPIOS NO CONSÓRCIO' : (tipoAtivo === 'rd' ? 'MUNICÍPIOS NA RD' : 'MUNICÍPIOS NO RECORTE'));
     }
     const $kpiCardInv = $('#rd_kpi_investimento_total').closest('.kpi-modern-card');
     if ($kpiCardInv.length) {
-        $kpiCardInv.find('.kpi-modern-footer').text(isCons ? 'Recursos Alocados no Consórcio' : 'Recursos Alocados na RD');
+        const qtdAcoes = (data.iniciativas_rd || []).length;
+        $kpiCardInv.find('.kpi-modern-footer').text(`${qtdAcoes} ações/iniciativas na ${isCons ? 'região' : 'RD'}`);
     }
 
     const muns = data.demografia_rd || [];
@@ -834,6 +928,11 @@ function renderizarModuloRegional(data) {
     const normText = (str) => String(str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
 
     $('#rd_kpi_qtd_muns').text(muns.length);
+    if ($kpiCardMun.length) {
+        const baseMuns = muns.length > 184 ? 185 : 184;
+        const pctMuns = Math.min(100, (muns.length / baseMuns) * 100).toFixed(1).replace('.', ',');
+        $kpiCardMun.find('.kpi-modern-footer').text(`${pctMuns}% dos ${baseMuns} municípios de PE`);
+    }
 
     let popTotal = 0;
     muns.forEach(m => { popTotal += parseFloat(m.pop_2026) || 0; });
@@ -846,6 +945,28 @@ function renderizarModuloRegional(data) {
     
     const formataBi = (v) => (v >= 1e9) ? "R$ " + (v / 1e9).toFixed(2).replace('.', ',') + " Bi" : "R$ " + (v / 1e6).toFixed(2).replace('.', ',') + " Mi";
     $('#rd_kpi_pib_total').text(pibTotal > 0 ? formataBi(pibTotal) : "R$ -");
+
+    // Contexto percentual dinâmico em relação ao total de Pernambuco (quando disponível)
+    const indPE = (window.dadosSocioAmbientaisUFs && Array.isArray(window.dadosSocioAmbientaisUFs['PE']))
+        ? window.dadosSocioAmbientaisUFs['PE'] : [];
+    const extrairTotalPE = (siglas) => {
+        const rows = indPE.filter(d => siglas.includes(d.sigla_indicador) && d.valor !== null && !isNaN(Number(d.valor)));
+        if (!rows.length) return 0;
+        rows.sort((a, b) => Number(b.ano || 0) - Number(a.ano || 0));
+        return Number(rows[0].valor) || 0;
+    };
+    const popPE = extrairTotalPE(['populacao_total', 'populacao']);
+    const $kpiCardPop = $('#rd_kpi_pop_total').closest('.kpi-modern-card');
+    if ($kpiCardPop.length && popPE > 0 && popTotal > 0) {
+        const pctPop = ((popTotal / popPE) * 100).toFixed(1).replace('.', ',');
+        $kpiCardPop.find('.kpi-modern-footer').text(`${pctPop}% da população de PE (2026)`);
+    }
+    const pibPE = extrairTotalPE(['pib_total_reais', 'pib_total', 'pib']);
+    const $kpiCardPib = $('#rd_kpi_pib_total').closest('.kpi-modern-card');
+    if ($kpiCardPib.length && pibPE > 0 && pibTotal > 0) {
+        const pctPib = ((pibTotal / pibPE) * 100).toFixed(1).replace('.', ',');
+        $kpiCardPib.find('.kpi-modern-footer').text(`${pctPib}% do PIB estadual`);
+    }
 
     let invTotal = 0;
     inis.forEach(i => { invTotal += parseFloat(i.valor_total) || 0; });
@@ -904,11 +1025,7 @@ function renderizarModuloRegional(data) {
         console.error("[Regioes] Erro nao fatal no resumo executivo:", errResumo);
     }
 
-    [0, 1, 2, 3, 4, 5].forEach(cNum => {
-        $(`#rd_sintese_cluster${cNum}`).html(gerarSinteseCluster(cNum, muns, ind, nomeRD));
-    });
-
-    // Reset dos estados de hidratação dos clusters e ativação de spinners
+    // Reset dos estados de hidratação (2 mapas + matriz) e ativação de spinners
     clusterRenderizado = { 0: false, 1: false, 2: false, 3: false, 4: false, 5: false };
     matrizRenderizada = false;
 
@@ -917,28 +1034,28 @@ function renderizarModuloRegional(data) {
         regioesObserver = null;
     }
 
-    // 1. Renderiza IMEDIATAMENTE apenas o Cluster 0 (topo visível na tela)
+    // 1. Renderiza IMEDIATAMENTE o Mapa 1 (Territorial & REGIC)
     try {
         renderizarClusterEspecifico(0);
     } catch (eClust0) {
-        console.error("[Regiões] Erro ao renderizar cluster 0:", eClust0);
+        console.error("[Regiões] Erro ao renderizar Mapa 1:", eClust0);
         ocultarSpinnerRD("rd_spinner_map_cluster0");
         ocultarSpinnerRD("rd_spinner_chart_cluster0");
     }
 
-    // 2. LAZY LOADING PROGRESSIVO: Clusters 1 a 5 e Matriz só inicializam quando entram no viewport
+    // 2. LAZY LOADING PROGRESSIVO: Mapa 2 (Multidimensional) e Matriz Diagnóstica
+    const cMulti = Number(window.clusterMultiAtivoRD) || 1;
     if ('IntersectionObserver' in window) {
         regioesObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const targetId = entry.target.id;
-                    const matchCluster = targetId.match(/cluster(\d)/);
-                    if (matchCluster) {
-                        const num = parseInt(matchCluster[1]);
-                        if (!clusterRenderizado[num]) {
-                            renderizarClusterEspecifico(num);
+                    if (targetId === 'rd_map_cluster1') {
+                        const cAtual = Number(window.clusterMultiAtivoRD) || 1;
+                        if (!clusterRenderizado[cAtual]) {
+                            renderizarClusterEspecifico(cAtual);
                         }
-                    } else if (targetId.includes('matriz') || targetId.includes('tabela')) {
+                    } else if (targetId === 'rd_tabela_matriz_municipios' || targetId === 'sec_matriz_rd') {
                         if (!matrizRenderizada) {
                             renderizarMatrizMunicipiosRD(muns, ind);
                             matrizRenderizada = true;
@@ -953,31 +1070,30 @@ function renderizarModuloRegional(data) {
             threshold: 0.01
         });
 
-        // Observa os blocos de cada cluster
-        [1, 2, 3, 4, 5].forEach(num => {
-            const el = document.getElementById(`rd_map_cluster${num}`);
-            if (el) regioesObserver.observe(el);
-        });
+        const elMulti = document.getElementById('rd_map_cluster1');
+        if (elMulti) regioesObserver.observe(elMulti);
 
-        const elMatriz = document.getElementById('rd_tabela_matriz') || document.getElementById('rd_container_matriz_muns');
+        const elMatriz = document.getElementById('rd_tabela_matriz_municipios') || document.getElementById('sec_matriz_rd');
         if (elMatriz) regioesObserver.observe(elMatriz);
-
     } else {
-        // Fallback progressivo sem travar a thread principal
-        [1, 2, 3, 4, 5].forEach((num, idx) => {
-            setTimeout(() => {
-                if (!clusterRenderizado[num]) renderizarClusterEspecifico(num);
-            }, (idx + 1) * 150);
-        });
         setTimeout(() => {
+            if (!clusterRenderizado[cMulti]) renderizarClusterEspecifico(cMulti);
             if (!matrizRenderizada) {
                 renderizarMatrizMunicipiosRD(muns, ind);
                 matrizRenderizada = true;
             }
-        }, 1000);
+        }, 200);
     }
 
-    // Spinners do cluster 0 são liberados
+    // Garante hidratação da matriz mesmo se o observer não disparar em telas altas
+    setTimeout(() => {
+        if (!matrizRenderizada && dadosBrutosRD) {
+            renderizarMatrizMunicipiosRD(dadosBrutosRD.demografia_rd || [], dadosBrutosRD.indicadores_rd || []);
+            matrizRenderizada = true;
+        }
+    }, 400);
+
+    // Spinners do Mapa 1 são liberados
     setTimeout(() => {
         ocultarSpinnerRD("rd_spinner_map_cluster0");
         ocultarSpinnerRD("rd_spinner_chart_cluster0");
@@ -987,9 +1103,10 @@ function renderizarModuloRegional(data) {
 // Garante hidratação de todos os elementos para impressão em PDF
 window.addEventListener('beforeprint', function () {
     if (!dadosBrutosRD) return;
-    [0, 1, 2, 3, 4, 5].forEach(num => {
-        if (!clusterRenderizado[num]) renderizarClusterEspecifico(num);
-    });
+    document.querySelectorAll('.rd-card-details').forEach(d => { d.open = true; });
+    const cMulti = Number(window.clusterMultiAtivoRD) || 1;
+    if (!clusterRenderizado[0]) renderizarClusterEspecifico(0);
+    if (!clusterRenderizado[cMulti]) renderizarClusterEspecifico(cMulti);
     if (!matrizRenderizada) {
         renderizarMatrizMunicipiosRD(dadosBrutosRD.demografia_rd || [], dadosBrutosRD.indicadores_rd || []);
         matrizRenderizada = true;
@@ -998,13 +1115,96 @@ window.addEventListener('beforeprint', function () {
 });
 
 // -------------------------------------------------------------
-// GRAFICO CLUSTER 0 (REGIC ESTADUAL COMPLETO - COM DESTAQUE À RD / CONSÓRCIO)
+// HELPER: GRID DE CARDS DE RANKING (ESTILO TABELA DE CARDS)
+// -------------------------------------------------------------
+function renderizarCardsRankingRD(dom, itens, opts) {
+    if (!dom) return;
+    const oldChart = (typeof echarts !== 'undefined') ? echarts.getInstanceByDom(dom) : null;
+    if (oldChart) {
+        try { oldChart.dispose(); } catch (e) {}
+    }
+
+    if (!itens || itens.length === 0) {
+        dom.innerHTML = `
+            <div class="d-flex flex-column align-items-center justify-content-center text-center py-5 text-slate-600">
+                <i class="fas fa-inbox text-slate-400 text-2xl mb-2" aria-hidden="true"></i>
+                <div class="text-xs font-black uppercase tracking-wider text-slate-700">Sem dados disponíveis para ranking</div>
+            </div>`;
+        return;
+    }
+
+    const titulo = opts?.titulo || 'Ranking';
+    const subtitulo = opts?.subtitulo || '';
+    const cardsHtml = itens.map((item, idx) => {
+        const pos = idx + 1;
+        const borderCls = item.isDestaque
+            ? 'border-2 border-[#ff5a26] shadow-sm bg-orange-50/20'
+            : 'border border-slate-200/90 shadow-2xs bg-white';
+        const badgePosCls = item.isDestaque ? 'bg-[#ff5a26] text-white' : 'bg-slate-600 text-white';
+        const clickAttr = item.clickable
+            ? `onclick="window.irParaMunicipio && window.irParaMunicipio('${String(item.name).replace(/'/g, "\\'")}')" title="Abrir Ficha Municipal de ${item.name}"`
+            : '';
+        const cursorCls = item.clickable ? 'cursor-pointer hover:shadow-md hover:border-slate-300' : '';
+
+        let histHtml = '';
+        if (item.valorAnteriorFmt) {
+            let varBadge = `<span class="badge bg-slate-100 text-slate-700 rounded-md px-2 py-0.5 text-[11px] font-bold">0,00%</span>`;
+            if (item.variacaoPct !== null && item.variacaoPct !== undefined && !isNaN(item.variacaoPct)) {
+                const v = item.variacaoPct;
+                const vStr = Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+                if (v > 0.005) {
+                    varBadge = `<span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md px-2 py-0.5 text-[11px] font-bold"><i class="fas fa-caret-up me-1" aria-hidden="true"></i>${vStr}</span>`;
+                } else if (v < -0.005) {
+                    varBadge = `<span class="badge bg-rose-50 text-rose-700 border border-rose-200 rounded-md px-2 py-0.5 text-[11px] font-bold"><i class="fas fa-caret-down me-1" aria-hidden="true"></i>${vStr}</span>`;
+                }
+            }
+            histHtml = `
+                <div class="d-flex justify-content-between align-items-center text-xs mt-1">
+                    <span class="text-slate-600 font-medium">${item.anoAnterior ? `Anterior (${item.anoAnterior}):` : 'Anterior:'}</span>
+                    <span class="font-bold text-slate-700">${item.valorAnteriorFmt}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center text-xs mt-1.5">
+                    <span class="text-slate-600 font-medium">Variação:</span>
+                    ${varBadge}
+                </div>`;
+        }
+
+        return `
+            <div class="rounded-2xl p-3.5 transition-all flex flex-col justify-between ${borderCls} ${cursorCls}" ${clickAttr}>
+                <div class="d-flex align-items-center gap-2 mb-2.5 pb-2 border-b border-slate-100">
+                    <span class="w-6 h-6 rounded-full d-inline-flex align-items-center justify-content-center text-[11px] font-black flex-shrink-0 ${badgePosCls}">${pos}º</span>
+                    <span class="text-xs font-black text-slate-900 leading-snug break-words" title="${item.name}">${item.name}</span>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between align-items-baseline text-xs">
+                        <span class="text-slate-600 font-medium">${item.anoAtual ? `Atual (${item.anoAtual}):` : 'Atual:'}</span>
+                        <strong class="text-sm font-black text-slate-900">${item.valorFmt}</strong>
+                    </div>
+                    ${histHtml}
+                </div>
+            </div>`;
+    }).join('');
+
+    dom.innerHTML = `
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div>
+                <h6 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-0">${titulo}</h6>
+                ${subtitulo ? `<span class="text-[11px] text-slate-600 font-medium">${subtitulo}</span>` : ''}
+            </div>
+            <span class="badge bg-white text-slate-700 border border-slate-200 rounded-pill px-2.5 py-1 text-[11px] font-bold">${itens.length} registros</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+            ${cardsHtml}
+        </div>`;
+}
+
+// -------------------------------------------------------------
+// RANKING CLUSTER 0 (REGIC ESTADUAL COMPLETO - CARDS)
 // -------------------------------------------------------------
 function renderizarChartCluster0RD(siglaChave, dadosRegicEstadual, nomeRD) {
-    const dom = document.getElementById(`rd_chart_cluster0`);
+    const dom = document.getElementById('rd_chart_cluster0');
     if (!dom) return;
-    
-    let chart = echarts.getInstanceByDom(dom) || echarts.init(dom);
+
     const normText = (str) => String(str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
     const rdNorm = normText(nomeRD);
     const isCons = Boolean(dadosBrutosRD && (dadosBrutosRD.is_consorcio || window.tipoAgrupamentoRegioes === 'consorcio'));
@@ -1015,15 +1215,8 @@ function renderizarChartCluster0RD(siglaChave, dadosRegicEstadual, nomeRD) {
         let fluxosBase = (dadosBrutosRD?.fluxos_pe || []).filter(f => {
             const oUf = String(f.origem_uf || '').toUpperCase().trim();
             const dUf = String(f.destino_uf || '').toUpperCase().trim();
-            if (modo === 'internas') {
-                return (oUf === 'PE' || !oUf) && (dUf === 'PE' || !dUf);
-            } else if (modo === 'estaduais') {
-                const oFronteira = ufsFronteira.includes(oUf);
-                const dFronteira = ufsFronteira.includes(dUf);
-                return (oUf === 'PE' || dUf === 'PE') && oFronteira && dFronteira;
-            } else if (modo === 'nacionais') {
-                return true;
-            }
+            if (modo === 'internas') return (oUf === 'PE' || !oUf) && (dUf === 'PE' || !dUf);
+            if (modo === 'estaduais') return (oUf === 'PE' || dUf === 'PE') && ufsFronteira.includes(oUf) && ufsFronteira.includes(dUf);
             return true;
         });
 
@@ -1035,66 +1228,27 @@ function renderizarChartCluster0RD(siglaChave, dadosRegicEstadual, nomeRD) {
             if (valRaw !== null && valRaw !== undefined && valRaw !== "-") {
                 let val = parseFloat(String(valRaw).replace(',', '.'));
                 if (!isNaN(val) && val > 0) {
-                    let pertenceRD = isCons ?
-                        (dadosBrutosRD?.demografia_rd || []).some(m => normText(m.municipio) === normText(dest)) :
-                        normText(f.destino_rd) === rdNorm;
+                    let pertenceRD = isCons
+                        ? (dadosBrutosRD?.demografia_rd || []).some(m => normText(m.municipio) === normText(dest))
+                        : normText(f.destino_rd) === rdNorm;
                     if (!destinosAgregados[dest]) {
-                        destinosAgregados[dest] = { name: dest, value: 0, pertenceRD: pertenceRD };
+                        destinosAgregados[dest] = { name: dest, value: 0, isDestaque: pertenceRD, clickable: false };
                     }
                     destinosAgregados[dest].value += val;
-                    if (pertenceRD) destinosAgregados[dest].pertenceRD = true;
+                    if (pertenceRD) destinosAgregados[dest].isDestaque = true;
                 }
             }
         });
 
-        let dataList = Object.values(destinosAgregados);
-        dataList.sort((a, b) => a.value - b.value); // Crescente para exibir os maiores polos no topo
+        const itens = Object.values(destinosAgregados)
+            .sort((a, b) => b.value - a.value)
+            .map(d => ({ ...d, valorFmt: d.value.toLocaleString('pt-BR') + ' lig.' }));
 
-        if (dataList.length === 0) {
-            chart.clear();
-            return;
-        }
-
-        let startZoom = dataList.length > 15 ? 100 - (15 / dataList.length) * 100 : 0;
-
-        let option = {
-            title: { 
-                text: modo === 'internas' 
-                    ? `Destinos em PE (${obterNomeAmigavel(siglaChave)})`
-                    : modo === 'estaduais' 
-                        ? `Destinos Interestaduais (${obterNomeAmigavel(siglaChave)})`
-                        : `Destinos Nacionais (${obterNomeAmigavel(siglaChave)})`, 
-                textStyle: { fontSize: 13, color: '#475569', fontFamily: 'Jost' }, 
-                left: 'center', 
-                top: 5 
-            },
-            tooltip: { trigger: 'axis', formatter: (params) => {
-                let p = params[0];
-                let tagRD = dataList[p.dataIndex]?.pertenceRD ? `<br/><span style="color:#0C2856; font-weight:800;">● Polo Pertence ${isCons ? 'ao Consórcio' : 'à RD'} ${nomeRD}</span>` : '';
-                return `<b>${p.name}</b>${tagRD}<br/>Total de Ligações Recebidas: <b>${p.value.toLocaleString('pt-BR')}</b>`;
-            }},
-            grid: { left: '3%', right: '15%', bottom: '5%', top: '15%', containLabel: true },
-            xAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed', color: '#f1f5f9' } }, axisLabel: {fontSize: 10, fontFamily: 'Jost'} },
-            yAxis: { type: 'category', data: dataList.map(d => d.name), axisLabel: { fontSize: 10, fontFamily: 'Jost', width: 110, overflow: 'truncate' }, axisLine: {show: false}, axisTick: {show:false} },
-            dataZoom: [
-                { type: 'slider', yAxisIndex: 0, width: 12, right: 5, start: startZoom, end: 100, showDetail: false, borderColor: 'transparent', backgroundColor: '#f8fafc', fillerColor: 'rgba(124,58,237,0.3)', handleSize: '100%' },
-                { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true, moveOnMouseMove: true }
-            ],
-            series: [{
-                type: 'bar',
-                data: dataList.map(d => ({
-                    value: d.value,
-                    itemStyle: {
-                        color: d.pertenceRD ? '#4A235A' : '#A78BFA',
-                        borderRadius: [0, 4, 4, 0]
-                    }
-                })),
-                label: { show: true, position: 'right', formatter: (p) => p.value.toLocaleString('pt-BR'), fontSize: 10, fontFamily:'Jost', color:'#333' }
-            }]
-        };
-        chart.setOption(option, true);
-        window.addEventListener('resize', () => chart.resize());
-        chartsRD[0] = chart;
+        const tituloModo = modo === 'internas' ? 'Destinos em PE' : (modo === 'estaduais' ? 'Destinos Interestaduais' : 'Destinos Nacionais');
+        renderizarCardsRankingRD(dom, itens, {
+            titulo: `${tituloModo} (${obterNomeAmigavel(siglaChave)})`,
+            subtitulo: `Em laranja: polos pertencentes a ${nomeRD}`
+        });
         ocultarSpinnerRD('rd_spinner_chart_cluster0');
         return;
     }
@@ -1103,94 +1257,79 @@ function renderizarChartCluster0RD(siglaChave, dadosRegicEstadual, nomeRD) {
     (dadosRegicEstadual || []).forEach(d => {
         let nomePolo = d.nome_arranjo && d.nome_arranjo !== "-" ? d.nome_arranjo : (d.nome_cidade && d.nome_cidade !== "-" ? d.nome_cidade : d.municipio);
         if (!nomePolo) return;
-        
         let valRaw = d[siglaChave];
         if (valRaw !== null && valRaw !== undefined && valRaw !== "-") {
             let val = parseFloat(String(valRaw).replace(',', '.'));
-            let pertenceRD = isCons ?
-                (dadosBrutosRD?.demografia_rd || []).some(m => normText(m.municipio) === normText(d.municipio)) :
-                normText(d.regiao_de_desenvolvimento) === rdNorm;
-
-            if (!polosUnicos[nomePolo]) {
-                polosUnicos[nomePolo] = { value: val, pertenceRD: pertenceRD };
-            } else if (pertenceRD) {
-                polosUnicos[nomePolo].pertenceRD = true;
+            if (!isNaN(val)) {
+                let pertenceRD = isCons
+                    ? (dadosBrutosRD?.demografia_rd || []).some(m => normText(m.municipio) === normText(d.municipio))
+                    : normText(d.regiao_de_desenvolvimento) === rdNorm;
+                if (!polosUnicos[nomePolo]) {
+                    polosUnicos[nomePolo] = { name: nomePolo, value: val, isDestaque: pertenceRD, clickable: false };
+                } else if (pertenceRD) {
+                    polosUnicos[nomePolo].isDestaque = true;
+                }
             }
         }
     });
 
-    let dataList = Object.keys(polosUnicos).map(k => ({ 
-        name: k, 
-        value: polosUnicos[k].value,
-        pertenceRD: polosUnicos[k].pertenceRD 
-    }));
-
-    dataList.sort((a, b) => a.value - b.value); // Crescente para exibir os maiores polos no topo
-
-    if (dataList.length === 0) {
-        chart.clear();
-        ocultarSpinnerRD('rd_spinner_chart_cluster0');
-        return;
-    }
-
     const labelFmt = (val) => {
         let tipo = DICIONARIO_INDICADORES[siglaChave]?.tipo || 'absoluto';
-        if (tipo === 'percentual') return val.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits:1}) + '%';
-        if (tipo.includes('moeda')) return 'R$ ' + val.toLocaleString('pt-BR', {maximumFractionDigits:0});
-        if (tipo === 'indice') return val.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
-        return val.toLocaleString('pt-BR', {maximumFractionDigits: 2});
+        if (tipo === 'percentual') return val.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+        if (tipo.includes('moeda')) return 'R$ ' + val.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+        if (tipo === 'indice') return val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return val.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
     };
 
-    let startZoom = dataList.length > 15 ? 100 - (15 / dataList.length) * 100 : 0;
+    const itens = Object.values(polosUnicos)
+        .sort((a, b) => b.value - a.value)
+        .map(d => ({ ...d, valorFmt: labelFmt(d.value) }));
 
-    let option = {
-        title: { text: 'Polos Estaduais de Pernambuco', textStyle: { fontSize: 13, color: '#475569', fontFamily: 'Jost' }, left: 'center', top: 5 },
-        tooltip: { trigger: 'axis', formatter: (params) => {
-            let p = params[0];
-            let tagRD = dataList[p.dataIndex]?.pertenceRD ? `<br/><span style="color:#0C2856; font-weight:800;">● Pertence ${isCons ? 'ao Consórcio' : 'à RD'} ${nomeRD}</span>` : '';
-            return `<b>${p.name}</b>${tagRD}<br/>${obterNomeAmigavel(siglaChave)}: ${labelFmt(p.value)}`;
-        }},
-        grid: { left: '3%', right: '15%', bottom: '5%', top: '15%', containLabel: true },
-        xAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed', color: '#f1f5f9' } }, axisLabel: {fontSize: 10, fontFamily: 'Jost'} },
-        yAxis: { type: 'category', data: dataList.map(d => d.name), axisLabel: { fontSize: 10, fontFamily: 'Jost', width: 110, overflow: 'truncate' }, axisLine: {show: false}, axisTick: {show:false} },
-        dataZoom: [
-            { type: 'slider', yAxisIndex: 0, width: 12, right: 5, start: startZoom, end: 100, showDetail: false, borderColor: 'transparent', backgroundColor: '#f8fafc', fillerColor: 'rgba(142,68,173,0.3)', handleSize: '100%' },
-            { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true, moveOnMouseMove: true }
-        ],
-        series: [{
-            type: 'bar',
-            data: dataList.map(d => ({
-                value: d.value,
-                itemStyle: {
-                    // Roxo escuro destacado para polos da RD / Consórcio selecionado; Roxo suave para os demais do Estado
-                    color: d.pertenceRD ? '#4A235A' : '#C39BD3',
-                    borderRadius: [0, 4, 4, 0]
-                }
-            })),
-            label: { show: true, position: 'right', formatter: (p) => labelFmt(p.value), fontSize: 10, fontFamily:'Jost', color:'#333' }
-        }]
-    };
-    chart.setOption(option, true);
-    window.addEventListener('resize', () => chart.resize());
-    chartsRD[0] = chart;
+    renderizarCardsRankingRD(dom, itens, {
+        titulo: `Polos Estaduais de Pernambuco — ${obterNomeAmigavel(siglaChave)}`,
+        subtitulo: `Em laranja: polos pertencentes a ${nomeRD}`
+    });
     ocultarSpinnerRD('rd_spinner_chart_cluster0');
 }
 
 // -------------------------------------------------------------
-// GRAFICO HORIZONTAL RANKING COMPARATIVO (CLUSTERS 1 A 4)
+// RANKING DE MUNICÍPIOS NO MAPA 2 (CARDS COM ATUAL, ANTERIOR E VARIAÇÃO)
 // -------------------------------------------------------------
 function renderizarChartClusterRD(cNum, siglaChave, indicadores, muns) {
-    const dom = document.getElementById(`rd_chart_cluster${cNum}`);
+    const slot = (cNum === 0) ? 0 : 1;
+    const dom = document.getElementById(`rd_chart_cluster${slot}`);
     if (!dom) return;
-    
-    let chart = echarts.getInstanceByDom(dom) || echarts.init(dom);
+
     const normText = (str) => String(str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
-    
+    const anoRefFisc = (cNum === 5) ? obterAnoFiscalReferencia(dadosBrutosRD?.fiscais_rd) : null;
+
+    const labelFmt = (val) => {
+        if (siglaChave === 'capag') {
+            const mapCapagText = { 4: 'A', 3: 'B', 2: 'C', 1: 'D' };
+            return mapCapagText[val] || '-';
+        }
+        let tipo = DICIONARIO_INDICADORES[siglaChave]?.tipo || 'absoluto';
+        if (tipo === 'percentual') return val.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+        if (tipo.includes('moeda')) {
+            const abs = Math.abs(val);
+            if (abs >= 1e9) return 'R$ ' + (val / 1e9).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' bi';
+            if (abs >= 1e6) return 'R$ ' + (val / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' mi';
+            return 'R$ ' + val.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+        }
+        if (tipo === 'indice') return val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return val.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    };
+
+    const normPct = (v) => (DICIONARIO_INDICADORES[siglaChave]?.tipo === 'percentual' && v <= 1 && v > 0) ? v * 100 : v;
+
     let dataList = [];
     muns.forEach(m => {
         let valFloat = null;
+        let valPrev = null;
+        let anoAtual = null;
+        let anoAnterior = null;
         const normName = normText(m.municipio || '');
-        
+
         if (cNum === 5) {
             if (siglaChave === 'capag') {
                 let cLet = String(m.capag || m.CAPAG || '').trim().toUpperCase();
@@ -1204,91 +1343,74 @@ function renderizarChartClusterRD(cNum, siglaChave, indicadores, muns) {
                 const mapC = { 'A': 4, 'B': 3, 'C': 2, 'D': 1 };
                 valFloat = mapC[cLet] || 0;
             } else {
-                valFloat = extrairValorFiscal(normName, siglaChave, obterAnoFiscalReferencia(dadosBrutosRD?.fiscais_rd), dadosBrutosRD?.fiscais_rd, m.ibge6);
+                valFloat = extrairValorFiscal(normName, siglaChave, anoRefFisc, dadosBrutosRD?.fiscais_rd, m.ibge6);
+                anoAtual = anoRefFisc;
+                if (anoRefFisc) {
+                    const prev = extrairValorFiscal(normName, siglaChave, anoRefFisc - 1, dadosBrutosRD?.fiscais_rd, m.ibge6);
+                    if (prev !== null && !isNaN(prev)) {
+                        valPrev = prev;
+                        anoAnterior = anoRefFisc - 1;
+                    }
+                }
             }
         } else if (siglaChave === 'pop_2026') {
             valFloat = parseFloat(m.pop_2026);
+            anoAtual = 2026;
         } else {
             const items = (indicadores || []).filter(i => {
                 const matchMun = (m.ibge6 && i.ibge6 && String(i.ibge6).slice(0, 6) === String(m.ibge6).slice(0, 6)) || normText(i.nm_municipio) === normName;
                 return matchMun && String(i.sigla_indicador || '').toLowerCase().trim() === siglaChave.toLowerCase();
             }).sort((a, b) => b.ano - a.ano);
-            let valRaw = items.length ? items[0].indicador : null;
-            valFloat = valRaw ? parseFloat(String(valRaw).replace(',', '.')) : null;
-        }
-        
-        if (valFloat !== null && !isNaN(valFloat)) {
-            if (DICIONARIO_INDICADORES[siglaChave]?.tipo === 'percentual' && valFloat <= 1 && valFloat > 0) {
-                valFloat = valFloat * 100;
+
+            if (items.length) {
+                const v0 = parseFloat(String(items[0].indicador).replace(',', '.'));
+                if (!isNaN(v0)) {
+                    valFloat = normPct(v0);
+                    anoAtual = items[0].ano || null;
+                }
+                if (items.length >= 2) {
+                    const v1 = parseFloat(String(items[1].indicador).replace(',', '.'));
+                    if (!isNaN(v1)) {
+                        valPrev = normPct(v1);
+                        anoAnterior = items[1].ano || null;
+                    }
+                }
             }
-            dataList.push({ name: m.municipio, value: valFloat });
+        }
+
+        if (valFloat !== null && !isNaN(valFloat)) {
+            let variacaoPct = null;
+            if (valPrev !== null && !isNaN(valPrev) && Math.abs(valPrev) > 0.0001) {
+                variacaoPct = ((valFloat - valPrev) / Math.abs(valPrev)) * 100;
+            }
+            dataList.push({
+                name: m.municipio,
+                value: valFloat,
+                valorFmt: labelFmt(valFloat),
+                anoAtual: anoAtual,
+                valorAnteriorFmt: (valPrev !== null && !isNaN(valPrev)) ? labelFmt(valPrev) : null,
+                anoAnterior: anoAnterior,
+                variacaoPct: variacaoPct,
+                isDestaque: false,
+                clickable: true
+            });
         }
     });
-    
-    if (dataList.length === 0) {
-        chart.clear();
-        ocultarSpinnerRD(`rd_spinner_chart_cluster${cNum}`);
-        return;
-    }
 
-    dataList.sort((a, b) => a.value - b.value); // Crescente para empurrar os maiores no topo
-    let startZoom = dataList.length > 15 ? 100 - (15/dataList.length)*100 : 0;
-    
-    const labelFmt = (val) => {
-        if (siglaChave === 'capag') {
-            const mapCapagText = { 4: 'A', 3: 'B', 2: 'C', 1: 'D' };
-            return mapCapagText[val] || '-';
-        }
-        let tipo = DICIONARIO_INDICADORES[siglaChave]?.tipo || 'absoluto';
-        if (tipo === 'percentual') return val.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits:1}) + '%';
-        if (tipo.includes('moeda')) {
-            const abs = Math.abs(val);
-            if (abs >= 1e9) return 'R$ ' + (val / 1e9).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' Bi';
-            if (abs >= 1e6) return 'R$ ' + (val / 1e6).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' Mi';
-            return 'R$ ' + val.toLocaleString('pt-BR', {maximumFractionDigits:0});
-        }
-        if (tipo === 'indice') return val.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
-        return val.toLocaleString('pt-BR');
-    };
-
-    let option = {
-        title: { text: 'Ranking na RD', textStyle: { fontSize: 13, color: '#475569', fontFamily: 'Jost' }, left: 'center', top: 5 },
-        tooltip: { trigger: 'axis', formatter: (params) => { let p = params[0]; return `<b>${p.name}</b><br/>${obterNomeAmigavel(siglaChave)}: ${labelFmt(p.value)}`; } },
-        grid: { left: '3%', right: '15%', bottom: '5%', top: '15%', containLabel: true },
-        xAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed', color: '#f1f5f9' } }, axisLabel: {fontSize: 10, fontFamily: 'Jost'} },
-        yAxis: { type: 'category', data: dataList.map(d => d.name), axisLabel: { fontSize: 10, fontFamily: 'Jost', width: 90, overflow: 'truncate' }, axisLine: {show: false}, axisTick: {show:false} },
-        dataZoom: [
-            { type: 'slider', yAxisIndex: 0, width: 12, right: 5, start: startZoom, end: 100, showDetail: false, borderColor: 'transparent', backgroundColor: '#f8fafc', fillerColor: cNum === 5 ? 'rgba(17,120,100,0.2)' : 'rgba(12,40,86,0.2)', handleSize: '100%' },
-            { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true, moveOnMouseMove: true }
-        ],
-        series: [{
-            type: 'bar',
-            data: dataList.map(d => d.value),
-            itemStyle: { 
-                color: cNum === 5 ? new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-                    { offset: 0, color: '#48C9B0' },
-                    { offset: 1, color: '#117864' }
-                ]) : new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-                    { offset: 0, color: '#3498DB' },
-                    { offset: 1, color: '#0C2856' }
-                ]),
-                borderRadius: [0, 4, 4, 0] 
-            },
-            label: { show: true, position: 'right', formatter: (p) => labelFmt(p.value), fontSize: 10, fontFamily: 'Jost', color: '#333' }
-        }]
-    };
-    
-    chart.setOption(option, true);
-    window.addEventListener('resize', () => chart.resize());
-    chartsRD[cNum] = chart;
-    ocultarSpinnerRD(`rd_spinner_chart_cluster${cNum}`);
+    dataList.sort((a, b) => b.value - a.value);
+    renderizarCardsRankingRD(dom, dataList, {
+        titulo: `Ranking dos Municípios — ${obterNomeAmigavel(siglaChave)}`,
+        subtitulo: 'Clique em um município para abrir sua Ficha Municipal'
+    });
+    ocultarSpinnerRD(`rd_spinner_chart_cluster${slot}`);
 }
 
 // -------------------------------------------------------------
 // GRAFICO HISTÓRICO: DISTRIBUIÇÃO INTERQUARTIL (Q1 - MEDIANA - Q3)
 // -------------------------------------------------------------
 function renderizarChartEvolucaoRD(cNum, siglaChave, indicadores) {
-    const dom = document.getElementById(`rd_chart_hist_cluster${cNum}`);
+    const slot = (cNum === 0) ? 0 : 1;
+    const dom = document.getElementById(`rd_chart_hist_cluster${slot}`);
     if (!dom) return;
     
     let chart = echarts.getInstanceByDom(dom) || echarts.init(dom);
@@ -1297,9 +1419,9 @@ function renderizarChartEvolucaoRD(cNum, siglaChave, indicadores) {
     // Se for o dado estático populacional que não possui histórico via banco
     if (siglaChave === 'pop_2026') {
         chart.setOption({
-            title: { text: 'Série Histórica Indisponível para Projeção Pontual do IBGE', textStyle: { fontSize: 12, color: '#94A3B8', fontFamily: 'Jost' }, left: 'center', top: 'center' }
+            title: { text: 'Série Histórica Indisponível para Projeção Pontual do IBGE', textStyle: { fontSize: 12, color: '#64748B', fontFamily: 'Jost' }, left: 'center', top: 'center' }
         }, true);
-        ocultarSpinnerRD(`rd_spinner_hist_cluster${cNum}`);
+        ocultarSpinnerRD(`rd_spinner_hist_cluster${slot}`);
         return;
     }
 
@@ -1462,8 +1584,8 @@ function renderizarChartEvolucaoRD(cNum, siglaChave, indicadores) {
     };
     chart.setOption(option, true);
     window.addEventListener('resize', () => chart.resize());
-    histChartsRD[cNum] = chart;
-    ocultarSpinnerRD(`rd_spinner_hist_cluster${cNum}`);
+    histChartsRD[slot] = chart;
+    ocultarSpinnerRD(`rd_spinner_hist_cluster${slot}`);
 }
 
 // -------------------------------------------------------------
@@ -2064,9 +2186,10 @@ function renderizarMapaRotasCluster0(containerId, legendaId, siglaChave, geojson
 }
 
 function renderizarMapaClusterRD(cNum, containerId, legendaId, siglaChave, geojsonStr, indicadores, demografia, instMapa, setInst, listaIndicadoresHover) {
+    const slot = (cNum === 0) ? 0 : 1;
     const dom = document.getElementById(containerId);
     if (!dom || !geojsonStr) {
-        ocultarSpinnerRD(`rd_spinner_map_cluster${cNum}`);
+        ocultarSpinnerRD(`rd_spinner_map_cluster${slot}`);
         return;
     }
 
@@ -2076,20 +2199,26 @@ function renderizarMapaClusterRD(cNum, containerId, legendaId, siglaChave, geojs
 
     let minVal = Infinity, maxVal = -Infinity;
 
+    const findRegicMun = (ftProps, nName) => (dadosBrutosRD.regic_rd || []).find(d => {
+        const dIbge = d.ibge6 || d.ibge6_clean;
+        if (ftProps.ibge6 && dIbge && String(ftProps.ibge6).slice(0, 6) === String(dIbge).slice(0, 6)) return true;
+        return normText(d.municipio) === nName;
+    });
+
     geoData.features.forEach(ft => {
         const normName = normText(ft.properties.municipio || ft.properties.Município || ft.properties.name || '');
+        const ftIbge6 = ft.properties.ibge6 ? String(ft.properties.ibge6).slice(0, 6) : '';
         let valFloat = null;
         
         // Determinar se o município pertence à RD ou Consórcio atualmente selecionado no filtro
-        const pertenceRDSelecionada = (dadosBrutosRD?.demografia_rd || []).some(m => normText(m.municipio) === normName);
+        const pertenceRDSelecionada = (dadosBrutosRD?.demografia_rd || []).some(m =>
+            (ftIbge6 && m.ibge6 && String(m.ibge6).slice(0, 6) === ftIbge6) || normText(m.municipio) === normName
+        );
         ft.properties.pertence_rd = pertenceRDSelecionada;
 
         // Determinar o valor primário a colorir ou transformar em bolha
         if (cNum === 0) {
-            const matchRegic = (dadosBrutosRD.regic_rd || []).find(d => {
-                if (ft.properties.ibge6 && d.ibge6 && String(ft.properties.ibge6).slice(0, 6) === String(d.ibge6).slice(0, 6)) return true;
-                return normText(d.municipio) === normName;
-            });
+            const matchRegic = findRegicMun(ft.properties, normName);
             if (matchRegic && matchRegic[siglaChave] !== undefined && matchRegic[siglaChave] !== null && matchRegic[siglaChave] !== "-") {
                 valFloat = parseFloat(String(matchRegic[siglaChave]).replace(',', '.'));
             }
@@ -2293,7 +2422,7 @@ function renderizarMapaClusterRD(cNum, containerId, legendaId, siglaChave, geojs
 
         fitBounds(instMapa);
         instMapa.resize();
-        ocultarSpinnerRD(`rd_spinner_map_cluster${cNum}`);
+        ocultarSpinnerRD(`rd_spinner_map_cluster${slot}`);
         return;
     }
 
@@ -2399,7 +2528,7 @@ function renderizarMapaClusterRD(cNum, containerId, legendaId, siglaChave, geojs
         mapa.on('mouseleave', 'rd_cluster_fill_' + containerId, () => { mapa.getCanvas().style.cursor = ''; popup.remove(); });
 
         fitBounds(mapa);
-        ocultarSpinnerRD(`rd_spinner_map_cluster${cNum}`);
+        ocultarSpinnerRD(`rd_spinner_map_cluster${slot}`);
     });
 
     setInst(mapa);
@@ -2407,18 +2536,40 @@ function renderizarMapaClusterRD(cNum, containerId, legendaId, siglaChave, geojs
 
 function renderizarMatrizMunicipiosRD(muns, ind) {
     const normText = (str) => String(str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+    const siglasAlvo = new Set(['pibpc', 'capag', 'ivcad', 'idhm', 'mvi', 'ideb_5ano']);
+    const indPorIbge = {};
+    const indPorNome = {};
+
+    (ind || []).forEach(i => {
+        const sigRaw = String(i.sigla_indicador || '').toLowerCase().trim();
+        const nmIndRaw = String(i.nm_indicador || '').toLowerCase().trim();
+        const sig = (sigRaw === 'capag' || nmIndRaw === 'capag') ? 'capag' : sigRaw;
+        if (!siglasAlvo.has(sig)) return;
+
+        const anoNum = parseFloat(i.ano) || 0;
+        const ib = i.ibge6 ? String(i.ibge6).slice(0, 6) : '';
+        const nm = normText(i.nm_municipio);
+
+        if (ib) {
+            if (!indPorIbge[ib]) indPorIbge[ib] = {};
+            if (!indPorIbge[ib][sig] || anoNum > indPorIbge[ib][sig].ano) {
+                indPorIbge[ib][sig] = { ano: anoNum, val: i.indicador };
+            }
+        }
+        if (nm) {
+            if (!indPorNome[nm]) indPorNome[nm] = {};
+            if (!indPorNome[nm][sig] || anoNum > indPorNome[nm][sig].ano) {
+                indPorNome[nm][sig] = { ano: anoNum, val: i.indicador };
+            }
+        }
+    });
+
     const dadosMatriz = muns.map(m => {
-        const normName = String(m.municipio || '').toUpperCase().trim();
+        const normName = normText(m.municipio || '');
+        const ib = m.ibge6 ? String(m.ibge6).slice(0, 6) : '';
         const getInd = (s) => {
-            const arr = ind.filter(i => {
-                const matchMun = (m.ibge6 && i.ibge6 && String(i.ibge6).slice(0, 6) === String(m.ibge6).slice(0, 6)) || normText(i.nm_municipio) === normName;
-                if (!matchMun) return false;
-                if (s === 'capag') {
-                    return String(i.nm_indicador || '').toLowerCase().trim() === 'capag' || String(i.sigla_indicador || '').toLowerCase().trim() === 'capag';
-                }
-                return String(i.sigla_indicador || '').toLowerCase().trim() === s;
-            }).sort((a, b) => b.ano - a.ano);
-            if (arr.length) return arr[0].indicador;
+            const hit = (ib && indPorIbge[ib] && indPorIbge[ib][s]) || (normName && indPorNome[normName] && indPorNome[normName][s]);
+            if (hit && hit.val !== undefined && hit.val !== null && hit.val !== '') return hit.val;
             if (s === 'capag' && (m.capag || m.CAPAG) && String(m.capag || m.CAPAG).trim() !== 'n.d.') {
                 return String(m.capag || m.CAPAG).trim().toUpperCase();
             }
@@ -2442,13 +2593,39 @@ function renderizarMatrizMunicipiosRD(muns, ind) {
     } else {
         dtMatrizRD = $('#rd_tabela_matriz_municipios').DataTable({
             data: dadosMatriz,
-            language: { url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json" },
+            language: {
+                emptyTable: "Nenhum município encontrado nesta região",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ municípios",
+                infoEmpty: "Mostrando 0 de 0 municípios",
+                infoFiltered: "(filtrado de _MAX_ municípios)",
+                lengthMenu: "Exibir _MENU_ por página",
+                search: "Buscar município:",
+                zeroRecords: "Nenhum município corresponde à busca",
+                paginate: { first: "Primeiro", last: "Último", next: "Próximo", previous: "Anterior" }
+            },
             pageLength: 10,
             columns: [
-                { title: "Município", data: "municipio", className: "fw-bold text-dark" },
+                {
+                    title: "Município",
+                    data: "municipio",
+                    className: "fw-bold",
+                    render: (d) => `<button type="button" class="btn btn-link p-0 text-start fw-bold text-slate-900 hover:text-[#ff5a26] text-decoration-none" onclick="window.irParaMunicipio && window.irParaMunicipio('${String(d).replace(/'/g, "\\'")}')" title="Abrir Ficha Municipal de ${d}">${d} <i class="fas fa-arrow-up-right-from-square text-[10px] text-slate-400 ms-1" aria-hidden="true"></i></button>`
+                },
                 { title: "População (2026)", data: "pop", render: d => d.toLocaleString('pt-BR') },
                 { title: "PIB Per Capita", data: "pibpc" },
-                { title: "CAPAG", data: "capag", render: d => `<span class="badge ${d === 'A' ? 'bg-success' : (d === 'B' ? 'bg-warning text-dark' : 'bg-secondary')}">${d}</span>` },
+                {
+                    title: "CAPAG",
+                    data: "capag",
+                    render: (d) => {
+                        const val = String(d || '-').trim().toUpperCase();
+                        let cls = 'bg-slate-100 text-slate-700 border border-slate-200';
+                        if (val.startsWith('A')) cls = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+                        else if (val === 'B') cls = 'bg-sky-100 text-sky-800 border border-sky-200';
+                        else if (val === 'C') cls = 'bg-amber-100 text-amber-800 border border-amber-200';
+                        else if (val === 'D') cls = 'bg-rose-100 text-rose-800 border border-rose-200';
+                        return `<span class="badge rounded-pill px-2.5 py-1 text-xs font-black ${cls}">${val}</span>`;
+                    }
+                },
                 { title: "IVCAD", data: "ivcad" },
                 { title: "IDHM", data: "idhm" },
                 { title: "MVI (Homicídios)", data: "mvi" },
@@ -2674,137 +2851,145 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
 
         let textoFiscal = `No equilíbrio fiscal, as administrações da RD somam Receita Corrente Líquida de <strong>${formataMoedaCompacta(totalRCL)}</strong> e <strong>${formataMoedaCompacta(totalInvest)}</strong> em investimentos. Apresenta <strong>${capagAptos} municípios (${pctCapagAptos}%)</strong> habilitados com CAPAG A ou B perante o Tesouro Nacional, com dependência média de transferências correntes em <strong>${pctDep.toFixed(1)}%</strong> da receita total.`;
 
-        const htmlResumo = `
-            <div class="resumo-exec-banner mb-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-white text-orange-950 font-black px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs shadow-xs">
-                            <i class="fas fa-cubes me-1 text-[#ff5a26]"></i> Síntese Multidimensional
-                        </span>
-                        <span class="text-orange-100 font-semibold text-xs">${nomeRD} &bull; Planejamento Regional Integrado</span>
+        const renderInfoCard = (num, titulo, icone, valorAncora, subAncora, linhas, sinteseCurta, sinteseCompleta) => {
+            const rowsHtml = linhas.map(([lbl, val]) => `
+                <div class="d-flex justify-content-between align-items-center py-1.5 border-b border-slate-100 text-xs">
+                    <span class="text-slate-600">${lbl}</span>
+                    <strong class="text-slate-900 font-bold text-end">${val}</strong>
+                </div>`).join('');
+            const detalheHtml = sinteseCompleta ? `
+                <details class="mt-3 pt-2.5 border-t border-slate-100 rd-card-details">
+                    <summary class="text-xs font-bold text-[#c2410c] cursor-pointer select-none list-none d-flex align-items-center justify-content-between">
+                        <span>Ver diagnóstico completo</span>
+                        <i class="fas fa-chevron-down text-[10px]" aria-hidden="true"></i>
+                    </summary>
+                    <div class="mt-2.5 text-xs text-slate-600 leading-relaxed text-start">${sinteseCompleta}</div>
+                </details>` : '';
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col justify-between h-100">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">${num} &middot; ${titulo}</span>
+                            <i class="${icone} text-slate-400 text-sm" aria-hidden="true"></i>
+                        </div>
+                        <div class="mb-3 pb-3 border-b border-slate-100">
+                            <div class="text-2xl font-black text-slate-900 tracking-tight leading-tight">${valorAncora}</div>
+                            <div class="text-xs font-semibold text-slate-600 mt-0.5">${subAncora}</div>
+                        </div>
+                        <div class="mb-3">${rowsHtml}</div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-0 text-start">${sinteseCurta}</p>
                     </div>
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-city me-1 text-blue-300"></i> Polo: ${poloPrincipal}
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-users me-1 text-teal-300"></i> ${popTotal.toLocaleString('pt-BR')} hab (${pctPopPE}%)
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-sack-dollar me-1 text-emerald-300"></i> PIB: ${formataMoedaCompacta(pibTotal)} (${pctPibPE}%)
-                        </span>
-                        <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-landmark me-1 text-amber-300"></i> CAPAG A/B: ${capagAptos} (${pctCapagAptos}%)
-                        </span>
+                    ${detalheHtml}
+                </div>`;
+        };
+
+        const htmlResumo = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 p-6 md:p-8 shadow-2xs d-flex flex-column justify-content-center">
+                    <div class="d-flex align-items-center gap-2 mb-2.5">
+                        <span class="w-2 h-2 rounded-full bg-[#ff5a26]"></span>
+                        <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Síntese Multidimensional &middot; ${nomeRD}</span>
+                    </div>
+                    <p class="text-sm md:text-base text-slate-700 leading-relaxed mb-0 max-w-3xl text-start">
+                        A Região de Desenvolvimento <strong>${nomeRD}</strong> congrega <strong>${muns.length} municípios</strong> e polarização central exercida por <strong>${poloPrincipal}</strong>. Representa <strong>${pctPopPE}% da população</strong> e <strong>${pctPibPE}% da economia</strong> pernambucana, com taxa de urbanização de <strong>${safeFmt(pctUrbMed, 1, '%')}</strong> e dinamismo produtivo liderado pelo setor de <strong>${setorLider}</strong>.
+                    </p>
+                </div>
+                <div class="lg:col-span-4 bg-orange-50/45 rounded-2xl border border-orange-200/70 p-6 shadow-2xs d-flex flex-column justify-content-center">
+                    <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-3">Destaques da Região</div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">Polo Principal</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5 text-truncate" title="${poloPrincipal}">${poloPrincipal}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">População (${pctPopPE}%)</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${popTotal.toLocaleString('pt-BR')}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">PIB (${pctPibPE}% de PE)</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${formataMoedaCompacta(pibTotal)}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-semibold text-slate-600">CAPAG A/B</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${capagAptos} muns (${pctCapagAptos}%)</div>
+                        </div>
                     </div>
                 </div>
-                <p class="text-sm text-white leading-relaxed mb-0 font-medium" style="text-align: justify;">
-                    A Região de Desenvolvimento <strong>${nomeRD}</strong> congrega <strong>${muns.length} municípios</strong> e polarização central exercida por <strong>${poloPrincipal}</strong>. Representa <strong>${pctPopPE}% da população</strong> e <strong>${pctPibPE}% da economia</strong> pernambucana, com taxa de urbanização de <strong>${safeFmt(pctUrbMed, 1, '%')}</strong> e dinamismo produtivo liderado pelo setor de <strong>${setorLider}</strong>. No campo das capacidades estatais, registra <strong>${capagAptos} prefeituras com solvência fiscal A ou B</strong> e cobertura de fibra óptica em <strong>${safeFmt(cobFibra, 1, '%')}</strong> dos domicílios.
-                </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
-                <!-- 0. REDES & CENTRALIDADE -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #0284C7;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-diagram-project text-sky-500 me-1.5"></i> Redes &amp; Cent.</span>
-                        <span class="badge bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold rounded-pill px-2">Acessib: ${acessMed > 0 ? acessMed.toFixed(2) : '1,00'}</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Polo Estruturador:</span> <strong class="text-slate-800">${poloPrincipal}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Acessibilidade:</span> <strong class="text-slate-800">${acessMed > 0 ? acessMed.toFixed(2) : '1,00'}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Centralidade (CGT):</span> <strong class="text-slate-800">${cgtMed > 0 ? cgtMed.toFixed(2) : '-'}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Arranjos (APL):</span> <strong class="text-slate-800">${arranjosQtd} muns</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoRedes}
-                    </div>
-                </div>
-
-                <!-- 1. DEMOGRAFIA -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #2563EB;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-users text-blue-600 me-1.5"></i> Demografia</span>
-                        <span class="badge bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold rounded-pill px-2">${pctPopPE}% de PE</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">População Total:</span> <strong class="text-slate-800">${popTotal.toLocaleString('pt-BR')}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Taxa Urbanização:</span> <strong class="text-slate-800">${safeFmt(pctUrbMed, 1, '%')}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Razão Dependência:</span> <strong class="text-slate-800">${safeFmt(rdPopMed, 1)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Índ. Envelhecimento:</span> <strong class="text-slate-800">${safeFmt(indEnvMed, 1)}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoDemo}
-                    </div>
-                </div>
-
-                <!-- 2. ECONOMIA -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #059669;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-chart-line text-emerald-600 me-1.5"></i> Economia</span>
-                        <span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold rounded-pill px-2">Setor: ${setorLider}</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">PIB Regional:</span> <strong class="text-slate-800">${formataMoedaCompacta(pibTotal)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">PIB per Capita:</span> <strong class="text-slate-800">${pibpcMed > 0 ? 'R$ ' + pibpcMed.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-'}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Fibra Óptica:</span> <strong class="text-slate-800">${safeFmt(cobFibra, 1, '%')}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">QL Indústria:</span> <strong class="text-slate-800">${qlIndFmt}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoEcon}
-                    </div>
-                </div>
-
-                <!-- 3. CAPITAL HUMANO -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #D97706;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-graduation-cap text-amber-500 me-1.5"></i> Capital Humano</span>
-                        <span class="badge bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold rounded-pill px-2">IDEB: ${safeFmt(ideb5Med, 1)}</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">IDEB Iniciais (5º):</span> <strong class="text-slate-800">${safeFmt(ideb5Med, 1)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">IDEB Finais (9º):</span> <strong class="text-slate-800">${safeFmt(ideb9Med, 1)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Distorção (TDI):</span> <strong class="text-slate-800">${safeFmt(tdiMed, 1, '%')}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">IDHM Médio:</span> <strong class="text-slate-800">${safeFmt(idhmMed, 3)}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoEdu}
-                    </div>
-                </div>
-
-                <!-- 4. VULNERABILIDADE SOCIAL -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #8B5CF6;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-hand-holding-heart text-purple-500 me-1.5"></i> Social &amp; San.</span>
-                        <span class="badge bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold rounded-pill px-2">IVCAD: ${safeFmt(ivcadMed, 3)}</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">IVCAD Regional:</span> <strong class="text-slate-800">${safeFmt(ivcadMed, 3)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">CadÚnico:</span> <strong class="text-slate-800">${safeFmt(txCadMed, 1, '%')}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Dep. Renda (DR):</span> <strong class="text-slate-800">${safeFmt(drMed, 1, '%')}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Água Tratada:</span> <strong class="text-slate-800">${safeFmt(aguaMed, 1, '%')}</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoSocial}
-                    </div>
-                </div>
-
-                <!-- 5. GESTÃO FISCAL -->
-                <div class="resumo-dim-card" style="border-top: 4px solid #0D9488;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-landmark text-teal-600 me-1.5"></i> Gestão Fiscal</span>
-                        <span class="badge bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold rounded-pill px-2">CAPAG: ${modaCapag}</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5">
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">RCL Total:</span> <strong class="text-slate-800">${formataMoedaCompacta(totalRCL)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Investimentos:</span> <strong class="text-slate-800">${formataMoedaCompacta(totalInvest)}</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">CAPAG A/B:</span> <strong class="text-slate-800">${capagAptos} (${pctCapagAptos}%)</strong></div>
-                        <div class="d-flex justify-content-between text-xs"><span class="text-slate-500">Dep. Repasses:</span> <strong class="text-slate-800">${pctDep.toFixed(1)}%</strong></div>
-                    </div>
-                    <div class="mt-auto pt-2 border-t border-slate-100 text-[11px] text-slate-600 leading-normal" style="text-align: justify;">
-                        ${textoFiscal}
-                    </div>
-                </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${renderInfoCard(
+                    '01', 'Redes & Centralidade', 'fas fa-diagram-project',
+                    poloPrincipal,
+                    `Acessibilidade média: ${acessMed > 0 ? acessMed.toFixed(2) : '1,00'}`,
+                    [
+                        ['Centralidade (CGT)', cgtMed > 0 ? cgtMed.toFixed(2) : '-'],
+                        ['Arranjos (APL)', `${arranjosQtd} municípios`],
+                        ['Municípios na região', `${muns.length} municípios`]
+                    ],
+                    textoRedes,
+                    ''
+                )}
+                ${renderInfoCard(
+                    '02', 'Demografia', 'fas fa-users',
+                    popTotal.toLocaleString('pt-BR'),
+                    `${pctPopPE}% da população de Pernambuco`,
+                    [
+                        ['Taxa de Urbanização', safeFmt(pctUrbMed, 1, '%')],
+                        ['Razão de Dependência', safeFmt(rdPopMed, 1)],
+                        ['Índice de Envelhecimento', safeFmt(indEnvMed, 1)]
+                    ],
+                    textoDemo,
+                    gerarSinteseCluster(1, muns, ind, nomeRD)
+                )}
+                ${renderInfoCard(
+                    '03', 'Economia & Conectividade', 'fas fa-chart-line',
+                    formataMoedaCompacta(pibTotal),
+                    `Setor líder: ${setorLider} (${pctPibPE}% do PIB de PE)`,
+                    [
+                        ['PIB per Capita mediano', pibpcMed > 0 ? 'R$ ' + pibpcMed.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-'],
+                        ['Cobertura Fibra Óptica', safeFmt(cobFibra, 1, '%')],
+                        ['QL Indústria', qlIndFmt]
+                    ],
+                    textoEcon,
+                    `${gerarSinteseCluster(2, muns, ind, nomeRD)}<br/><br/>${gerarSinteseCluster(3, muns, ind, nomeRD)}`
+                )}
+                ${renderInfoCard(
+                    '04', 'Capital Humano', 'fas fa-graduation-cap',
+                    `IDEB ${safeFmt(ideb5Med, 1)}`,
+                    `Anos Iniciais (5º) • Anos Finais: ${safeFmt(ideb9Med, 1)}`,
+                    [
+                        ['Distorção Idade-Série (TDI)', safeFmt(tdiMed, 1, '%')],
+                        ['IDHM Médio', safeFmt(idhmMed, 3)],
+                        ['Rede de ensino básica', '5º e 9º anos avaliados']
+                    ],
+                    textoEdu,
+                    ''
+                )}
+                ${renderInfoCard(
+                    '05', 'Social & Saneamento', 'fas fa-hand-holding-heart',
+                    `IVCAD ${safeFmt(ivcadMed, 3)}`,
+                    `${safeFmt(txCadMed, 1, '%')} da população no CadÚnico`,
+                    [
+                        ['Dep. de Renda (IVCAD-DR)', safeFmt(drMed, 1, '%')],
+                        ['Água pela Rede Geral', safeFmt(aguaMed, 1, '%')],
+                        ['CadÚnico Regional', safeFmt(txCadMed, 1, '%')]
+                    ],
+                    textoSocial,
+                    gerarSinteseCluster(4, muns, ind, nomeRD)
+                )}
+                ${renderInfoCard(
+                    '06', 'Gestão Fiscal', 'fas fa-landmark',
+                    `CAPAG ${modaCapag}`,
+                    `CAPAG A/B: ${capagAptos} municípios (${pctCapagAptos}%)`,
+                    [
+                        ['RCL Consolidada', formataMoedaCompacta(totalRCL)],
+                        ['Investimentos Líquidos', formataMoedaCompacta(totalInvest)],
+                        ['Dependência de Repasses', `${pctDep.toFixed(1)}%`]
+                    ],
+                    textoFiscal,
+                    gerarSinteseCluster(5, muns, ind, nomeRD)
+                )}
             </div>
         `;
 
@@ -2812,4 +2997,269 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
     } catch (errResumo) {
         console.error("[Regioes] Erro ao renderizar resumo executivo regional:", errResumo);
     }
+}
+
+// ==========================================================================
+// CAMADAS TERRITORIAIS NO MAPA 1 (ESPELHO DO MAPA GERAL DE MUNICÍPIOS)
+// ==========================================================================
+window.camadasTerritoriaisRegioesAtivas = {
+    indigena: false, rodovias: false, mananciais: false, biomas: false, quilombolas: false, semiarido: false
+};
+
+window.toggleCamadaTerritorialRegioes = async function (tipo, visivel) {
+    window.camadasTerritoriaisRegioesAtivas[tipo] = !!visivel;
+    const mapa = mapasRD[0];
+    if (!mapa) return;
+
+    if (!mapa.isStyleLoaded()) {
+        mapa.once('idle', () => {
+            window.toggleCamadaTerritorialRegioes(tipo, window.camadasTerritoriaisRegioesAtivas[tipo]);
+        });
+        return;
+    }
+
+    const specs = {
+        indigena: {
+            loader: window.carregarTerrasIndigenasGeoJSON,
+            src: 'rd_terras_indigenas_src',
+            layers: [
+                { id: 'rd_terras_indigenas_fill', type: 'fill', paint: { 'fill-color': '#d97706', 'fill-opacity': 0.35 } },
+                { id: 'rd_terras_indigenas_line', type: 'line', paint: { 'line-color': '#92400e', 'line-width': 1.5 } }
+            ]
+        },
+        rodovias: {
+            loader: window.carregarRodoviasGeoJSON,
+            src: 'rd_rodovias_src',
+            layers: [
+                { id: 'rd_rodovias_line', type: 'line', paint: { 'line-color': '#2563eb', 'line-width': 1.8, 'line-opacity': 0.85 } }
+            ]
+        },
+        mananciais: {
+            loader: window.carregarMananciaisGeoJSON,
+            src: 'rd_mananciais_src',
+            layers: [
+                {
+                    id: 'rd_mananciais_pulse',
+                    type: 'circle',
+                    paint: {
+                        'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 7, 10, 11, 14, 16],
+                        'circle-color': '#0284c7',
+                        'circle-opacity': 0.25,
+                        'circle-stroke-width': 0
+                    }
+                },
+                {
+                    id: 'rd_mananciais_circle',
+                    type: 'circle',
+                    paint: {
+                        'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 4.5, 10, 7.5, 14, 11],
+                        'circle-color': '#0ea5e9',
+                        'circle-stroke-width': 1.5,
+                        'circle-stroke-color': '#ffffff',
+                        'circle-opacity': 0.95
+                    }
+                }
+            ]
+        },
+        biomas: {
+            loader: window.carregarBiomasGeoJSON,
+            src: 'rd_biomas_src',
+            layers: [
+                {
+                    id: 'rd_biomas_fill',
+                    type: 'fill',
+                    paint: {
+                        'fill-color': [
+                            'match',
+                            ['get', 'name_biome'],
+                            'Caatinga', '#eab308',
+                            'Mata Atlântica', '#16a34a',
+                            'Sistema Costeiro', '#0d9488',
+                            '#94a3b8'
+                        ],
+                        'fill-opacity': 0.38
+                    }
+                },
+                {
+                    id: 'rd_biomas_line',
+                    type: 'line',
+                    paint: {
+                        'line-color': [
+                            'match',
+                            ['get', 'name_biome'],
+                            'Caatinga', '#a16207',
+                            'Mata Atlântica', '#166534',
+                            'Sistema Costeiro', '#115e59',
+                            '#64748b'
+                        ],
+                        'line-width': 1.5,
+                        'line-opacity': 0.75
+                    }
+                }
+            ]
+        },
+        quilombolas: {
+            loader: window.carregarQuilombolasGeoJSON,
+            src: 'rd_quilombolas_src',
+            layers: [
+                { id: 'rd_quilombolas_fill', type: 'fill', paint: { 'fill-color': '#9333ea', 'fill-opacity': 0.35 } },
+                { id: 'rd_quilombolas_line', type: 'line', paint: { 'line-color': '#6b21a8', 'line-width': 1.5 } }
+            ]
+        },
+        semiarido: {
+            loader: window.carregarSemiaridoGeoJSON,
+            src: 'rd_semiarido_src',
+            layers: [
+                { id: 'rd_semiarido_fill', type: 'fill', paint: { 'fill-color': '#ea580c', 'fill-opacity': 0.18 } },
+                { id: 'rd_semiarido_line', type: 'line', paint: { 'line-color': '#9a3412', 'line-width': 1.2, 'line-dasharray': [2, 2] } }
+            ]
+        }
+    };
+
+    const spec = specs[tipo];
+    if (!spec) return;
+
+    const ativoAgora = () => !!window.camadasTerritoriaisRegioesAtivas[tipo];
+
+    try {
+        if (ativoAgora() && !mapa.getSource(spec.src) && typeof spec.loader === 'function') {
+            const fc = await spec.loader();
+            if (fc && !mapa.getSource(spec.src)) {
+                mapa.addSource(spec.src, { type: 'geojson', data: fc });
+                spec.layers.forEach(l => {
+                    if (!mapa.getLayer(l.id)) {
+                        mapa.addLayer({ id: l.id, type: l.type, source: spec.src, paint: l.paint });
+                    }
+                });
+            }
+        }
+        const visStr = ativoAgora() ? 'visible' : 'none';
+        spec.layers.forEach(l => {
+            if (mapa.getLayer(l.id)) {
+                mapa.setLayoutProperty(l.id, 'visibility', visStr);
+            }
+        });
+    } catch (e) {
+        console.warn(`[Regiões] Erro ao alternar camada territorial (${tipo}):`, e);
+    }
+};
+
+window.reaplicarCamadasTerritoriaisRegioes = function () {
+    const mapa = mapasRD[0];
+    if (!mapa) return;
+    const aplicar = () => {
+        Object.keys(window.camadasTerritoriaisRegioesAtivas).forEach(k => {
+            if (window.camadasTerritoriaisRegioesAtivas[k]) {
+                window.toggleCamadaTerritorialRegioes(k, true);
+            }
+        });
+    };
+    if (mapa.isStyleLoaded()) aplicar();
+    else mapa.once('idle', aplicar);
+};
+
+// ==========================================================================
+// NAVEGAÇÃO RÁPIDA E SCROLLSPY NA ABA REGIÕES
+// ==========================================================================
+window.toggleRankingCluster0 = function () {
+    const col = document.getElementById('rd_chart0_collapse');
+    const btn = document.getElementById('rd_btn_toggle_chart0');
+    if (!col) return;
+    const abrir = col.classList.contains('d-none');
+    col.classList.toggle('d-none', !abrir);
+    if (btn) {
+        btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        const span = btn.querySelector('span');
+        if (span) span.textContent = abrir ? 'Ocultar Ranking' : 'Ver Ranking';
+    }
+    if (abrir && dadosBrutosRD) {
+        renderizarChartCluster0RD(varAtivaCluster[0], dadosBrutosRD.regic_rd, dadosBrutosRD.rd || 'Região de Desenvolvimento');
+    }
+};
+
+window.toggleRankingCluster1 = function () {
+    const col = document.getElementById('rd_chart1_collapse');
+    const btn = document.getElementById('rd_btn_toggle_chart1');
+    if (!col) return;
+    const abrir = col.classList.contains('d-none');
+    col.classList.toggle('d-none', !abrir);
+    if (btn) {
+        btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        const span = btn.querySelector('span');
+        if (span) span.textContent = abrir ? 'Ocultar Ranking' : 'Ver Ranking';
+    }
+    if (abrir && dadosBrutosRD) {
+        const c = Number(window.clusterMultiAtivoRD) || 1;
+        renderizarChartClusterRD(c, varAtivaCluster[c], dadosBrutosRD.indicadores_rd || [], dadosBrutosRD.demografia_rd || []);
+    }
+};
+
+window.toggleHistCluster1 = function () {
+    const col = document.getElementById('rd_hist1_collapse');
+    const btn = document.getElementById('rd_btn_toggle_hist1');
+    if (!col) return;
+    const abrir = col.classList.contains('d-none');
+    col.classList.toggle('d-none', !abrir);
+    if (btn) {
+        btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        const span = btn.querySelector('span');
+        if (span) span.textContent = abrir ? 'Ocultar Série' : 'Série Histórica';
+    }
+    if (abrir) {
+        setTimeout(() => {
+            if (histChartsRD[1] && typeof histChartsRD[1].resize === 'function') {
+                histChartsRD[1].resize();
+            } else if (dadosBrutosRD) {
+                const c = Number(window.clusterMultiAtivoRD) || 1;
+                renderizarChartEvolucaoRD(c, varAtivaCluster[c], dadosBrutosRD.indicadores_rd || []);
+            }
+        }, 60);
+    }
+};
+
+window.rolarParaSecaoRegioes = function (secaoId) {
+    const el = document.getElementById(secaoId);
+    const contentArea = document.querySelector('.aurora-content-area');
+    if (!el) return;
+    if (contentArea) {
+        const elRect = el.getBoundingClientRect();
+        const parentRect = contentArea.getBoundingClientRect();
+        contentArea.scrollTo({ top: Math.max(0, contentArea.scrollTop + (elRect.top - parentRect.top) - 64), behavior: 'smooth' });
+    } else {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};
+
+window.inicializarScrollspyRegioes = function () {
+    const contentArea = document.querySelector('.aurora-content-area');
+    const nav = document.getElementById('rd_scrollspy_nav');
+    if (!contentArea || !nav || nav.dataset.spyBound) return;
+    nav.dataset.spyBound = '1';
+
+    const ids = ['sec_rd_resumo_executivo', 'sec_cluster0', 'sec_mapa_multi_rd', 'sec_matriz_rd'];
+    contentArea.addEventListener('scroll', () => {
+        const aba = document.getElementById('aba_regioes');
+        if (!aba || !aba.classList.contains('active')) return;
+        const parentTop = contentArea.getBoundingClientRect().top;
+        let ativo = ids[0];
+        for (let i = 0; i < ids.length; i++) {
+            const el = document.getElementById(ids[i]);
+            if (el && el.getBoundingClientRect().top - parentTop <= 140) {
+                ativo = ids[i];
+            }
+        }
+        nav.querySelectorAll('.rd-spy-btn').forEach(btn => {
+            const isAtivo = btn.getAttribute('data-rd-spy') === ativo;
+            btn.classList.toggle('border-[#ff5a26]', isAtivo);
+            btn.classList.toggle('text-[#c2410c]', isAtivo);
+            btn.classList.toggle('border-transparent', !isAtivo);
+            btn.classList.toggle('text-slate-600', !isAtivo);
+        });
+    }, { passive: true });
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.inicializarScrollspyRegioes);
+} else {
+    window.inicializarScrollspyRegioes();
 }
