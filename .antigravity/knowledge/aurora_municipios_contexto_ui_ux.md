@@ -1,35 +1,31 @@
 # Contexto Técnico de UI/UX — Aurora Municípios
 
-## 1. Padrão Visual e Estrutura
-- **Tipografia e Ícones:** Fonte global `'Jost', sans-serif` (incluindo `.dataTables_wrapper`, inputs e botões) via `www/css/core.css`; ícones com `Material Symbols Outlined` e FontAwesome (`fas`).
+## 1. Arquitetura e Estrutura
+- **Tipografia e Ícones:** Fonte global `'Jost', sans-serif` via `www/css/core.css`; ícones com `Material Symbols Outlined` e FontAwesome (`fas`).
 - **Paleta Oficial (`www/css/core.css`):** `--aurora-orange` (`#ff5a26`, hover `#e04010`, dark `#c2410c`), `--aurora-amber` (`#f59e0b`), `--aurora-navy` (`#0c2854` / `#0C2856`), `--aurora-creme` (`#fbf7e8`), `--aurora-bg` (`#f7f4f2`) e fundo geral `#F8FAFC`.
-- **Arquitetura Front-end:** Go `html/template` (`templates/*.html`) + JS modular (`www/js/*.js`) + CSS estático (`www/style.css`, `www/css/core.css`), sem pipeline Node/Tailwind CLI em build.
-- **Navegação e Abas:** Abas client-side via `.tab-pane` / `.tab-pane.active` (sem Bootstrap tab/bslib). Em `templates/base.html`, `Programas` fica entre `Municípios` e `NTs`; marca CONDEPE removida.
-- **Componentes Recorrentes (`Regiões`):**
-  - Topbar sticky com scrollspy (`.rd-spy-btn`) apontando para `#sec_rd_resumo_executivo`, `#sec_cluster0`, `#sec_mapa_multi_rd` e `#sec_matriz_rd`.
-  - KPIs no topo com `.kpi-modern-card` (borda esquerda colorida); síntese executiva em hero Bento de 2 cards (`Alternativa 3`, sem faixa sólida estourada) + grid 3x2 de *Information Cards* unificando indicadores e sínteses dos clusters.
-  - Mapas padronizados em altura: `.ficha-map-wrapper` (`330px`) no Mapa 1 e `.ficha-mapa-multi-wrapper` (`390px`) no Mapa 2.
+- **Arquitetura Front-end:** Go `html/template` (`templates/*.html`) + JS modular (`www/js/*.js`) + CSS estático (`www/style.css`, `www/css/core.css`), sem pipeline Node/Tailwind CLI.
+- **Navegação e Abas:** Abas client-side via `.tab-pane` / `.tab-pane.active`. Em `templates/base.html`, `Programas` está desabilitada via `d-none` (`data-feature="programas"`) e bloqueada em `www/js/app.js` (`window.AURORA_ENABLE_PROGRAMAS = false`).
+- **Scrollspy e Barras Sticky:** **Regiões** (`#rd_scrollspy_nav`) e **UFs** (`#ufs_scrollspy_nav`) usam barra sticky com indicador à esquerda (`REGIÃO:` / `UF:`) e links de seção com offset `-64px` em `.aurora-content-area`.
+- **Mapas (`Regiões`):** `.ficha-map-wrapper` (`330px`) no Mapa 1 (`#sec_cluster0`, padrão `cgt`) e `.ficha-mapa-multi-wrapper` (`390px`) no Mapa 2 (`#sec_mapa_multi_rd`).
 
 ## 2. Decisões e Armadilhas Resolvidas
-- **Binário vs. Handlers Go (`Regiões` zerada):** `/api/regioes/filtros` e `/api/regioes/data` dependem das 11 regionalizações de `handlers/regioes.go` (`RegionalizacoesDisponiveis`). Se `bin/server.exe` estiver desatualizado, `Regiões` renderiza `0` municípios e síntese vazia.
-- **Link CGO DuckDB no Windows:** `gcc` do MinGW 16 (`C:\ProgramData\mingw64`) falha com `__emutls_v._ZSt11__once_call` em `libduckdb.a`. Compilar localmente usando `C:\RBuildTools\4.3\x86_64-w64-mingw32.static.posix\bin` no `PATH` (sempre gerando em `bin/server.exe`).
-- **Unificação de 6 para 2 Mapas (`www/js/regioes.js`):**
-  - **Mapa 1 (`#sec_cluster0`):** Camadas territoriais + REGIC (`Polígonos`, `Redes Internas/Estaduais/Nacionais`). Indicador `'ia'` (*Índice de Atração*) foi removido do seletor (`INDICADORES_CLUSTER0_PADRAO`, `GRUPOS_CLUSTER_SELECT[0]`); padrão agora é `'cgt'` (`varAtivaCluster[0] = 'cgt'`).
-  - **Mapa 2 (`#sec_mapa_multi_rd`):** Indicadores multidimensionais selecionáveis pelo usuário, com gráfico histórico de colunas **colapsável e oculto por padrão** (menor altura).
-- **Ranking de Municípios (`renderizarCardsRankingRD`):** Usa `leading-snug break-words` (nunca `text-truncate`) para não cortar nomes longos como *Arranjo Populacional...* e *Vitória de Santo Antão*. Mapa 1 omite `Anterior`/`Variação` (sem série histórica); Mapa 2 exibe sempre que disponível.
-- **Matriz Diagnóstica:** Observer vinculado ao ID `#rd_tabela_matriz_municipios` (não alterar ID). Badges CAPAG unificados, linhas clicáveis para drill-down em `Municípios` e remoção de jargão `"Bloco D"`.
+- **Desabilitação Reversível de `Programas`:** Ocultada nos 3 pontos de entrada (`base.html` e `landing.html` com `d-none` + `data-feature="programas"`) e redirecionada para `inicio` em `mudarAbaAurora` quando `AURORA_ENABLE_PROGRAMAS === false`; `tematicas.html`, `programa.js` e a seção interna `Programas & Obras` de `Municípios` permanecem intactos.
+- **Remoção de Badges de Fonte:** Removido o badge `"Fonte: Bases Oficiais (...)"` do cabeçalho de `templates/regioes.html` e `templates/ufs.html`.
+- **CSS `:has()` para KPIs Legados:** `.kpi-modern-body:has(> .kpi-modern-icon)` em `core.css` mantém compatibilidade horizontal com cards legados sem quebrar o padrão vertical de 5 linhas.
+- **Isolamento de Cliques em Info Cards (`UFs`):** Scroll para seção colocado apenas no cabeçalho do card e `event.stopPropagation()` aplicado no `<details>` para não disparar scroll ao expandir diagnóstico.
+- **Limites de Grid Padronizados:** Máximo de **3 cards/linha** para Info Cards e Combo Cards (`lg:grid-cols-3`), e máximo de **4 cards/linha** para KPI Cards (`lg:grid-cols-4`).
 
 ## 3. Pendências Atuais
-- Branch `test/ui-ux-quick-wins` contém as melhorias de UI/UX ainda não comitadas (commit/push e Docker sob responsabilidade humana, conforme `AGENTS.md`).
-- Validar visualmente no navegador (`http://localhost:8080/#regioes`, com `Ctrl+F5`) a última rodada em `Regiões`:
-  - Síntese executiva, KPIs e matriz carregando dados completos após recompilação de `bin/server.exe`.
-  - Quebra de linha nos cards de ranking e `CGT` ativo por padrão no Mapa 1.
+- **Exceção `templates/landing.html`:** Os 4 KPIs (`Grandes Números de Pernambuco`) e os Cards de Navegação usam classes Tailwind inline no HTML; extrair `.aurora-nav-card` no `core.css` apenas se houver reuso fora da tela inicial.
+- **Exceção `templates/tematicas.html`:** Aba `Programas` desabilitada; caso seja reativada no futuro (`AURORA_ENABLE_PROGRAMAS = true`), auditar os `.aurora-kpi-card` internos para confirmar aderência às 5 linhas.
+- **Validação no servidor:** Rebuild da imagem Docker com a `main` atualizada (`c09093a`); nenhum arquivo de dados em `data/` foi alterado.
 
-## 4. Referências e Princípios de Design
-- **Hero Bento & Métrica Limpa (referência visual anexada de hero/banner):**
-  - Substituir banners horizontais full-bleed em laranja saturado por layout em 2 cards com respiro lateral e contraste suave.
-  - Usar a cor primária (`#ff5a26`) apenas em bordas, ícones e badges pontuais para preservar legibilidade.
-- **Information Cards Editoriais (referências anexadas de cards limpos e listas numeradas):**
-  - Trocar pílulas densas por cards brancos unificados, padding generoso, divisórias sutis (`border-slate-100`) e hierarquia clara entre métrica e texto analítico.
-- **Ranking em Cards Estilo Tabela de UFs (referência anexada de ranking comparativo):**
-  - Estruturar cada item como mini-ficha comparativa (badge circular de posição, nome completo com quebra de linha, valor `Atual` em destaque e `Anterior`/`Variação` quando aplicável), destacando em laranja os municípios da região selecionada.
+## 4. Interface, Layout e Regras Visuais (Padronização de Componentes)
+
+| Componente | Classe / Padrão CSS (`core.css`) | Regras de Layout e Uso | Onde Aplicado |
+| :--- | :--- | :--- | :--- |
+| **Banner Bento** | `.aurora-bento-narrative` + `.aurora-bento-highlights` | 2 cards (`8 + 4` cols): narrativa à esquerda + 4 destaques em creme à direita (sem faixa laranja saturada). | `Regiões`, `UFs`, `Municípios` |
+| **Card de Navegação** | Tailwind inline (`rounded-3xl border-slate-200 p-5`) | Ícone colorido no topo, badge de categoria, título, texto curto e botão *outline/primary* full-width. | `Início` (`landing.html`) |
+| **KPI Card (5 linhas)** | `.aurora-kpi-card` / `.kpi-modern-card` + `.kpi-compact` | **L1:** Nome + ícone; **L2:** Valor; **L3:** `.aurora-kpi-subtitle`; **L4:** `.aurora-kpi-footer` (divisor + anterior/variação); **L5:** `.aurora-kpi-actions` (2 badges `BR/PE` + polaridade `↑/↓/↔` e 2 botões `i`/`→`). Máx. 4/linha. | `Regiões`, `UFs`, `Municípios` |
+| **Info Card** | `.aurora-info-card` | Cabeçalho (`01 · Dimensão` + ícone), métrica âncora, mini-tabela chave-valor e `<details>Ver diagnóstico completo</details>`. Máx. 3/linha. | `Regiões`, `UFs`, `Municípios` |
+| **Combo Card** | `.aurora-combo-card` + `.aurora-combo-subkpi*` | Tag de destaque, badge de variação trienal, título CNAE e grid `2x2` de sub-KPIs. Máx. 3/linha (`lg:grid-cols-3`). | `Municípios` (`ficha.js`/`ficha.html`) |

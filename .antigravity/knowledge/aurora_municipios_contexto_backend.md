@@ -28,4 +28,3 @@
 ## 3. Pendências Atuais
 - **REGIC Acessibilidade no ETL (`regic_pe_main.parquet`)**: colunas `acessibilidade_from`, `acessibilidade_to`, `indice_acessibilidade_from` e `indice_acessibilidade_to` estão zeradas/`NaN` para todos os 185 municípios; caso precisem ser exibidas no Mapa 1, requer ajuste no pipeline R em `aurora-etl`.
 - **Otimização opcional de payload em `/regioes/data`**: `geojson_pe` (185 feições) e `regic_rd` são reenviados a cada troca de regionalização; avaliar cache no frontend ou endpoint dedicado estático se houver nova demanda de latência.
-- **Revisão/commit humano**: alterações recentes nos handlers Go, `templates/regioes.html` e `www/js/regioes.js` aguardam revisão e commit manual (`AGENTS.md`).

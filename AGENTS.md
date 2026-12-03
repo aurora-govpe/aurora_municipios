@@ -21,3 +21,5 @@ Este repositório contém o backend Go de alta performance do projeto Aurora Mun
    - Para validação de código local no Windows, restrinja-se a `go vet ./...` e `go test ./...` (não rode `go build` local, pois o link com `libduckdb.a` via MinGW falha; a compilação do binário é feita via Docker) e informe quando estiver pronto para revisão humana.
 
 5. **Memória do projeto:** Antes de iniciar tarefas de backend ou frontend, consulte `.antigravity/knowledge/aurora_municipios_contexto_backend.md` e `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`.
+
+- **Padronização de UI:** antes de criar ou alterar cards, banners ou grids, consulte o inventário de componentes em `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md` (classes `.aurora-*` do `core.css`: Banner Bento, Card de Navegação, KPI Card 5 linhas, Info Card e Combo Card) e reutilize os padrões fechados (máx. 4 KPIs/linha; máx. 3 Info/Combo cards/linha).
