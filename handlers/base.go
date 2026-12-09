@@ -167,6 +167,9 @@ func InitData() error {
 		}
 	}
 
+	// Carrega Star Schema e-Fisco (Gastos Estaduais)
+	InitEfiscoData(DuckDB)
+
 	// Carrega dados fiscais de base_painel.json diretamente na memória RAM
 	var errBasePainel error
 	BasePainelJSON, errBasePainel = os.ReadFile("data/json/base_painel.json")

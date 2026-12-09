@@ -10,6 +10,7 @@
   - **Municípios / Ficha**: `/municipios/filtros`, `/municipios/metadados`, `/municipios/data`, `/municipios/mapa_indicador`, `/municipios/resumo/{capag,aguas,cozinhas,estradas,habitacao,obras,creches}` (espelhadas em `/ficha/*`).
   - **Regiões**: `/regioes/filtros` (retorna `tipos`, `categorias` para 11 regionalizações, `regioes`, `consorcios`), `/regioes/data` (aceita `{tipo, valor, rd, consorcio}`).
   - **UFs & Dados Estáticos**: `/ufs/{filtros,data,fiscal,ranking,metadados}`, `/data/json/:arquivo`, `/data/geojson/:arquivo`.
+  - **Gastos Estaduais (e-Fisco)**: `/gastos-estaduais/{filtros,resumo,mapa,municipio/:ibge6,sede-credor,detalhamento}` (`handlers/gastos_estaduais.go` sobre `v_efisco_bridge`, `v_efisco_dim_credor` e `v_efisco_liquidacao` via `AURORA_PARQUET_DIR` ou `data/parquet/`).
   - **IA & Saúde**: `/aurora/perguntar`, `/health`.
 - **Convenções de Payload JSON**:
   - Chaves principais em `snake_case` (`demografia_rd`, `indicadores_rd`, `fiscais_rd`, `regic_rd`, `fluxos_pe`, `geojson_pe`, `geojson_rd`, `iniciativas_rd`).

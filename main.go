@@ -97,6 +97,14 @@ func main() {
 		rg.Any("/regioes/filtros", handlers.GetRegioesFiltros)
 		rg.Any("/regioes/data", handlers.PostRegioesData)
 
+		// Módulo Gastos Estaduais (Convênios e Liquidações e-Fisco)
+		rg.Any("/gastos-estaduais/filtros", handlers.GetGastosEstaduaisFiltros)
+		rg.Any("/gastos-estaduais/resumo", handlers.PostGastosEstaduaisResumo)
+		rg.Any("/gastos-estaduais/mapa", handlers.PostGastosEstaduaisMapa)
+		rg.Any("/gastos-estaduais/municipio/:ibge6", handlers.GetGastosEstaduaisMunicipio)
+		rg.Any("/gastos-estaduais/sede-credor", handlers.PostGastosEstaduaisSedeCredor)
+		rg.Any("/gastos-estaduais/detalhamento", handlers.PostGastosEstaduaisDetalhamento)
+
 		// Módulo UFs (Benchmarking Nacional & Fiscal)
 		rg.Any("/ufs/filtros", handlers.GetUFsFiltros)
 		rg.Any("/ufs/data", handlers.GetUFsData)

@@ -1,0 +1,232 @@
+{{ define "gastos_estaduais" }}
+            <div class="tab-pane relative" data-value="Gastos Estaduais" id="aba_gastos_estaduais">
+              <div class="container-fluid mt-3 px-4">
+                <!-- Capa de Impressão A4 -->
+                <div class="capa-relatorio d-none d-print-flex flex-column justify-content-center align-items-center text-center" style="display: none;">
+                  <img src="images/brasao_gov_pe.png" style="width: 120px; margin-bottom: 20px;" alt="Brasão Governo de Pernambuco"/>
+                  <h5 class="fw-bold text-dark">GOVERNO DO ESTADO DE PERNAMBUCO</h5>
+                  <h6 class="fw-bold text-dark">Secretaria de Planejamento, Gestão e Desenvolvimento Regional — SEPLAG</h6>
+                  <p class="text-muted mb-5">Monitoramento de Convênios, Transferências Voluntárias e Liquidações (e-Fisco/PE)</p>
+                  <span class="badge bg-dark rounded-pill px-3 py-2 mb-3">PAINEL AURORA</span>
+                  <h1 class="display-4 fw-black text-primary">GASTOS ESTADUAIS</h1>
+                  <h2 id="capa_gastos_exercicio" class="fw-bold text-secondary mb-5">EXERCÍCIO 2026</h2>
+                  <h4 class="fw-bold text-secondary mt-4">RELATÓRIO EXECUTIVO DE EXECUÇÃO</h4>
+                </div>
+
+                <!-- Cabeçalho + Filtros no Topo -->
+                <div class="d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
+                  <div>
+                    <h2 id="gastos_header_titulo" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">GASTOS ESTADUAIS — CONVÊNIOS &amp; LIQUIDAÇÕES</h2>
+                    <p id="gastos_header_subtitulo" class="text-sm font-bold text-slate-500 mb-0">Execução Orçamentária Liquidada por Modalidade de Aplicação, Fontes, Municípios e Sede do Credor</p>
+                  </div>
+                  <div id="controles_gastos_estaduais" class="d-flex align-items-center gap-2 flex-wrap d-print-none">
+                    <div class="d-flex align-items-center gap-2 bg-orange-50/80 rounded-pill px-3 py-1 border border-orange-200 shadow-2xs">
+                      <i class="fas fa-calendar-alt text-[#ff5a26]"></i>
+                      <select id="gastos_f_ano" aria-label="Ano de Referência" class="form-select form-select-sm fw-bold text-orange-950 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="min-width: 90px; font-size: 0.85rem; outline: none; box-shadow: none;"></select>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                      <i class="fas fa-layer-group text-[#ff5a26]"></i>
+                      <select id="gastos_f_modalidade" aria-label="Modalidade de Despesa" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 240px; font-size: 0.85rem; outline: none; box-shadow: none;">
+                        <option value="">Todas as Modalidades</option>
+                      </select>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                      <i class="fas fa-building-columns text-[#ff5a26]"></i>
+                      <select id="gastos_f_ug" aria-label="Unidade Gestora" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 170px; font-size: 0.85rem; outline: none; box-shadow: none;">
+                        <option value="">Todas as UGs</option>
+                      </select>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                      <i class="fas fa-coins text-[#ff5a26]"></i>
+                      <select id="gastos_f_fonte" aria-label="Fonte de Recurso" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 220px; font-size: 0.85rem; outline: none; box-shadow: none;">
+                        <option value="">Todas as Fontes</option>
+                      </select>
+                    </div>
+                    <button id="gastos_btn_limpar" type="button" class="btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3 transition-all d-none" onclick="window.limparFiltrosGastosEstaduais()" title="Limpar filtros ativos">
+                      <i class="fas fa-filter-circle-xmark me-1"></i>Limpar
+                    </button>
+                    <button type="button" class="btn btn-outline-dark btn-sm fw-bold shadow-sm rounded-pill px-3 transition-all" onclick="window.print()">
+                      <i class="fas fa-file-pdf me-1 text-danger"></i>Salvar PDF
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Barra Sticky de Guia (Scrollspy) -->
+                <div class="d-flex justify-content-between align-items-center gap-3 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2 mb-4 d-print-none" style="position: sticky; top: 0; z-index: 1020;">
+                  <div class="d-flex align-items-center gap-2 text-xs flex-shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-[#ff5a26]"></span>
+                    <span class="text-[11px] uppercase font-bold text-slate-500 d-none d-sm-inline">Recorte:</span>
+                    <strong id="gastos_sticky_recorte" class="font-black text-uppercase text-slate-900">EXERCÍCIO 2026 &middot; TODAS AS MODALIDADES</strong>
+                  </div>
+                  <nav aria-label="Seções de Gastos Estaduais" class="d-none d-md-flex align-items-center gap-4 flex-wrap" id="gastos_scrollspy_nav">
+                    <button type="button" data-gastos-spy="sec_gastos_panorama" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-[#ff5a26] text-[#c2410c] font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_panorama')">Panorama &amp; Modalidades</button>
+                    <button type="button" data-gastos-spy="sec_gastos_fontes" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_fontes')">Emendas &amp; Fontes</button>
+                    <button type="button" data-gastos-spy="sec_gastos_serie" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_serie')">Série Histórica</button>
+                    <button type="button" data-gastos-spy="sec_gastos_mapa" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_mapa')">Mapa Municipal</button>
+                    <button type="button" data-gastos-spy="sec_gastos_sede_credor" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_sede_credor')">Sede do Credor</button>
+                    <button type="button" data-gastos-spy="sec_gastos_tabela" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_tabela')">Detalhamento</button>
+                  </nav>
+                </div>
+
+                <!-- Container de alertas da aba -->
+                <div id="gastos_alert_container"></div>
+
+                <!-- SEÇÃO 1: PANORAMA & MODALIDADES -->
+                <section id="sec_gastos_panorama" class="mb-5">
+                  <div id="gastos_bento_container" class="mb-5"></div>
+                  <div id="gastos_kpis_container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5"></div>
+
+                  <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-2">
+                    <div>
+                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
+                        <i class="fas fa-cubes text-[#ff5a26] me-2"></i>
+                        Subações e Liquidações por Modalidade de Aplicação
+                      </h3>
+                      <p class="text-xs font-bold text-slate-500 mb-0">Modalidades 40, 41, 50, 70 e 90 — clique em um card para filtrar o painel pela modalidade</p>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500">Contagem distinta por <code class="text-[#c2410c]">chave_convenio</code> (sem duplicação N:N)</span>
+                  </div>
+                  <div id="gastos_modalidades_container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-2"></div>
+                </section>
+
+                <!-- SEÇÃO 2: EMENDAS PARLAMENTARES & FONTES DA MODALIDADE 90 -->
+                <section id="sec_gastos_fontes" class="subsecao-print-break mb-5">
+                  <div class="border-b-2 border-slate-200 pb-2 mb-4">
+                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
+                      <i class="fas fa-diagram-project text-[#ff5a26] me-2"></i>
+                      Emendas Parlamentares &amp; Origem dos Recursos (Modalidade 90)
+                    </h3>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Participação de emendas nas transferências (40, 41, 50 e 70) e composição das fontes na Modalidade 90</p>
+                  </div>
+                  <div id="gastos_fontes_container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+                </section>
+
+                <!-- SEÇÃO 3: SÉRIE HISTÓRICA POR MODALIDADE -->
+                <section id="sec_gastos_serie" class="subsecao-print-break mb-5">
+                  <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-3">
+                    <div>
+                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
+                        <i class="fas fa-chart-line text-[#ff5a26] me-2"></i>
+                        Série Histórica por Modalidade de Despesa
+                      </h3>
+                      <p id="gastos_serie_subtitulo" class="text-xs font-bold text-slate-500 mb-0">Evolução anual consolidada de subações e valores liquidados por modalidade</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap d-print-none">
+                      <div class="btn-group btn-group-sm shadow-2xs" role="group" aria-label="Métrica da Série">
+                        <button type="button" id="gastos_btn_metrica_sub" class="btn btn-primary fw-bold text-xs px-3" onclick="window.trocarMetricaSerieGastos('subacoes')"># Total de Subações</button>
+                        <button type="button" id="gastos_btn_metrica_val" class="btn btn-outline-secondary fw-bold text-xs px-3" onclick="window.trocarMetricaSerieGastos('valor')">R$ Valor Liquidado (R$)</button>
+                      </div>
+                      <div class="btn-group btn-group-sm shadow-2xs" role="group" aria-label="Periodicidade da Série">
+                        <button type="button" id="gastos_btn_periodo_anual" class="btn btn-primary fw-bold text-xs px-3" onclick="window.trocarPeriodoSerieGastos('anual')">Anual</button>
+                        <button type="button" id="gastos_btn_periodo_mensal" class="btn btn-outline-secondary fw-bold text-xs px-3" onclick="window.trocarPeriodoSerieGastos('mensal')">Mensal (Exercício)</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                    <div class="text-xs text-slate-500 mb-2">Clique nos itens da legenda do gráfico para ocultar ou exibir modalidades específicas.</div>
+                    <div id="gastos_chart_serie" style="width: 100%; height: 390px;"></div>
+                  </div>
+                </section>
+
+                <!-- SEÇÃO 4: MAPA MUNICIPAL (Fatia 5) -->
+                <section id="sec_gastos_mapa" class="subsecao-print-break mb-5">
+                  <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-2">
+                    <div>
+                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
+                        <i class="fas fa-map-marked-alt text-[#ff5a26] me-2"></i>
+                        Mapa Municipal de Repasses (Prefeituras, Fundos &amp; Autarquias)
+                      </h3>
+                      <p class="text-xs font-bold text-slate-500 mb-0">Distribuição municipal dos repasses a entes municipais (<code class="text-[#c2410c]">is_credor_municipal = TRUE</code>) — passe o mouse ou clique em um município</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 d-print-none">
+                      <select id="gastos_mapa_busca_mun" aria-label="Selecionar município no mapa" class="form-select form-select-sm fw-bold text-slate-700 rounded-pill border-slate-300" style="min-width: 210px; font-size: 0.8rem;">
+                        <option value="">Selecionar município...</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-3 d-flex flex-column">
+                      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-2 mb-2 border-b border-slate-100">
+                        <span id="gastos_mapa_resumo_badge" class="text-xs font-black text-slate-700">Carregando mapa...</span>
+                        <div id="gastos_mapa_legenda" class="d-flex align-items-center gap-2 text-[11px] font-bold text-slate-600 flex-wrap"></div>
+                      </div>
+                      <div class="ficha-mapa-multi-wrapper flex-1 relative rounded-xl overflow-hidden" style="min-height: 410px; height: 410px;">
+                        <div id="gastos_mapa_pe" style="width: 100%; height: 100%;"></div>
+                      </div>
+                    </div>
+                    <div class="lg:col-span-5">
+                      <div id="gastos_mapa_painel_municipio" class="aurora-info-card" style="min-height: 470px; max-height: 520px; overflow-y: auto;">
+                        <div class="text-xs text-slate-500">Selecione um município no mapa para visualizar a abertura por modalidade e entre Prefeitura e Fundos Municipais.</div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- SEÇÃO 5: SEDE DO CREDOR — PE vs. FORA DE PE (Fatia 6) -->
+                <section id="sec_gastos_sede_credor" class="subsecao-print-break mb-5">
+                  <div class="border-b-2 border-slate-200 pb-2 mb-4">
+                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
+                      <i class="fas fa-earth-americas text-[#ff5a26] me-2"></i>
+                      Sede do Credor: Pernambuco vs. Fora de Pernambuco
+                    </h3>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Regionalização pela sede cadastral (<code class="text-[#c2410c]">uf_credor</code> / <code class="text-[#c2410c]">municipio_credor</code>) de 100% dos credores atendidos</p>
+                  </div>
+                  <div id="gastos_sede_cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-5"></div>
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                      <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1">Distribuição por UF de Sede do Credor (Top 15)</h4>
+                      <p class="text-xs text-slate-500 mb-3">Destaque entre Pernambuco (PE) e demais Unidades da Federação</p>
+                      <div id="gastos_chart_sede_uf" style="width: 100%; height: 340px;"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                      <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1">Origem do Credor por Modalidade de Aplicação</h4>
+                      <p class="text-xs text-slate-500 mb-3">Comparativo PE vs. Fora de PE em cada modalidade (40, 41, 50, 70, 90)</p>
+                      <div id="gastos_chart_sede_mod" style="width: 100%; height: 340px;"></div>
+                    </div>
+                  </div>
+                  <div id="gastos_sede_rankings" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+                </section>
+
+                <!-- SEÇÃO 6: DETALHAMENTO ANALÍTICO (Fatia 6) -->
+                <section id="sec_gastos_tabela" class="subsecao-print-break mb-5">
+                  <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-3">
+                    <div>
+                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
+                        <i class="fas fa-table text-[#ff5a26] me-2"></i>
+                        Detalhamento Analítico de Liquidações
+                      </h3>
+                      <p class="text-xs font-bold text-slate-500 mb-0">Amostra ordenada pelos maiores valores liquidados no recorte ativo (<span id="gastos_tabela_total_txt">0 registros</span>)</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap d-print-none">
+                      <div class="input-group input-group-sm" style="width: 260px;">
+                        <span class="input-group-text bg-white border-slate-300"><i class="fas fa-search text-slate-400"></i></span>
+                        <input id="gastos_tabela_busca" type="text" class="form-control border-slate-300" placeholder="Buscar subação, UG ou credor..." onkeydown="if(event.key==='Enter') window.buscarDetalhamentoGastos()"/>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-primary fw-bold rounded-pill px-3" onclick="window.buscarDetalhamentoGastos()">Filtrar</button>
+                      <button type="button" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3" onclick="window.exportarDetalhamentoCSVGastos()"><i class="fas fa-download me-1"></i>CSV</button>
+                    </div>
+                  </div>
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3">
+                    <div class="table-responsive">
+                      <table id="gastos_tabela_detalhamento" class="table table-sm table-hover align-middle w-100 text-xs mb-0">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Convênio / Subação</th>
+                            <th>Mês</th>
+                            <th>UG</th>
+                            <th>Mod.</th>
+                            <th>Ação / Subação</th>
+                            <th>Fonte</th>
+                            <th>Credor</th>
+                            <th>UF</th>
+                            <th class="text-end">Liquidado (R$)</th>
+                          </tr>
+                        </thead>
+                        <tbody id="gastos_tabela_tbody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+{{ end }}
