@@ -12,30 +12,44 @@
                   <h4 class="fw-bold text-secondary mt-4">RELATÓRIO EXECUTIVO</h4>
                 </div>
                 <div class="d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
-                  <div>
-                    <h2 id="regional_titulo_rd" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">REGIÃO DE DESENVOLVIMENTO</h2>
-                    <p class="text-sm font-bold text-slate-500 mb-0">Relatório de Diagnóstico Territorial — Arquitetura por Clusters Tipológicos</p>
+                  <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <div>
+                      <h2 id="regional_titulo_rd" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">REGIÃO DE DESENVOLVIMENTO</h2>
+                      <p class="text-sm font-bold text-slate-500 mb-0">Relatório de Diagnóstico Territorial — Arquitetura por Clusters Tipológicos</p>
+                    </div>
+                    <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 shadow-2xs d-print-none">
+                      <button id="btn_subaba_rd_diagnostico" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs shadow-xs btn-primary text-white" onclick="window.trocarSubabaRegioes('diagnostico')" title="Diagnóstico Territorial da Região Selecionada">
+                        <i class="fas fa-map-location-dot me-1.5"></i>
+                        Diagnóstico Regional
+                      </button>
+                      <button id="btn_subaba_rd_comparacao" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.trocarSubabaRegioes('comparacao')" title="Comparar até 3 Regiões de Desenvolvimento lado a lado">
+                        <i class="fas fa-code-compare me-1.5"></i>
+                        Comparativo Regional
+                      </button>
+                    </div>
                   </div>
                   <div id="controles_regioes" class="d-flex align-items-center gap-2 flex-wrap d-print-none">
-                    <div class="d-flex align-items-center gap-2 bg-orange-50/80 rounded-pill px-3 py-1 border border-orange-200 shadow-2xs">
-                      <i class="fas fa-layer-group text-[#ff5a26]"></i>
-                      <select id="regioes_tipo_agrupamento" aria-label="Tipo de Regionalização" class="form-select form-select-sm fw-bold text-orange-950 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 250px; font-size: 0.85rem; outline: none; box-shadow: none;" onchange="window.trocarTipoAgrupamentoRegioes(this.value)">
-                        <option value="rd" selected>Região de Desenvolvimento (RD)</option>
-                        <option value="consorcio">Consórcios Intermunicipais</option>
-                        <option value="regiao_de_saude">Região de Saúde (GERES)</option>
-                        <option value="gerencia_regional_de_educacao">Gerência Reg. de Educação (GRE)</option>
-                        <option value="regiao_fiscal">Região Fiscal</option>
-                        <option value="macrorregiao">Macrorregião Estadual</option>
-                        <option value="mesorregiao">Mesorregião (IBGE)</option>
-                        <option value="microrregiao">Microrregião (IBGE)</option>
-                        <option value="bioma">Bioma Predominante</option>
-                        <option value="aridez">Semiárido / Aridez</option>
-                        <option value="hierarquia_regic">Hierarquia Urbana (REGIC)</option>
-                      </select>
-                    </div>
-                    <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                      <i id="regioes_filtro_icone" class="fas fa-location-dot text-[#ff5a26]"></i>
-                      <select id="regioes_f_rd" aria-label="Selecionar Recorte Regional" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 280px; min-width: 180px; font-size: 0.85rem; outline: none; box-shadow: none;"></select>
+                    <div id="controles_regioes_individual" class="d-flex align-items-center gap-2 flex-wrap">
+                      <div class="d-flex align-items-center gap-2 bg-orange-50/80 rounded-pill px-3 py-1 border border-orange-200 shadow-2xs">
+                        <i class="fas fa-layer-group text-[#ff5a26]"></i>
+                        <select id="regioes_tipo_agrupamento" aria-label="Tipo de Regionalização" class="form-select form-select-sm fw-bold text-orange-950 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 250px; font-size: 0.85rem; outline: none; box-shadow: none;" onchange="window.trocarTipoAgrupamentoRegioes(this.value)">
+                          <option value="rd" selected>Região de Desenvolvimento (RD)</option>
+                          <option value="consorcio">Consórcios Intermunicipais</option>
+                          <option value="regiao_de_saude">Região de Saúde (GERES)</option>
+                          <option value="gerencia_regional_de_educacao">Gerência Reg. de Educação (GRE)</option>
+                          <option value="regiao_fiscal">Região Fiscal</option>
+                          <option value="macrorregiao">Macrorregião Estadual</option>
+                          <option value="mesorregiao">Mesorregião (IBGE)</option>
+                          <option value="microrregiao">Microrregião (IBGE)</option>
+                          <option value="bioma">Bioma Predominante</option>
+                          <option value="aridez">Semiárido / Aridez</option>
+                          <option value="hierarquia_regic">Hierarquia Urbana (REGIC)</option>
+                        </select>
+                      </div>
+                      <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                        <i id="regioes_filtro_icone" class="fas fa-location-dot text-[#ff5a26]"></i>
+                        <select id="regioes_f_rd" aria-label="Selecionar Recorte Regional" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 280px; min-width: 180px; font-size: 0.85rem; outline: none; box-shadow: none;"></select>
+                      </div>
                     </div>
                     <button class="btn btn-outline-dark btn-sm fw-bold shadow-sm rounded-pill px-3 transition-all" onclick="window.print()">
                       <i class="fas fa-file-pdf me-1 text-danger"></i>
@@ -43,6 +57,7 @@
                     </button>
                   </div>
                 </div>
+                <div id="subaba_rd_diagnostico">
 
                 <!-- Barra Sticky de Navegação Editorial e Scrollspy de Regiões -->
                 <div class="d-flex justify-content-between align-items-center gap-3 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2 mb-4 d-print-none" style="position: sticky; top: 0; z-index: 1020;">
@@ -53,6 +68,7 @@
                   </div>
                   <nav aria-label="Seções de Regiões" class="d-none d-md-flex align-items-center gap-4" id="rd_scrollspy_nav">
                     <button type="button" data-rd-spy="sec_rd_resumo_executivo" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-[#ff5a26] text-[#c2410c] font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_rd_resumo_executivo')">Síntese Executiva</button>
+                    <button type="button" data-rd-spy="sec_desenvolvimento_regional" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_desenvolvimento_regional')">Desenvolvimento Regional</button>
                     <button type="button" data-rd-spy="sec_cluster0" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_cluster0')">Mapa Territorial &amp; REGIC</button>
                     <button type="button" data-rd-spy="sec_mapa_multi_rd" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_mapa_multi_rd')">Mapa Multidimensional</button>
                     <button type="button" data-rd-spy="sec_matriz_rd" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_matriz_rd')">Matriz Diagnóstica</button>
@@ -117,6 +133,269 @@
                   <p class="text-sm font-bold text-slate-500 mb-0">Síntese Estratégica Multidimensional: Redes Urbanas, Demografia, Economia, Capital Humano, Vulnerabilidade e Fiscal</p>
                 </div>
                 <div id="rd_container_resumo_executivo" class="mb-5"></div>
+
+                <!-- NOVA SUBSEÇÃO: DESENVOLVIMENTO REGIONAL (ECONOMIA REGIONAL + ORIENTAÇÕES) -->
+                <div id="sec_desenvolvimento_regional" class="subsecao-print-break mb-5">
+                  <div class="border-b-2 border-slate-200 pb-2 mb-4 d-flex justify-content-between align-items-end flex-wrap gap-2">
+                    <div>
+                      <span class="text-[10px] font-black uppercase tracking-widest text-[#c2410c] d-block">Economia Regional &amp; Estratégia Produtiva</span>
+                      <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Desenvolvimento Regional</h2>
+                      <p class="text-sm font-bold text-slate-500 mb-0">Especialização (QL), Concentração/Diversificação (HHI), Dinâmica Setorial (Shift-Share) e Diretrizes de Desenvolvimento (2015–2025)</p>
+                    </div>
+                    <span class="badge bg-orange-50 text-[#c2410c] border border-orange-200 rounded-pill px-3 py-1 text-xs font-bold">
+                      <i class="fas fa-industry me-1"></i>CNAE 2.0 (2 dígitos) • RAIS/MTE
+                    </span>
+                  </div>
+
+                  <!-- Aviso quando o recorte regional não é RD -->
+                  <div id="eco_rd_aviso_nao_rd" class="d-none bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                      <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 d-flex align-items-center justify-content-center flex-shrink-0">
+                        <i class="fas fa-circle-info"></i>
+                      </div>
+                      <div>
+                        <h6 class="font-black text-slate-800 text-sm mb-0.5">Indicadores pré-computados por Região de Desenvolvimento (RD)</h6>
+                        <p class="text-xs text-slate-600 mb-0">A decomposição de Economia Regional (QL, HHI e Shift-Share) está disponível na granularidade das 12 RDs de Pernambuco. Alterne o recorte para explorar esta seção.</p>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 font-bold text-xs" onclick="window.trocarTipoAgrupamentoRegioes('rd')">
+                      <i class="fas fa-layer-group me-1.5"></i>Alternar para Região de Desenvolvimento (RD)
+                    </button>
+                  </div>
+
+                  <!-- Conteúdo principal da subseção (carregado sob demanda) -->
+                  <div id="eco_rd_conteudo" class="relative">
+                    <div id="eco_rd_spinner" class="rd-cluster-spinner d-none" style="min-height: 220px;">
+                      <div class="spinner-border text-primary" role="status"></div>
+                      <span class="rd-cluster-spinner-text">Carregando indicadores de Desenvolvimento Regional...</span>
+                    </div>
+
+                    <!-- Barra de Filtros Locais -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-3 mb-4 d-print-none">
+                      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div class="d-flex align-items-center flex-wrap gap-2.5">
+                          <div class="d-flex align-items-center gap-1.5">
+                            <span class="text-[11px] font-black uppercase text-slate-500">Referência:</span>
+                            <div class="btn-group btn-group-sm bg-slate-100 p-0.5 rounded-xl border border-slate-200" role="group" aria-label="Referência comparativa">
+                              <button type="button" id="eco_btn_ref_pe" class="btn btn-sm rounded-lg font-bold text-xs px-2.5 py-1 text-white" style="background:#ff5a26; border:none;" onclick="window.ecoSetReferencia('PE')">PE</button>
+                              <button type="button" id="eco_btn_ref_br" class="btn btn-sm rounded-lg font-bold text-xs px-2.5 py-1 text-slate-700" style="background:transparent; border:none;" onclick="window.ecoSetReferencia('BR')">BR</button>
+                            </div>
+                          </div>
+                          <div class="vr my-1 text-slate-200 d-none sm:block"></div>
+                          <div class="d-flex align-items-center gap-1.5">
+                            <label for="eco_sel_ano" class="text-[11px] font-black uppercase text-slate-500 mb-0">Ano:</label>
+                            <select id="eco_sel_ano" class="form-select form-select-sm fw-bold text-slate-800 rounded-lg" style="width: 92px; font-size: 0.8rem;" onchange="window.ecoSetAno(this.value)"></select>
+                          </div>
+                          <div class="vr my-1 text-slate-200 d-none sm:block"></div>
+                          <div class="d-flex align-items-center gap-1.5">
+                            <label for="eco_sel_janela" class="text-[11px] font-black uppercase text-slate-500 mb-0">Janela Shift-Share:</label>
+                            <select id="eco_sel_janela" class="form-select form-select-sm fw-bold text-slate-800 rounded-lg" style="width: 95px; font-size: 0.8rem;" onchange="window.ecoSetJanela(this.value)">
+                              <option value="2a">2 anos</option>
+                              <option value="3a">3 anos</option>
+                              <option value="4a">4 anos</option>
+                              <option value="5a" selected>5 anos</option>
+                            </select>
+                            <select id="eco_sel_ano_fim" class="form-select form-select-sm fw-bold text-slate-800 rounded-lg" style="width: 118px; font-size: 0.8rem;" aria-label="Período da janela Shift-Share" onchange="window.ecoSetAnoFim(this.value)"></select>
+                          </div>
+                        </div>
+                        <label class="form-check form-switch m-0 d-flex align-items-center gap-2 cursor-pointer select-none bg-orange-50/70 border border-orange-200 rounded-pill px-3 py-1" title="Filtra setores com pelo menos 100 vínculos e 0,5% de participação na RD (desligue para explorar nichos emergentes)">
+                          <input class="form-check-input cursor-pointer m-0" type="checkbox" id="eco_chk_massa_critica" checked onchange="window.ecoSetMassaCritica(this.checked)">
+                          <span class="text-xs font-bold text-orange-950">Apenas setores com massa crítica (QL)</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <!-- Alerta dinâmico eSocial (exibido quando ano/janela cruza 2019–2022) -->
+                    <div id="eco_alerta_esocial" class="d-none bg-amber-50/80 border border-amber-200 rounded-xl px-3.5 py-2 mb-4 d-flex align-items-center gap-2 text-xs text-amber-950">
+                      <i class="fas fa-triangle-exclamation text-amber-600 flex-shrink-0"></i>
+                      <span><strong>Nota de transição (eSocial 2019–2022):</strong> o recorte temporal selecionado cruza o período de migração da RAIS para o eSocial; interprete variações abruptas com cautela metodológica.</span>
+                    </div>
+
+                    <!-- 4 KPI Cards (padrão Aurora, máx 4/linha) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                      <div class="kpi-modern-card">
+                        <div class="kpi-modern-header">
+                          <span class="kpi-modern-title">VÍNCULOS FORMAIS ATIVOS</span>
+                          <div class="kpi-modern-icon" style="background-color: #fff7ed !important; color: #ff5a26 !important;"><i class="fas fa-briefcase"></i></div>
+                        </div>
+                        <div class="kpi-modern-body">
+                          <span class="kpi-modern-number" id="eco_kpi_vinculos">-</span>
+                          <span class="kpi-modern-subtitle" id="eco_kpi_massa_real_sub">Massa salarial real (IPCA 2026): -</span>
+                        </div>
+                        <div class="kpi-modern-footer" id="eco_kpi_vinculos_footer">RAIS/MTE • 31/12</div>
+                      </div>
+                      <div class="kpi-modern-card">
+                        <div class="kpi-modern-header">
+                          <span class="kpi-modern-title">SETORES ATIVOS (CNAE 2D)</span>
+                          <div class="kpi-modern-icon" style="background-color: #eff6ff !important; color: #2563eb !important;"><i class="fas fa-cubes"></i></div>
+                        </div>
+                        <div class="kpi-modern-body">
+                          <span class="kpi-modern-number" id="eco_kpi_n_setores">-</span>
+                          <span class="kpi-modern-subtitle">De 87 divisões CNAE 2.0</span>
+                        </div>
+                        <div class="kpi-modern-footer" id="eco_kpi_n_setores_footer">Diversidade produtiva</div>
+                      </div>
+                      <div class="kpi-modern-card">
+                        <div class="kpi-modern-header">
+                          <span class="kpi-modern-title">CONCENTRAÇÃO (HHI NORM.)</span>
+                          <div class="kpi-modern-icon" style="background-color: #fef3c7 !important; color: #d97706 !important;"><i class="fas fa-chart-pie"></i></div>
+                        </div>
+                        <div class="kpi-modern-body">
+                          <span class="kpi-modern-number" id="eco_kpi_hhi_norm">-</span>
+                          <span class="kpi-modern-subtitle" id="eco_kpi_hhi_rank">Posição entre as 12 RDs</span>
+                        </div>
+                        <div class="kpi-modern-footer">Menor = mais diversificada</div>
+                      </div>
+                      <div class="kpi-modern-card">
+                        <div class="kpi-modern-header">
+                          <span class="kpi-modern-title">SETORES ESPECIALIZADOS (QL &gt; 1)</span>
+                          <div class="kpi-modern-icon" style="background-color: #ecfdf5 !important; color: #16a34a !important;"><i class="fas fa-bullseye"></i></div>
+                        </div>
+                        <div class="kpi-modern-body">
+                          <span class="kpi-modern-number" id="eco_kpi_setores_esp">-</span>
+                          <span class="kpi-modern-subtitle" id="eco_kpi_setores_esp_sub">Ref. PE • com massa crítica</span>
+                        </div>
+                        <div class="kpi-modern-footer" id="eco_kpi_setores_esp_footer">Especialização relativa</div>
+                      </div>
+                    </div>
+
+                    <!-- BLOCO 1: ESPECIALIZAÇÃO PRODUTIVA (QL) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4">
+                      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-3 border-b border-slate-100">
+                        <div>
+                          <span class="text-[10px] font-black uppercase tracking-wider text-[#c2410c] d-block">1. Especialização Produtiva</span>
+                          <h4 class="text-base font-black text-slate-800 mb-0">Quociente Locacional (<abbr title="Quociente Locacional: razão entre a participação do setor na RD e na referência (PE ou BR). QL > 1 indica especialização relativa.">QL</abbr>)</h4>
+                        </div>
+                        <span id="eco_ql_badge_info" class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill text-[11px] font-bold px-2.5 py-1">Linha de referência: QL = 1,00</span>
+                      </div>
+                      <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 mb-3 text-xs text-slate-700 leading-relaxed space-y-1.5">
+                        <div><strong class="text-slate-900"><i class="fas fa-book-open text-[#ff5a26] me-1.5"></i>O que é e como ler:</strong> O <strong>Quociente Locacional (QL)</strong> compara o peso de um setor na região com o peso desse mesmo setor em Pernambuco (ou no Brasil). Valores <strong>acima de 1,00</strong> indicam especialização/vocação regional. O filtro de <em>massa crítica</em> mantém apenas setores com porte mínimo relevante (≥ 100 vínculos e ≥ 0,5% da RD).</div>
+                        <div><strong class="text-slate-900"><i class="fas fa-calculator text-[#ff5a26] me-1.5"></i>Como é calculado:</strong> Divide-se a participação (%) do setor no emprego formal da RD pela participação (%) desse mesmo setor na referência (PE ou BR): <code>(% na RD) ÷ (% na Ref.)</code>.</div>
+                        <div class="bg-white/80 border border-slate-200/70 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-[#c2410c]">Exemplo real (2025, Ref. PE):</strong> No <strong>Agreste Setentrional</strong>, <em>Confecção de Artigos do Vestuário e Acessórios (CNAE 14)</em> concentra <strong>10,82%</strong> dos vínculos da RD (8.375 empregos), contra <strong>1,00%</strong> em Pernambuco. Logo, <strong>QL = 10,82% ÷ 1,00% = 10,78</strong> — peso quase 11 vezes maior que a média estadual.</div>
+                      </div>
+                      <div class="row g-4">
+                        <div class="col-lg-6">
+                          <div id="eco_chart_ql" style="width: 100%; height: 420px;"></div>
+                        </div>
+                        <div class="col-lg-6">
+                          <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                            <input id="eco_busca_ql" type="text" class="form-control form-control-sm rounded-lg text-xs" placeholder="Filtrar setor CNAE..." oninput="window.ecoFiltrarTabelaQL(this.value)" style="max-width: 240px;">
+                            <span id="eco_ql_contador" class="text-[11px] font-bold text-slate-500">0 setores</span>
+                          </div>
+                          <div class="table-responsive border border-slate-200 rounded-xl" style="max-height: 378px; overflow-y: auto;">
+                            <table class="table table-sm table-hover align-middle mb-0 text-xs" id="eco_tabela_ql">
+                              <thead class="table-light sticky-top">
+                                <tr>
+                                  <th class="cursor-pointer select-none" onclick="window.ecoOrdenarTabelaQL('nm_setor')">Setor CNAE</th>
+                                  <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaQL('valor')">Vínculos</th>
+                                  <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaQL('part_rd')">% RD</th>
+                                  <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaQL('part_ref')">% Ref.</th>
+                                  <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaQL('ql')">QL</th>
+                                  <th class="text-center cursor-pointer select-none" onclick="window.ecoOrdenarTabelaQL('flag_massa_critica')">Massa Crít.</th>
+                                </tr>
+                              </thead>
+                              <tbody id="eco_tbody_ql"></tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- BLOCO 2: CONCENTRAÇÃO / DIVERSIFICAÇÃO (HHI) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4">
+                      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-3 border-b border-slate-100">
+                        <div>
+                          <span class="text-[10px] font-black uppercase tracking-wider text-[#c2410c] d-block">2. Concentração e Diversificação</span>
+                          <h4 class="text-base font-black text-slate-800 mb-0">Índice de Hirschman-Herfindahl (<abbr title="HHI Normalizado varia de 0 (máxima diversificação) a 1 (concentração total em um único setor).">HHI Normalizado</abbr>)</h4>
+                        </div>
+                        <span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill text-[11px] font-bold px-2.5 py-1">Comparativo 12 RDs &amp; Série 2015–2025</span>
+                      </div>
+                      <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 mb-3 text-xs text-slate-700 leading-relaxed space-y-1.5">
+                        <div><strong class="text-slate-900"><i class="fas fa-book-open text-[#ff5a26] me-1.5"></i>O que é e como ler:</strong> O <strong>HHI Normalizado</strong> mede o grau de dependência da região em poucos setores, variando de <strong>0,00</strong> (economia muito diversificada) a <strong>1,00</strong> (concentração total em um único setor). Quanto <strong>menor</strong> o HHI e maior o nº de setores ativos, mais resiliente é a economia regional.</div>
+                        <div><strong class="text-slate-900"><i class="fas fa-calculator text-[#ff5a26] me-1.5"></i>Como é calculado:</strong> Soma-se o quadrado da participação de cada setor no emprego da RD (<code>HHI bruto = ∑ pᵢ²</code>) e padroniza-se pelo número de setores ativos (<code>N</code>) para comparar regiões de portes diferentes na mesma escala de 0 a 1.</div>
+                        <div class="bg-white/80 border border-slate-200/70 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-[#c2410c]">Exemplo real (2025):</strong> A <strong>Metropolitana</strong> tem <strong>85 setores ativos</strong> e <strong>HHI norm. = 0,0648</strong> (estrutura mais diversificada de PE), enquanto o <strong>Sertão do Araripe</strong> tem <strong>63 setores ativos</strong> e <strong>HHI norm. = 0,2475</strong> (maior concentração relativa em poucos ramos).</div>
+                      </div>
+                      <div class="row g-4">
+                        <div class="col-lg-6">
+                          <div class="text-xs font-bold text-slate-600 mb-1">Comparação entre as 12 RDs (<span id="eco_hhi_ano_lbl">2025</span>)</div>
+                          <div id="eco_chart_hhi_comp" style="width: 100%; height: 340px;"></div>
+                        </div>
+                        <div class="col-lg-6">
+                          <div class="text-xs font-bold text-slate-600 mb-1">Trajetória Histórica da RD (2015–2025)</div>
+                          <div id="eco_chart_hhi_serie" style="width: 100%; height: 340px;"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- BLOCO 3: DINÂMICA SETORIAL (SHIFT-SHARE) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4">
+                      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-3 border-b border-slate-100">
+                        <div>
+                          <span class="text-[10px] font-black uppercase tracking-wider text-[#c2410c] d-block">3. Dinâmica Setorial</span>
+                          <h4 class="text-base font-black text-slate-800 mb-0">Decomposição Estrutural-Diferencial (Shift-Share)</h4>
+                        </div>
+                        <div id="eco_ss_totais_pills" class="d-flex align-items-center flex-wrap gap-1.5 text-[11px]"></div>
+                      </div>
+                      <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 mb-3 text-xs text-slate-700 leading-relaxed space-y-1.5">
+                        <div><strong class="text-slate-900"><i class="fas fa-book-open text-[#ff5a26] me-1.5"></i>O que é e como ler:</strong> O <strong>Shift-Share</strong> decompõe o saldo de empregos formais (<em>Δ Total</em>) em 3 motores: <strong>(1) Efeito Referência</strong> (ritmo geral de PE/BR), <strong>(2) Efeito Mix</strong> (se o setor cresce acima ou abaixo da média estadual/nacional) e <strong>(3) Efeito Competitivo</strong> (desempenho próprio da RD; valores positivos indicam ganho de competitividade local).</div>
+                        <div><strong class="text-slate-900"><i class="fas fa-calculator text-[#ff5a26] me-1.5"></i>Como é calculado:</strong> Parte do estoque inicial do setor na RD e aplica três taxas de crescimento: a taxa geral da referência (<code>Ef. Ref.</code>), a diferença entre a taxa do setor na referência e a taxa geral (<code>Ef. Mix</code>) e a diferença entre a taxa do setor na RD e na referência (<code>Ef. Comp.</code>). A soma dos três equivale exatamente ao <code>Δ Total</code>.</div>
+                        <div class="bg-white/80 border border-slate-200/70 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-[#c2410c]">Exemplo real (2020–2025, Ref. PE):</strong> Na <strong>Metropolitana</strong>, <em>Obras de Infraestrutura (CNAE 42)</em> cresceu de <strong>9.759</strong> para <strong>19.853 vínculos</strong> (<strong>Δ = +10.094</strong>): <strong>+3.664</strong> vieram do crescimento geral de PE, <strong>+2.946</strong> da força do setor no estado e <strong>+3.484</strong> de competitividade própria da RD (<code>3.664 + 2.946 + 3.484 = +10.094</code>).</div>
+                      </div>
+                      <div class="mb-4">
+                        <div id="eco_chart_ss" style="width: 100%; height: 420px;"></div>
+                      </div>
+                      <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                          <input id="eco_busca_ss" type="text" class="form-control form-control-sm rounded-lg text-xs" placeholder="Filtrar setor na decomposição..." oninput="window.ecoFiltrarTabelaSS(this.value)" style="max-width: 260px;">
+                          <span id="eco_ss_contador" class="text-[11px] font-bold text-slate-500">0 setores</span>
+                        </div>
+                        <div class="table-responsive border border-slate-200 rounded-xl" style="max-height: 360px; overflow-y: auto;">
+                          <table class="table table-sm table-hover align-middle mb-0 text-xs" id="eco_tabela_ss">
+                            <thead class="table-light sticky-top">
+                              <tr>
+                                <th class="cursor-pointer select-none" onclick="window.ecoOrdenarTabelaSS('nm_setor')">Setor CNAE</th>
+                                <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaSS('val_ini')">Início</th>
+                                <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaSS('val_fim')">Fim</th>
+                                <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaSS('delta_total')">Δ Total</th>
+                                <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaSS('ef_estadual')">Ef. Ref.</th>
+                                <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaSS('ef_estrutural')">Ef. Mix</th>
+                                <th class="text-end cursor-pointer select-none" onclick="window.ecoOrdenarTabelaSS('ef_competitivo')">Ef. Comp.</th>
+                              </tr>
+                            </thead>
+                            <tbody id="eco_tbody_ss"></tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- BLOCO 4: ORIENTAÇÕES ESTRATÉGICAS DE DESENVOLVIMENTO REGIONAL (SLOT ESTRUTURAL PARA PRÓXIMO LOTE) -->
+                    <div id="eco_bloco_orientacoes" class="rounded-2xl border border-amber-200/80 p-4 mb-3" style="background-color: #fbf7e8;">
+                      <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+                        <div class="d-flex align-items-start gap-3">
+                          <div class="w-10 h-10 rounded-xl bg-white border border-amber-200 text-[#c2410c] d-flex align-items-center justify-content-center flex-shrink-0 shadow-2xs">
+                            <i class="fas fa-compass-drafting"></i>
+                          </div>
+                          <div>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-[#c2410c] d-block">Agenda Estratégica Estadual</span>
+                            <h4 class="text-base font-black text-slate-900 mb-1">Orientações para o Desenvolvimento da <span id="eco_orientacoes_rd_nome">Região</span></h4>
+                            <p id="eco_orientacoes_texto" class="text-xs text-slate-700 mb-0 leading-relaxed">Espaço estruturado para integrar as diretrizes estratégicas, cadeias prioritárias e recomendações de políticas públicas de desenvolvimento estadual em diálogo direto com os indicadores de especialização (QL), diversificação (HHI) e competitividade regional (Shift-Share) — conteúdo previsto para o próximo lote.</p>
+                          </div>
+                        </div>
+                        <span class="badge bg-white text-amber-900 border border-amber-300 rounded-pill px-3 py-1 text-[11px] font-bold">Próximo lote editorial</span>
+                      </div>
+                      <div id="eco_orientacoes_cards" class="d-none grid grid-cols-1 md:grid-cols-3 gap-3 mt-3"></div>
+                    </div>
+
+                    <!-- Rodapé Metodológico Discreto -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-600 leading-relaxed">
+                      <div class="d-flex flex-wrap gap-x-4 gap-y-1">
+                        <span><i class="fas fa-database text-[#ff5a26] me-1"></i><strong>Fonte:</strong> RAIS/MTE (Base dos Dados), vínculos ativos em 31/12 (cobre apenas o <strong>mercado de trabalho formal</strong>; não inclui informalidade).</span>
+                        <span><i class="fas fa-circle-info text-amber-600 me-1"></i><strong>eSocial (2019–2022):</strong> considerar transição de registros ao interpretar variações abruptas no período.</span>
+                        <span><i class="fas fa-scale-balanced text-slate-500 me-1"></i><strong>Deflator:</strong> massa salarial real corrigida pelo IPCA (base 2026).</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
                 <div id="sec_cluster0" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-3">
                     <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">Mapa 1: Territorial &amp; Redes Urbanas (<abbr title="Regiões de Influência das Cidades — IBGE">REGIC</abbr>)</h3>
@@ -321,6 +600,118 @@
                       <span class="rd-cluster-spinner-text">Carregando matriz dos municípios...</span>
                     </div>
                     <table id="rd_tabela_matriz_municipios" class="table w-100"></table>
+                  </div>
+                </div>
+                </div><!-- /#subaba_rd_diagnostico -->
+
+                <!-- SUBABA 2: COMPARATIVO REGIONAL (ATÉ 3 RDs) -->
+                <div id="subaba_rd_comparacao" class="d-none">
+                  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-b border-slate-100">
+                      <div>
+                        <span class="badge bg-orange-100 text-orange-950 font-bold px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs mb-1 d-inline-block">
+                          <i class="fas fa-code-compare me-1 text-[#ff5a26]"></i>
+                          Benchmarking Regional
+                        </span>
+                        <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">Comparativo entre Regiões de Desenvolvimento</h3>
+                        <p class="text-xs font-medium text-slate-500 mb-0">Compare 2 ou 3 RDs de Pernambuco lado a lado em porte territorial, diversificação (HHI), especialização (QL) e competitividade (Shift-Share).</p>
+                      </div>
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 font-bold text-xs shadow-2xs" onclick="window.rdCompInverter1e2()">
+                          <i class="fas fa-arrow-right-arrow-left me-1"></i>
+                          Inverter 1 &amp; 2
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3.5 font-bold text-xs shadow-xs text-white" onclick="window.atualizarComparacaoRegional()">
+                          <i class="fas fa-rotate me-1"></i>
+                          Atualizar Comparação
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                      <div class="col-md-4">
+                        <div class="p-3 rounded-2xl border-2 border-[#ff5a26] bg-orange-50/40 h-100">
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge bg-[#ff5a26] text-white rounded-pill px-2.5 py-1 text-xs font-bold">Região 1 (Base)</span>
+                            <span id="rd_comp_badge_muns1" class="badge bg-orange-100 text-orange-900 text-[11px] font-semibold">-</span>
+                          </div>
+                          <select id="rd_comp_sel_1" aria-label="Selecionar Região 1" class="form-select form-select-sm fw-bold border-orange-200 text-orange-950 rounded-xl" onchange="window.atualizarComparacaoRegional()"></select>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/40 h-100">
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge bg-emerald-600 text-white rounded-pill px-2.5 py-1 text-xs font-bold">Região 2</span>
+                            <span id="rd_comp_badge_muns2" class="badge bg-emerald-100 text-emerald-800 text-[11px] font-semibold">-</span>
+                          </div>
+                          <select id="rd_comp_sel_2" aria-label="Selecionar Região 2" class="form-select form-select-sm fw-bold border-emerald-200 text-emerald-900 rounded-xl" onchange="window.atualizarComparacaoRegional()"></select>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="p-3 rounded-2xl border-2 border-purple-400 bg-purple-50/40 h-100">
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge bg-purple-600 text-white rounded-pill px-2.5 py-1 text-xs font-bold">Região 3 (Opcional)</span>
+                            <span id="rd_comp_badge_muns3" class="badge bg-purple-100 text-purple-800 text-[11px] font-semibold">-</span>
+                          </div>
+                          <select id="rd_comp_sel_3" aria-label="Selecionar Região 3" class="form-select form-select-sm fw-bold border-purple-200 text-purple-900 rounded-xl" onchange="window.atualizarComparacaoRegional()"></select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Filtros compartilhados do Comparativo Regional -->
+                    <div class="d-flex align-items-center flex-wrap gap-3 pt-2 border-t border-slate-100 text-xs">
+                      <div class="d-flex align-items-center gap-1.5">
+                        <span class="font-bold text-slate-500 uppercase text-[11px]">Ano:</span>
+                        <select id="rd_comp_ano" class="form-select form-select-sm fw-bold text-slate-800 rounded-lg" style="width: 88px;" onchange="window.atualizarComparacaoRegional()"></select>
+                      </div>
+                      <div class="d-flex align-items-center gap-1.5">
+                        <span class="font-bold text-slate-500 uppercase text-[11px]">Referência:</span>
+                        <select id="rd_comp_ref" class="form-select form-select-sm fw-bold text-slate-800 rounded-lg" style="width: 110px;" onchange="window.atualizarComparacaoRegional()">
+                          <option value="PE" selected>PE</option>
+                          <option value="BR">BR</option>
+                        </select>
+                      </div>
+                      <div class="d-flex align-items-center gap-1.5">
+                        <span class="font-bold text-slate-500 uppercase text-[11px]">Janela Shift-Share:</span>
+                        <select id="rd_comp_janela" class="form-select form-select-sm fw-bold text-slate-800 rounded-lg" style="width: 96px;" onchange="window.rdCompMudarJanela(this.value)">
+                          <option value="2a">2 anos</option>
+                          <option value="3a">3 anos</option>
+                          <option value="4a">4 anos</option>
+                          <option value="5a" selected>5 anos</option>
+                        </select>
+                        <select id="rd_comp_ano_fim" class="form-select form-select-sm fw-bold text-slate-800 rounded-lg" style="width: 116px;" onchange="window.atualizarComparacaoRegional()"></select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="rd_comp_spinner" class="d-none text-center py-5">
+                    <div class="spinner-border text-[#ff5a26]" role="status"></div>
+                    <div class="text-xs font-bold text-slate-500 mt-2">Comparando Regiões de Desenvolvimento...</div>
+                  </div>
+
+                  <div id="rd_comp_cards_resumo" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"></div>
+
+                  <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
+                        <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-chart-line text-[#ff5a26] me-1.5"></i>Trajetória de Diversificação (HHI Normalizado, 2015–2025)</h5>
+                        <p class="text-[11px] text-slate-500 mb-2">Valores menores indicam economia regional mais diversificada.</p>
+                        <div id="rd_comp_chart_hhi" style="width: 100%; height: 320px;"></div>
+                      </div>
+                    </div>
+                    <div class="col-lg-6">
+                      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
+                        <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-chart-column text-emerald-600 me-1.5"></i>Decomposição Shift-Share Comparada</h5>
+                        <p class="text-[11px] text-slate-500 mb-2">Saldo líquido de vínculos formais e seus 3 motores (Referência, Mix e Competitivo).</p>
+                        <div id="rd_comp_chart_ss" style="width: 100%; height: 320px;"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                    <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-bullseye text-[#ff5a26] me-1.5"></i>Principais Vocações Produtivas Lado a Lado (Top 5 QL com Massa Crítica)</h5>
+                    <p class="text-[11px] text-slate-500 mb-3">Setores CNAE 2.0 com maior especialização relativa em cada RD comparada.</p>
+                    <div id="rd_comp_ql_grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
                   </div>
                 </div>
               </div>

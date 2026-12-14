@@ -17,7 +17,7 @@
                 <div class="d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
                   <div>
                     <h2 id="gastos_header_titulo" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">GASTOS ESTADUAIS — CONVÊNIOS &amp; LIQUIDAÇÕES</h2>
-                    <p id="gastos_header_subtitulo" class="text-sm font-bold text-slate-500 mb-0">Execução Orçamentária Liquidada por Modalidade de Aplicação, Fontes, Municípios e Sede do Credor</p>
+                    <p id="gastos_header_subtitulo" class="text-sm font-bold text-slate-500 mb-0">Execução Orçamentária Liquidada por Modalidade de Aplicação, Fontes e Repasses a Entes Públicos Municipais</p>
                   </div>
                   <div id="controles_gastos_estaduais" class="d-flex align-items-center gap-2 flex-wrap d-print-none">
                     <div class="d-flex align-items-center gap-2 bg-orange-50/80 rounded-pill px-3 py-1 border border-orange-200 shadow-2xs">
@@ -63,7 +63,6 @@
                     <button type="button" data-gastos-spy="sec_gastos_fontes" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_fontes')">Emendas &amp; Fontes</button>
                     <button type="button" data-gastos-spy="sec_gastos_serie" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_serie')">Série Histórica</button>
                     <button type="button" data-gastos-spy="sec_gastos_mapa" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_mapa')">Mapa Municipal</button>
-                    <button type="button" data-gastos-spy="sec_gastos_sede_credor" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_sede_credor')">Sede do Credor</button>
                     <button type="button" data-gastos-spy="sec_gastos_tabela" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_tabela')">Detalhamento</button>
                   </nav>
                 </div>
@@ -136,7 +135,7 @@
                         <i class="fas fa-map-marked-alt text-[#ff5a26] me-2"></i>
                         Mapa Municipal de Repasses (Prefeituras, Fundos &amp; Autarquias)
                       </h3>
-                      <p class="text-xs font-bold text-slate-500 mb-0">Distribuição municipal dos repasses a entes municipais (<code class="text-[#c2410c]">is_credor_municipal = TRUE</code>) — passe o mouse ou clique em um município</p>
+                      <p class="text-xs font-bold text-slate-500 mb-0">Distribuição municipal dos repasses regionalizados diretamente no CNPJ do município, seus fundos ou entidades de direito público municipal — passe o mouse ou clique em um município</p>
                     </div>
                     <div class="d-flex align-items-center gap-2 d-print-none">
                       <select id="gastos_mapa_busca_mun" aria-label="Selecionar município no mapa" class="form-select form-select-sm fw-bold text-slate-700 rounded-pill border-slate-300" style="min-width: 210px; font-size: 0.8rem;">
@@ -162,32 +161,7 @@
                   </div>
                 </section>
 
-                <!-- SEÇÃO 5: SEDE DO CREDOR — PE vs. FORA DE PE (Fatia 6) -->
-                <section id="sec_gastos_sede_credor" class="subsecao-print-break mb-5">
-                  <div class="border-b-2 border-slate-200 pb-2 mb-4">
-                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
-                      <i class="fas fa-earth-americas text-[#ff5a26] me-2"></i>
-                      Sede do Credor: Pernambuco vs. Fora de Pernambuco
-                    </h3>
-                    <p class="text-xs font-bold text-slate-500 mb-0">Regionalização pela sede cadastral (<code class="text-[#c2410c]">uf_credor</code> / <code class="text-[#c2410c]">municipio_credor</code>) de 100% dos credores atendidos</p>
-                  </div>
-                  <div id="gastos_sede_cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-5"></div>
-                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                      <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1">Distribuição por UF de Sede do Credor (Top 15)</h4>
-                      <p class="text-xs text-slate-500 mb-3">Destaque entre Pernambuco (PE) e demais Unidades da Federação</p>
-                      <div id="gastos_chart_sede_uf" style="width: 100%; height: 340px;"></div>
-                    </div>
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                      <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1">Origem do Credor por Modalidade de Aplicação</h4>
-                      <p class="text-xs text-slate-500 mb-3">Comparativo PE vs. Fora de PE em cada modalidade (40, 41, 50, 70, 90)</p>
-                      <div id="gastos_chart_sede_mod" style="width: 100%; height: 340px;"></div>
-                    </div>
-                  </div>
-                  <div id="gastos_sede_rankings" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
-                </section>
-
-                <!-- SEÇÃO 6: DETALHAMENTO ANALÍTICO (Fatia 6) -->
+                <!-- SEÇÃO 5: DETALHAMENTO ANALÍTICO -->
                 <section id="sec_gastos_tabela" class="subsecao-print-break mb-5">
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-3">
                     <div>

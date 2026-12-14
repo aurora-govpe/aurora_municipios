@@ -110,7 +110,6 @@
       'sec_gastos_fontes',
       'sec_gastos_serie',
       'sec_gastos_mapa',
-      'sec_gastos_sede_credor',
       'sec_gastos_tabela'
     ];
 
@@ -270,8 +269,8 @@
         varTxt: '',
         varCor: '#64748b',
         badge1: '100% dos credores',
-        badge2: 'PE & Fora de PE',
-        alvo: 'sec_gastos_sede_credor'
+        badge2: 'CNPJ / CPF',
+        alvo: 'sec_gastos_tabela'
       },
       {
         titulo: 'Municípios Beneficiados',
@@ -636,9 +635,8 @@
       renderizarFontesEEmendas(resumo);
       renderizarSerieHistorica();
 
-      // Hooks para Fatias 5 e 6
+      // Hooks para Mapa e Tabela Analítica
       if (typeof window.carregarMapaGastosEstaduais === 'function') window.carregarMapaGastosEstaduais(payload);
-      if (typeof window.carregarSedeCredorGastosEstaduais === 'function') window.carregarSedeCredorGastosEstaduais(payload);
       if (typeof window.carregarDetalhamentoGastosEstaduais === 'function') window.carregarDetalhamentoGastosEstaduais(payload);
     } catch (e) {
       window.mostrarAlertaAurora('#gastos_alert_container', 'Erro ao carregar Gastos Estaduais', e.message || 'Falha de comunicação com o backend.', window.carregarDadosGastosEstaduais);
@@ -1035,7 +1033,7 @@
 })();
 
 // ==========================================================================
-// FATIA 6: SEDE DO CREDOR (PE vs. FORA DE PE) + TABELA ANALÍTICA
+// TABELA ANALÍTICA
 // ==========================================================================
 (function () {
   const st = window.ESTADO_GASTOS_ESTADUAIS;
@@ -1048,15 +1046,7 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function fmtInt(n) { return Math.round(Number(n || 0)).toLocaleString('pt-BR'); }
-  function fmtPct(n) { return Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'; }
   function fmtMoeda(n) { return Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function fmtMoedaCompacta(n) {
-    const v = Number(n || 0), abs = Math.abs(v);
-    if (abs >= 1e9) return 'R$ ' + (v / 1e9).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' bi';
-    if (abs >= 1e6) return 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' mi';
-    if (abs >= 1e3) return 'R$ ' + (v / 1e3).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mil';
-    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-  }
 
   async function apiGastosExtra(rota, payload) {
     const bp = window.basePath || '';
@@ -1075,128 +1065,6 @@
     }
     return null;
   }
-
-  window.carregarSedeCredorGastosEstaduais = async function (payload) {
-    const cardsEl = document.getElementById('gastos_sede_cards');
-    const rankEl = document.getElementById('gastos_sede_rankings');
-    const domUF = document.getElementById('gastos_chart_sede_uf');
-    const domMod = document.getElementById('gastos_chart_sede_mod');
-    if (!cardsEl) return;
-
-    const data = await apiGastosExtra('sede-credor', payload);
-    if (!data || !data.disponivel) return;
-
-    const resumo = data.resumo_pe_vs_fora || [];
-    const topMunPE = data.top_municipios_pe || [];
-    const porUF = data.por_uf || [];
-    const porModOrig = data.por_modalidade_origem || [];
-
-    const estiloOrigem = {
-      PE: { tag: '01 · Pernambuco', badgeBg: 'bg-orange-100 text-[#c2410c]', bar: '#ff5a26' },
-      FORA_PE: { tag: '02 · Fora de PE', badgeBg: 'bg-indigo-100 text-indigo-800', bar: '#4f46e5' },
-      NAO_IDENTIFICADO: { tag: '03 · Sem UF / PF', badgeBg: 'bg-slate-100 text-slate-700', bar: '#64748b' }
-    };
-
-    cardsEl.innerHTML = resumo.map(r => {
-      const est = estiloOrigem[r.origem] || estiloOrigem.NAO_IDENTIFICADO;
-      const detalheLista = r.origem === 'PE'
-        ? topMunPE.slice(0, 5).map(m => `<div class="d-flex justify-content-between text-xs py-1 border-b border-slate-100"><span class="font-semibold text-slate-700">${esc(m.municipio)}</span><span class="font-black text-slate-900">${esc(fmtMoedaCompacta(m.valor_liquidado))}</span></div>`).join('')
-        : (r.origem === 'FORA_PE'
-          ? porUF.filter(u => u.origem === 'FORA_PE').slice(0, 5).map(u => `<div class="d-flex justify-content-between text-xs py-1 border-b border-slate-100"><span class="font-semibold text-slate-700">${esc(u.uf)} (${esc(fmtInt(u.qtd_credores))} cred.)</span><span class="font-black text-slate-900">${esc(fmtMoedaCompacta(u.valor_liquidado))}</span></div>`).join('')
-          : '<div class="text-xs text-slate-500">Credores sem UF cadastrada na dimensão (ex.: Pessoa Física).</div>');
-
-      return `
-        <div class="aurora-info-card">
-          <div>
-            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-              <span class="badge rounded-pill text-[10px] font-black px-2.5 py-1 uppercase ${est.badgeBg}">${esc(est.tag)}</span>
-              <span class="text-sm font-black text-slate-900">${esc(fmtPct(r.pct_valor))}</span>
-            </div>
-            <h4 class="font-black text-slate-900 text-base mb-1">${esc(r.label)}</h4>
-            <div class="text-2xl font-black text-slate-900 mb-1" title="${esc(fmtMoeda(r.valor_liquidado))}">${esc(fmtMoedaCompacta(r.valor_liquidado))}</div>
-            <div class="text-xs text-slate-500 mb-3">${esc(fmtInt(r.qtd_credores))} credores &bull; ${esc(fmtInt(r.qtd_subacoes))} subações</div>
-            <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
-              <div class="h-1.5 rounded-full" style="width: ${Math.min(100, Math.max(0, Number(r.pct_valor || 0)))}%; background: ${est.bar};"></div>
-            </div>
-          </div>
-          <details class="border-t border-slate-100 pt-2">
-            <summary class="text-xs font-black text-[#c2410c] cursor-pointer select-none">Ver principais destaques</summary>
-            <div class="mt-2">${detalheLista || '<div class="text-xs text-slate-500">Sem registros.</div>'}</div>
-          </details>
-        </div>
-      `;
-    }).join('');
-
-    // Gráfico 1: Top UFs
-    if (domUF && typeof echarts !== 'undefined') {
-      if (!st.chartsExtra.sedeUF) st.chartsExtra.sedeUF = echarts.init(domUF);
-      if (!porUF.length) {
-        window.renderizarEstadoVazioAurora(domUF, 'Sem dados por UF', 'Nenhum credor encontrado no recorte.');
-      } else {
-        const ord = [...porUF].reverse();
-        st.chartsExtra.sedeUF.setOption({
-          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmtMoeda(v) },
-          grid: { left: 48, right: 24, top: 12, bottom: 28 },
-          xAxis: { type: 'value', axisLabel: { formatter: v => fmtMoedaCompacta(v), fontFamily: 'Jost, sans-serif' } },
-          yAxis: { type: 'category', data: ord.map(u => u.uf), axisLabel: { fontFamily: 'Jost, sans-serif', fontWeight: 700 } },
-          series: [{
-            type: 'bar',
-            data: ord.map(u => ({
-              value: u.valor_liquidado,
-              itemStyle: { color: u.uf === 'PE' ? '#ff5a26' : (u.uf === 'N/I' ? '#94a3b8' : '#4f46e5'), borderRadius: [0, 6, 6, 0] }
-            }))
-          }]
-        }, true);
-      }
-    }
-
-    // Gráfico 2: PE vs Fora por Modalidade
-    if (domMod && typeof echarts !== 'undefined') {
-      if (!st.chartsExtra.sedeMod) st.chartsExtra.sedeMod = echarts.init(domMod);
-      if (!porModOrig.length) {
-        window.renderizarEstadoVazioAurora(domMod, 'Sem dados por modalidade', 'Nenhum registro encontrado no recorte.');
-      } else {
-        st.chartsExtra.sedeMod.setOption({
-          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmtMoeda(v) },
-          legend: { top: 0, textStyle: { fontFamily: 'Jost, sans-serif', fontSize: 11 } },
-          grid: { left: 60, right: 20, top: 36, bottom: 28 },
-          xAxis: { type: 'category', data: porModOrig.map(m => `Mod. ${m.modalidade}`), axisLabel: { fontFamily: 'Jost, sans-serif', fontWeight: 700 } },
-          yAxis: { type: 'value', axisLabel: { formatter: v => fmtMoedaCompacta(v), fontFamily: 'Jost, sans-serif' } },
-          series: [
-            { name: 'Pernambuco (PE)', type: 'bar', stack: 'tot', itemStyle: { color: '#ff5a26' }, data: porModOrig.map(m => m.valor_pe) },
-            { name: 'Fora de PE', type: 'bar', stack: 'tot', itemStyle: { color: '#4f46e5' }, data: porModOrig.map(m => m.valor_fora_pe) },
-            { name: 'Sem UF / PF', type: 'bar', stack: 'tot', itemStyle: { color: '#cbd5e1' }, data: porModOrig.map(m => m.valor_nao_ident) }
-          ]
-        }, true);
-      }
-    }
-
-    // Rankings Top Credores PE e Fora de PE
-    if (rankEl) {
-      const renderRankCard = (titulo, badge, lista) => `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">${esc(titulo)}</h4>
-            <span class="badge bg-slate-100 text-slate-700 rounded-pill text-[11px] font-bold px-2.5 py-1">${esc(badge)}</span>
-          </div>
-          <div class="space-y-1.5">
-            ${(lista && lista.length) ? lista.map((c, idx) => `
-              <div class="d-flex justify-content-between align-items-center text-xs py-1.5 border-b border-slate-100 gap-2">
-                <div style="min-width: 0;">
-                  <div class="font-bold text-slate-800 text-truncate" title="${esc(c.nome)}">${idx + 1}. ${esc(c.nome)}</div>
-                  <div class="text-[11px] text-slate-500">${esc(c.municipio || '-')} / ${esc(c.uf || '-')} &bull; ${esc(fmtInt(c.qtd_subacoes))} subações</div>
-                </div>
-                <span class="font-black text-slate-900 flex-shrink-0">${esc(fmtMoedaCompacta(c.valor_liquidado))}</span>
-              </div>
-            `).join('') : '<div class="text-xs text-slate-500">Sem credores neste recorte.</div>'}
-          </div>
-        </div>
-      `;
-      rankEl.innerHTML =
-        renderRankCard('Top 10 Credores Sediados em PE', 'UF = PE', data.top_credores_pe) +
-        renderRankCard('Top 10 Credores Sediados Fora de PE', 'Outras UFs', data.top_credores_fora);
-    }
-  };
 
   window.carregarDetalhamentoGastosEstaduais = async function (payload) {
     const tbody = document.getElementById('gastos_tabela_tbody');

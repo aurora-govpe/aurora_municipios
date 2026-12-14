@@ -1,0 +1,389 @@
+{{ define "mapas" }}
+<div class="tab-pane relative aurora-mapas-pane" data-value="Mapas" id="aba_mapas">
+  <div class="aurora-mapas-shell">
+    <!-- SIDEBAR DE CONTROLE CARTOGRÁFICO -->
+    <aside class="aurora-mapas-sidebar d-print-none" id="mapas_sidebar">
+      <!-- Topo Creme Institucional -->
+      <div class="aurora-mapas-sidebar-header">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-[#c2410c] d-block">Estúdio Cartográfico</span>
+            <h2 class="text-lg font-black text-slate-900 uppercase tracking-tight mb-0 leading-tight">Mapas de Pernambuco</h2>
+          </div>
+          <button type="button" id="mapas_btn_toggle_sidebar" class="btn btn-sm btn-outline-secondary rounded-lg px-2 py-1 d-lg-none text-xs font-bold" onclick="window.toggleSidebarMapasMobile()" aria-expanded="true">
+            <i class="fas fa-sliders me-1"></i>Painel
+          </button>
+        </div>
+
+        <!-- Seletor de Recorte Territorial: Pernambuco vs Brasil (UFs) -->
+        <div class="aurora-mapas-recorte-switch mb-2" role="tablist" aria-label="Recorte territorial">
+          <button type="button" id="mapas_recorte_pe" role="tab" aria-selected="true" class="aurora-mapas-recorte-btn active" onclick="window.selecionarRecorteAbaMapas('pe')">
+            <i class="fas fa-location-dot me-1"></i>Pernambuco
+          </button>
+          <button type="button" id="mapas_recorte_ufs" role="tab" aria-selected="false" class="aurora-mapas-recorte-btn" onclick="window.selecionarRecorteAbaMapas('ufs')">
+            <i class="fas fa-earth-americas me-1"></i>Brasil (UFs)
+          </button>
+        </div>
+
+        <!-- Seletor de Modo (PE): Mapa Geral vs Indicadores vs Economia RD -->
+        <div id="mapas_mode_switch_pe" class="aurora-mapas-mode-switch" role="tablist" aria-label="Modo do mapa">
+          <button type="button" id="mapas_tab_geral" role="tab" aria-selected="true" class="aurora-mapas-mode-btn active" onclick="window.alternarModoAbaMapas('geral')">
+            <i class="fas fa-layer-group me-1"></i>Mapa Geral
+          </button>
+          <button type="button" id="mapas_tab_indicadores" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('indicadores')">
+            <i class="fas fa-chart-area me-1"></i>Indicadores
+          </button>
+          <button type="button" id="mapas_tab_economia" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('economia')">
+            <i class="fas fa-industry me-1"></i>Economia RD
+          </button>
+        </div>
+      </div>
+
+      <!-- Corpo Escuro de Controles (Estilo Split-Screen Cartográfico) -->
+      <div class="aurora-mapas-sidebar-body" id="mapas_sidebar_body">
+        <div id="mapas_sidebar_recorte_pe">
+        <!-- MODO 1: MAPA GERAL (TODAS AS CAMADAS) -->
+        <div id="mapas_painel_geral">
+          <!-- Bloco: Base Territorial & Redes -->
+          <div class="aurora-mapas-section">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="aurora-mapas-section-title">
+                <i class="fas fa-map me-1.5 text-[#ff5a26]"></i>Base Territorial
+              </span>
+              <span class="text-[10px] font-bold text-slate-400">184 Mun. + Noronha</span>
+            </div>
+            <div class="aurora-mapas-chip-grid">
+              <button type="button" class="aurora-mapas-chip active" data-base-modo="municipios" onclick="window.selecionarBaseMapaGeral('municipios')">
+                <i class="fas fa-border-all"></i>
+                <span>Municípios</span>
+              </button>
+              <button type="button" class="aurora-mapas-chip" data-base-modo="rds" onclick="window.selecionarBaseMapaGeral('rds')">
+                <i class="fas fa-shapes"></i>
+                <span>12 RDs</span>
+              </button>
+              <button type="button" class="aurora-mapas-chip" data-base-modo="regic_internas" onclick="window.selecionarBaseMapaGeral('regic_internas')">
+                <i class="fas fa-network-wired"></i>
+                <span>Redes PE</span>
+              </button>
+              <button type="button" class="aurora-mapas-chip" data-base-modo="regic_estaduais" onclick="window.selecionarBaseMapaGeral('regic_estaduais')">
+                <i class="fas fa-share-nodes"></i>
+                <span>Redes NE</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bloco: Camadas Territoriais (Todas as 6 camadas) -->
+          <div class="aurora-mapas-section">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="aurora-mapas-section-title">
+                <i class="fas fa-layer-group me-1.5 text-[#ff5a26]"></i>Camadas Territoriais
+              </span>
+              <div class="d-flex align-items-center gap-2">
+                <button type="button" class="aurora-mapas-link-btn" onclick="window.ativarTodasCamadasMapas(true)" title="Ativar todas as camadas">Todas</button>
+                <span class="text-slate-600 text-[10px]">|</span>
+                <button type="button" class="aurora-mapas-link-btn" onclick="window.ativarTodasCamadasMapas(false)" title="Desativar todas as camadas">Limpar</button>
+              </div>
+            </div>
+
+            <div class="d-flex flex-column gap-2">
+              <label class="aurora-mapas-layer-row" for="mapas_chk_indigena">
+                <span class="d-flex align-items-center gap-2.5">
+                  <span class="aurora-mapas-dot" style="background-color: #d97706; border-color: #fbbf24;"></span>
+                  <span>
+                    <strong class="d-block text-xs text-white leading-tight">Terras Indígenas</strong>
+                    <small class="text-[10px] text-slate-300">Áreas demarcadas (FUNAI)</small>
+                  </span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_chk_indigena" onchange="window.toggleCamadaAbaMapas('indigena', this.checked)">
+              </label>
+
+              <label class="aurora-mapas-layer-row" for="mapas_chk_rodovias">
+                <span class="d-flex align-items-center gap-2.5">
+                  <span class="aurora-mapas-dot" style="background-color: #2563eb; border-color: #93c5fd;"></span>
+                  <span>
+                    <strong class="d-block text-xs text-white leading-tight">Rodovias</strong>
+                    <small class="text-[10px] text-slate-300">Malha federal, estadual e vicinal</small>
+                  </span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_chk_rodovias" onchange="window.toggleCamadaAbaMapas('rodovias', this.checked)">
+              </label>
+
+              <label class="aurora-mapas-layer-row" for="mapas_chk_mananciais">
+                <span class="d-flex align-items-center gap-2.5">
+                  <span class="aurora-mapas-dot" style="background-color: #0ea5e9; border-color: #bae6fd;"></span>
+                  <span>
+                    <strong class="d-block text-xs text-white leading-tight">Mananciais &amp; Reservatórios</strong>
+                    <small class="text-[10px] text-slate-300">Recursos hídricos (APAC)</small>
+                  </span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_chk_mananciais" onchange="window.toggleCamadaAbaMapas('mananciais', this.checked)">
+              </label>
+
+              <label class="aurora-mapas-layer-row" for="mapas_chk_biomas">
+                <span class="d-flex align-items-center gap-2.5">
+                  <span class="aurora-mapas-dot" style="background-color: #16a34a; border-color: #86efac;"></span>
+                  <span>
+                    <strong class="d-block text-xs text-white leading-tight">Biomas</strong>
+                    <small class="text-[10px] text-slate-300">Caatinga, Mata Atlântica e Costeiro</small>
+                  </span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_chk_biomas" onchange="window.toggleCamadaAbaMapas('biomas', this.checked)">
+              </label>
+
+              <label class="aurora-mapas-layer-row" for="mapas_chk_quilombolas">
+                <span class="d-flex align-items-center gap-2.5">
+                  <span class="aurora-mapas-dot" style="background-color: #9333ea; border-color: #d8b4fe;"></span>
+                  <span>
+                    <strong class="d-block text-xs text-white leading-tight">Territórios Quilombolas</strong>
+                    <small class="text-[10px] text-slate-300">Comunidades certificadas (INCRA)</small>
+                  </span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_chk_quilombolas" onchange="window.toggleCamadaAbaMapas('quilombolas', this.checked)">
+              </label>
+
+              <label class="aurora-mapas-layer-row" for="mapas_chk_semiarido">
+                <span class="d-flex align-items-center gap-2.5">
+                  <span class="aurora-mapas-dot" style="background-color: #ea580c; border-color: #fdba74;"></span>
+                  <span>
+                    <strong class="d-block text-xs text-white leading-tight">Semiárido</strong>
+                    <small class="text-[10px] text-slate-300">Delimitação oficial (SUDENE/IBGE)</small>
+                  </span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_chk_semiarido" onchange="window.toggleCamadaAbaMapas('semiarido', this.checked)">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODO 2: INDICADORES COROPLÉTICOS -->
+        <div id="mapas_painel_indicadores" class="d-none">
+          <div class="aurora-mapas-section">
+            <span class="aurora-mapas-section-title d-block mb-2">
+              <i class="fas fa-sliders me-1.5 text-[#ff5a26]"></i>Seleção Temática
+            </span>
+            <div class="mb-3">
+              <label for="mapas_ind_dimensao" class="text-[11px] font-bold text-slate-300 mb-1 d-block">1. Dimensão</label>
+              <select id="mapas_ind_dimensao" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasMudarDimensao(this.value)"></select>
+            </div>
+            <div class="mb-3">
+              <label for="mapas_ind_subdimensao" class="text-[11px] font-bold text-slate-300 mb-1 d-block">2. Subdimensão</label>
+              <select id="mapas_ind_subdimensao" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasMudarSubdimensao(this.value)"></select>
+            </div>
+            <div class="mb-2">
+              <label for="mapas_ind_sigla" class="text-[11px] font-bold text-slate-300 mb-1 d-block">3. Indicador</label>
+              <select id="mapas_ind_sigla" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasCarregarIndicador(this.value)"></select>
+            </div>
+            <div id="mapas_ind_meta_box" class="mt-3 p-2.5 rounded-xl bg-white/10 border border-white/15 text-[11px] text-slate-200 leading-relaxed">
+              Selecione um indicador para visualizar a distribuição coroplética nos 184 municípios + Noronha.
+            </div>
+          </div>
+        </div>
+
+        <!-- MODO 3: ECONOMIA REGIONAL (12 RDs — QL, HHI, SHIFT-SHARE) -->
+        <div id="mapas_painel_economia" class="d-none">
+          <div class="aurora-mapas-section">
+            <span class="aurora-mapas-section-title d-block mb-2">
+              <i class="fas fa-industry me-1.5 text-[#ff5a26]"></i>Economia Regional (12 RDs)
+            </span>
+            <div class="mb-2.5">
+              <label for="mapas_eco_metrica" class="text-[11px] font-bold text-slate-300 mb-1 d-block">1. Métrica Regional</label>
+              <select id="mapas_eco_metrica" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasEcoMudarMetrica(this.value)">
+                <option value="hhi_norm" selected>Concentração Setorial (HHI norm.)</option>
+                <option value="n_setores">Diversidade Produtiva (Setores Ativos)</option>
+                <option value="ql">Especialização por Setor (QL)</option>
+                <option value="delta_total">Shift-Share: Variação de Vínculos (Δ)</option>
+                <option value="ef_competitivo">Shift-Share: Efeito Competitivo</option>
+              </select>
+            </div>
+            <div id="mapas_eco_wrap_setor" class="mb-2.5 d-none">
+              <label for="mapas_eco_setor" class="text-[11px] font-bold text-slate-300 mb-1 d-block">2. Setor CNAE 2.0 (2 dígitos)</label>
+              <select id="mapas_eco_setor" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasCarregarEconomiaRD()"></select>
+            </div>
+            <div id="mapas_eco_wrap_ref" class="mb-2.5 d-none">
+              <label for="mapas_eco_ref" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Referência Comparativa</label>
+              <select id="mapas_eco_ref" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasCarregarEconomiaRD()">
+                <option value="PE" selected>Pernambuco (PE)</option>
+                <option value="BR">Brasil (BR)</option>
+              </select>
+            </div>
+            <div id="mapas_eco_wrap_ano" class="mb-2.5">
+              <label for="mapas_eco_ano" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Ano de Referência</label>
+              <select id="mapas_eco_ano" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasCarregarEconomiaRD()"></select>
+            </div>
+            <div id="mapas_eco_wrap_janela" class="mb-2.5 d-none">
+              <div class="row g-2">
+                <div class="col-6">
+                  <label for="mapas_eco_janela" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Janela</label>
+                  <select id="mapas_eco_janela" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasEcoMudarJanela(this.value)">
+                    <option value="2a">2 anos</option>
+                    <option value="3a">3 anos</option>
+                    <option value="4a">4 anos</option>
+                    <option value="5a" selected>5 anos</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label for="mapas_eco_ano_fim" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Período</label>
+                  <select id="mapas_eco_ano_fim" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasCarregarEconomiaRD()"></select>
+                </div>
+              </div>
+            </div>
+            <div id="mapas_eco_meta_box" class="mt-3 p-2.5 rounded-xl bg-white/10 border border-white/15 text-[11px] text-slate-200 leading-relaxed">
+              Visualização coroplética por Região de Desenvolvimento (RAIS/MTE 2015–2025, vínculos formais em 31/12).
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- RECORTE BRASIL (27 UFs) -->
+        <div id="mapas_sidebar_recorte_ufs" class="d-none">
+          <div class="aurora-mapas-section">
+            <span class="aurora-mapas-section-title d-block mb-2">
+              <i class="fas fa-flag me-1.5 text-[#ff5a26]"></i>Comparativo Nacional (27 UFs)
+            </span>
+            <div class="mb-3">
+              <label for="mapas_ufs_grupo" class="text-[11px] font-bold text-slate-300 mb-1 d-block">1. Eixo / Grupo</label>
+              <select id="mapas_ufs_grupo" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasUFsMudarGrupo(this.value)"></select>
+            </div>
+            <div class="mb-3">
+              <label for="mapas_ufs_indicador" class="text-[11px] font-bold text-slate-300 mb-1 d-block">2. Indicador</label>
+              <select id="mapas_ufs_indicador" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasUFsCarregarIndicador()"></select>
+            </div>
+            <div class="mb-2">
+              <label for="mapas_ufs_ano" class="text-[11px] font-bold text-slate-300 mb-1 d-block">3. Ano de Referência</label>
+              <select id="mapas_ufs_ano" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasUFsCarregarIndicador()"></select>
+            </div>
+            <div id="mapas_ufs_meta_box" class="mt-3 p-2.5 rounded-xl bg-white/10 border border-white/15 text-[11px] text-slate-200 leading-relaxed">
+              Selecione um indicador para comparar Pernambuco com os demais estados e o DF.
+            </div>
+          </div>
+        </div>
+
+        <!-- Rodapé da Sidebar -->
+        <div class="aurora-mapas-sidebar-footer">
+          <div class="d-flex align-items-center justify-content-between text-[11px] text-slate-300">
+            <span><i class="fas fa-circle-info me-1 text-[#ff5a26]"></i>Clique no mapa para inspecionar</span>
+            <button type="button" class="aurora-mapas-link-btn" onclick="window.enquadrarMapaAbaMapas()">Enquadrar PE</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CANVAS DO MAPA EM TELA CHEIA -->
+    <div class="aurora-mapas-canvas-wrap">
+      <!-- Spinner de carregamento -->
+      <div id="mapas_spinner" class="aurora-mapas-spinner d-none">
+        <div class="spinner-border text-[#ff5a26]" role="status"></div>
+        <span class="text-xs font-bold text-slate-700">Carregando camada cartográfica...</span>
+      </div>
+
+      <!-- Mapa MapLibre -->
+      <div id="mapas_canvas_container" class="w-100 h-100"></div>
+
+      <!-- Barra Flutuante Superior Esquerda: Busca & Recorte RD -->
+      <div class="aurora-mapas-floating-top d-print-none">
+        <div class="aurora-mapas-search-box">
+          <i class="fas fa-search text-slate-400 text-xs"></i>
+          <input id="mapas_busca_municipio" type="text" autocomplete="off" placeholder="Pesquisar município..." aria-label="Pesquisar município no mapa" oninput="window.filtrarSugestoesAbaMapas(this.value)" onkeydown="if(event.key==='Enter') window.selecionarPrimeiroResultadoAbaMapas()">
+          <div id="mapas_busca_sugestoes" class="aurora-mapas-suggestions d-none"></div>
+        </div>
+
+        <select id="mapas_filtro_rd" aria-label="Filtrar por Região de Desenvolvimento" class="form-select form-select-sm aurora-mapas-rd-select" onchange="window.filtrarRDAbaMapas(this.value)">
+          <option value="">Todas as RDs (PE)</option>
+        </select>
+
+        <select id="mapas_ufs_filtro_regiao" aria-label="Filtrar por Grande Região do Brasil" class="form-select form-select-sm aurora-mapas-rd-select d-none" onchange="window.filtrarRegiaoUFsAbaMapas(this.value)">
+          <option value="">Todas as Regiões (BR)</option>
+          <option value="Nordeste">Nordeste</option>
+          <option value="Norte">Norte</option>
+          <option value="Centro-Oeste">Centro-Oeste</option>
+          <option value="Sudeste">Sudeste</option>
+          <option value="Sul">Sul</option>
+        </select>
+      </div>
+
+      <!-- Controles Flutuantes Inferiores Centrais: Zoom & Reset -->
+      <div class="aurora-mapas-zoom-controls d-print-none" role="group" aria-label="Controles de zoom do mapa">
+        <button type="button" onclick="window.zoomAbaMapas(1)" title="Aproximar"><i class="fas fa-plus"></i></button>
+        <button type="button" onclick="window.zoomAbaMapas(-1)" title="Afastar"><i class="fas fa-minus"></i></button>
+        <button type="button" id="mapas_btn_enquadrar" onclick="window.enquadrarMapaAbaMapas()" title="Enquadrar recorte" class="px-2.5 text-[11px] font-bold">PE</button>
+      </div>
+
+      <!-- Legenda Dinâmica Flutuante (Inferior Esquerda) -->
+      <div id="mapas_legenda_flutuante" class="aurora-mapas-legend-card d-print-none">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-1.5">
+          <span id="mapas_legenda_titulo" class="text-[10px] font-black uppercase tracking-wider text-slate-700">Malha Territorial</span>
+          <span id="mapas_legenda_badge" class="badge bg-orange-50 text-[#c2410c] border border-orange-200 rounded-pill text-[9px] font-bold px-2 py-0.5">Mapa Geral</span>
+        </div>
+        <div id="mapas_legenda_conteudo" class="text-[11px] text-slate-700"></div>
+      </div>
+
+      <!-- Drawer Lateral Direito de Detalhes da Localidade -->
+      <aside id="mapas_drawer_detalhe" class="aurora-mapas-drawer d-none d-print-none" aria-label="Detalhes da localidade selecionada">
+        <div class="d-flex align-items-start justify-content-between gap-2 pb-3 mb-3 border-b border-white/15">
+          <div class="d-flex align-items-start gap-2.5">
+            <img id="mapas_drawer_bandeira" src="" alt="Bandeira" class="d-none rounded shadow-sm border border-white/20 object-cover flex-shrink-0 mt-0.5" style="width: 40px; height: 28px;" onerror="this.classList.add('d-none')" />
+            <div>
+              <span id="mapas_drawer_rd" class="text-[10px] font-black uppercase tracking-wider text-[#fdba74] d-block">Região de Desenvolvimento</span>
+              <h3 id="mapas_drawer_nome" class="text-lg font-black text-white mb-0 leading-tight">Município</h3>
+              <span id="mapas_drawer_ibge" class="text-[11px] text-slate-300">IBGE: -</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm text-slate-300 hover:text-white p-1" onclick="window.fecharDrawerAbaMapas()" aria-label="Fechar painel">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div id="mapas_drawer_indicador_card" class="p-3 rounded-xl bg-[#fbf7e8] text-slate-900 mb-3 d-none">
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#c2410c]" id="mapas_drawer_ind_nome">Indicador</div>
+          <div class="text-2xl font-black text-slate-900 mt-0.5" id="mapas_drawer_ind_valor">-</div>
+          <div class="d-flex align-items-center justify-content-between text-[11px] text-slate-600 mt-1 pt-1.5 border-t border-amber-200/70">
+            <span id="mapas_drawer_ind_rank_pe">Rank PE: -</span>
+            <span id="mapas_drawer_ind_rank_rd">Rank RD: -</span>
+          </div>
+        </div>
+
+        <div id="mapas_drawer_benchmarks_uf" class="p-3 rounded-xl bg-white/10 border border-white/15 mb-3 d-none">
+          <div class="text-[10px] font-black uppercase tracking-wider text-slate-300 mb-2">Benchmarks Comparativos</div>
+          <div class="d-flex flex-column gap-1.5 text-xs">
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Nordeste (NE)</span>
+              <strong id="mapas_drawer_uf_ne" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Brasil (BR)</span>
+              <strong id="mapas_drawer_uf_br" class="text-white text-end">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="mapas_drawer_perfil_pe" class="p-3 rounded-xl bg-white/10 border border-white/15 mb-3">
+          <div class="text-[10px] font-black uppercase tracking-wider text-slate-300 mb-2">Perfil Territorial</div>
+          <div class="d-flex flex-column gap-1.5 text-xs">
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Mesorregião</span>
+              <strong id="mapas_drawer_meso" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">População (2026)</span>
+              <strong id="mapas_drawer_pop" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Bioma Predominante</span>
+              <strong id="mapas_drawer_bioma" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Semiárido</span>
+              <strong id="mapas_drawer_semiarido" class="text-white text-end">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="mapas_drawer_btn_ficha" class="btn btn-primary w-100 rounded-xl font-bold text-xs py-2.5 d-flex align-items-center justify-content-center gap-2 shadow-sm">
+          <span>Abrir Ficha Completa</span>
+          <i class="fas fa-arrow-right"></i>
+        </button>
+      </aside>
+    </div>
+  </div>
+</div>
+{{ end }}

@@ -12,8 +12,11 @@ import (
 )
 
 var (
-	cacheRegioesMutex sync.RWMutex
-	cacheRegioesData  = make(map[string]gin.H)
+	cacheRegioesMutex       sync.RWMutex
+	cacheRegioesData        = make(map[string]gin.H)
+	cacheRegioesResumo      = make(map[string]gin.H)
+	cacheRegioesMapaInd     = make(map[string]gin.H)
+	cacheRegioesMatriz      = make(map[string]gin.H)
 
 	consorciosPEOnce sync.Once
 	consorciosPEList []ConsorcioItem
@@ -73,14 +76,14 @@ var RegioesPadraoPE = []string{
 	"Agreste Central",
 	"Agreste Meridional",
 	"Agreste Setentrional",
-	"Araripe",
-	"Itaparica",
 	"Mata Norte",
 	"Mata Sul",
 	"Metropolitana",
-	"Pajeú",
 	"Sertão Central",
+	"Sertão de Itaparica",
+	"Sertão do Araripe",
 	"Sertão do Moxotó",
+	"Sertão do Pajeú",
 	"Sertão do São Francisco",
 }
 
@@ -388,4 +391,407 @@ func PostRegioesData(c *gin.Context) {
 	cacheRegioesMutex.Unlock()
 
 	c.JSON(http.StatusOK, result)
+}
+
+// =========================================================================
+// ENDPOINTS ENXUTOS DE CARGA PROGRAMÁTICA (ON-DEMAND) PARA A ABA REGIÕES
+// =========================================================================
+
+type RegioesMapaIndicadorRequest struct {
+	RD               string `json:"rd"`
+	Tipo             string `json:"tipo"`
+	Consorcio        string `json:"consorcio"`
+	Valor            string `json:"valor"`
+	Sigla            string `json:"sigla"`
+	IncluirHistorico bool   `json:"incluir_historico"`
+}
+
+func makePlaceholdersReg(n int) string {
+	if n <= 0 {
+		return "''"
+	}
+	ph := make([]string, n)
+	for i := 0; i < n; i++ {
+		ph[i] = "?"
+	}
+	return strings.Join(ph, ", ")
+}
+
+func makeArgsReg(list []string) []interface{} {
+	args := make([]interface{}, len(list))
+	for i, v := range list {
+		args[i] = v
+	}
+	return args
+}
+
+func resolverRecorteRegional(tipo, valor, rd, consorcio string) (RegionalizacaoDef, bool, string, []string) {
+	regDef, found := buscarRegionalizacaoDef(tipo)
+	if !found && strings.TrimSpace(tipo) != "" {
+		regDef = RegionalizacoesDisponiveis[0]
+	}
+
+	isConsorcio := regDef.Key == "consorcio"
+	nomeAgrupamento := strings.TrimSpace(valor)
+	if nomeAgrupamento == "" && isConsorcio && strings.TrimSpace(consorcio) != "" {
+		nomeAgrupamento = strings.TrimSpace(consorcio)
+	}
+	if nomeAgrupamento == "" {
+		nomeAgrupamento = strings.TrimSpace(rd)
+	}
+	if nomeAgrupamento == "" {
+		if isConsorcio {
+			nomeAgrupamento = "CONIAPE – Consórcio Público Intermunicipal do Agreste Pernambucano e Fronteiras"
+		} else {
+			nomeAgrupamento = "Agreste Central"
+		}
+	}
+
+	var munsRDIbge6 []string
+	if isConsorcio {
+		consorciosData := carregarConsorciosPE()
+		var ibgesConsorcio []string
+		for _, it := range consorciosData {
+			if strings.EqualFold(it.Consorcio, nomeAgrupamento) ||
+				(it.SiglaConsorcio != "" && strings.EqualFold(it.SiglaConsorcio, nomeAgrupamento)) ||
+				strings.Contains(strings.ToLower(it.Consorcio), strings.ToLower(nomeAgrupamento)) {
+				ibgeStr := fmt.Sprintf("%d", it.CodMunicipioIBGE)
+				if len(ibgeStr) >= 6 {
+					ibgesConsorcio = append(ibgesConsorcio, ibgeStr[:6])
+				}
+			}
+		}
+		if len(ibgesConsorcio) > 0 {
+			q := fmt.Sprintf(`SELECT ibge6_clean FROM v_demografia WHERE ibge6_clean IN (%s)`, makePlaceholdersReg(len(ibgesConsorcio)))
+			if rowsRD, err := DuckDB.Query(q, makeArgsReg(ibgesConsorcio)...); err == nil {
+				for rowsRD.Next() {
+					var ibge string
+					if rowsRD.Scan(&ibge) == nil && ibge != "" {
+						munsRDIbge6 = append(munsRDIbge6, ibge)
+					}
+				}
+				rowsRD.Close()
+			}
+		}
+	} else {
+		q := fmt.Sprintf(`SELECT ibge6_clean FROM v_demografia WHERE TRIM(CAST(%s AS VARCHAR)) = ?`, regDef.Column)
+		if rowsRD, err := DuckDB.Query(q, nomeAgrupamento); err == nil {
+			for rowsRD.Next() {
+				var ibge string
+				if rowsRD.Scan(&ibge) == nil && ibge != "" {
+					munsRDIbge6 = append(munsRDIbge6, ibge)
+				}
+			}
+			rowsRD.Close()
+		}
+	}
+
+	if len(munsRDIbge6) == 0 {
+		nomeAgrupamento = "Agreste Central"
+		isConsorcio = false
+		if rowsFallback, err := DuckDB.Query(`SELECT ibge6_clean FROM v_demografia WHERE regiao_de_desenvolvimento = 'Agreste Central'`); err == nil {
+			for rowsFallback.Next() {
+				var ibge string
+				if rowsFallback.Scan(&ibge) == nil && ibge != "" {
+					munsRDIbge6 = append(munsRDIbge6, ibge)
+				}
+			}
+			rowsFallback.Close()
+		}
+	}
+
+	return regDef, isConsorcio, nomeAgrupamento, munsRDIbge6
+}
+
+// PostRegioesResumo retorna apenas o payload leve da 1ª dobra (KPIs, Resumo Executivo e demografia da RD), sem GeoJSON nem séries históricas.
+func PostRegioesResumo(c *gin.Context) {
+	var req RegioesDataRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		req.RD = "Agreste Central"
+	}
+
+	regDef, isConsorcio, nomeAgrupamento, munsRDIbge6 := resolverRecorteRegional(req.Tipo, req.Valor, req.RD, req.Consorcio)
+	cacheKey := fmt.Sprintf("resumo:%s:%s", regDef.Key, nomeAgrupamento)
+
+	cacheRegioesMutex.RLock()
+	if cached, ok := cacheRegioesResumo[cacheKey]; ok {
+		cacheRegioesMutex.RUnlock()
+		c.JSON(http.StatusOK, cached)
+		return
+	}
+	cacheRegioesMutex.RUnlock()
+
+	ph := makePlaceholdersReg(len(munsRDIbge6))
+	args := makeArgsReg(munsRDIbge6)
+
+	// 1. Demografia enxuta da RD com CAPAG
+	dfDemoRD := make([]map[string]string, 0)
+	if len(munsRDIbge6) > 0 {
+		queryDemo := fmt.Sprintf(`
+			SELECT d.* EXCLUDE (ibge6_clean),
+			       COALESCE(c.indicador, 'n.d.') AS capag
+			FROM v_demografia d
+			LEFT JOIN (
+				SELECT ibge6_clean, indicador
+				FROM v_indicadores
+				WHERE sigla_clean = 'capag' OR LOWER(nm_indicador) = 'capag'
+			) c ON d.ibge6_clean = c.ibge6_clean
+			WHERE d.ibge6_clean IN (%s)
+		`, ph)
+		dfDemoRD, _ = QueryToMaps(DuckDB, queryDemo, args...)
+	}
+
+	// 2. Apenas último ano dos indicadores usados nos KPIs e Resumo Executivo (6 dimensões)
+	dfIndResumo := make([]map[string]string, 0)
+	if len(munsRDIbge6) > 0 {
+		queryInd := fmt.Sprintf(`
+			WITH ult AS (
+				SELECT ibge6, nm_municipio, sigla_indicador, nm_indicador, ano, indicador,
+				       ROW_NUMBER() OVER (PARTITION BY ibge6_clean, sigla_clean ORDER BY ano_clean DESC) AS rn
+				FROM v_indicadores
+				WHERE ibge6_clean IN (%s)
+				  AND sigla_clean IN (
+					'pib_1000','pibpc','vab_agro','vab_ind','vab_serv','vab_adm',
+					'perc_pop_urb','perc_pop_rur','rd_pop','ind_envelhecimento',
+					'cob_fibra','ibc_anatel','pct_estab_alta_tec','pct_estab_infocom',
+					'ivcad','tx_cad_pessoas','cad_pessoas','ideb_5ano','ideb_9ano',
+					'pct_agua_rede','pct_esgoto_rede','mvi','capag',
+					'emp_agro','emp_ind','emp_serv','estab_agro','estab_ind','estab_serv'
+				  )
+			)
+			SELECT ibge6, nm_municipio, sigla_indicador, nm_indicador, ano, indicador
+			FROM ult
+			WHERE rn = 1
+		`, ph)
+		dfIndResumo, _ = QueryToMaps(DuckDB, queryInd, args...)
+	}
+
+	// 3. Totais agregados de Iniciativas (em vez de enviar centenas de linhas)
+	var qtdIniciativas int
+	var valorIniciativas float64
+	if len(munsRDIbge6) > 0 {
+		qIni := fmt.Sprintf(`
+			SELECT COUNT(*), COALESCE(SUM(TRY_CAST(REPLACE(CAST(valor_total AS VARCHAR), ',', '.') AS DOUBLE)), 0)
+			FROM v_iniciativas
+			WHERE ibge6_clean IN (%s)
+		`, ph)
+		_ = DuckDB.QueryRow(qIni, args...).Scan(&qtdIniciativas, &valorIniciativas)
+	}
+
+	// 4. Dados Fiscais: apenas o último exercício disponível por município
+	dfFiscResumo := make([]map[string]string, 0)
+	if len(munsRDIbge6) > 0 {
+		qFisc := fmt.Sprintf(`
+			WITH max_ex AS (
+				SELECT ibge6_clean, MAX(TRY_CAST(exercicio AS INTEGER)) AS max_ano
+				FROM v_fiscais
+				WHERE ibge6_clean IN (%s)
+				GROUP BY ibge6_clean
+			)
+			SELECT f.ibge6, f.exercicio, f.mes_referencia, f.periodo, f.indicador, f.valor, COALESCE(d.municipio, '') AS municipio
+			FROM v_fiscais f
+			INNER JOIN max_ex m ON f.ibge6_clean = m.ibge6_clean AND TRY_CAST(f.exercicio AS INTEGER) = m.max_ano
+			LEFT JOIN (SELECT DISTINCT ibge6_clean, municipio FROM v_demografia) d ON f.ibge6_clean = d.ibge6_clean
+		`, ph)
+		dfFiscResumo, _ = QueryToMaps(DuckDB, qFisc, args...)
+	}
+
+	// 5. REGIC filtrado apenas para os municípios da RD (em vez de 185 linhas)
+	ibgeSet := make(map[string]bool, len(munsRDIbge6))
+	for _, cod := range munsRDIbge6 {
+		ibgeSet[cod] = true
+	}
+	regicResumo := make([]map[string]string, 0, len(munsRDIbge6))
+	for _, r := range DfRegicPE {
+		cod := r["ibge6_clean"]
+		if len(cod) >= 6 && ibgeSet[cod[:6]] {
+			regicResumo = append(regicResumo, r)
+		}
+	}
+
+	result := gin.H{
+		"rd":                   nomeAgrupamento,
+		"tipo":                 regDef.Key,
+		"tipo_label":           regDef.Label,
+		"is_consorcio":         isConsorcio,
+		"consorcio":            nomeAgrupamento,
+		"ibges_rd":             munsRDIbge6,
+		"demografia_rd":        dfDemoRD,
+		"indicadores_rd":       dfIndResumo,
+		"fiscais_rd":           dfFiscResumo,
+		"regic_rd":             regicResumo,
+		"iniciativas_resumo": gin.H{
+			"qtd":         qtdIniciativas,
+			"valor_total": valorIniciativas,
+		},
+		"modo_enxuto": true,
+	}
+
+	cacheRegioesMutex.Lock()
+	cacheRegioesResumo[cacheKey] = result
+	cacheRegioesMutex.Unlock()
+
+	c.JSON(http.StatusOK, result)
+}
+
+// GetRegioesRegicBase retorna o GeoJSON estadual (185 municípios) e a tabela REGIC completa (cacheável 1x por sessão).
+func GetRegioesRegicBase(c *gin.Context) {
+	c.Header("Cache-Control", "public, max-age=3600")
+	c.JSON(http.StatusOK, gin.H{
+		"geojson_pe": GeoJSONPE,
+		"regic_rd":   DfRegicPE,
+	})
+}
+
+// GetRegioesRegicFluxos retorna fluxos REGIC e o GeoJSON expandido da rede (carregado apenas se o usuário ativar rotas).
+func GetRegioesRegicFluxos(c *gin.Context) {
+	c.Header("Cache-Control", "public, max-age=3600")
+	c.JSON(http.StatusOK, gin.H{
+		"fluxos_pe":     DfFluxosPE,
+		"geojson_regic": GeoJSONRegic,
+	})
+}
+
+// PostRegioesMapaIndicador retorna os valores apenas do indicador solicitado para o Mapa 2 (com série histórica opcional).
+func PostRegioesMapaIndicador(c *gin.Context) {
+	var req RegioesMapaIndicadorRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Payload inválido"})
+		return
+	}
+
+	sigla := strings.ToLower(strings.TrimSpace(req.Sigla))
+	if sigla == "" {
+		sigla = "pop_2026"
+	}
+
+	regDef, _, nomeAgrupamento, munsRDIbge6 := resolverRecorteRegional(req.Tipo, req.Valor, req.RD, req.Consorcio)
+	cacheKey := fmt.Sprintf("mapaind:%s:%s:%s:%t", regDef.Key, nomeAgrupamento, sigla, req.IncluirHistorico)
+
+	cacheRegioesMutex.RLock()
+	if cached, ok := cacheRegioesMapaInd[cacheKey]; ok {
+		cacheRegioesMutex.RUnlock()
+		c.JSON(http.StatusOK, cached)
+		return
+	}
+	cacheRegioesMutex.RUnlock()
+
+	ph := makePlaceholdersReg(len(munsRDIbge6))
+	args := makeArgsReg(munsRDIbge6)
+
+	res := gin.H{
+		"rd":                nomeAgrupamento,
+		"sigla":             sigla,
+		"incluir_historico": req.IncluirHistorico,
+		"indicadores_rd":    make([]map[string]string, 0),
+		"fiscais_rd":        make([]map[string]string, 0),
+	}
+
+	if strings.HasPrefix(sigla, "fisc_") && len(munsRDIbge6) > 0 {
+		var qFisc string
+		if req.IncluirHistorico {
+			qFisc = fmt.Sprintf(`
+				SELECT f.ibge6, f.exercicio, f.mes_referencia, f.periodo, f.indicador, f.valor, COALESCE(d.municipio, '') AS municipio
+				FROM v_fiscais f
+				LEFT JOIN (SELECT DISTINCT ibge6_clean, municipio FROM v_demografia) d ON f.ibge6_clean = d.ibge6_clean
+				WHERE f.ibge6_clean IN (%s)
+			`, ph)
+		} else {
+			qFisc = fmt.Sprintf(`
+				WITH max_ex AS (
+					SELECT ibge6_clean, MAX(TRY_CAST(exercicio AS INTEGER)) AS max_ano
+					FROM v_fiscais
+					WHERE ibge6_clean IN (%s)
+					GROUP BY ibge6_clean
+				)
+				SELECT f.ibge6, f.exercicio, f.mes_referencia, f.periodo, f.indicador, f.valor, COALESCE(d.municipio, '') AS municipio
+				FROM v_fiscais f
+				INNER JOIN max_ex m ON f.ibge6_clean = m.ibge6_clean AND TRY_CAST(f.exercicio AS INTEGER) = m.max_ano
+				LEFT JOIN (SELECT DISTINCT ibge6_clean, municipio FROM v_demografia) d ON f.ibge6_clean = d.ibge6_clean
+			`, ph)
+		}
+		if rows, err := QueryToMaps(DuckDB, qFisc, args...); err == nil {
+			res["fiscais_rd"] = rows
+		}
+	} else if sigla != "pop_2026" && sigla != "capag" && len(munsRDIbge6) > 0 {
+		argsWithSigla := append(append([]interface{}{}, args...), sigla)
+		var qInd string
+		if req.IncluirHistorico {
+			qInd = fmt.Sprintf(`
+				SELECT ibge6, nm_municipio, sigla_indicador, nm_indicador, ano, indicador
+				FROM v_indicadores
+				WHERE ibge6_clean IN (%s) AND sigla_clean = ?
+			`, ph)
+		} else {
+			qInd = fmt.Sprintf(`
+				WITH ult AS (
+					SELECT ibge6, nm_municipio, sigla_indicador, nm_indicador, ano, indicador,
+					       ROW_NUMBER() OVER (PARTITION BY ibge6_clean ORDER BY ano_clean DESC) AS rn
+					FROM v_indicadores
+					WHERE ibge6_clean IN (%s) AND sigla_clean = ?
+				)
+				SELECT ibge6, nm_municipio, sigla_indicador, nm_indicador, ano, indicador
+				FROM ult
+				WHERE rn = 1
+			`, ph)
+		}
+		if rows, err := QueryToMaps(DuckDB, qInd, argsWithSigla...); err == nil {
+			res["indicadores_rd"] = rows
+		}
+	}
+
+	cacheRegioesMutex.Lock()
+	cacheRegioesMapaInd[cacheKey] = res
+	cacheRegioesMutex.Unlock()
+
+	c.JSON(http.StatusOK, res)
+}
+
+// PostRegioesMatriz retorna apenas o último ano dos indicadores necessários para a Matriz Diagnóstica dos Municípios.
+func PostRegioesMatriz(c *gin.Context) {
+	var req RegioesDataRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		req.RD = "Agreste Central"
+	}
+
+	regDef, _, nomeAgrupamento, munsRDIbge6 := resolverRecorteRegional(req.Tipo, req.Valor, req.RD, req.Consorcio)
+	cacheKey := fmt.Sprintf("matriz:%s:%s", regDef.Key, nomeAgrupamento)
+
+	cacheRegioesMutex.RLock()
+	if cached, ok := cacheRegioesMatriz[cacheKey]; ok {
+		cacheRegioesMutex.RUnlock()
+		c.JSON(http.StatusOK, cached)
+		return
+	}
+	cacheRegioesMutex.RUnlock()
+
+	ph := makePlaceholdersReg(len(munsRDIbge6))
+	args := makeArgsReg(munsRDIbge6)
+
+	dfIndMatriz := make([]map[string]string, 0)
+	if len(munsRDIbge6) > 0 {
+		qMat := fmt.Sprintf(`
+			WITH ult AS (
+				SELECT ibge6, nm_municipio, sigla_indicador, nm_indicador, ano, indicador,
+				       ROW_NUMBER() OVER (PARTITION BY ibge6_clean, sigla_clean ORDER BY ano_clean DESC) AS rn
+				FROM v_indicadores
+				WHERE ibge6_clean IN (%s)
+			)
+			SELECT ibge6, nm_municipio, sigla_indicador, nm_indicador, ano, indicador
+			FROM ult
+			WHERE rn = 1
+		`, ph)
+		dfIndMatriz, _ = QueryToMaps(DuckDB, qMat, args...)
+	}
+
+	res := gin.H{
+		"rd":             nomeAgrupamento,
+		"indicadores_rd": dfIndMatriz,
+	}
+
+	cacheRegioesMutex.Lock()
+	cacheRegioesMatriz[cacheKey] = res
+	cacheRegioesMutex.Unlock()
+
+	c.JSON(http.StatusOK, res)
 }

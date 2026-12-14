@@ -193,9 +193,10 @@ window.usarPerguntaPronta = function(texto) {
 window.moduloFichaIniciado = false;
 window.moduloRegioesIniciado = false;
 window.moduloGastosIniciado = false;
+window.moduloMapasIniciado = false;
 
 window.scrollToSection = function (id) {
-  if (id === 'aba_inicio' || id === 'aba_ficha' || id === 'aba_regioes' || id === 'aba_ufs' || id === 'aba_tematicas' || id === 'aba_gastos_estaduais' || id === 'topo') {
+  if (id === 'aba_inicio' || id === 'aba_ficha' || id === 'aba_regioes' || id === 'aba_ufs' || id === 'aba_tematicas' || id === 'aba_gastos_estaduais' || id === 'aba_mapas' || id === 'topo') {
     const container = document.querySelector('.aurora-content-area');
     if (container) {
       container.scrollTo({ top: 0, behavior: 'smooth' });
@@ -251,6 +252,9 @@ window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
   } else if (norm.includes('gasto') || norm.includes('convenio') || norm.includes('estad')) {
     alvo = document.getElementById('aba_gastos_estaduais');
     slugHash = 'gastos-estaduais';
+  } else if (norm.includes('mapa')) {
+    alvo = document.getElementById('aba_mapas');
+    slugHash = 'mapas';
   } else if (norm.includes('meta')) {
     alvo = document.getElementById('aba_metadados');
     slugHash = 'metadados';
@@ -331,6 +335,7 @@ window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
   const isAbaMunicipios = norm.includes('municip') || norm.includes('ficha');
   const isAbaUFs = norm.includes('uf') || norm.includes('comparativ') || norm.includes('bench');
   const isAbaGastos = norm.includes('gasto') || norm.includes('convenio') || norm.includes('estad');
+  const isAbaMapas = norm.includes('mapa');
   const isAbaMetadados = norm.includes('meta');
 
   if (controlesRegional) {
@@ -442,6 +447,19 @@ window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
     setTimeout(function() {
       if (typeof window.redimensionarGastosEstaduais === 'function') {
         window.redimensionarGastosEstaduais();
+      }
+      window.dispatchEvent(new Event('resize'));
+    }, 150);
+  } else if (isAbaMapas) {
+    if (!window.moduloMapasIniciado) {
+      window.moduloMapasIniciado = true;
+      if (typeof window.iniciarModuloMapas === 'function') {
+        window.iniciarModuloMapas();
+      }
+    }
+    setTimeout(function() {
+      if (typeof window.redimensionarMapaGeral === 'function') {
+        window.redimensionarMapaGeral();
       }
       window.dispatchEvent(new Event('resize'));
     }, 150);

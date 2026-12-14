@@ -44,13 +44,146 @@ var regioesObserver = null;
 var modoRotasCluster0 = false;
 window.modoRegicCluster0 = 'poligonos'; // 'poligonos' | 'internas' | 'estaduais' | 'nacionais'
 window.cacheRedeRegicGeoJSON = null;
+window._cacheRegioesRegicBase = null;
+window._cacheRegioesRegicFluxos = null;
+var _ecoRegionalHidratado = false;
+var _mapaIndCarregados = {};
 const UFS_FRONTEIRA_PE = ['PE', 'PB', 'CE', 'PI', 'BA', 'AL'];
+
+async function fetchRegioesApi(path, options) {
+    const u1 = `${window.basePath || ''}/api${path}`.replace(/\/+/g, '/');
+    const u2 = `api${path}`.replace(/\/+/g, '/');
+    let res = await window.fetchSeguro(u1, options);
+    if (!res || !res.ok) res = await window.fetchSeguro(u2, options);
+    if (res && res.ok) return await res.json();
+    return null;
+}
+
+async function garantirRegicBase() {
+    if (window._cacheRegioesRegicBase) return window._cacheRegioesRegicBase;
+    const data = await fetchRegioesApi('/regioes/regic-base');
+    if (data && data.geojson_pe) {
+        if (typeof data.geojson_pe === 'string') {
+            try { data.geojson_pe = JSON.parse(data.geojson_pe); } catch (e) {}
+        }
+        window._cacheRegioesRegicBase = data;
+    }
+    return window._cacheRegioesRegicBase;
+}
+
+async function garantirRegicFluxos() {
+    if (window._cacheRegioesRegicFluxos) return window._cacheRegioesRegicFluxos;
+    const data = await fetchRegioesApi('/regioes/regic-fluxos');
+    if (data) {
+        if (typeof data.geojson_regic === 'string') {
+            try { data.geojson_regic = JSON.parse(data.geojson_regic); } catch (e) {}
+        }
+        if (data.geojson_regic) window.cacheRedeRegicGeoJSON = data.geojson_regic;
+        window._cacheRegioesRegicFluxos = data;
+    }
+    return window._cacheRegioesRegicFluxos;
+}
+
+function construirGeoJSONRDLocal(geojsonPE, ibges) {
+    if (!geojsonPE || !Array.isArray(geojsonPE.features) || !Array.isArray(ibges) || !ibges.length) return null;
+    const setIbge = new Set(ibges.map(c => String(c || '').trim().slice(0, 6)));
+    const feats = geojsonPE.features.filter(f => {
+        const p = f.properties || {};
+        const cod = String(p.ibge6 || p.cod_ibge || '').trim().slice(0, 6);
+        return setIbge.has(cod);
+    });
+    return { type: 'FeatureCollection', features: feats };
+}
+
+async function garantirIndicadorMapaRD(sigla, incluirHistorico = false) {
+    if (!dadosBrutosRD || !sigla) return;
+    const sigClean = String(sigla).toLowerCase().trim();
+    if (sigClean === 'pop_2026' || sigClean === 'capag') return;
+    const chave = `${dadosBrutosRD.tipo || 'rd'}:${dadosBrutosRD.rd}:${sigClean}:${incluirHistorico ? 'hist' : 'ult'}`;
+    if (_mapaIndCarregados[chave]) return;
+
+    const payload = JSON.stringify({
+        rd: dadosBrutosRD.rd,
+        tipo: dadosBrutosRD.tipo || window.tipoAgrupamentoRegioes || 'rd',
+        consorcio: dadosBrutosRD.rd,
+        valor: dadosBrutosRD.rd,
+        sigla: sigClean,
+        incluir_historico: !!incluirHistorico
+    });
+    const res = await fetchRegioesApi('/regioes/mapa-indicador', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload
+    });
+    if (res) {
+        if (Array.isArray(res.indicadores_rd) && res.indicadores_rd.length) {
+            const existentes = (dadosBrutosRD.indicadores_rd || []).filter(
+                i => String(i.sigla_indicador || '').toLowerCase().trim() !== sigClean
+            );
+            dadosBrutosRD.indicadores_rd = existentes.concat(res.indicadores_rd);
+        }
+        if (Array.isArray(res.fiscais_rd) && res.fiscais_rd.length) {
+            dadosBrutosRD.fiscais_rd = res.fiscais_rd;
+        }
+        _mapaIndCarregados[chave] = true;
+    }
+}
+
+async function garantirMatrizRD() {
+    if (!dadosBrutosRD || matrizRenderizada) return;
+    mostrarSpinnerRD('rd_spinner_matriz');
+    try {
+        const payload = JSON.stringify({
+            rd: dadosBrutosRD.rd,
+            tipo: dadosBrutosRD.tipo || window.tipoAgrupamentoRegioes || 'rd',
+            consorcio: dadosBrutosRD.rd,
+            valor: dadosBrutosRD.rd
+        });
+        const res = await fetchRegioesApi('/regioes/matriz', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload
+        });
+        const indMatriz = (res && Array.isArray(res.indicadores_rd)) ? res.indicadores_rd : (dadosBrutosRD.indicadores_rd || []);
+        renderizarMatrizMunicipiosRD(dadosBrutosRD.demografia_rd || [], indMatriz);
+        matrizRenderizada = true;
+    } finally {
+        ocultarSpinnerRD('rd_spinner_matriz');
+    }
+}
+
+async function hidratarSecaoRegioes(secaoId) {
+    if (!dadosBrutosRD) return;
+    if (secaoId === 'sec_desenvolvimento_regional') {
+        if (!_ecoRegionalHidratado && typeof window.carregarDesenvolvimentoRegionalRD === 'function') {
+            _ecoRegionalHidratado = true;
+            await window.carregarDesenvolvimentoRegionalRD(dadosBrutosRD.rd, dadosBrutosRD.tipo || window.tipoAgrupamentoRegioes || 'rd');
+        }
+    } else if (secaoId === 'sec_cluster0' || secaoId === 'rd_map_cluster0') {
+        if (!clusterRenderizado[0]) {
+            await renderizarClusterEspecifico(0);
+        }
+    } else if (secaoId === 'sec_mapa_multi_rd' || secaoId === 'rd_map_cluster1') {
+        const cAtual = Number(window.clusterMultiAtivoRD) || 1;
+        if (!clusterRenderizado[cAtual]) {
+            await renderizarClusterEspecifico(cAtual);
+        }
+    } else if (secaoId === 'sec_matriz_rd' || secaoId === 'rd_tabela_matriz_municipios') {
+        if (!matrizRenderizada) {
+            await garantirMatrizRD();
+        }
+    }
+}
 
 async function obterGeoJSONRedeRegic() {
     if (window.cacheRedeRegicGeoJSON) return window.cacheRedeRegicGeoJSON;
+    const fluxosData = await garantirRegicFluxos();
+    if (fluxosData && fluxosData.geojson_regic) {
+        return fluxosData.geojson_regic;
+    }
     if (dadosBrutosRD && dadosBrutosRD.geojson_regic) {
-        window.cacheRedeRegicGeoJSON = (typeof dadosBrutosRD.geojson_regic === 'string') 
-            ? JSON.parse(dadosBrutosRD.geojson_regic) 
+        window.cacheRedeRegicGeoJSON = (typeof dadosBrutosRD.geojson_regic === 'string')
+            ? JSON.parse(dadosBrutosRD.geojson_regic)
             : dadosBrutosRD.geojson_regic;
         return window.cacheRedeRegicGeoJSON;
     }
@@ -384,7 +517,8 @@ window.iniciarModuloRegioes = async function () {
         if (typeof window.limparAlertaAurora === 'function') window.limparAlertaAurora('#aba_regioes .container-fluid');
     if (typeof window.mostrarCarregamento === 'function') window.mostrarCarregamento("CARREGANDO REGIONAL...");
 
-        // Execução paralela: consulta filtros e dados de Agreste Central simultaneamente
+        // Execução paralela: consulta filtros e resumo leve da RD inicial simultaneamente
+        const rdSolicitadaInicial = window.rdAlvoBusca || "Agreste Central";
         const pFiltros = (async () => {
             try {
                 let res = await window.fetchSeguro(`${window.basePath || ''}/api/regioes/filtros`.replace(/\/+/g, '/'));
@@ -398,21 +532,22 @@ window.iniciarModuloRegioes = async function () {
 
         const pDados = (async () => {
             try {
-                let res = await window.fetchSeguro(`${window.basePath || ''}/api/regioes/data`.replace(/\/+/g, '/'), {
+                const payloadInit = JSON.stringify({ rd: rdSolicitadaInicial, tipo: "rd", valor: rdSolicitadaInicial });
+                let res = await window.fetchSeguro(`${window.basePath || ''}/api/regioes/resumo`.replace(/\/+/g, '/'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ rd: "Agreste Central" })
+                    body: payloadInit
                 });
                 if (!res || !res.ok) {
-                    res = await window.fetchSeguro(`api/regioes/data`, {
+                    res = await window.fetchSeguro(`api/regioes/resumo`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ rd: "Agreste Central" })
+                        body: payloadInit
                     });
                 }
                 if (res && res.ok) return await res.json();
             } catch (errReq) {
-                console.error("[Regiões] Falha ao pré-carregar dados iniciais:", errReq);
+                console.error("[Regiões] Falha ao pré-carregar resumo inicial:", errReq);
             }
             return null;
         })();
@@ -535,7 +670,7 @@ window.carregarDadosRegioes = async function () {
 
     try {
         const payload = JSON.stringify({ rd: agrupamento, tipo: tipo, consorcio: agrupamento, valor: agrupamento });
-        let res = await window.fetchSeguro(`${window.basePath || ''}/api/regioes/data`.replace(/\/+/g, '/'), {
+        let res = await window.fetchSeguro(`${window.basePath || ''}/api/regioes/resumo`.replace(/\/+/g, '/'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: payload
@@ -543,7 +678,7 @@ window.carregarDadosRegioes = async function () {
 
         if (!res || !res.ok) {
             // Tenta caminho relativo se o basePath falhou
-            res = await window.fetchSeguro(`api/regioes/data`, {
+            res = await window.fetchSeguro(`api/regioes/resumo`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: payload
@@ -554,6 +689,7 @@ window.carregarDadosRegioes = async function () {
         if (json.error) throw new Error(json.details || json.error);
 
         dadosBrutosRD = json;
+        _mapaIndCarregados = {};
         populaSelectsClusters();
         renderizarModuloRegional(json);
 
@@ -675,12 +811,11 @@ window.toggleModoRotasCluster0 = function () {
     window.selecionarModoRegicCluster0(proximo);
 };
 
-function renderizarClusterEspecifico(cNum) {
+async function renderizarClusterEspecifico(cNum) {
     if (!dadosBrutosRD) return;
     const data = dadosBrutosRD;
     const nomeRD = data.rd || "Região de Desenvolvimento";
     const muns = data.demografia_rd || [];
-    const ind = data.indicadores_rd || [];
     const sig = varAtivaCluster[cNum];
     const slot = (cNum === 0) ? 0 : 1;
     $(`#rd_map_cluster${slot}_var_label`).text(obterNomeAmigavel(sig));
@@ -693,23 +828,49 @@ function renderizarClusterEspecifico(cNum) {
         }
     }
 
-    // A Dimensão 0 utiliza sempre o GeoJSON de todo o Estado de Pernambuco
+    mostrarSpinnerRD(`rd_spinner_map_cluster${slot}`);
+
+    // Carrega GeoJSON estadual + REGIC base sob demanda (1x por sessão)
+    if (!data.geojson_pe || (cNum === 0 && (!data.regic_rd || data.regic_rd.length < 180))) {
+        const baseRegic = await garantirRegicBase();
+        if (baseRegic) {
+            data.geojson_pe = baseRegic.geojson_pe;
+            if (Array.isArray(baseRegic.regic_rd) && baseRegic.regic_rd.length) {
+                data.regic_rd = baseRegic.regic_rd;
+            }
+        }
+    }
+    if (!data.geojson_rd && data.geojson_pe) {
+        const ibges = data.ibges_rd || muns.map(m => m.ibge6 || m.ibge6_clean).filter(Boolean);
+        data.geojson_rd = construirGeoJSONRDLocal(data.geojson_pe, ibges);
+    }
+
+    // Para Mapa 2, busca sob demanda apenas o indicador ativo (série histórica somente se o painel estiver aberto)
+    if (cNum > 0) {
+        const histAberto = !document.getElementById('rd_hist1_collapse')?.classList.contains('d-none');
+        await garantirIndicadorMapaRD(sig, histAberto);
+    }
+
+    const ind = data.indicadores_rd || [];
     const geoJsonTarget = cNum === 0 ? (data.geojson_pe || data.geojson_rd) : data.geojson_rd;
 
     if (cNum === 0 && modoRotasCluster0) {
-        obterGeoJSONRedeRegic().then(geoJsonRegic => {
-            renderizarMapaRotasCluster0(
-                `rd_map_cluster0`,
-                `rd_legenda_cluster0`,
-                sig,
-                geoJsonRegic || geoJsonTarget,
-                data.fluxos_pe || [],
-                mapasRD[0],
-                (m) => { mapasRD[0] = m; window.reaplicarCamadasTerritoriaisRegioes(); },
-                nomeRD
-            );
+        const fluxosData = await garantirRegicFluxos();
+        if (fluxosData && fluxosData.fluxos_pe) data.fluxos_pe = fluxosData.fluxos_pe;
+        const geoJsonRegic = await obterGeoJSONRedeRegic();
+        renderizarMapaRotasCluster0(
+            `rd_map_cluster0`,
+            `rd_legenda_cluster0`,
+            sig,
+            geoJsonRegic || geoJsonTarget,
+            data.fluxos_pe || [],
+            mapasRD[0],
+            (m) => { mapasRD[0] = m; window.reaplicarCamadasTerritoriaisRegioes(); },
+            nomeRD
+        );
+        if (!document.getElementById('rd_chart0_collapse')?.classList.contains('d-none')) {
             renderizarChartCluster0RD(sig, data.regic_rd, nomeRD);
-        });
+        }
     } else {
         renderizarMapaClusterRD(
             cNum,
@@ -728,13 +889,22 @@ function renderizarClusterEspecifico(cNum) {
         );
 
         if (cNum === 0) {
-            renderizarChartCluster0RD(sig, data.regic_rd, nomeRD);
+            if (!document.getElementById('rd_chart0_collapse')?.classList.contains('d-none')) {
+                renderizarChartCluster0RD(sig, data.regic_rd, nomeRD);
+            }
         } else {
-            renderizarChartClusterRD(cNum, sig, ind, muns);
-            renderizarChartEvolucaoRD(cNum, sig, ind);
+            if (!document.getElementById('rd_chart1_collapse')?.classList.contains('d-none')) {
+                renderizarChartClusterRD(cNum, sig, ind, muns);
+            }
+            if (!document.getElementById('rd_hist1_collapse')?.classList.contains('d-none')) {
+                renderizarChartEvolucaoRD(cNum, sig, ind);
+            }
         }
     }
     clusterRenderizado[cNum] = true;
+    ocultarSpinnerRD(`rd_spinner_map_cluster${slot}`);
+    ocultarSpinnerRD(`rd_spinner_chart_cluster${slot}`);
+    if (slot > 0) ocultarSpinnerRD(`rd_spinner_hist_cluster${slot}`);
 }
 
 window.atualizarVariavelCluster = function (clusterNum, novaSigla) {
@@ -924,7 +1094,9 @@ function renderizarModuloRegional(data) {
     }
     const $kpiCardInv = $('#rd_kpi_investimento_total').closest('.kpi-modern-card');
     if ($kpiCardInv.length) {
-        const qtdAcoes = (data.iniciativas_rd || []).length;
+        const qtdAcoes = (data.iniciativas_resumo && typeof data.iniciativas_resumo.qtd === 'number')
+            ? data.iniciativas_resumo.qtd
+            : (data.iniciativas_rd || []).length;
         $kpiCardInv.find('.kpi-modern-footer').text(`${qtdAcoes} ações/iniciativas na ${isCons ? 'região' : 'RD'}`);
     }
 
@@ -975,7 +1147,11 @@ function renderizarModuloRegional(data) {
     }
 
     let invTotal = 0;
-    inis.forEach(i => { invTotal += parseFloat(i.valor_total) || 0; });
+    if (data.iniciativas_resumo && typeof data.iniciativas_resumo.valor_total === 'number') {
+        invTotal = data.iniciativas_resumo.valor_total;
+    } else {
+        inis.forEach(i => { invTotal += parseFloat(i.valor_total) || 0; });
+    }
     $('#rd_kpi_investimento_total').text(invTotal > 0 ? formataBi(invTotal) : "R$ 0");
 
     // Micro-KPIs Fiscais da RD (Dimensão 5)
@@ -1031,92 +1207,61 @@ function renderizarModuloRegional(data) {
         console.error("[Regioes] Erro nao fatal no resumo executivo:", errResumo);
     }
 
-    // Reset dos estados de hidratação (2 mapas + matriz) e ativação de spinners
+    // Reset dos estados de hidratação sob demanda (Desenvolvimento Regional + 2 mapas + matriz)
     clusterRenderizado = { 0: false, 1: false, 2: false, 3: false, 4: false, 5: false };
     matrizRenderizada = false;
+    _ecoRegionalHidratado = false;
 
     if (regioesObserver) {
         regioesObserver.disconnect();
         regioesObserver = null;
     }
 
-    // 1. Renderiza IMEDIATAMENTE o Mapa 1 (Territorial & REGIC)
-    try {
-        renderizarClusterEspecifico(0);
-    } catch (eClust0) {
-        console.error("[Regiões] Erro ao renderizar Mapa 1:", eClust0);
-        ocultarSpinnerRD("rd_spinner_map_cluster0");
-        ocultarSpinnerRD("rd_spinner_chart_cluster0");
-    }
-
-    // 2. LAZY LOADING PROGRESSIVO: Mapa 2 (Multidimensional) e Matriz Diagnóstica
-    const cMulti = Number(window.clusterMultiAtivoRD) || 1;
+    // CARGA PROGRAMÁTICA (ON-DEMAND): a 1ª dobra carrega apenas textos/KPIs/Resumo Executivo;
+    // Desenvolvimento Regional, Mapas e Matriz são hidratados apenas quando solicitados ou visíveis na viewport.
     if ('IntersectionObserver' in window) {
         regioesObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const targetId = entry.target.id;
-                    if (targetId === 'rd_map_cluster1') {
-                        const cAtual = Number(window.clusterMultiAtivoRD) || 1;
-                        if (!clusterRenderizado[cAtual]) {
-                            renderizarClusterEspecifico(cAtual);
-                        }
-                    } else if (targetId === 'rd_tabela_matriz_municipios' || targetId === 'sec_matriz_rd') {
-                        if (!matrizRenderizada) {
-                            renderizarMatrizMunicipiosRD(muns, ind);
-                            matrizRenderizada = true;
-                        }
-                    }
+                    hidratarSecaoRegioes(targetId);
                     regioesObserver.unobserve(entry.target);
                 }
             });
         }, {
             root: document.querySelector('.aurora-content-area') || null,
-            rootMargin: '350px 0px',
+            rootMargin: '220px 0px',
             threshold: 0.01
         });
 
-        const elMulti = document.getElementById('rd_map_cluster1');
-        if (elMulti) regioesObserver.observe(elMulti);
-
-        const elMatriz = document.getElementById('rd_tabela_matriz_municipios') || document.getElementById('sec_matriz_rd');
-        if (elMatriz) regioesObserver.observe(elMatriz);
+        ['sec_desenvolvimento_regional', 'sec_cluster0', 'sec_mapa_multi_rd', 'sec_matriz_rd'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) regioesObserver.observe(el);
+        });
     } else {
         setTimeout(() => {
-            if (!clusterRenderizado[cMulti]) renderizarClusterEspecifico(cMulti);
-            if (!matrizRenderizada) {
-                renderizarMatrizMunicipiosRD(muns, ind);
-                matrizRenderizada = true;
-            }
+            hidratarSecaoRegioes('sec_desenvolvimento_regional');
+            hidratarSecaoRegioes('sec_cluster0');
         }, 200);
     }
 
-    // Garante hidratação da matriz mesmo se o observer não disparar em telas altas
-    setTimeout(() => {
-        if (!matrizRenderizada && dadosBrutosRD) {
-            renderizarMatrizMunicipiosRD(dadosBrutosRD.demografia_rd || [], dadosBrutosRD.indicadores_rd || []);
-            matrizRenderizada = true;
-        }
-    }, 400);
-
-    // Spinners do Mapa 1 são liberados
-    setTimeout(() => {
-        ocultarSpinnerRD("rd_spinner_map_cluster0");
-        ocultarSpinnerRD("rd_spinner_chart_cluster0");
-    }, 150);
+    // Se houve navegação direta para uma seção específica (ex.: vindo de Municípios ou Mapas)
+    if (window.secaoAlvoRegioes) {
+        const alvo = window.secaoAlvoRegioes;
+        window.secaoAlvoRegioes = null;
+        hidratarSecaoRegioes(alvo);
+        setTimeout(() => window.rolarParaSecaoRegioes(alvo), 120);
+    }
 }
 
 // Garante hidratação de todos os elementos para impressão em PDF
 window.addEventListener('beforeprint', function () {
     if (!dadosBrutosRD) return;
     document.querySelectorAll('.rd-card-details').forEach(d => { d.open = true; });
-    const cMulti = Number(window.clusterMultiAtivoRD) || 1;
-    if (!clusterRenderizado[0]) renderizarClusterEspecifico(0);
-    if (!clusterRenderizado[cMulti]) renderizarClusterEspecifico(cMulti);
-    if (!matrizRenderizada) {
-        renderizarMatrizMunicipiosRD(dadosBrutosRD.demografia_rd || [], dadosBrutosRD.indicadores_rd || []);
-        matrizRenderizada = true;
-    }
+    hidratarSecaoRegioes('sec_desenvolvimento_regional');
+    hidratarSecaoRegioes('sec_cluster0');
+    hidratarSecaoRegioes('sec_mapa_multi_rd');
+    hidratarSecaoRegioes('sec_matriz_rd');
     $('.rd-cluster-spinner').addClass('d-none');
 });
 
@@ -3202,7 +3347,7 @@ window.toggleRankingCluster1 = function () {
     }
 };
 
-window.toggleHistCluster1 = function () {
+window.toggleHistCluster1 = async function () {
     const col = document.getElementById('rd_hist1_collapse');
     const btn = document.getElementById('rd_btn_toggle_hist1');
     if (!col) return;
@@ -3213,19 +3358,23 @@ window.toggleHistCluster1 = function () {
         const span = btn.querySelector('span');
         if (span) span.textContent = abrir ? 'Ocultar Série' : 'Série Histórica';
     }
-    if (abrir) {
+    if (abrir && dadosBrutosRD) {
+        const c = Number(window.clusterMultiAtivoRD) || 1;
+        const sig = varAtivaCluster[c];
+        mostrarSpinnerRD('rd_spinner_hist_cluster1');
+        await garantirIndicadorMapaRD(sig, true);
+        renderizarChartEvolucaoRD(c, sig, dadosBrutosRD.indicadores_rd || []);
+        ocultarSpinnerRD('rd_spinner_hist_cluster1');
         setTimeout(() => {
             if (histChartsRD[1] && typeof histChartsRD[1].resize === 'function') {
                 histChartsRD[1].resize();
-            } else if (dadosBrutosRD) {
-                const c = Number(window.clusterMultiAtivoRD) || 1;
-                renderizarChartEvolucaoRD(c, varAtivaCluster[c], dadosBrutosRD.indicadores_rd || []);
             }
         }, 60);
     }
 };
 
 window.rolarParaSecaoRegioes = function (secaoId) {
+    hidratarSecaoRegioes(secaoId);
     const el = document.getElementById(secaoId);
     const contentArea = document.querySelector('.aurora-content-area');
     if (!el) return;
@@ -3244,7 +3393,7 @@ window.inicializarScrollspyRegioes = function () {
     if (!contentArea || !nav || nav.dataset.spyBound) return;
     nav.dataset.spyBound = '1';
 
-    const ids = ['sec_rd_resumo_executivo', 'sec_cluster0', 'sec_mapa_multi_rd', 'sec_matriz_rd'];
+    const ids = ['sec_rd_resumo_executivo', 'sec_desenvolvimento_regional', 'sec_cluster0', 'sec_mapa_multi_rd', 'sec_matriz_rd'];
     contentArea.addEventListener('scroll', () => {
         const aba = document.getElementById('aba_regioes');
         if (!aba || !aba.classList.contains('active')) return;
@@ -3264,6 +3413,12 @@ window.inicializarScrollspyRegioes = function () {
             btn.classList.toggle('text-slate-600', !isAtivo);
         });
     }, { passive: true });
+};
+
+window.redimensionarMapasRegioes = function () {
+    if (typeof mapasRD === 'object' && mapasRD) Object.values(mapasRD).forEach(m => m && typeof m.resize === 'function' && m.resize());
+    if (typeof chartsRD === 'object' && chartsRD) Object.values(chartsRD).forEach(c => c && typeof c.resize === 'function' && c.resize());
+    if (typeof histChartsRD === 'object' && histChartsRD) Object.values(histChartsRD).forEach(h => h && typeof h.resize === 'function' && h.resize());
 };
 
 if (document.readyState === 'loading') {

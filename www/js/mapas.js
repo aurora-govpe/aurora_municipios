@@ -1,0 +1,2086 @@
+// www/js/mapas.js
+// Estúdio Cartográfico Aurora — Aba Mapas (Full-Viewport Split-Screen)
+
+(function () {
+  const PE_BOUNDS = [
+    [-41.36, -9.49],
+    [-34.79, -7.15]
+  ];
+
+  const BR_BOUNDS = [
+    [-74.0, -33.8],
+    [-32.4, 5.3]
+  ];
+
+  const RD_PALETTE = [
+    '#2563eb', '#0d9488', '#d97706', '#7c3aed',
+    '#db2777', '#059669', '#ea580c', '#4f46e5',
+    '#0284c7', '#b45309', '#9333ea', '#16a34a'
+  ];
+
+  const ESTADO = {
+    iniciado: false,
+    mapa: null,
+    popup: null,
+    recorte: 'pe', // 'pe' | 'ufs'
+    modoAba: 'geral', // 'geral' | 'indicadores'
+    baseModo: 'municipios', // 'municipios' | 'rds' | 'regic_internas' | 'regic_estaduais'
+    rdFiltro: '',
+    municipioSelecionado: '',
+    geoJSONBase: null,
+    geoJSONRegic: null,
+    fluxosPE: null,
+    municipiosIndex: [], // [{ nome, nomeNorm, ibge6, rd, meso, pop, bioma, semiarido, bounds }]
+    rdCores: {},
+    camadasAtivas: {
+      indigena: false,
+      rodovias: false,
+      mananciais: false,
+      biomas: false,
+      quilombolas: false,
+      semiarido: false
+    },
+    modoRodovias: 'tipo', // 'tipo' | 'situacao'
+    indDimensao: 'demografia',
+    indSubdimensao: 'estrutura_etaria',
+    indSigla: 'rd_pop',
+    cacheIndicadores: {},
+    dadosIndicadorAtual: null,
+    geoJSONUFs: null,
+    ufsIndex: [], // [{ sg_uf, nome, nomeNorm, regiao, regiaoNorm, cod_uf, bounds }]
+    ufsFiltros: null,
+    ufsMetadados: null,
+    ufsRankingAtual: null,
+    ufsRegiaoFiltro: '',
+    ufSelecionada: '',
+    ufsIniciado: false
+  };
+
+  window.ESTADO_ABA_MAPAS = ESTADO;
+
+  function normTxt(s) {
+    return String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .trim();
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function setSpinner(visivel) {
+    const el = document.getElementById('mapas_spinner');
+    if (el) el.classList.toggle('d-none', !visivel);
+  }
+
+  function calcularBoundsFeature(feature) {
+    const geom = feature && feature.geometry;
+    if (!geom || !geom.coordinates) return null;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const walk = (coords) => {
+      if (!Array.isArray(coords)) return;
+      if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+        if (coords[0] < minX) minX = coords[0];
+        if (coords[1] < minY) minY = coords[1];
+        if (coords[0] > maxX) maxX = coords[0];
+        if (coords[1] > maxY) maxY = coords[1];
+      } else {
+        coords.forEach(walk);
+      }
+    };
+    walk(geom.coordinates);
+    if (!isFinite(minX)) return null;
+    return [[minX, minY], [maxX, maxY]];
+  }
+
+  async function carregarGeoJSONBase() {
+    if (ESTADO.geoJSONBase) return ESTADO.geoJSONBase;
+    const bp = window.basePath || '';
+    const urls = [
+      `${bp}/api/ficha/mapa_indicador?sigla=pop_2026&com_geojson=1`.replace(/\/+/g, '/'),
+      `${bp}/ficha/mapa_indicador?sigla=pop_2026&com_geojson=1`.replace(/\/+/g, '/')
+    ];
+
+    for (const url of urls) {
+      try {
+        const res = await window.fetchSeguro(url);
+        if (!res || !res.ok) continue;
+        const json = await res.json();
+        if (json && json.geojson) {
+          const fc = typeof json.geojson === 'string' ? JSON.parse(json.geojson) : json.geojson;
+          const munsData = json.municipios || {};
+          indexarMunicipios(fc, munsData);
+          ESTADO.geoJSONBase = fc;
+          return fc;
+        }
+      } catch (e) {
+        console.warn('[Mapas] Falha ao carregar malha base em', url, e);
+      }
+    }
+    return null;
+  }
+
+  function indexarMunicipios(fc, munsData) {
+    const rdsSet = new Set();
+    const lista = [];
+
+    (fc.features || []).forEach(f => {
+      const p = f.properties || {};
+      const nome = p.municipio || p.name || p.nome || '-';
+      const nomeNorm = normTxt(nome);
+      const ibge6 = String(p.ibge6 || p.cod_ibge || '').substring(0, 6);
+      const itemExtra = munsData[nomeNorm] || munsData[nome] || munsData[ibge6] || {};
+      const rd = itemExtra.rd || p.regiao_de_desenvolvimento || p.rd || '-';
+
+      p.nome_exibicao = nome;
+      p.nome_norm = nomeNorm;
+      p.ibge6_clean = ibge6;
+      p.rd_nome = rd;
+      p.rd_norm = normTxt(rd);
+      p.is_selected = false;
+      p.is_rd_match = true;
+
+      if (rd && rd !== '-') rdsSet.add(rd);
+
+      lista.push({
+        nome,
+        nomeNorm,
+        ibge6,
+        rd,
+        rdNorm: normTxt(rd),
+        meso: p.mesorregiao || p.nm_meso || '-',
+        pop: itemExtra.valor_fmt || (itemExtra.valor ? Number(itemExtra.valor).toLocaleString('pt-BR') : '-'),
+        bioma: p.bioma || p.nm_bioma || '-',
+        semiarido: p.semiarido === true || String(p.semiarido || '').toLowerCase() === 'sim' ? 'Sim' : (p.semiarido === false ? 'Não' : (p.semiarido || '-')),
+        bounds: calcularBoundsFeature(f)
+      });
+    });
+
+    lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    ESTADO.municipiosIndex = lista;
+
+    const rdsOrdenadas = Array.from(rdsSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    rdsOrdenadas.forEach((rd, idx) => {
+      ESTADO.rdCores[rd] = RD_PALETTE[idx % RD_PALETTE.length];
+    });
+
+    const selRD = document.getElementById('mapas_filtro_rd');
+    if (selRD) {
+      selRD.innerHTML = '<option value="">Todas as RDs (PE)</option>' +
+        rdsOrdenadas.map(rd => `<option value="${esc(rd)}">${esc(rd)}</option>`).join('');
+    }
+  }
+
+  async function carregarFluxosRegic() {
+    if (ESTADO.fluxosPE && ESTADO.fluxosPE.length > 0) return ESTADO.fluxosPE;
+    const bp = window.basePath || '';
+    const payload = JSON.stringify({ tipo: 'rd', valor: 'Agreste Central', rd: 'Agreste Central' });
+    const urls = [
+      `${bp}/api/regioes/data`.replace(/\/+/g, '/'),
+      `${bp}/regioes/data`.replace(/\/+/g, '/')
+    ];
+    for (const u of urls) {
+      try {
+        const res = await window.fetchSeguro(u, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload
+        });
+        if (res && res.ok) {
+          const json = await res.json();
+          if (json && Array.isArray(json.fluxos_pe)) {
+            ESTADO.fluxosPE = json.fluxos_pe;
+            return ESTADO.fluxosPE;
+          }
+        }
+      } catch (e) {
+        console.warn('[Mapas] Falha ao carregar fluxos REGIC em', u, e);
+      }
+    }
+    return [];
+  }
+
+  function gerarLinhaCurvaMapas(p1, p2, numPontos = 14) {
+    const lon1 = p1[0], lat1 = p1[1];
+    const lon2 = p2[0], lat2 = p2[1];
+    const midLon = (lon1 + lon2) / 2;
+    const midLat = (lat1 + lat2) / 2;
+    const dLon = lon2 - lon1;
+    const dLat = lat2 - lat1;
+    const dist = Math.sqrt(dLon * dLon + dLat * dLat);
+    if (dist < 0.001) return [p1, p2];
+
+    const normalLon = -dLat / dist;
+    const normalLat = dLon / dist;
+    const curvatura = dist * 0.12;
+    const ctrlLon = midLon + normalLon * curvatura;
+    const ctrlLat = midLat + normalLat * curvatura;
+
+    const coords = [];
+    for (let i = 0; i <= numPontos; i++) {
+      const t = i / numPontos;
+      const x = (1 - t) * (1 - t) * lon1 + 2 * (1 - t) * t * ctrlLon + t * t * lon2;
+      const y = (1 - t) * (1 - t) * lat1 + 2 * (1 - t) * t * ctrlLat + t * t * lat2;
+      coords.push([x, y]);
+    }
+    return coords;
+  }
+
+  function construirGeoJSONRotasRegic(fluxos, modo) {
+    const ufsFronteira = ['PE', 'PB', 'CE', 'PI', 'BA', 'AL'];
+    const rdFiltroNorm = normTxt(ESTADO.rdFiltro);
+    const rotasFeatures = [];
+    const cidadesMap = {};
+
+    (fluxos || []).forEach(f => {
+      const oUf = String(f.origem_uf || '').toUpperCase().trim();
+      const dUf = String(f.destino_uf || '').toUpperCase().trim();
+
+      if (modo === 'regic_internas') {
+        if ((oUf && oUf !== 'PE') || (dUf && dUf !== 'PE')) return;
+      } else if (modo === 'regic_estaduais') {
+        const oFront = ufsFronteira.includes(oUf);
+        const dFront = ufsFronteira.includes(dUf);
+        if (!((oUf === 'PE' || dUf === 'PE') && oFront && dFront)) return;
+      }
+
+      const valRaw = f.peso_geral ?? f.peso ?? 1;
+      const val = parseFloat(String(valRaw).replace(',', '.'));
+      if (isNaN(val) || val <= 0) return;
+
+      const origLon = parseFloat(f.origem_lon), origLat = parseFloat(f.origem_lat);
+      const destLon = parseFloat(f.destino_lon), destLat = parseFloat(f.destino_lat);
+      if (isNaN(origLon) || isNaN(origLat) || isNaN(destLon) || isNaN(destLat)) return;
+
+      const origRdNorm = normTxt(f.origem_rd);
+      const destRdNorm = normTxt(f.destino_rd);
+      const destaqueRD = !rdFiltroNorm || origRdNorm === rdFiltroNorm || destRdNorm === rdFiltroNorm;
+
+      rotasFeatures.push({
+        type: 'Feature',
+        geometry: {
+          type: 'LineString',
+          coordinates: gerarLinhaCurvaMapas([origLon, origLat], [destLon, destLat], 14)
+        },
+        properties: {
+          origem_nome: f.origem_nome || '-',
+          destino_nome: f.destino_nome || '-',
+          valor: val,
+          destaque_rd: destaqueRD
+        }
+      });
+
+      const dKey = `${normTxt(f.destino_nome)}_${dUf}`;
+      if (!cidadesMap[dKey]) {
+        cidadesMap[dKey] = {
+          nome: f.destino_nome || '-',
+          uf: dUf || 'PE',
+          lon: destLon,
+          lat: destLat,
+          inflow: 0,
+          outflow: 0
+        };
+      }
+      cidadesMap[dKey].inflow += val;
+
+      const oKey = `${normTxt(f.origem_nome)}_${oUf}`;
+      if (!cidadesMap[oKey]) {
+        cidadesMap[oKey] = {
+          nome: f.origem_nome || '-',
+          uf: oUf || 'PE',
+          lon: origLon,
+          lat: origLat,
+          inflow: 0,
+          outflow: 0
+        };
+      }
+      cidadesMap[oKey].outflow += val;
+    });
+
+    const hubFeatures = Object.values(cidadesMap).map(c => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
+      properties: {
+        nome: c.nome,
+        uf: c.uf,
+        inflow: c.inflow,
+        outflow: c.outflow
+      }
+    }));
+
+    return {
+      fcRotas: { type: 'FeatureCollection', features: rotasFeatures },
+      fcHubs: { type: 'FeatureCollection', features: hubFeatures }
+    };
+  }
+
+  function iniciarMapaInstance() {
+    const container = document.getElementById('mapas_canvas_container');
+    if (!container || typeof maplibregl === 'undefined') return;
+    if (ESTADO.mapa) {
+      ESTADO.mapa.resize();
+      return;
+    }
+
+    const estiloBase = (typeof window.obterEstiloBaseMapa === 'function')
+      ? window.obterEstiloBaseMapa()
+      : { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#f8fafc' } }] };
+
+    const mapa = new maplibregl.Map({
+      container: 'mapas_canvas_container',
+      style: estiloBase,
+      bounds: PE_BOUNDS,
+      fitBoundsOptions: { padding: 28 },
+      preserveDrawingBuffer: true
+    });
+
+    ESTADO.mapa = mapa;
+    ESTADO.popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
+
+    mapa.on('load', async () => {
+      setSpinner(true);
+      await carregarGeoJSONBase();
+      montarCamadasBase();
+      atualizarLegendaFlutuante();
+      setSpinner(false);
+      mapa.resize();
+    });
+  }
+
+  function montarCamadasBase() {
+    const mapa = ESTADO.mapa;
+    if (!mapa || !ESTADO.geoJSONBase) return;
+
+    if (!mapa.getSource('mapas_pe_muns_src')) {
+      mapa.addSource('mapas_pe_muns_src', {
+        type: 'geojson',
+        data: ESTADO.geoJSONBase
+      });
+    }
+
+    if (!mapa.getLayer('mapas_mun_fill')) {
+      mapa.addLayer({
+        id: 'mapas_mun_fill',
+        type: 'fill',
+        source: 'mapas_pe_muns_src',
+        paint: {
+          'fill-color': '#e2e8f0',
+          'fill-opacity': ['case', ['boolean', ['get', 'is_rd_match'], true], 0.55, 0.12]
+        }
+      });
+    }
+
+    if (!mapa.getLayer('mapas_mun_line')) {
+      mapa.addLayer({
+        id: 'mapas_mun_line',
+        type: 'line',
+        source: 'mapas_pe_muns_src',
+        paint: {
+          'line-color': '#475569',
+          'line-width': ['case', ['boolean', ['get', 'is_rd_match'], true], 0.9, 0.35],
+          'line-opacity': ['case', ['boolean', ['get', 'is_rd_match'], true], 0.85, 0.3]
+        }
+      });
+    }
+
+    if (!mapa.getLayer('mapas_mun_selected')) {
+      mapa.addLayer({
+        id: 'mapas_mun_selected',
+        type: 'line',
+        source: 'mapas_pe_muns_src',
+        filter: ['==', ['get', 'is_selected'], true],
+        paint: {
+          'line-color': '#ff5a26',
+          'line-width': 3.2,
+          'line-opacity': 1
+        }
+      });
+    }
+
+    mapa.on('mousemove', 'mapas_mun_fill', (e) => {
+      if (!e.features || !e.features.length) return;
+      mapa.getCanvas().style.cursor = 'pointer';
+      const p = e.features[0].properties || {};
+      const nome = p.nome_exibicao || p.municipio || '-';
+      const rd = p.rd_nome || '-';
+      let extraHtml = `<div style="font-size:10px;color:#64748b;">${esc(rd)}</div>`;
+      if (ESTADO.modoAba === 'indicadores' && p.ind_val_fmt) {
+        extraHtml = `<div style="font-weight:800;color:#ff5a26;font-size:12px;">${esc(p.ind_val_fmt)}</div>
+                     <div style="font-size:10px;color:#64748b;">${esc(rd)}</div>`;
+      }
+      if (ESTADO.popup) {
+        ESTADO.popup.setLngLat(e.lngLat).setHTML(`
+          <div style="font-family:inherit;font-size:11px;padding:3px 6px;min-width:110px;">
+            <div style="font-weight:800;color:#0f172a;">${esc(nome)}</div>
+            ${extraHtml}
+          </div>
+        `).addTo(mapa);
+      }
+    });
+
+    mapa.on('mouseleave', 'mapas_mun_fill', () => {
+      mapa.getCanvas().style.cursor = '';
+      if (ESTADO.popup) ESTADO.popup.remove();
+    });
+
+    mapa.on('click', 'mapas_mun_fill', (e) => {
+      if (!e.features || !e.features.length) return;
+      const p = e.features[0].properties || {};
+      const nome = p.nome_exibicao || p.municipio;
+      if (nome) selecionarMunicipioNoMapa(nome, false);
+    });
+  }
+
+  function atualizarSourceBase() {
+    const mapa = ESTADO.mapa;
+    if (!mapa || !ESTADO.geoJSONBase) return;
+    const src = mapa.getSource('mapas_pe_muns_src');
+    if (src) src.setData(ESTADO.geoJSONBase);
+  }
+
+  function aplicarEstiloBaseModo() {
+    const mapa = ESTADO.mapa;
+    if (!mapa || !mapa.getLayer('mapas_mun_fill')) return;
+
+    if (ESTADO.modoAba === 'economia' && ESTADO.ecoDadosAtual) {
+      aplicarCoresEconomiaRD(ESTADO.ecoDadosAtual);
+      return;
+    }
+
+    if (ESTADO.modoAba === 'indicadores' && ESTADO.dadosIndicadorAtual) {
+      aplicarCoresIndicador(ESTADO.dadosIndicadorAtual);
+      return;
+    }
+
+    if (ESTADO.baseModo === 'rds') {
+      const expr = ['match', ['get', 'rd_nome']];
+      Object.keys(ESTADO.rdCores).forEach(rd => {
+        expr.push(rd, ESTADO.rdCores[rd]);
+      });
+      expr.push('#cbd5e1');
+      mapa.setPaintProperty('mapas_mun_fill', 'fill-color', expr);
+      mapa.setPaintProperty('mapas_mun_fill', 'fill-opacity', ['case', ['boolean', ['get', 'is_rd_match'], true], 0.68, 0.14]);
+    } else {
+      mapa.setPaintProperty('mapas_mun_fill', 'fill-color', '#e2e8f0');
+      mapa.setPaintProperty('mapas_mun_fill', 'fill-opacity', ['case', ['boolean', ['get', 'is_rd_match'], true], 0.5, 0.1]);
+    }
+  }
+
+  window.selecionarBaseMapaGeral = async function (modo) {
+    ESTADO.baseModo = modo;
+    document.querySelectorAll('.aurora-mapas-chip[data-base-modo]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-base-modo') === modo);
+    });
+
+    const mapa = ESTADO.mapa;
+    if (!mapa) return;
+
+    const isRegic = modo === 'regic_internas' || modo === 'regic_estaduais';
+    if (isRegic) {
+      setSpinner(true);
+      const fluxos = await carregarFluxosRegic();
+      setSpinner(false);
+
+      const { fcRotas, fcHubs } = construirGeoJSONRotasRegic(fluxos, modo);
+
+      if (!mapa.getSource('mapas_regic_rotas_src')) {
+        mapa.addSource('mapas_regic_rotas_src', { type: 'geojson', data: fcRotas });
+        mapa.addLayer({
+          id: 'mapas_regic_lines',
+          type: 'line',
+          source: 'mapas_regic_rotas_src',
+          paint: {
+            'line-color': ['case', ['boolean', ['get', 'destaque_rd'], true], '#ff5a26', '#94a3b8'],
+            'line-width': ['case', ['boolean', ['get', 'destaque_rd'], true], 1.7, 0.8],
+            'line-opacity': ['case', ['boolean', ['get', 'destaque_rd'], true], 0.78, 0.25]
+          }
+        });
+      } else {
+        mapa.getSource('mapas_regic_rotas_src').setData(fcRotas);
+      }
+
+      if (!mapa.getSource('mapas_regic_hubs_src')) {
+        mapa.addSource('mapas_regic_hubs_src', { type: 'geojson', data: fcHubs });
+        mapa.addLayer({
+          id: 'mapas_regic_points',
+          type: 'circle',
+          source: 'mapas_regic_hubs_src',
+          paint: {
+            'circle-radius': [
+              'case',
+              ['>', ['get', 'inflow'], 0],
+              ['interpolate', ['linear'], ['get', 'inflow'], 1, 4.5, 20, 8, 80, 14, 250, 20],
+              3.5
+            ],
+            'circle-color': ['case', ['>', ['get', 'inflow'], 0], '#7c3aed', '#0c2854'],
+            'circle-stroke-width': 1.4,
+            'circle-stroke-color': '#ffffff',
+            'circle-opacity': 0.92
+          }
+        });
+
+        mapa.on('mousemove', 'mapas_regic_points', (e) => {
+          if (!e.features || !e.features.length) return;
+          mapa.getCanvas().style.cursor = 'pointer';
+          const p = e.features[0].properties || {};
+          if (ESTADO.popup) {
+            ESTADO.popup.setLngLat(e.lngLat).setHTML(`
+              <div style="font-family:inherit;font-size:11px;padding:3px 6px;">
+                <div style="font-weight:800;color:#0f172a;">${esc(p.nome)} (${esc(p.uf)})</div>
+                <div style="font-size:10px;color:#7c3aed;font-weight:700;">Atração: ${Math.round(Number(p.inflow || 0)).toLocaleString('pt-BR')} | Saídas: ${Math.round(Number(p.outflow || 0)).toLocaleString('pt-BR')}</div>
+              </div>
+            `).addTo(mapa);
+          }
+        });
+
+        mapa.on('mouseleave', 'mapas_regic_points', () => {
+          mapa.getCanvas().style.cursor = '';
+          if (ESTADO.popup) ESTADO.popup.remove();
+        });
+      } else {
+        mapa.getSource('mapas_regic_hubs_src').setData(fcHubs);
+      }
+
+      if (mapa.getLayer('mapas_regic_lines')) mapa.setLayoutProperty('mapas_regic_lines', 'visibility', 'visible');
+      if (mapa.getLayer('mapas_regic_points')) mapa.setLayoutProperty('mapas_regic_points', 'visibility', 'visible');
+
+      if (modo === 'regic_estaduais' && fcHubs.features.length > 0) {
+        const b = new maplibregl.LngLatBounds();
+        fcHubs.features.forEach(f => b.extend(f.geometry.coordinates));
+        if (!b.isEmpty()) mapa.fitBounds(b, { padding: 36, duration: 350 });
+      } else if (modo === 'regic_internas' && !ESTADO.rdFiltro) {
+        window.enquadrarMapaAbaMapas();
+      }
+    } else {
+      if (mapa.getLayer('mapas_regic_lines')) mapa.setLayoutProperty('mapas_regic_lines', 'visibility', 'none');
+      if (mapa.getLayer('mapas_regic_points')) mapa.setLayoutProperty('mapas_regic_points', 'visibility', 'none');
+    }
+
+    aplicarEstiloBaseModo();
+    atualizarLegendaFlutuante();
+  };
+
+  window.toggleCamadaAbaMapas = async function (tipo, visivel) {
+    ESTADO.camadasAtivas[tipo] = !!visivel;
+    const mapa = ESTADO.mapa;
+    if (!mapa) return;
+
+    if (!mapa.isStyleLoaded()) {
+      mapa.once('idle', () => window.toggleCamadaAbaMapas(tipo, ESTADO.camadasAtivas[tipo]));
+      return;
+    }
+
+    const specs = {
+      indigena: {
+        loader: window.carregarTerrasIndigenasGeoJSON,
+        src: 'mapas_terras_indigenas_src',
+        layers: [
+          { id: 'mapas_terras_indigenas_fill', type: 'fill', paint: { 'fill-color': '#d97706', 'fill-opacity': 0.38 } },
+          { id: 'mapas_terras_indigenas_line', type: 'line', paint: { 'line-color': '#92400e', 'line-width': 1.5 } }
+        ]
+      },
+      rodovias: {
+        loader: window.carregarRodoviasGeoJSON,
+        src: 'mapas_rodovias_src',
+        layers: [
+          { id: 'mapas_rodovias_line', type: 'line', paint: { 'line-color': '#2563eb', 'line-width': 1.8, 'line-opacity': 0.85 } }
+        ]
+      },
+      mananciais: {
+        loader: window.carregarMananciaisGeoJSON,
+        src: 'mapas_mananciais_src',
+        layers: [
+          {
+            id: 'mapas_mananciais_pulse',
+            type: 'circle',
+            paint: {
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 7, 10, 11, 14, 15],
+              'circle-color': '#0284c7',
+              'circle-opacity': 0.25
+            }
+          },
+          {
+            id: 'mapas_mananciais_circle',
+            type: 'circle',
+            paint: {
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 4.5, 10, 7.5, 14, 10.5],
+              'circle-color': '#0ea5e9',
+              'circle-stroke-width': 1.5,
+              'circle-stroke-color': '#ffffff',
+              'circle-opacity': 0.95
+            }
+          }
+        ]
+      },
+      biomas: {
+        loader: window.carregarBiomasGeoJSON,
+        src: 'mapas_biomas_src',
+        layers: [
+          {
+            id: 'mapas_biomas_fill',
+            type: 'fill',
+            paint: {
+              'fill-color': [
+                'match', ['get', 'name_biome'],
+                'Caatinga', '#eab308',
+                'Mata Atlântica', '#16a34a',
+                'Sistema Costeiro', '#0d9488',
+                '#94a3b8'
+              ],
+              'fill-opacity': 0.36
+            }
+          },
+          {
+            id: 'mapas_biomas_line',
+            type: 'line',
+            paint: { 'line-color': '#166534', 'line-width': 1.2, 'line-opacity': 0.7 }
+          }
+        ]
+      },
+      quilombolas: {
+        loader: window.carregarQuilombolasGeoJSON,
+        src: 'mapas_quilombolas_src',
+        layers: [
+          { id: 'mapas_quilombolas_fill', type: 'fill', paint: { 'fill-color': '#9333ea', 'fill-opacity': 0.38 } },
+          { id: 'mapas_quilombolas_line', type: 'line', paint: { 'line-color': '#6b21a8', 'line-width': 1.5 } }
+        ]
+      },
+      semiarido: {
+        loader: window.carregarSemiaridoGeoJSON,
+        src: 'mapas_semiarido_src',
+        layers: [
+          { id: 'mapas_semiarido_fill', type: 'fill', paint: { 'fill-color': '#ea580c', 'fill-opacity': 0.2 } },
+          { id: 'mapas_semiarido_line', type: 'line', paint: { 'line-color': '#9a3412', 'line-width': 1.3, 'line-dasharray': [2, 2] } }
+        ]
+      }
+    };
+
+    const spec = specs[tipo];
+    if (!spec) return;
+
+    try {
+      if (ESTADO.camadasAtivas[tipo] && !mapa.getSource(spec.src) && typeof spec.loader === 'function') {
+        setSpinner(true);
+        const fc = await spec.loader();
+        setSpinner(false);
+        if (fc && !mapa.getSource(spec.src)) {
+          mapa.addSource(spec.src, { type: 'geojson', data: fc });
+          spec.layers.forEach(l => {
+            if (!mapa.getLayer(l.id)) {
+              mapa.addLayer({ id: l.id, type: l.type, source: spec.src, paint: l.paint });
+            }
+          });
+        }
+      }
+      const visStr = ESTADO.camadasAtivas[tipo] ? 'visible' : 'none';
+      spec.layers.forEach(l => {
+        if (mapa.getLayer(l.id)) {
+          mapa.setLayoutProperty(l.id, 'visibility', visStr);
+        }
+      });
+      if (tipo === 'rodovias' && ESTADO.camadasAtivas.rodovias) {
+        aplicarEstiloRodoviasAbaMapas();
+      }
+      atualizarLegendaFlutuante();
+    } catch (e) {
+      setSpinner(false);
+      console.warn(`[Mapas] Erro ao alternar camada ${tipo}:`, e);
+    }
+  };
+
+  window.ativarTodasCamadasMapas = function (ativar) {
+    const ids = {
+      indigena: 'mapas_chk_indigena',
+      rodovias: 'mapas_chk_rodovias',
+      mananciais: 'mapas_chk_mananciais',
+      biomas: 'mapas_chk_biomas',
+      quilombolas: 'mapas_chk_quilombolas',
+      semiarido: 'mapas_chk_semiarido'
+    };
+    Object.keys(ids).forEach(k => {
+      const chk = document.getElementById(ids[k]);
+      if (chk) chk.checked = !!ativar;
+      window.toggleCamadaAbaMapas(k, !!ativar);
+    });
+  };
+
+  window.alternarModoRodoviasMapas = function (modo) {
+    ESTADO.modoRodovias = modo;
+    aplicarEstiloRodoviasAbaMapas();
+    atualizarLegendaFlutuante();
+  };
+
+  function aplicarEstiloRodoviasAbaMapas() {
+    const mapa = ESTADO.mapa;
+    if (!mapa || !mapa.getLayer('mapas_rodovias_line')) return;
+    if (ESTADO.modoRodovias === 'situacao') {
+      mapa.setPaintProperty('mapas_rodovias_line', 'line-color', [
+        'match', ['coalesce', ['get', 'situacao'], ['get', 'ds_situacao'], ''],
+        'Duplicada', '#1e3a8a',
+        'Pavimentada', '#0284c7',
+        'Em Obra', '#eab308',
+        'Implantada', '#f97316',
+        'Leito Natural', '#b45309',
+        'Planejada', '#94a3b8',
+        '#2563eb'
+      ]);
+    } else {
+      mapa.setPaintProperty('mapas_rodovias_line', 'line-color', [
+        'match', ['coalesce', ['get', 'jurisdicao'], ['get', 'tipo'], ''],
+        'Federal', '#0f172a',
+        'Estadual', '#0284c7',
+        'Municipal', '#f97316',
+        '#2563eb'
+      ]);
+    }
+  }
+
+  function atualizarLegendaFlutuante() {
+    const titulo = document.getElementById('mapas_legenda_titulo');
+    const badge = document.getElementById('mapas_legenda_badge');
+    const cont = document.getElementById('mapas_legenda_conteudo');
+    if (!cont) return;
+
+    if (ESTADO.modoAba === 'economia' && ESTADO.ecoDadosAtual) {
+      const d = ESTADO.ecoDadosAtual;
+      if (titulo) titulo.textContent = d.titulo || 'Economia Regional (12 RDs)';
+      if (badge) badge.textContent = d.metrica === 'delta_total' || d.metrica === 'ef_competitivo' ? `Shift-Share ${d.janela}` : `Ano ${d.ano || '-'}`;
+      const vals = (d.itens || []).map(i => i.valor).filter(v => v !== null && v !== undefined && isFinite(Number(v))).map(Number);
+      const minV = vals.length ? formatarValorEcoMapa(Math.min(...vals), d.unidade) : '-';
+      const maxV = vals.length ? formatarValorEcoMapa(Math.max(...vals), d.unidade) : '-';
+      const grad = d.escala_divergente
+        ? (d.metrica === 'ql'
+            ? 'linear-gradient(90deg, #64748b 0%, #fbf7e8 45%, #ff5a26 100%)'
+            : 'linear-gradient(90deg, #dc2626 0%, #f1f5f9 50%, #16a34a 100%)')
+        : 'linear-gradient(90deg, #fef3c7 0%, #f59e0b 50%, #c2410c 100%)';
+      const refHint = d.metrica === 'ql' ? '<span>QL = 1,00</span>' : (d.escala_divergente ? '<span>0</span>' : '');
+      cont.innerHTML = `
+        <div class="mb-2">
+          <div style="height: 10px; border-radius: 999px; background: ${grad}; border: 1px solid #cbd5e1;"></div>
+          <div class="d-flex justify-content-between text-[10px] font-bold text-slate-600 mt-1">
+            <span>${esc(minV)}</span>
+            ${refHint}
+            <span>${esc(maxV)}</span>
+          </div>
+        </div>
+        <div class="text-[10px] text-slate-500">Granularidade: 12 Regiões de Desenvolvimento (RAIS/MTE)</div>
+      `;
+      return;
+    }
+
+    if (ESTADO.modoAba === 'indicadores' && ESTADO.dadosIndicadorAtual) {
+      const d = ESTADO.dadosIndicadorAtual;
+      if (titulo) titulo.textContent = d.nm_indicador || d.sigla || 'Indicador';
+      if (badge) badge.textContent = `Ano ${d.ano || '-'}`;
+      const minV = d.min_pe != null ? Number(d.min_pe).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '-';
+      const maxV = d.max_pe != null ? Number(d.max_pe).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '-';
+      const neg = String(d.polaridade || '').toLowerCase() === 'negativa';
+      const grad = neg
+        ? 'linear-gradient(90deg, #16a34a 0%, #f59e0b 50%, #dc2626 100%)'
+        : 'linear-gradient(90deg, #fef3c7 0%, #f59e0b 50%, #c2410c 100%)';
+
+      cont.innerHTML = `
+        <div class="mb-2">
+          <div style="height: 10px; border-radius: 999px; background: ${grad}; border: 1px solid #cbd5e1;"></div>
+          <div class="d-flex justify-content-between text-[10px] font-bold text-slate-600 mt-1">
+            <span>Mín: ${esc(minV)}</span>
+            <span>Máx: ${esc(maxV)}</span>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-1.5 text-[10px] text-slate-500">
+          <span class="inline-block w-2.5 h-2.5 rounded" style="background:#e2e8f0; border:1px solid #94a3b8;"></span>
+          <span>Sem dado</span>
+        </div>
+      `;
+      return;
+    }
+
+    if (titulo) titulo.textContent = 'Camadas Ativas';
+    if (badge) badge.textContent = ESTADO.baseModo === 'rds' ? '12 RDs' : (ESTADO.baseModo.startsWith('regic') ? 'Redes REGIC' : 'Mapa Geral');
+
+    let html = `
+      <div class="d-flex align-items-center gap-2 mb-1.5">
+        <span class="w-3 h-3 rounded" style="background:#e2e8f0; border:1.5px solid #475569;"></span>
+        <span class="font-semibold text-slate-700">Malha Municipal (PE)</span>
+      </div>
+    `;
+
+    if (ESTADO.baseModo === 'rds') {
+      html += `<div class="pt-1.5 mt-1.5 border-t border-slate-100 d-flex flex-wrap gap-1">`;
+      Object.keys(ESTADO.rdCores).forEach(rd => {
+        html += `<span class="d-inline-flex align-items-center gap-1 text-[10px] bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5">
+          <span class="w-2 h-2 rounded-full" style="background:${ESTADO.rdCores[rd]};"></span>${esc(rd)}
+        </span>`;
+      });
+      html += `</div>`;
+    }
+
+    if (ESTADO.baseModo.startsWith('regic')) {
+      html += `<div class="d-flex align-items-center gap-2 mt-1">
+        <span class="inline-block" style="width:14px;height:2.5px;background:#ff5a26;"></span>
+        <span class="font-semibold text-slate-700">Ligações REGIC (${ESTADO.baseModo === 'regic_internas' ? 'PE' : 'Interestadual'})</span>
+      </div>`;
+    }
+
+    const itensCamada = [
+      ['indigena', '#d97706', 'Terras Indígenas (FUNAI)'],
+      ['mananciais', '#0ea5e9', 'Mananciais (APAC)'],
+      ['quilombolas', '#9333ea', 'Quilombolas (INCRA)'],
+      ['semiarido', '#ea580c', 'Semiárido (SUDENE/IBGE)']
+    ];
+
+    itensCamada.forEach(([k, cor, label]) => {
+      if (ESTADO.camadasAtivas[k]) {
+        html += `<div class="d-flex align-items-center gap-2 mt-1">
+          <span class="w-3 h-3 rounded" style="background:${cor}; opacity:0.8;"></span>
+          <span class="font-semibold text-slate-700">${label}</span>
+        </div>`;
+      }
+    });
+
+    if (ESTADO.camadasAtivas.biomas) {
+      html += `<div class="pt-1.5 mt-1.5 border-t border-slate-100">
+        <div class="font-bold text-[10px] text-slate-600 mb-1">Biomas (IBGE)</div>
+        <div class="d-flex flex-wrap gap-2 text-[10px]">
+          <span class="d-inline-flex align-items-center gap-1"><span class="w-2.5 h-2.5 rounded" style="background:#eab308;"></span>Caatinga</span>
+          <span class="d-inline-flex align-items-center gap-1"><span class="w-2.5 h-2.5 rounded" style="background:#16a34a;"></span>Mata Atlântica</span>
+          <span class="d-inline-flex align-items-center gap-1"><span class="w-2.5 h-2.5 rounded" style="background:#0d9488;"></span>Costeiro</span>
+        </div>
+      </div>`;
+    }
+
+    if (ESTADO.camadasAtivas.rodovias) {
+      html += `<div class="pt-1.5 mt-1.5 border-t border-slate-100">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <span class="font-bold text-[10px] text-slate-700">Rodovias</span>
+          <div class="btn-group btn-group-xs">
+            <button type="button" class="btn btn-xs px-1.5 py-0 text-[9px] font-bold ${ESTADO.modoRodovias === 'tipo' ? 'btn-primary' : 'btn-outline-secondary'}" onclick="window.alternarModoRodoviasMapas('tipo')">TIPO</button>
+            <button type="button" class="btn btn-xs px-1.5 py-0 text-[9px] font-bold ${ESTADO.modoRodovias === 'situacao' ? 'btn-primary' : 'btn-outline-secondary'}" onclick="window.alternarModoRodoviasMapas('situacao')">SITUAÇÃO</button>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 text-[10px]">
+          <span class="d-inline-flex align-items-center gap-1"><span style="width:10px;height:2px;background:#0f172a;display:inline-block;"></span>Federal</span>
+          <span class="d-inline-flex align-items-center gap-1"><span style="width:10px;height:2px;background:#0284c7;display:inline-block;"></span>Estadual</span>
+          <span class="d-inline-flex align-items-center gap-1"><span style="width:10px;height:2px;background:#f97316;display:inline-block;"></span>Vicinal</span>
+        </div>
+      </div>`;
+    }
+
+    cont.innerHTML = html;
+  }
+
+  // =========================================================================
+  // BUSCA, FILTRO DE RD/REGIÃO, ZOOM E DRAWER DE LOCALIDADE
+  // =========================================================================
+  window.filtrarSugestoesAbaMapas = function (termo) {
+    const box = document.getElementById('mapas_busca_sugestoes');
+    if (!box) return;
+    const q = normTxt(termo);
+    if (!q) {
+      box.classList.add('d-none');
+      box.innerHTML = '';
+      return;
+    }
+
+    if (ESTADO.recorte === 'ufs') {
+      const matchesUF = ESTADO.ufsIndex.filter(u => u.nomeNorm.includes(q) || normTxt(u.sg_uf).includes(q)).slice(0, 10);
+      if (!matchesUF.length) {
+        box.classList.add('d-none');
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = matchesUF.map(u => `
+        <button type="button" class="aurora-mapas-suggestion-item" onclick="window.selecionarUFBuscaAbaMapas('${esc(u.sg_uf)}')">
+          <span>${esc(u.nome)} (${esc(u.sg_uf)})</span>
+          <span class="text-[10px] text-slate-400">${esc(u.regiao)}</span>
+        </button>
+      `).join('');
+      box.classList.remove('d-none');
+      return;
+    }
+
+    const matches = ESTADO.municipiosIndex.filter(m => m.nomeNorm.includes(q)).slice(0, 10);
+    if (!matches.length) {
+      box.classList.add('d-none');
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = matches.map(m => `
+      <button type="button" class="aurora-mapas-suggestion-item" onclick="window.selecionarMunicipioBuscaAbaMapas('${esc(m.nome)}')">
+        <span>${esc(m.nome)}</span>
+        <span class="text-[10px] text-slate-400">${esc(m.rd)}</span>
+      </button>
+    `).join('');
+    box.classList.remove('d-none');
+  };
+
+  window.selecionarPrimeiroResultadoAbaMapas = function () {
+    const input = document.getElementById('mapas_busca_municipio');
+    if (!input) return;
+    const q = normTxt(input.value);
+    if (!q) return;
+    if (ESTADO.recorte === 'ufs') {
+      const hitUF = ESTADO.ufsIndex.find(u => u.nomeNorm.includes(q) || normTxt(u.sg_uf) === q);
+      if (hitUF) window.selecionarUFBuscaAbaMapas(hitUF.sg_uf);
+      return;
+    }
+    const hit = ESTADO.municipiosIndex.find(m => m.nomeNorm.includes(q));
+    if (hit) window.selecionarMunicipioBuscaAbaMapas(hit.nome);
+  };
+
+  window.selecionarUFBuscaAbaMapas = function (sgUf) {
+    const input = document.getElementById('mapas_busca_municipio');
+    const box = document.getElementById('mapas_busca_sugestoes');
+    const info = ESTADO.ufsIndex.find(u => normTxt(u.sg_uf) === normTxt(sgUf));
+    if (input && info) input.value = `${info.nome} (${info.sg_uf})`;
+    if (box) box.classList.add('d-none');
+    selecionarUFNoMapa(sgUf, true);
+  };
+
+  window.selecionarMunicipioBuscaAbaMapas = function (nome) {
+    const input = document.getElementById('mapas_busca_municipio');
+    const box = document.getElementById('mapas_busca_sugestoes');
+    if (input) input.value = nome;
+    if (box) box.classList.add('d-none');
+    selecionarMunicipioNoMapa(nome, true);
+  };
+
+  function selecionarMunicipioNoMapa(nome, darZoom) {
+    const munNorm = normTxt(nome);
+    ESTADO.municipioSelecionado = nome;
+
+    if (ESTADO.geoJSONBase && Array.isArray(ESTADO.geoJSONBase.features)) {
+      ESTADO.geoJSONBase.features.forEach(f => {
+        const p = f.properties || {};
+        p.is_selected = p.nome_norm === munNorm;
+      });
+      atualizarSourceBase();
+    }
+
+    const info = ESTADO.municipiosIndex.find(m => m.nomeNorm === munNorm);
+    if (info && darZoom && info.bounds && ESTADO.mapa) {
+      ESTADO.mapa.fitBounds(info.bounds, { padding: 80, maxZoom: 10.5 });
+    }
+    abrirDrawerMunicipio(info || { nome });
+  }
+
+  function abrirDrawerMunicipio(info) {
+    const drawer = document.getElementById('mapas_drawer_detalhe');
+    if (!drawer || !info) return;
+
+    const imgBand = document.getElementById('mapas_drawer_bandeira');
+    if (imgBand) imgBand.classList.add('d-none');
+    const benchUF = document.getElementById('mapas_drawer_benchmarks_uf');
+    if (benchUF) benchUF.classList.add('d-none');
+    const perfilPE = document.getElementById('mapas_drawer_perfil_pe');
+    if (perfilPE) perfilPE.classList.remove('d-none');
+
+    document.getElementById('mapas_drawer_rd').textContent = info.rd || 'Região de Desenvolvimento';
+    document.getElementById('mapas_drawer_nome').textContent = info.nome || '-';
+    document.getElementById('mapas_drawer_ibge').textContent = `IBGE: ${info.ibge6 || '-'}`;
+    document.getElementById('mapas_drawer_meso').textContent = info.meso || '-';
+    document.getElementById('mapas_drawer_pop').textContent = info.pop || '-';
+    document.getElementById('mapas_drawer_bioma').textContent = info.bioma || '-';
+    document.getElementById('mapas_drawer_semiarido').textContent = info.semiarido || '-';
+
+    const cardInd = document.getElementById('mapas_drawer_indicador_card');
+    if (cardInd) {
+      if (ESTADO.modoAba === 'indicadores' && ESTADO.dadosIndicadorAtual && ESTADO.geoJSONBase) {
+        const feat = (ESTADO.geoJSONBase.features || []).find(f => (f.properties || {}).nome_norm === info.nomeNorm);
+        const p = feat ? feat.properties : {};
+        document.getElementById('mapas_drawer_ind_nome').textContent = ESTADO.dadosIndicadorAtual.nm_indicador || ESTADO.indSigla;
+        document.getElementById('mapas_drawer_ind_valor').textContent = p.ind_val_fmt || 'Sem dado';
+        document.getElementById('mapas_drawer_ind_rank_pe').textContent = p.rank_pe ? `Rank PE: ${p.rank_pe}º` : 'Rank PE: -';
+        document.getElementById('mapas_drawer_ind_rank_rd').textContent = p.rank_rd ? `Rank RD: ${p.rank_rd}º` : 'Rank RD: -';
+        cardInd.classList.remove('d-none');
+      } else if (ESTADO.modoAba === 'economia' && ESTADO.ecoDadosAtual) {
+        const rdNorm = normTxt(info.rd);
+        const itemRD = (ESTADO.ecoDadosAtual.itens || []).find(it => normTxt(it.rd) === rdNorm);
+        if (itemRD) {
+          document.getElementById('mapas_drawer_ind_nome').textContent = `${ESTADO.ecoDadosAtual.titulo || 'Economia RD'} (RD: ${itemRD.rd})`;
+          document.getElementById('mapas_drawer_ind_valor').textContent = formatarValorEcoMapa(itemRD.valor, ESTADO.ecoDadosAtual.unidade);
+          const top1 = (itemRD.top_ql && itemRD.top_ql[0]) ? `Top QL: ${itemRD.top_ql[0].setor} (${Number(itemRD.top_ql[0].ql).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})` : `Setores: ${itemRD.n_setores || '-'}`;
+          document.getElementById('mapas_drawer_ind_rank_pe').textContent = `HHI: ${Number(itemRD.hhi_norm || 0).toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`;
+          document.getElementById('mapas_drawer_ind_rank_rd').textContent = top1;
+          cardInd.classList.remove('d-none');
+        } else {
+          cardInd.classList.add('d-none');
+        }
+      } else {
+        cardInd.classList.add('d-none');
+      }
+    }
+
+    const btnFicha = document.getElementById('mapas_drawer_btn_ficha');
+    if (btnFicha) {
+      const spanTxt = btnFicha.querySelector('span');
+      if (ESTADO.modoAba === 'economia' && info.rd && info.rd !== '-') {
+        if (spanTxt) spanTxt.textContent = `Ver Desenvolvimento Regional (${info.rd})`;
+        btnFicha.onclick = () => {
+          if (typeof window.abrirDesenvolvimentoRegionalRD === 'function') {
+            window.abrirDesenvolvimentoRegionalRD(info.rd);
+          }
+        };
+      } else {
+        if (spanTxt) spanTxt.textContent = 'Abrir Ficha Completa';
+        btnFicha.onclick = () => {
+          if (typeof window.irParaMunicipio === 'function') {
+            window.irParaMunicipio(info.nome);
+          } else {
+            window.municipioAlvoBusca = info.nome;
+            window.mudarAbaAurora('Municípios', null);
+          }
+        };
+      }
+    }
+
+    drawer.classList.remove('d-none');
+  }
+
+  window.fecharDrawerAbaMapas = function () {
+    const drawer = document.getElementById('mapas_drawer_detalhe');
+    if (drawer) drawer.classList.add('d-none');
+  };
+
+  window.filtrarRDAbaMapas = function (rdValor) {
+    ESTADO.rdFiltro = rdValor || '';
+    const rdNorm = normTxt(rdValor);
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+    if (ESTADO.geoJSONBase && Array.isArray(ESTADO.geoJSONBase.features)) {
+      ESTADO.geoJSONBase.features.forEach(f => {
+        const p = f.properties || {};
+        const match = !rdNorm || p.rd_norm === rdNorm;
+        p.is_rd_match = match;
+        if (match && rdNorm) {
+          const b = calcularBoundsFeature(f);
+          if (b) {
+            minX = Math.min(minX, b[0][0]);
+            minY = Math.min(minY, b[0][1]);
+            maxX = Math.max(maxX, b[1][0]);
+            maxY = Math.max(maxY, b[1][1]);
+          }
+        }
+      });
+      atualizarSourceBase();
+      aplicarEstiloBaseModo();
+    }
+
+    if (ESTADO.mapa) {
+      if (ESTADO.baseModo.startsWith('regic') && ESTADO.fluxosPE) {
+        const { fcRotas, fcHubs } = construirGeoJSONRotasRegic(ESTADO.fluxosPE, ESTADO.baseModo);
+        if (ESTADO.mapa.getSource('mapas_regic_rotas_src')) {
+          ESTADO.mapa.getSource('mapas_regic_rotas_src').setData(fcRotas);
+        }
+        if (ESTADO.mapa.getSource('mapas_regic_hubs_src')) {
+          ESTADO.mapa.getSource('mapas_regic_hubs_src').setData(fcHubs);
+        }
+      }
+      if (rdNorm && isFinite(minX)) {
+        ESTADO.mapa.fitBounds([[minX, minY], [maxX, maxY]], { padding: 42 });
+      } else {
+        window.enquadrarMapaAbaMapas();
+      }
+    }
+  };
+
+  window.zoomAbaMapas = function (delta) {
+    if (!ESTADO.mapa) return;
+    const z = ESTADO.mapa.getZoom();
+    ESTADO.mapa.easeTo({ zoom: z + delta, duration: 220 });
+  };
+
+  window.enquadrarMapaAbaMapas = function () {
+    if (!ESTADO.mapa) return;
+    const bounds = ESTADO.recorte === 'ufs' ? BR_BOUNDS : PE_BOUNDS;
+    ESTADO.mapa.fitBounds(bounds, { padding: 28, duration: 350 });
+  };
+
+  window.toggleSidebarMapasMobile = function () {
+    const body = document.getElementById('mapas_sidebar_body');
+    const btn = document.getElementById('mapas_btn_toggle_sidebar');
+    if (!body) return;
+    const collapsed = body.classList.toggle('collapsed-mobile');
+    if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  };
+
+  // =========================================================================
+  // MODO INDICADORES (CATÁLOGO MULTIDIMENSIONAL)
+  // =========================================================================
+  window.alternarModoAbaMapas = function (modo) {
+    ESTADO.modoAba = modo;
+    const tabGeral = document.getElementById('mapas_tab_geral');
+    const tabInd = document.getElementById('mapas_tab_indicadores');
+    const tabEco = document.getElementById('mapas_tab_economia');
+    const painelGeral = document.getElementById('mapas_painel_geral');
+    const painelInd = document.getElementById('mapas_painel_indicadores');
+    const painelEco = document.getElementById('mapas_painel_economia');
+
+    if (tabGeral) {
+      tabGeral.classList.toggle('active', modo === 'geral');
+      tabGeral.setAttribute('aria-selected', modo === 'geral' ? 'true' : 'false');
+    }
+    if (tabInd) {
+      tabInd.classList.toggle('active', modo === 'indicadores');
+      tabInd.setAttribute('aria-selected', modo === 'indicadores' ? 'true' : 'false');
+    }
+    if (tabEco) {
+      tabEco.classList.toggle('active', modo === 'economia');
+      tabEco.setAttribute('aria-selected', modo === 'economia' ? 'true' : 'false');
+    }
+    if (painelGeral) painelGeral.classList.toggle('d-none', modo !== 'geral');
+    if (painelInd) painelInd.classList.toggle('d-none', modo !== 'indicadores');
+    if (painelEco) painelEco.classList.toggle('d-none', modo !== 'economia');
+
+    if (modo === 'indicadores') {
+      inicializarSelectsIndicadores();
+      window.mapasCarregarIndicador(ESTADO.indSigla);
+    } else if (modo === 'economia') {
+      inicializarSelectsEconomiaRD().then(() => window.mapasCarregarEconomiaRD());
+    } else {
+      aplicarEstiloBaseModo();
+      atualizarLegendaFlutuante();
+    }
+  };
+
+  function inicializarSelectsIndicadores() {
+    const cat = window.CATALOGO_MAPA_MULTIDIMENSIONAL;
+    const selDim = document.getElementById('mapas_ind_dimensao');
+    if (!cat || !selDim || selDim.options.length > 0) return;
+
+    selDim.innerHTML = Object.keys(cat).map(k => `<option value="${esc(k)}">${esc(cat[k].nome)}</option>`).join('');
+    selDim.value = ESTADO.indDimensao;
+    window.mapasMudarDimensao(ESTADO.indDimensao, false);
+  }
+
+  window.mapasMudarDimensao = function (dimKey, carregar = true) {
+    const cat = window.CATALOGO_MAPA_MULTIDIMENSIONAL;
+    if (!cat || !cat[dimKey]) return;
+    ESTADO.indDimensao = dimKey;
+    const subs = cat[dimKey].subdimensoes || {};
+    const selSub = document.getElementById('mapas_ind_subdimensao');
+    if (selSub) {
+      selSub.innerHTML = Object.keys(subs).map(k => `<option value="${esc(k)}">${esc(subs[k].nome)}</option>`).join('');
+      const primeira = Object.keys(subs)[0];
+      if (primeira) {
+        selSub.value = primeira;
+        window.mapasMudarSubdimensao(primeira, carregar);
+      }
+    }
+  };
+
+  window.mapasMudarSubdimensao = function (subKey, carregar = true) {
+    const cat = window.CATALOGO_MAPA_MULTIDIMENSIONAL;
+    const sub = cat?.[ESTADO.indDimensao]?.subdimensoes?.[subKey];
+    if (!sub) return;
+    ESTADO.indSubdimensao = subKey;
+    const selSigla = document.getElementById('mapas_ind_sigla');
+    if (selSigla) {
+      selSigla.innerHTML = (sub.indicadores || []).map(i => `<option value="${esc(i.sigla)}">${esc(i.nome)}</option>`).join('');
+      const primeiro = sub.indicadores?.[0]?.sigla;
+      if (primeiro) {
+        selSigla.value = primeiro;
+        ESTADO.indSigla = primeiro;
+        if (carregar) window.mapasCarregarIndicador(primeiro);
+      }
+    }
+  };
+
+  window.mapasCarregarIndicador = async function (sigla) {
+    if (!sigla) return;
+    ESTADO.indSigla = sigla;
+    try {
+      setSpinner(true);
+      let data = ESTADO.cacheIndicadores[sigla];
+      if (!data) {
+        const bp = window.basePath || '';
+        const url = `${bp}/api/ficha/mapa_indicador?sigla=${encodeURIComponent(sigla)}&com_geojson=0`.replace(/\/+/g, '/');
+        const res = await window.fetchSeguro(url);
+        if (res && res.ok) {
+          data = await res.json();
+          ESTADO.cacheIndicadores[sigla] = data;
+        }
+      }
+      if (data) {
+        ESTADO.dadosIndicadorAtual = data;
+        const metaBox = document.getElementById('mapas_ind_meta_box');
+        if (metaBox) {
+          const pol = String(data.polaridade || '').toLowerCase() === 'negativa' ? 'Menor é melhor' : 'Maior é melhor';
+          metaBox.innerHTML = `<strong>${esc(data.nm_indicador || sigla)}</strong><br/>Ano: ${esc(data.ano || '-')} &bull; ${pol}`;
+        }
+        if (ESTADO.modoAba === 'indicadores') {
+          aplicarCoresIndicador(data);
+          atualizarLegendaFlutuante();
+        }
+      }
+    } catch (e) {
+      console.warn('[Mapas] Erro ao carregar indicador:', e);
+    } finally {
+      setSpinner(false);
+    }
+  };
+
+  function aplicarCoresIndicador(data) {
+    const mapa = ESTADO.mapa;
+    if (!mapa || !ESTADO.geoJSONBase || !data) return;
+
+    const muns = data.municipios || {};
+    let minV = Infinity, maxV = -Infinity;
+
+    (ESTADO.geoJSONBase.features || []).forEach(f => {
+      const p = f.properties || {};
+      const item = muns[p.nome_norm] || muns[p.nome_exibicao] || muns[p.ibge6_clean] || {};
+      const v = (item.valor !== null && item.valor !== undefined && !isNaN(Number(item.valor))) ? Number(item.valor) : null;
+      p.ind_val = v;
+      p.ind_val_fmt = (v !== null && item.valor_fmt) ? item.valor_fmt : (v !== null ? v.toLocaleString('pt-BR') : 'Sem dado');
+      p.rank_pe = item.rank_pe || null;
+      p.rank_rd = item.rank_rd || null;
+      if (v !== null) {
+        if (v < minV) minV = v;
+        if (v > maxV) maxV = v;
+      }
+    });
+
+    if (!isFinite(minV) || minV === maxV) {
+      minV = 0;
+      maxV = 1;
+    }
+    const midV = (minV + maxV) / 2;
+    const neg = String(data.polaridade || '').toLowerCase() === 'negativa';
+
+    atualizarSourceBase();
+    mapa.setPaintProperty('mapas_mun_fill', 'fill-color', [
+      'case',
+      ['==', ['get', 'ind_val'], null],
+      '#e2e8f0',
+      [
+        'interpolate',
+        ['linear'],
+        ['get', 'ind_val'],
+        minV, neg ? '#16a34a' : '#fef3c7',
+        midV, '#f59e0b',
+        maxV, neg ? '#dc2626' : '#c2410c'
+      ]
+    ]);
+    mapa.setPaintProperty('mapas_mun_fill', 'fill-opacity', ['case', ['boolean', ['get', 'is_rd_match'], true], 0.82, 0.16]);
+  }
+
+  // =========================================================================
+  // MODO 3: ECONOMIA REGIONAL (12 RDs — QL, HHI, SHIFT-SHARE)
+  // =========================================================================
+  function formatarValorEcoMapa(val, unidade) {
+    if (val === null || val === undefined || isNaN(Number(val))) return 'Sem dado';
+    const n = Number(val);
+    if (unidade === 'indice') return n.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    if (unidade === 'ql') return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (unidade === 'inteiro') return Math.round(n).toLocaleString('pt-BR');
+    if (unidade === 'vinculos') {
+      const r = Math.round(n);
+      return (r > 0 ? '+' : '') + r.toLocaleString('pt-BR');
+    }
+    return n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  }
+
+  async function inicializarSelectsEconomiaRD() {
+    if (ESTADO.ecoFiltros) return ESTADO.ecoFiltros;
+    ESTADO.cacheEcoMapa = ESTADO.cacheEcoMapa || {};
+    const bp = window.basePath || '';
+    const u1 = `${bp}/api/economia-regional/filtros`.replace(/\/+/g, '/');
+    let res = await window.fetchSeguro(u1);
+    if (!res || !res.ok) res = await window.fetchSeguro('api/economia-regional/filtros');
+    if (res && res.ok) {
+      const data = await res.json();
+      ESTADO.ecoFiltros = data;
+      const selAno = document.getElementById('mapas_eco_ano');
+      if (selAno && Array.isArray(data.anos)) {
+        selAno.innerHTML = data.anos.map(a => `<option value="${a}">${a}</option>`).join('');
+        selAno.value = String((data.defaults && data.defaults.ano) || 2025);
+      }
+      const selSetor = document.getElementById('mapas_eco_setor');
+      if (selSetor && Array.isArray(data.setores)) {
+        selSetor.innerHTML = '<option value="">Todos os setores (consolidado RD)</option>' +
+          data.setores.map(s => `<option value="${esc(s.setor)}">${esc(s.setor)} — ${esc(s.nm_setor)}</option>`).join('');
+      }
+      atualizarSelectAnoFimEcoMapa('5a');
+      atualizarVisibilidadeFiltrosEcoMapa(document.getElementById('mapas_eco_metrica')?.value || 'hhi_norm');
+    }
+    return ESTADO.ecoFiltros;
+  }
+
+  function atualizarSelectAnoFimEcoMapa(janela) {
+    const selFim = document.getElementById('mapas_eco_ano_fim');
+    if (!selFim || !ESTADO.ecoFiltros || !Array.isArray(ESTADO.ecoFiltros.janelas)) return;
+    const jObj = ESTADO.ecoFiltros.janelas.find(j => j.key === janela) || ESTADO.ecoFiltros.janelas[ESTADO.ecoFiltros.janelas.length - 1];
+    if (!jObj || !Array.isArray(jObj.periodos)) return;
+    selFim.innerHTML = jObj.periodos.map(p => `<option value="${p.ano_fim}">${esc(p.label)}</option>`).join('');
+    selFim.value = String(jObj.periodos[0].ano_fim);
+  }
+
+  function atualizarVisibilidadeFiltrosEcoMapa(metrica) {
+    const isQL = metrica === 'ql';
+    const isSS = metrica === 'delta_total' || metrica === 'ef_competitivo';
+    const wSetor = document.getElementById('mapas_eco_wrap_setor');
+    const wRef = document.getElementById('mapas_eco_wrap_ref');
+    const wAno = document.getElementById('mapas_eco_wrap_ano');
+    const wJan = document.getElementById('mapas_eco_wrap_janela');
+    if (wSetor) wSetor.classList.toggle('d-none', !(isQL || isSS));
+    if (wRef) wRef.classList.toggle('d-none', !(isQL || isSS));
+    if (wAno) wAno.classList.toggle('d-none', isSS);
+    if (wJan) wJan.classList.toggle('d-none', !isSS);
+
+    const selSetor = document.getElementById('mapas_eco_setor');
+    if (selSetor && isQL && !selSetor.value) {
+      selSetor.value = '47';
+    }
+  }
+
+  window.mapasEcoMudarMetrica = function (metrica) {
+    atualizarVisibilidadeFiltrosEcoMapa(metrica);
+    window.mapasCarregarEconomiaRD();
+  };
+
+  window.mapasEcoMudarJanela = function (janela) {
+    atualizarSelectAnoFimEcoMapa(janela);
+    window.mapasCarregarEconomiaRD();
+  };
+
+  window.mapasCarregarEconomiaRD = async function () {
+    const metrica = document.getElementById('mapas_eco_metrica')?.value || 'hhi_norm';
+    const ano = document.getElementById('mapas_eco_ano')?.value || '2025';
+    const ref = document.getElementById('mapas_eco_ref')?.value || 'PE';
+    const setor = document.getElementById('mapas_eco_setor')?.value || (metrica === 'ql' ? '47' : '');
+    const janela = document.getElementById('mapas_eco_janela')?.value || '5a';
+    const anoFim = document.getElementById('mapas_eco_ano_fim')?.value || '2025';
+
+    const qs = new URLSearchParams({ metrica, ano, referencia: ref, setor, janela, ano_fim: anoFim }).toString();
+    ESTADO.cacheEcoMapa = ESTADO.cacheEcoMapa || {};
+
+    try {
+      setSpinner(true);
+      let data = ESTADO.cacheEcoMapa[qs];
+      if (!data) {
+        const bp = window.basePath || '';
+        const u1 = `${bp}/api/economia-regional/mapa?${qs}`.replace(/\/+/g, '/');
+        let res = await window.fetchSeguro(u1);
+        if (!res || !res.ok) res = await window.fetchSeguro(`api/economia-regional/mapa?${qs}`);
+        if (res && res.ok) {
+          data = await res.json();
+          ESTADO.cacheEcoMapa[qs] = data;
+        }
+      }
+      if (data && !data.error) {
+        ESTADO.ecoDadosAtual = data;
+        const metaBox = document.getElementById('mapas_eco_meta_box');
+        if (metaBox) {
+          metaBox.innerHTML = `<strong>${esc(data.titulo || '')}</strong><br/><span class="text-slate-300">RAIS/MTE (mercado formal, 31/12). Clique em uma RD para inspecionar e abrir Desenvolvimento Regional.</span>`;
+        }
+        if (ESTADO.modoAba === 'economia') {
+          aplicarCoresEconomiaRD(data);
+          atualizarLegendaFlutuante();
+        }
+      }
+    } catch (e) {
+      console.warn('[Mapas] Erro ao carregar Economia RD:', e);
+    } finally {
+      setSpinner(false);
+    }
+  };
+
+  function aplicarCoresEconomiaRD(data) {
+    const mapa = ESTADO.mapa;
+    if (!mapa || !ESTADO.geoJSONBase || !data) return;
+
+    const mapPorRD = {};
+    let minV = Infinity, maxV = -Infinity;
+    (data.itens || []).forEach(it => {
+      mapPorRD[normTxt(it.rd)] = it;
+      if (it.valor !== null && it.valor !== undefined && isFinite(Number(it.valor))) {
+        const v = Number(it.valor);
+        if (v < minV) minV = v;
+        if (v > maxV) maxV = v;
+      }
+    });
+
+    (ESTADO.geoJSONBase.features || []).forEach(f => {
+      const p = f.properties || {};
+      const item = mapPorRD[p.rd_norm];
+      const v = (item && item.valor !== null && item.valor !== undefined && isFinite(Number(item.valor))) ? Number(item.valor) : null;
+      p.eco_val = v;
+      p.eco_val_fmt = formatarValorEcoMapa(v, data.unidade);
+    });
+
+    if (!isFinite(minV) || minV === maxV) {
+      minV = 0;
+      maxV = 1;
+    }
+
+    atualizarSourceBase();
+
+    let expr;
+    if (data.escala_divergente) {
+      const pivot = Number(data.ponto_referencia || 0);
+      const lo = Math.min(minV, pivot - 0.01);
+      const hi = Math.max(maxV, pivot + 0.01);
+      const corLo = data.metrica === 'ql' ? '#64748b' : '#dc2626';
+      const corMid = data.metrica === 'ql' ? '#fbf7e8' : '#f1f5f9';
+      const corHi = data.metrica === 'ql' ? '#ff5a26' : '#16a34a';
+      expr = [
+        'case',
+        ['==', ['get', 'eco_val'], null],
+        '#e2e8f0',
+        ['interpolate', ['linear'], ['get', 'eco_val'], lo, corLo, pivot, corMid, hi, corHi]
+      ];
+    } else {
+      const midV = (minV + maxV) / 2;
+      expr = [
+        'case',
+        ['==', ['get', 'eco_val'], null],
+        '#e2e8f0',
+        ['interpolate', ['linear'], ['get', 'eco_val'], minV, '#fef3c7', midV, '#f59e0b', maxV, '#c2410c']
+      ];
+    }
+
+    mapa.setPaintProperty('mapas_mun_fill', 'fill-color', expr);
+    mapa.setPaintProperty('mapas_mun_fill', 'fill-opacity', ['case', ['boolean', ['get', 'is_rd_match'], true], 0.84, 0.16]);
+  }
+
+  // =========================================================================
+  // RECORTE BRASIL (27 UFs)
+  // =========================================================================
+  const PE_LAYERS_IDS = [
+    'mapas_mun_fill', 'mapas_mun_line', 'mapas_mun_selected',
+    'mapas_regic_lines', 'mapas_regic_points',
+    'mapas_terras_indigenas_fill', 'mapas_terras_indigenas_line',
+    'mapas_rodovias_line',
+    'mapas_mananciais_pulse', 'mapas_mananciais_circle',
+    'mapas_biomas_fill', 'mapas_biomas_line',
+    'mapas_quilombolas_fill', 'mapas_quilombolas_line',
+    'mapas_semiarido_fill', 'mapas_semiarido_line'
+  ];
+
+  const UF_LAYERS_IDS = [
+    'mapas_ufs_fill', 'mapas_ufs_line', 'mapas_ufs_pe_highlight', 'mapas_ufs_selected'
+  ];
+
+  function alternarVisibilidadeCamadasRecorte(recorte) {
+    const mapa = ESTADO.mapa;
+    if (!mapa) return;
+
+    if (recorte === 'ufs') {
+      PE_LAYERS_IDS.forEach(id => {
+        if (mapa.getLayer(id)) mapa.setLayoutProperty(id, 'visibility', 'none');
+      });
+      UF_LAYERS_IDS.forEach(id => {
+        if (mapa.getLayer(id)) mapa.setLayoutProperty(id, 'visibility', 'visible');
+      });
+    } else {
+      UF_LAYERS_IDS.forEach(id => {
+        if (mapa.getLayer(id)) mapa.setLayoutProperty(id, 'visibility', 'none');
+      });
+      ['mapas_mun_fill', 'mapas_mun_line', 'mapas_mun_selected'].forEach(id => {
+        if (mapa.getLayer(id)) mapa.setLayoutProperty(id, 'visibility', 'visible');
+      });
+      const regicVis = ESTADO.baseModo.startsWith('regic') ? 'visible' : 'none';
+      if (mapa.getLayer('mapas_regic_lines')) mapa.setLayoutProperty('mapas_regic_lines', 'visibility', regicVis);
+      if (mapa.getLayer('mapas_regic_points')) mapa.setLayoutProperty('mapas_regic_points', 'visibility', regicVis);
+
+      Object.keys(ESTADO.camadasAtivas).forEach(k => {
+        if (ESTADO.camadasAtivas[k]) window.toggleCamadaAbaMapas(k, true);
+      });
+    }
+  }
+
+  window.selecionarRecorteAbaMapas = async function (recorte) {
+    ESTADO.recorte = recorte === 'ufs' ? 'ufs' : 'pe';
+
+    const btnPE = document.getElementById('mapas_recorte_pe');
+    const btnUFs = document.getElementById('mapas_recorte_ufs');
+    const modeSwitchPE = document.getElementById('mapas_mode_switch_pe');
+    const sidePE = document.getElementById('mapas_sidebar_recorte_pe');
+    const sideUFs = document.getElementById('mapas_sidebar_recorte_ufs');
+    const filtroRD = document.getElementById('mapas_filtro_rd');
+    const filtroRegiao = document.getElementById('mapas_ufs_filtro_regiao');
+    const inputBusca = document.getElementById('mapas_busca_municipio');
+    const btnEnq = document.getElementById('mapas_btn_enquadrar');
+    const boxSug = document.getElementById('mapas_busca_sugestoes');
+
+    if (btnPE) {
+      btnPE.classList.toggle('active', ESTADO.recorte === 'pe');
+      btnPE.setAttribute('aria-selected', ESTADO.recorte === 'pe' ? 'true' : 'false');
+    }
+    if (btnUFs) {
+      btnUFs.classList.toggle('active', ESTADO.recorte === 'ufs');
+      btnUFs.setAttribute('aria-selected', ESTADO.recorte === 'ufs' ? 'true' : 'false');
+    }
+    if (modeSwitchPE) modeSwitchPE.classList.toggle('d-none', ESTADO.recorte === 'ufs');
+    if (sidePE) sidePE.classList.toggle('d-none', ESTADO.recorte === 'ufs');
+    if (sideUFs) sideUFs.classList.toggle('d-none', ESTADO.recorte !== 'ufs');
+    if (filtroRD) filtroRD.classList.toggle('d-none', ESTADO.recorte === 'ufs');
+    if (filtroRegiao) filtroRegiao.classList.toggle('d-none', ESTADO.recorte !== 'ufs');
+    if (inputBusca) {
+      inputBusca.value = '';
+      inputBusca.placeholder = ESTADO.recorte === 'ufs' ? 'Pesquisar estado (UF)...' : 'Pesquisar município...';
+    }
+    if (boxSug) boxSug.classList.add('d-none');
+    if (btnEnq) btnEnq.textContent = ESTADO.recorte === 'ufs' ? 'BR' : 'PE';
+
+    window.fecharDrawerAbaMapas();
+
+    if (ESTADO.recorte === 'ufs') {
+      await iniciarRecorteUFs();
+      alternarVisibilidadeCamadasRecorte('ufs');
+      window.enquadrarMapaAbaMapas();
+    } else {
+      alternarVisibilidadeCamadasRecorte('pe');
+      atualizarLegendaFlutuante();
+      window.enquadrarMapaAbaMapas();
+    }
+  };
+
+  async function carregarGeoJSONUFs() {
+    if (ESTADO.geoJSONUFs) return ESTADO.geoJSONUFs;
+    const bp = window.basePath || '';
+    const urls = [
+      `${bp}/api/data/geojson/ufs_brasil.geojson`.replace(/\/+/g, '/'),
+      `${bp}/data/geojson/ufs_brasil.geojson`.replace(/\/+/g, '/'),
+      `data/geojson/ufs_brasil.geojson`
+    ];
+    for (const u of urls) {
+      try {
+        const res = await fetch(u);
+        if (res.ok) {
+          const fc = await res.json();
+          if (fc && Array.isArray(fc.features)) {
+            indexarUFs(fc);
+            ESTADO.geoJSONUFs = fc;
+            return fc;
+          }
+        }
+      } catch (e) {
+        console.warn('[Mapas UFs] Falha ao carregar', u, e);
+      }
+    }
+    return null;
+  }
+
+  function indexarUFs(fc) {
+    const lista = [];
+    (fc.features || []).forEach(f => {
+      const p = f.properties || {};
+      const sg = String(p.sg_uf || p.abbrev_state || p.UF || p.sigla || '').toUpperCase().trim();
+      const nome = p.nm_uf || p.name_state || p.nome || sg;
+      const regiao = p.nm_regiao || p.name_region || p.regiao || '-';
+      const cod = String(p.cod_uf || p.code_state || '').trim();
+
+      p.sg_uf_clean = sg;
+      p.nm_uf_clean = nome;
+      p.nm_regiao_clean = regiao;
+      p.regiao_norm = normTxt(regiao);
+      p.is_pe = sg === 'PE';
+      p.is_selected = false;
+      p.is_regiao_match = true;
+      p.uf_val = null;
+      p.uf_val_fmt = 'Sem dado';
+      p.uf_pos = null;
+
+      lista.push({
+        sg_uf: sg,
+        nome,
+        nomeNorm: normTxt(nome),
+        regiao,
+        regiaoNorm: normTxt(regiao),
+        cod_uf: cod,
+        bounds: calcularBoundsFeature(f)
+      });
+    });
+    lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    ESTADO.ufsIndex = lista;
+  }
+
+  function montarCamadasUFs() {
+    const mapa = ESTADO.mapa;
+    if (!mapa || !ESTADO.geoJSONUFs) return;
+
+    if (!mapa.getSource('mapas_ufs_src')) {
+      mapa.addSource('mapas_ufs_src', {
+        type: 'geojson',
+        data: ESTADO.geoJSONUFs
+      });
+    }
+
+    if (!mapa.getLayer('mapas_ufs_fill')) {
+      mapa.addLayer({
+        id: 'mapas_ufs_fill',
+        type: 'fill',
+        source: 'mapas_ufs_src',
+        paint: {
+          'fill-color': '#e2e8f0',
+          'fill-opacity': ['case', ['boolean', ['get', 'is_regiao_match'], true], 0.8, 0.15]
+        }
+      });
+    }
+
+    if (!mapa.getLayer('mapas_ufs_line')) {
+      mapa.addLayer({
+        id: 'mapas_ufs_line',
+        type: 'line',
+        source: 'mapas_ufs_src',
+        paint: {
+          'line-color': '#475569',
+          'line-width': 0.9,
+          'line-opacity': 0.85
+        }
+      });
+    }
+
+    if (!mapa.getLayer('mapas_ufs_pe_highlight')) {
+      mapa.addLayer({
+        id: 'mapas_ufs_pe_highlight',
+        type: 'line',
+        source: 'mapas_ufs_src',
+        filter: ['==', ['get', 'is_pe'], true],
+        paint: {
+          'line-color': '#0c2854',
+          'line-width': 2.4,
+          'line-opacity': 0.95
+        }
+      });
+    }
+
+    if (!mapa.getLayer('mapas_ufs_selected')) {
+      mapa.addLayer({
+        id: 'mapas_ufs_selected',
+        type: 'line',
+        source: 'mapas_ufs_src',
+        filter: ['==', ['get', 'is_selected'], true],
+        paint: {
+          'line-color': '#ff5a26',
+          'line-width': 3.2,
+          'line-opacity': 1
+        }
+      });
+    }
+
+    if (!mapa._mapasUFsEventsBound) {
+      mapa._mapasUFsEventsBound = true;
+
+      mapa.on('mousemove', 'mapas_ufs_fill', (e) => {
+        if (ESTADO.recorte !== 'ufs' || !e.features || !e.features.length) return;
+        mapa.getCanvas().style.cursor = 'pointer';
+        const p = e.features[0].properties || {};
+        const posTxt = p.uf_pos ? ` &bull; ${p.uf_pos}º/27` : '';
+        if (ESTADO.popup) {
+          ESTADO.popup.setLngLat(e.lngLat).setHTML(`
+            <div style="font-family:inherit;font-size:11px;padding:3px 6px;min-width:115px;">
+              <div style="font-weight:800;color:#0f172a;">${esc(p.nm_uf_clean)} (${esc(p.sg_uf_clean)})</div>
+              <div style="font-weight:800;color:${p.uf_val !== null ? '#ff5a26' : '#64748b'};font-size:12px;">${esc(p.uf_val_fmt || 'Sem dado')}</div>
+              <div style="font-size:10px;color:#64748b;">${esc(p.nm_regiao_clean || '')}${posTxt}</div>
+            </div>
+          `).addTo(mapa);
+        }
+      });
+
+      mapa.on('mouseleave', 'mapas_ufs_fill', () => {
+        if (ESTADO.recorte !== 'ufs') return;
+        mapa.getCanvas().style.cursor = '';
+        if (ESTADO.popup) ESTADO.popup.remove();
+      });
+
+      mapa.on('click', 'mapas_ufs_fill', (e) => {
+        if (ESTADO.recorte !== 'ufs' || !e.features || !e.features.length) return;
+        const p = e.features[0].properties || {};
+        if (p.sg_uf_clean) selecionarUFNoMapa(p.sg_uf_clean, false);
+      });
+    }
+  }
+
+  async function carregarFiltrosEMetadadosUFs() {
+    if (ESTADO.ufsFiltros) return ESTADO.ufsFiltros;
+    const bp = window.basePath || '';
+    try {
+      const [resF, resM] = await Promise.all([
+        window.fetchSeguro(`${bp}/api/ufs/filtros`.replace(/\/+/g, '/')),
+        window.fetchSeguro(`${bp}/api/ufs/metadados`.replace(/\/+/g, '/'))
+      ]);
+      if (resF && resF.ok) ESTADO.ufsFiltros = await resF.json();
+      if (resM && resM.ok) ESTADO.ufsMetadados = await resM.json();
+    } catch (e) {
+      console.warn('[Mapas UFs] Erro ao carregar filtros/metadados UFs:', e);
+    }
+    return ESTADO.ufsFiltros;
+  }
+
+  function popularSelectsUFs() {
+    const filtros = ESTADO.ufsFiltros;
+    if (!filtros) return;
+    const inds = filtros.indicadores || [];
+    const anos = filtros.anos || [];
+
+    const gruposSet = new Set();
+    inds.forEach(i => {
+      if (i.grupo && i.grupo !== '-') gruposSet.add(i.grupo);
+    });
+    const grupos = Array.from(gruposSet);
+
+    const selGrupo = document.getElementById('mapas_ufs_grupo');
+    if (selGrupo && selGrupo.options.length === 0) {
+      selGrupo.innerHTML = grupos.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+    }
+
+    const selAno = document.getElementById('mapas_ufs_ano');
+    if (selAno && selAno.options.length === 0) {
+      selAno.innerHTML = '<option value="">Mais recente</option>' +
+        anos.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+    }
+
+    if (grupos.length > 0 && selGrupo) {
+      window.mapasUFsMudarGrupo(selGrupo.value || grupos[0]);
+    }
+  }
+
+  window.mapasUFsMudarGrupo = function (grupo) {
+    const filtros = ESTADO.ufsFiltros;
+    const selInd = document.getElementById('mapas_ufs_indicador');
+    if (!filtros || !selInd) return;
+
+    const lista = (filtros.indicadores || []).filter(i => i.grupo === grupo);
+    selInd.innerHTML = lista.map(i => `<option value="${esc(i.sigla_indicador)}">${esc(i.nm_indicador || i.sigla_indicador)}</option>`).join('');
+    if (lista.length > 0) {
+      selInd.value = lista[0].sigla_indicador;
+      window.mapasUFsCarregarIndicador();
+    }
+  };
+
+  function obterPolaridadeUF(sigla) {
+    const meta = ESTADO.ufsMetadados;
+    let pol = '';
+    if (Array.isArray(meta)) {
+      const m = meta.find(x => String(x.sigla_indicador || '').toLowerCase() === String(sigla).toLowerCase());
+      pol = m?.polaridade || m?.direcao || '';
+    } else if (meta && typeof meta === 'object') {
+      const m = meta[sigla] || meta[String(sigla).toLowerCase()];
+      pol = m?.polaridade || m?.direcao || '';
+    }
+    const pLow = String(pol).toLowerCase();
+    if (pLow.includes('neg') || pLow.includes('menor')) return 'negativa';
+    return 'positiva';
+  }
+
+  function formatarValorUF(val, tipo) {
+    if (val === null || val === undefined || isNaN(Number(val))) return 'Sem dado';
+    const v = Number(val);
+    const t = String(tipo || '').toLowerCase();
+    if (t.includes('percent') || t.includes('taxa_%') || t === '%') {
+      return v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + '%';
+    }
+    if (t.includes('moeda') || t.includes('r$')) {
+      if (Math.abs(v) >= 1e9) return 'R$ ' + (v / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' Bi';
+      if (Math.abs(v) >= 1e6) return 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' Mi';
+      return 'R$ ' + v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+    }
+    return v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  }
+
+  window.mapasUFsCarregarIndicador = async function () {
+    const selInd = document.getElementById('mapas_ufs_indicador');
+    const selAno = document.getElementById('mapas_ufs_ano');
+    const sigla = selInd ? selInd.value : '';
+    const ano = selAno ? selAno.value : '';
+    if (!sigla) return;
+
+    setSpinner(true);
+    try {
+      const bp = window.basePath || '';
+      let url = `${bp}/api/ufs/ranking?sigla_indicador=${encodeURIComponent(sigla)}`.replace(/\/+/g, '/');
+      if (ano) url += `&ano=${encodeURIComponent(ano)}`;
+
+      const res = await window.fetchSeguro(url);
+      if (res && res.ok) {
+        const data = await res.json();
+        ESTADO.ufsRankingAtual = data;
+        aplicarCoresMapaUFs(data);
+        atualizarLegendaUFs(data);
+        atualizarMetaBoxUFs(data);
+      }
+    } catch (e) {
+      console.warn('[Mapas UFs] Erro ao consultar ranking UFs:', e);
+    } finally {
+      setSpinner(false);
+    }
+  };
+
+  function aplicarCoresMapaUFs(data) {
+    if (!data) return;
+    const mapa = ESTADO.mapa;
+
+    const ranking = data.ranking || [];
+    const byUF = {};
+    let minV = Infinity, maxV = -Infinity;
+    let tipoInd = '';
+    let nmInd = data.sigla_indicador;
+
+    ranking.forEach(r => {
+      const sg = String(r.sg_uf || '').toUpperCase().trim();
+      byUF[sg] = r;
+      if (r.tipo) tipoInd = r.tipo;
+      if (r.nm_indicador) nmInd = r.nm_indicador;
+      if (r.valor !== null && r.valor !== undefined && !isNaN(Number(r.valor))) {
+        const v = Number(r.valor);
+        if (v < minV) minV = v;
+        if (v > maxV) maxV = v;
+      }
+    });
+
+    if (!isFinite(minV) || minV === maxV) {
+      minV = 0;
+      maxV = 1;
+    }
+    const midV = (minV + maxV) / 2;
+    const neg = obterPolaridadeUF(data.sigla_indicador) === 'negativa';
+
+    data._minV = minV;
+    data._maxV = maxV;
+    data._tipo = tipoInd;
+    data._nmInd = nmInd;
+    data._neg = neg;
+
+    if (!mapa || !ESTADO.geoJSONUFs) return;
+
+    (ESTADO.geoJSONUFs.features || []).forEach(f => {
+      const p = f.properties || {};
+      const r = byUF[p.sg_uf_clean];
+      if (r && r.valor !== null && r.valor !== undefined && !isNaN(Number(r.valor))) {
+        p.uf_val = Number(r.valor);
+        p.uf_val_fmt = formatarValorUF(r.valor, r.tipo || tipoInd);
+        p.uf_pos = r.posicao || null;
+      } else {
+        p.uf_val = null;
+        p.uf_val_fmt = 'Sem dado';
+        p.uf_pos = null;
+      }
+    });
+
+    const src = mapa.getSource('mapas_ufs_src');
+    if (src) src.setData(ESTADO.geoJSONUFs);
+
+    mapa.setPaintProperty('mapas_ufs_fill', 'fill-color', [
+      'case',
+      ['==', ['get', 'uf_val'], null],
+      '#e2e8f0',
+      [
+        'interpolate',
+        ['linear'],
+        ['get', 'uf_val'],
+        minV, neg ? '#16a34a' : '#fef3c7',
+        midV, '#f59e0b',
+        maxV, neg ? '#dc2626' : '#c2410c'
+      ]
+    ]);
+  }
+
+  function atualizarMetaBoxUFs(data) {
+    const box = document.getElementById('mapas_ufs_meta_box');
+    if (!box || !data) return;
+    const polTxt = data._neg ? 'Menor é melhor' : 'Maior é melhor';
+    const bNE = (data.benchmarks || []).find(b => b.sg_regiao === 'NE');
+    const bBR = (data.benchmarks || []).find(b => b.sg_regiao === 'BR');
+    const neStr = bNE && bNE.valor != null ? formatarValorUF(bNE.valor, data._tipo) : '-';
+    const brStr = bBR && bBR.valor != null ? formatarValorUF(bBR.valor, data._tipo) : '-';
+
+    box.innerHTML = `
+      <strong>${esc(data._nmInd || data.sigla_indicador)}</strong><br/>
+      Ano: ${esc(data.ano || '-')} &bull; ${polTxt}<br/>
+      <span class="text-[#fdba74]">NE: ${esc(neStr)}</span> &bull; <span>BR: ${esc(brStr)}</span>
+    `;
+  }
+
+  function atualizarLegendaUFs(data) {
+    const titulo = document.getElementById('mapas_legenda_titulo');
+    const badge = document.getElementById('mapas_legenda_badge');
+    const cont = document.getElementById('mapas_legenda_conteudo');
+    if (!cont || !data) return;
+
+    if (titulo) titulo.textContent = data._nmInd || data.sigla_indicador || 'Brasil (UFs)';
+    if (badge) badge.textContent = `Ano ${data.ano || '-'}`;
+
+    const minStr = formatarValorUF(data._minV, data._tipo);
+    const maxStr = formatarValorUF(data._maxV, data._tipo);
+    const grad = data._neg
+      ? 'linear-gradient(90deg, #16a34a 0%, #f59e0b 50%, #dc2626 100%)'
+      : 'linear-gradient(90deg, #fef3c7 0%, #f59e0b 50%, #c2410c 100%)';
+
+    cont.innerHTML = `
+      <div class="mb-2">
+        <div style="height: 10px; border-radius: 999px; background: ${grad}; border: 1px solid #cbd5e1;"></div>
+        <div class="d-flex justify-content-between text-[10px] font-bold text-slate-600 mt-1">
+          <span>Mín: ${esc(minStr)}</span>
+          <span>Máx: ${esc(maxStr)}</span>
+        </div>
+      </div>
+      <div class="d-flex align-items-center justify-content-between gap-2 text-[10px] text-slate-500">
+        <span class="d-inline-flex align-items-center gap-1">
+          <span class="inline-block w-2.5 h-2.5 rounded" style="background:#e2e8f0; border:1px solid #94a3b8;"></span>
+          Sem dado
+        </span>
+        <span class="d-inline-flex align-items-center gap-1">
+          <span class="inline-block w-3 h-0.5" style="background:#0c2854;"></span>
+          Destaque PE
+        </span>
+      </div>
+    `;
+  }
+
+  function selecionarUFNoMapa(sgUf, darZoom) {
+    const sgNorm = normTxt(sgUf);
+    ESTADO.ufSelecionada = sgNorm;
+
+    if (ESTADO.geoJSONUFs && Array.isArray(ESTADO.geoJSONUFs.features)) {
+      ESTADO.geoJSONUFs.features.forEach(f => {
+        const p = f.properties || {};
+        p.is_selected = normTxt(p.sg_uf_clean) === sgNorm;
+      });
+      const src = ESTADO.mapa?.getSource('mapas_ufs_src');
+      if (src) src.setData(ESTADO.geoJSONUFs);
+    }
+
+    const info = ESTADO.ufsIndex.find(u => normTxt(u.sg_uf) === sgNorm);
+    if (info && darZoom && info.bounds && ESTADO.mapa) {
+      ESTADO.mapa.fitBounds(info.bounds, { padding: 60, maxZoom: 6.5 });
+    }
+    abrirDrawerUF(info || { sg_uf: sgNorm, nome: sgNorm, regiao: '-' });
+  }
+
+  function abrirDrawerUF(info) {
+    const drawer = document.getElementById('mapas_drawer_detalhe');
+    if (!drawer || !info) return;
+
+    const imgBand = document.getElementById('mapas_drawer_bandeira');
+    if (imgBand) {
+      imgBand.src = `images/bandeiras/${info.sg_uf}.png`;
+      imgBand.alt = `Bandeira ${info.nome}`;
+      imgBand.classList.remove('d-none');
+    }
+
+    const perfilPE = document.getElementById('mapas_drawer_perfil_pe');
+    if (perfilPE) perfilPE.classList.add('d-none');
+
+    document.getElementById('mapas_drawer_rd').textContent = `Região ${info.regiao || '-'}`;
+    document.getElementById('mapas_drawer_nome').textContent = `${info.nome} (${info.sg_uf})`;
+    document.getElementById('mapas_drawer_ibge').textContent = info.cod_uf ? `Cód. UF: ${info.cod_uf}` : 'Unidade da Federação';
+
+    const cardInd = document.getElementById('mapas_drawer_indicador_card');
+    const benchUF = document.getElementById('mapas_drawer_benchmarks_uf');
+    const data = ESTADO.ufsRankingAtual;
+
+    if (cardInd && data) {
+      const feat = (ESTADO.geoJSONUFs?.features || []).find(f => normTxt(f.properties?.sg_uf_clean) === normTxt(info.sg_uf));
+      const p = feat ? feat.properties : {};
+      document.getElementById('mapas_drawer_ind_nome').textContent = data._nmInd || data.sigla_indicador || 'Indicador';
+      document.getElementById('mapas_drawer_ind_valor').textContent = p.uf_val_fmt || 'Sem dado';
+      document.getElementById('mapas_drawer_ind_rank_pe').textContent = p.uf_pos ? `Ranking BR: ${p.uf_pos}º / 27` : 'Ranking BR: -';
+      document.getElementById('mapas_drawer_ind_rank_rd').textContent = `Ano: ${data.ano || '-'}`;
+      cardInd.classList.remove('d-none');
+    }
+
+    if (benchUF && data) {
+      const bNE = (data.benchmarks || []).find(b => b.sg_regiao === 'NE');
+      const bBR = (data.benchmarks || []).find(b => b.sg_regiao === 'BR');
+      document.getElementById('mapas_drawer_uf_ne').textContent = bNE && bNE.valor != null ? formatarValorUF(bNE.valor, data._tipo) : '-';
+      document.getElementById('mapas_drawer_uf_br').textContent = bBR && bBR.valor != null ? formatarValorUF(bBR.valor, data._tipo) : '-';
+      benchUF.classList.remove('d-none');
+    }
+
+    const btnFicha = document.getElementById('mapas_drawer_btn_ficha');
+    if (btnFicha) {
+      const spanTxt = btnFicha.querySelector('span');
+      if (spanTxt) spanTxt.textContent = 'Abrir Benchmarking da UF';
+      btnFicha.onclick = () => {
+        window.mudarAbaAurora('UFs', null);
+        setTimeout(() => {
+          const sel = document.getElementById('ufs_f_uf');
+          if (sel) {
+            sel.value = info.sg_uf;
+            sel.dispatchEvent(new Event('change'));
+          }
+        }, 250);
+      };
+    }
+
+    drawer.classList.remove('d-none');
+  }
+
+  window.filtrarRegiaoUFsAbaMapas = function (regiao) {
+    ESTADO.ufsRegiaoFiltro = regiao || '';
+    const regNorm = normTxt(regiao);
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+    if (ESTADO.geoJSONUFs && Array.isArray(ESTADO.geoJSONUFs.features)) {
+      ESTADO.geoJSONUFs.features.forEach(f => {
+        const p = f.properties || {};
+        const match = !regNorm || p.regiao_norm === regNorm;
+        p.is_regiao_match = match;
+        if (match && regNorm) {
+          const b = calcularBoundsFeature(f);
+          if (b) {
+            minX = Math.min(minX, b[0][0]);
+            minY = Math.min(minY, b[0][1]);
+            maxX = Math.max(maxX, b[1][0]);
+            maxY = Math.max(maxY, b[1][1]);
+          }
+        }
+      });
+      const src = ESTADO.mapa?.getSource('mapas_ufs_src');
+      if (src) src.setData(ESTADO.geoJSONUFs);
+    }
+
+    if (ESTADO.mapa) {
+      if (regNorm && isFinite(minX)) {
+        ESTADO.mapa.fitBounds([[minX, minY], [maxX, maxY]], { padding: 42 });
+      } else {
+        window.enquadrarMapaAbaMapas();
+      }
+    }
+  };
+
+  async function iniciarRecorteUFs() {
+    setSpinner(true);
+    const fc = await carregarGeoJSONUFs();
+    if (fc) {
+      montarCamadasUFs();
+    } else {
+      const box = document.getElementById('mapas_ufs_meta_box');
+      if (box) {
+        box.innerHTML = `<span class="text-amber-300 font-bold"><i class="fas fa-triangle-exclamation me-1"></i>Malha das UFs não encontrada.</span><br/>Verifique se <code>ufs_brasil.geojson</code> está acessível em <code>data/geojson/</code> (ou defina <code>AURORA_DATA_DIR</code>).`;
+      }
+    }
+    if (!ESTADO.ufsIniciado) {
+      ESTADO.ufsIniciado = true;
+      await carregarFiltrosEMetadadosUFs();
+      popularSelectsUFs();
+    } else if (ESTADO.ufsRankingAtual) {
+      if (fc) aplicarCoresMapaUFs(ESTADO.ufsRankingAtual);
+      atualizarLegendaUFs(ESTADO.ufsRankingAtual);
+    }
+    setSpinner(false);
+  }
+
+  window.iniciarModuloMapas = function () {
+    if (!ESTADO.iniciado) {
+      ESTADO.iniciado = true;
+    }
+    iniciarMapaInstance();
+  };
+
+  window.redimensionarMapaGeral = function () {
+    if (ESTADO.mapa && typeof ESTADO.mapa.resize === 'function') {
+      ESTADO.mapa.resize();
+    }
+  };
+})();

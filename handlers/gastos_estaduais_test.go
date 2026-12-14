@@ -205,7 +205,7 @@ func TestGastosEstaduaisResumoReconciliacaoNN(t *testing.T) {
 	}
 }
 
-func TestGastosEstaduaisMapaMunicipioSedeDetalhamento(t *testing.T) {
+func TestGastosEstaduaisMapaMunicipioDetalhamento(t *testing.T) {
 	cleanup := setupEfiscoTestDB(t)
 	defer cleanup()
 
@@ -213,7 +213,6 @@ func TestGastosEstaduaisMapaMunicipioSedeDetalhamento(t *testing.T) {
 	r := gin.New()
 	r.POST("/gastos-estaduais/mapa", PostGastosEstaduaisMapa)
 	r.GET("/gastos-estaduais/municipio/:ibge6", GetGastosEstaduaisMunicipio)
-	r.POST("/gastos-estaduais/sede-credor", PostGastosEstaduaisSedeCredor)
 	r.POST("/gastos-estaduais/detalhamento", PostGastosEstaduaisDetalhamento)
 
 	// 1. Mapa 2025 -> deve retornar Caruaru (260410) com R$ 1500 (Prefeitura 1000 + Fundo 500)
@@ -253,27 +252,7 @@ func TestGastosEstaduaisMapaMunicipioSedeDetalhamento(t *testing.T) {
 		t.Fatalf("municipio inesperado: %+v", respMun)
 	}
 
-	// 3. Sede do Credor 2026 -> SP (Fora de PE = 2500)
-	body2026, _ := json.Marshal(GastosEstaduaisRequest{Ano: 2026})
-	reqSede := httptest.NewRequest(http.MethodPost, "/gastos-estaduais/sede-credor", bytes.NewReader(body2026))
-	reqSede.Header.Set("Content-Type", "application/json")
-	wSede := httptest.NewRecorder()
-	r.ServeHTTP(wSede, reqSede)
-	if wSede.Code != http.StatusOK {
-		t.Fatalf("sede status %d: %s", wSede.Code, wSede.Body.String())
-	}
-	var respSede struct {
-		ValorTotal float64            `json:"valor_total"`
-		PorUF      []SedeCredorUFItem `json:"por_uf"`
-	}
-	if err := json.Unmarshal(wSede.Body.Bytes(), &respSede); err != nil {
-		t.Fatalf("sede json: %v", err)
-	}
-	if len(respSede.PorUF) != 1 || respSede.PorUF[0].UF != "SP" {
-		t.Fatalf("sede inesperado: %+v", respSede)
-	}
-
-	// 4. Detalhamento 2025
+	// 3. Detalhamento 2025
 	reqDet := httptest.NewRequest(http.MethodPost, "/gastos-estaduais/detalhamento", bytes.NewReader(body2025))
 	reqDet.Header.Set("Content-Type", "application/json")
 	wDet := httptest.NewRecorder()

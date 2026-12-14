@@ -2929,6 +2929,29 @@ $('#ficha_nome_municipio').text(nomeMun);
     const rdNome = extrairValor(demo, 'regiao_de_desenvolvimento', extrairValor(demo, 'Região de Desenvolvimento', '-'));
     $('#ficha_rd_subtitle').text(rdNome);
 
+    // Carga sob demanda do bloco contextual de Economia Regional da RD
+    if (typeof window.carregarBlocoEconomiaRDFicha === 'function') {
+        if (window._obsEcoRDFicha) {
+            window._obsEcoRDFicha.disconnect();
+            window._obsEcoRDFicha = null;
+        }
+        const secEco = document.getElementById('sec_indicadores_economicos');
+        if (secEco && 'IntersectionObserver' in window) {
+            window._obsEcoRDFicha = new IntersectionObserver((entries) => {
+                if (entries.some(e => e.isIntersecting)) {
+                    window.carregarBlocoEconomiaRDFicha(rdNome);
+                    if (window._obsEcoRDFicha) {
+                        window._obsEcoRDFicha.disconnect();
+                        window._obsEcoRDFicha = null;
+                    }
+                }
+            }, { root: document.querySelector('.aurora-content-area') || null, rootMargin: '260px 0px', threshold: 0.01 });
+            window._obsEcoRDFicha.observe(secEco);
+        } else {
+            window.carregarBlocoEconomiaRDFicha(rdNome);
+        }
+    }
+
     // Atualiza nome e RD no badge fixo da barra de atalhos
     $('#ficha_sticky_nome_municipio').text(nomeMun);
     $('#ficha_sticky_rd_municipio').text(rdNome);

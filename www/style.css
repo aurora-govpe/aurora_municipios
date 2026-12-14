@@ -12,6 +12,7 @@
 @import url('css/sobre.css');
 @import url('css/ficha.css');
 @import url('css/regioes.css');
+@import url('css/mapas.css');
 
 /* FORÇAR RENDERIZAÇÃO DO MARKDOWN DA AURORA NO TAILWIND */
 .aurora-markdown p { margin-bottom: 0.5rem; }

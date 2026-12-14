@@ -306,6 +306,7 @@ func GetFichaFiltros(c *gin.Context) {
 // GetFichaMetadados retorna o dicionário unificado de metadados a partir do JSON gerado pelo ETL (com fallback para SQLite)
 func GetFichaMetadados(c *gin.Context) {
 	if metaMap, metaList, err := carregarMetadadosMunJSON(); err == nil && len(metaList) > 0 {
+		anexarMetadadosEconomiaRegional(metaMap, &metaList)
 		c.JSON(http.StatusOK, gin.H{
 			"indicadores_dicionario": metaList,
 			"indicadores_mapa":       metaMap,

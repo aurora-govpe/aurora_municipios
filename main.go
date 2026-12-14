@@ -96,13 +96,24 @@ func main() {
 		// Regiões de Desenvolvimento
 		rg.Any("/regioes/filtros", handlers.GetRegioesFiltros)
 		rg.Any("/regioes/data", handlers.PostRegioesData)
+		rg.Any("/regioes/resumo", handlers.PostRegioesResumo)
+		rg.Any("/regioes/regic-base", handlers.GetRegioesRegicBase)
+		rg.Any("/regioes/regic-fluxos", handlers.GetRegioesRegicFluxos)
+		rg.Any("/regioes/mapa-indicador", handlers.PostRegioesMapaIndicador)
+		rg.Any("/regioes/matriz", handlers.PostRegioesMatriz)
+
+		// Economia Regional por RD (QL, HHI, Shift-Share, Base Setorial)
+		rg.Any("/economia-regional/filtros", handlers.GetEconomiaRegionalFiltros)
+		rg.Any("/economia-regional/rd", handlers.GetEconomiaRegionalRD)
+		rg.Any("/economia-regional/resumo-rd", handlers.GetEconomiaRegionalResumoRD)
+		rg.Any("/economia-regional/mapa", handlers.GetEconomiaRegionalMapa)
+		rg.Any("/economia-regional/comparar", handlers.GetEconomiaRegionalComparar)
 
 		// Módulo Gastos Estaduais (Convênios e Liquidações e-Fisco)
 		rg.Any("/gastos-estaduais/filtros", handlers.GetGastosEstaduaisFiltros)
 		rg.Any("/gastos-estaduais/resumo", handlers.PostGastosEstaduaisResumo)
 		rg.Any("/gastos-estaduais/mapa", handlers.PostGastosEstaduaisMapa)
 		rg.Any("/gastos-estaduais/municipio/:ibge6", handlers.GetGastosEstaduaisMunicipio)
-		rg.Any("/gastos-estaduais/sede-credor", handlers.PostGastosEstaduaisSedeCredor)
 		rg.Any("/gastos-estaduais/detalhamento", handlers.PostGastosEstaduaisDetalhamento)
 
 		// Módulo UFs (Benchmarking Nacional & Fiscal)
