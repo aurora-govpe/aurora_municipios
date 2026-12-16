@@ -173,6 +173,9 @@ func InitData() error {
 	// Carrega bases pré-computadas de Economia Regional por RD (QL, HHI, Shift-Share)
 	InitEconomiaRegionalData(DuckDB)
 
+	// Carrega bases Gold do estudo Pernambuco em Rede
+	InitRedesData(DuckDB)
+
 	// Carrega dados fiscais de base_painel.json diretamente na memória RAM
 	var errBasePainel error
 	BasePainelJSON, errBasePainel = os.ReadFile("data/json/base_painel.json")

@@ -31,8 +31,9 @@ type ModalidadeOption struct {
 
 // FonteOption descreve uma fonte de recurso disponível na base analítica.
 type FonteOption struct {
-	Codigo string `json:"codigo"`
-	Nome   string `json:"nome"`
+	Codigo        string `json:"codigo"`
+	Nome          string `json:"nome"`
+	FonteAgregada string `json:"fonte_agregada"`
 }
 
 var modalidadesEfisco = []ModalidadeOption{
@@ -208,6 +209,7 @@ func GetGastosEstaduaisFiltros(c *gin.Context) {
 	}
 
 	ugs := []string{}
+	fontesAgregadas := []string{}
 	fontes := []FonteOption{}
 	if efiscoTabelaExiste("v_efisco_liquidacao") {
 		rowsUG, errUG := DuckDB.Query("SELECT DISTINCT TRIM(CAST(sg_ugc AS VARCHAR)) AS ug FROM v_efisco_liquidacao WHERE sg_ugc IS NOT NULL AND TRIM(CAST(sg_ugc AS VARCHAR)) != '' ORDER BY ug ASC")
@@ -221,10 +223,22 @@ func GetGastosEstaduaisFiltros(c *gin.Context) {
 			}
 		}
 
+		rowsFA, errFA := DuckDB.Query("SELECT DISTINCT TRIM(CAST(fonte_agregada AS VARCHAR)) AS fa FROM v_efisco_liquidacao WHERE fonte_agregada IS NOT NULL AND TRIM(CAST(fonte_agregada AS VARCHAR)) != '' ORDER BY fa ASC")
+		if errFA == nil {
+			defer rowsFA.Close()
+			for rowsFA.Next() {
+				var fa string
+				if err := rowsFA.Scan(&fa); err == nil && fa != "" {
+					fontesAgregadas = append(fontesAgregadas, fa)
+				}
+			}
+		}
+
 		rowsFontes, errF := DuckDB.Query(`
 			SELECT
 				TRIM(CAST(fonterecur_cd AS VARCHAR)) AS codigo,
-				ANY_VALUE(TRIM(CAST(fonterecur_nm AS VARCHAR))) AS nome
+				ANY_VALUE(TRIM(CAST(fonterecur_nm AS VARCHAR))) AS nome,
+				ANY_VALUE(COALESCE(TRIM(CAST(fonte_agregada AS VARCHAR)), '')) AS fonte_agregada
 			FROM v_efisco_liquidacao
 			WHERE fonterecur_cd IS NOT NULL AND TRIM(CAST(fonterecur_cd AS VARCHAR)) != ''
 			GROUP BY 1
@@ -233,11 +247,12 @@ func GetGastosEstaduaisFiltros(c *gin.Context) {
 		if errF == nil {
 			defer rowsFontes.Close()
 			for rowsFontes.Next() {
-				var cod, nome sql.NullString
-				if err := rowsFontes.Scan(&cod, &nome); err == nil && cod.Valid && cod.String != "" {
+				var cod, nome, fa sql.NullString
+				if err := rowsFontes.Scan(&cod, &nome, &fa); err == nil && cod.Valid && cod.String != "" {
 					fontes = append(fontes, FonteOption{
-						Codigo: cod.String,
-						Nome:   nome.String,
+						Codigo:        cod.String,
+						Nome:          nome.String,
+						FonteAgregada: fa.String,
 					})
 				}
 			}
@@ -245,12 +260,13 @@ func GetGastosEstaduaisFiltros(c *gin.Context) {
 	}
 
 	res := gin.H{
-		"disponivel":  true,
-		"anos":        anos,
-		"ano_padrao":  anoPadrao,
-		"modalidades": modalidadesEfisco,
-		"ugs":         ugs,
-		"fontes":      fontes,
+		"disponivel":       true,
+		"anos":             anos,
+		"ano_padrao":       anoPadrao,
+		"modalidades":      modalidadesEfisco,
+		"ugs":              ugs,
+		"fontes_agregadas": fontesAgregadas,
+		"fontes":           fontes,
 	}
 
 	cacheGastosMutex.Lock()
@@ -260,15 +276,21 @@ func GetGastosEstaduaisFiltros(c *gin.Context) {
 	c.JSON(http.StatusOK, res)
 }
 
-// GastosEstaduaisRequest define os filtros comuns dos endpoints de Gastos Estaduais.
+// GastosEstaduaisRequest define os filtros comuns dos endpoints de Gastos Estaduais (suporta seleção única ou múltipla).
 type GastosEstaduaisRequest struct {
-	Ano        int    `json:"ano"`
-	Modalidade string `json:"modalidade"`
-	SGUGC      string `json:"sg_ugc"`
-	Fonte      string `json:"fonte"`
-	Busca      string `json:"busca"`
-	Limite     int    `json:"limite"`
-	Offset     int    `json:"offset"`
+	Ano             int      `json:"ano"`
+	Anos            []int    `json:"anos"`
+	Modalidade      string   `json:"modalidade"`
+	Modalidades     []string `json:"modalidades"`
+	SGUGC           string   `json:"sg_ugc"`
+	SGUGCs          []string `json:"sg_ugcs"`
+	FonteAgregada   string   `json:"fonte_agregada"`
+	FontesAgregadas []string `json:"fontes_agregadas"`
+	Fonte           string   `json:"fonte"`
+	Fontes          []string `json:"fontes"`
+	Busca           string   `json:"busca"`
+	Limite          int      `json:"limite"`
+	Offset          int      `json:"offset"`
 }
 
 // ModalidadeResumo representa o consolidado por modalidade de aplicação.
@@ -306,9 +328,65 @@ type FonteMacroResumo struct {
 type FonteDetalheItem struct {
 	Codigo         string  `json:"codigo"`
 	Nome           string  `json:"nome"`
+	FonteAgregada  string  `json:"fonte_agregada"`
 	QtdSubacoes    int64   `json:"qtd_subacoes"`
 	ValorLiquidado float64 `json:"valor_liquidado"`
 	PctValor       float64 `json:"pct_valor"`
+}
+
+func dedupStrings(in []string) []string {
+	seen := make(map[string]bool, len(in))
+	out := make([]string, 0, len(in))
+	for _, raw := range in {
+		s := strings.TrimSpace(raw)
+		if s == "" || strings.EqualFold(s, "todas") || strings.EqualFold(s, "todos") || strings.EqualFold(s, "all") || seen[s] {
+			continue
+		}
+		seen[s] = true
+		out = append(out, s)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func dedupInts(in []int) []int {
+	seen := make(map[int]bool, len(in))
+	out := make([]int, 0, len(in))
+	for _, v := range in {
+		if v <= 0 || seen[v] {
+			continue
+		}
+		seen[v] = true
+		out = append(out, v)
+	}
+	sort.Ints(out)
+	return out
+}
+
+func splitCSVQuery(raw string) []string {
+	if strings.TrimSpace(raw) == "" {
+		return nil
+	}
+	return strings.Split(raw, ",")
+}
+
+func (r GastosEstaduaisRequest) hasLiqFilters() bool {
+	return len(r.SGUGCs) > 0 || len(r.FontesAgregadas) > 0 || len(r.Fontes) > 0
+}
+
+func (r GastosEstaduaisRequest) cacheKey(prefix string) string {
+	anosStr := make([]string, len(r.Anos))
+	for i, a := range r.Anos {
+		anosStr[i] = strconv.Itoa(a)
+	}
+	return fmt.Sprintf("%s|%s|%s|%s|%s|%s",
+		prefix,
+		strings.Join(anosStr, ","),
+		strings.Join(r.Modalidades, ","),
+		strings.Join(r.SGUGCs, ","),
+		strings.Join(r.FontesAgregadas, ","),
+		strings.Join(r.Fontes, ","),
+	)
 }
 
 func parseGastosEstaduaisRequest(c *gin.Context) GastosEstaduaisRequest {
@@ -316,37 +394,58 @@ func parseGastosEstaduaisRequest(c *gin.Context) GastosEstaduaisRequest {
 	if c.Request.Method == http.MethodPost {
 		_ = c.ShouldBindJSON(&req)
 	}
-	if req.Ano == 0 {
-		if a := strings.TrimSpace(c.Query("ano")); a != "" {
-			if parsed, err := strconv.Atoi(a); err == nil {
-				req.Ano = parsed
-			}
+
+	if req.Ano > 0 {
+		req.Anos = append(req.Anos, req.Ano)
+	}
+	if a := strings.TrimSpace(c.Query("ano")); a != "" {
+		if parsed, err := strconv.Atoi(a); err == nil && parsed > 0 {
+			req.Anos = append(req.Anos, parsed)
 		}
 	}
-	if req.Modalidade == "" {
-		req.Modalidade = strings.TrimSpace(c.Query("modalidade"))
-	} else {
-		req.Modalidade = strings.TrimSpace(req.Modalidade)
+	for _, s := range splitCSVQuery(c.Query("anos")) {
+		if parsed, err := strconv.Atoi(strings.TrimSpace(s)); err == nil && parsed > 0 {
+			req.Anos = append(req.Anos, parsed)
+		}
 	}
-	if req.SGUGC == "" {
-		req.SGUGC = strings.TrimSpace(c.Query("sg_ugc"))
-	} else {
-		req.SGUGC = strings.TrimSpace(req.SGUGC)
+	req.Anos = dedupInts(req.Anos)
+	if len(req.Anos) == 0 {
+		if def := resolverAnoPadraoEfisco(); def > 0 {
+			req.Anos = []int{def}
+		}
 	}
-	if req.Fonte == "" {
-		req.Fonte = strings.TrimSpace(c.Query("fonte"))
-	} else {
-		req.Fonte = strings.TrimSpace(req.Fonte)
+	if len(req.Anos) > 0 {
+		req.Ano = req.Anos[len(req.Anos)-1]
 	}
-	if strings.EqualFold(req.Modalidade, "todas") || strings.EqualFold(req.Modalidade, "all") {
-		req.Modalidade = ""
+
+	if req.Modalidade != "" {
+		req.Modalidades = append(req.Modalidades, req.Modalidade)
 	}
-	if strings.EqualFold(req.SGUGC, "todas") || strings.EqualFold(req.SGUGC, "all") {
-		req.SGUGC = ""
+	req.Modalidades = append(req.Modalidades, splitCSVQuery(c.Query("modalidade"))...)
+	req.Modalidades = append(req.Modalidades, splitCSVQuery(c.Query("modalidades"))...)
+	req.Modalidades = dedupStrings(req.Modalidades)
+
+	if req.SGUGC != "" {
+		req.SGUGCs = append(req.SGUGCs, req.SGUGC)
 	}
-	if strings.EqualFold(req.Fonte, "todas") || strings.EqualFold(req.Fonte, "all") {
-		req.Fonte = ""
+	req.SGUGCs = append(req.SGUGCs, splitCSVQuery(c.Query("sg_ugc"))...)
+	req.SGUGCs = append(req.SGUGCs, splitCSVQuery(c.Query("sg_ugcs"))...)
+	req.SGUGCs = dedupStrings(req.SGUGCs)
+
+	if req.FonteAgregada != "" {
+		req.FontesAgregadas = append(req.FontesAgregadas, req.FonteAgregada)
 	}
+	req.FontesAgregadas = append(req.FontesAgregadas, splitCSVQuery(c.Query("fonte_agregada"))...)
+	req.FontesAgregadas = append(req.FontesAgregadas, splitCSVQuery(c.Query("fontes_agregadas"))...)
+	req.FontesAgregadas = dedupStrings(req.FontesAgregadas)
+
+	if req.Fonte != "" {
+		req.Fontes = append(req.Fontes, req.Fonte)
+	}
+	req.Fontes = append(req.Fontes, splitCSVQuery(c.Query("fonte"))...)
+	req.Fontes = append(req.Fontes, splitCSVQuery(c.Query("fontes"))...)
+	req.Fontes = dedupStrings(req.Fontes)
+
 	return req
 }
 
@@ -362,6 +461,30 @@ func resolverAnoPadraoEfisco() int {
 	return 0
 }
 
+func appendInIntCond(conds *[]string, args *[]interface{}, col string, vals []int) {
+	if len(vals) == 0 {
+		return
+	}
+	ph := make([]string, len(vals))
+	for i, v := range vals {
+		ph[i] = "?"
+		*args = append(*args, v)
+	}
+	*conds = append(*conds, fmt.Sprintf("%s IN (%s)", col, strings.Join(ph, ",")))
+}
+
+func appendInStrCond(conds *[]string, args *[]interface{}, col string, vals []string) {
+	if len(vals) == 0 {
+		return
+	}
+	ph := make([]string, len(vals))
+	for i, v := range vals {
+		ph[i] = "?"
+		*args = append(*args, v)
+	}
+	*conds = append(*conds, fmt.Sprintf("%s IN (%s)", col, strings.Join(ph, ",")))
+}
+
 func buildEfiscoWhere(req GastosEstaduaisRequest, alias string, includeMod bool, includeLiq bool) (string, []interface{}) {
 	prefix := ""
 	if alias != "" {
@@ -370,23 +493,14 @@ func buildEfiscoWhere(req GastosEstaduaisRequest, alias string, includeMod bool,
 	var conds []string
 	var args []interface{}
 
-	if req.Ano > 0 {
-		conds = append(conds, prefix+"ano_clean = ?")
-		args = append(args, req.Ano)
-	}
-	if includeMod && req.Modalidade != "" {
-		conds = append(conds, prefix+"mod_clean = ?")
-		args = append(args, req.Modalidade)
+	appendInIntCond(&conds, &args, prefix+"ano_clean", req.Anos)
+	if includeMod {
+		appendInStrCond(&conds, &args, prefix+"mod_clean", req.Modalidades)
 	}
 	if includeLiq {
-		if req.SGUGC != "" {
-			conds = append(conds, "TRIM(CAST("+prefix+"sg_ugc AS VARCHAR)) = ?")
-			args = append(args, req.SGUGC)
-		}
-		if req.Fonte != "" {
-			conds = append(conds, "TRIM(CAST("+prefix+"fonterecur_cd AS VARCHAR)) = ?")
-			args = append(args, req.Fonte)
-		}
+		appendInStrCond(&conds, &args, "TRIM(CAST("+prefix+"sg_ugc AS VARCHAR))", req.SGUGCs)
+		appendInStrCond(&conds, &args, "TRIM(CAST("+prefix+"fonte_agregada AS VARCHAR))", req.FontesAgregadas)
+		appendInStrCond(&conds, &args, "TRIM(CAST("+prefix+"fonterecur_cd AS VARCHAR))", req.Fontes)
 	}
 
 	if len(conds) == 0 {
@@ -414,11 +528,8 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 	}
 
 	req := parseGastosEstaduaisRequest(c)
-	if req.Ano == 0 {
-		req.Ano = resolverAnoPadraoEfisco()
-	}
 
-	cacheKey := fmt.Sprintf("resumo|%d|%s|%s|%s", req.Ano, req.Modalidade, req.SGUGC, req.Fonte)
+	cacheKey := req.cacheKey("resumo")
 	cacheGastosMutex.RLock()
 	if cached, ok := cacheGastosData[cacheKey]; ok {
 		cacheGastosMutex.RUnlock()
@@ -427,7 +538,7 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 	}
 	cacheGastosMutex.RUnlock()
 
-	useLiq := (req.SGUGC != "" || req.Fonte != "") && efiscoTabelaExiste("v_efisco_liquidacao")
+	useLiq := req.hasLiqFilters() && efiscoTabelaExiste("v_efisco_liquidacao")
 
 	// 1. KPIs Globais (evita N:N usando v_efisco_bridge quando sem filtro de UG/Fonte)
 	var totalValor float64
@@ -448,9 +559,9 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 		`, whereSQL)
 		_ = DuckDB.QueryRow(qKPI, args...).Scan(&totalValor, &totalSubacoes, &totalCredores, &totalMunicipios)
 
-		if req.Ano > 0 {
+		if len(req.Anos) == 1 && req.Anos[0] > 0 {
 			reqAnt := req
-			reqAnt.Ano = req.Ano - 1
+			reqAnt.Anos = []int{req.Anos[0] - 1}
 			whereAnt, argsAnt := buildEfiscoWhere(reqAnt, "b", true, false)
 			qAnt := fmt.Sprintf(`
 				SELECT COALESCE(SUM(b.val_clean), 0), COUNT(DISTINCT b.chave_convenio)
@@ -481,9 +592,9 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 		`, whereSQL)
 		_ = DuckDB.QueryRow(qMun, args...).Scan(&totalMunicipios)
 
-		if req.Ano > 0 {
+		if len(req.Anos) == 1 && req.Anos[0] > 0 {
 			reqAnt := req
-			reqAnt.Ano = req.Ano - 1
+			reqAnt.Anos = []int{req.Anos[0] - 1}
 			whereAnt, argsAnt := buildEfiscoWhere(reqAnt, "l", true, true)
 			qAnt := fmt.Sprintf(`
 				SELECT COALESCE(SUM(l.val_clean), 0), COUNT(DISTINCT l.chave_convenio)
@@ -595,14 +706,14 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 		}
 	}
 
-	// 3. Participação das Emendas Parlamentares (Modalidades 40, 41, 50 e 70) e Fontes Mod. 90 via v_efisco_liquidacao
+	// 3. Participação das Emendas Parlamentares (todas as modalidades, inclusive Mod. 90) e Fontes de Recursos (todas as modalidades)
 	var emendasResp gin.H
-	var mod90FontesResp gin.H
+	var fontesResumoResp gin.H
 	var serieAnual []SerieTemporalPonto
 	var serieMensal []SerieTemporalPonto
 
 	if efiscoTabelaExiste("v_efisco_liquidacao") {
-		whereLiqNoMod, argsLiqNoMod := buildEfiscoWhere(req, "l", false, true)
+		whereLiqAll, argsLiqAll := buildEfiscoWhere(req, "l", true, true)
 		qEmendas := fmt.Sprintf(`
 			SELECT
 				l.mod_clean,
@@ -611,15 +722,15 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 				COUNT(DISTINCT CASE WHEN LOWER(CAST(l.gposubcad_nm AS VARCHAR)) LIKE '%%emenda%%' THEN l.chave_convenio END) AS em_sub,
 				COALESCE(SUM(CASE WHEN LOWER(CAST(l.gposubcad_nm AS VARCHAR)) LIKE '%%emenda%%' THEN l.val_clean ELSE 0 END), 0) AS em_val
 			FROM v_efisco_liquidacao l
-			WHERE %s AND l.mod_clean IN ('40', '41', '50', '70')
+			WHERE %s
 			GROUP BY l.mod_clean
 			ORDER BY l.mod_clean
-		`, whereLiqNoMod)
+		`, whereLiqAll)
 
 		var univSubTot, emSubTot int64
 		var univValTot, emValTot float64
 		emPorMod := []gin.H{}
-		rowsEm, errEm := DuckDB.Query(qEmendas, argsLiqNoMod...)
+		rowsEm, errEm := DuckDB.Query(qEmendas, argsLiqAll...)
 		if errEm == nil {
 			defer rowsEm.Close()
 			for rowsEm.Next() {
@@ -635,12 +746,18 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 					if uSub > 0 {
 						pctSub = round2((float64(eSub) / float64(uSub)) * 100)
 					}
+					pctVal := 0.0
+					if uVal > 0 {
+						pctVal = round2((eVal / uVal) * 100)
+					}
 					emPorMod = append(emPorMod, gin.H{
 						"modalidade":   mod,
 						"univ_sub":     uSub,
+						"univ_valor":   round2(uVal),
 						"emenda_sub":   eSub,
 						"emenda_valor": round2(eVal),
 						"pct_subacoes": pctSub,
+						"pct_valor":    pctVal,
 					})
 				}
 			}
@@ -655,124 +772,89 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 			emPctVal = round2((emValTot / univValTot) * 100)
 		}
 		emendasResp = gin.H{
-			"subacoes_emendas":   emSubTot,
-			"universo_subacoes":  univSubTot,
-			"valor_emendas":      round2(emValTot),
-			"universo_valor":     round2(univValTot),
-			"pct_subacoes":       emPctSub,
-			"pct_valor":          emPctVal,
-			"por_modalidade":     emPorMod,
+			"subacoes_emendas":  emSubTot,
+			"universo_subacoes": univSubTot,
+			"valor_emendas":     round2(emValTot),
+			"universo_valor":    round2(univValTot),
+			"pct_subacoes":      emPctSub,
+			"pct_valor":         emPctVal,
+			"por_modalidade":    emPorMod,
 		}
 
-		// Macro-fontes da Modalidade 90
-		qMod90 := fmt.Sprintf(`
+		// Fontes de Recursos (todas as modalidades) agrupadas por fonte_agregada
+		qFontesGrp := fmt.Sprintf(`
 			SELECT
-				CASE
-					WHEN TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0754%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%crédito%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%credito%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%cef%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%bird%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%bid%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%bndes%%'
-					THEN 'captacao'
-					WHEN TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0600%%'
-						OR TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0601%%'
-						OR TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0602%%'
-						OR TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0540%%'
-						OR TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0541%%'
-						OR TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0544%%'
-						OR TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0109%%'
-						OR TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0144%%'
-						OR TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0700%%'
-						OR TRIM(CAST(l.fonterecur_cd AS VARCHAR)) LIKE '0701%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%união%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%uniao%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%sus%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%fundeb%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%fnde%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%convênio%%'
-						OR LOWER(CAST(l.fonterecur_nm AS VARCHAR)) LIKE '%%convenio%%'
-					THEN 'transferencias_uniao'
-					ELSE 'tesouro'
-				END AS grupo,
+				COALESCE(NULLIF(TRIM(CAST(l.fonte_agregada AS VARCHAR)), ''), 'Outras Fontes') AS grupo,
 				COUNT(DISTINCT l.chave_convenio) AS qtd_sub,
 				COALESCE(SUM(l.val_clean), 0) AS valor
 			FROM v_efisco_liquidacao l
-			WHERE %s AND l.mod_clean = '90'
+			WHERE %s
 			GROUP BY 1
-		`, whereLiqNoMod)
+			ORDER BY valor DESC
+		`, whereLiqAll)
 
-		grupoLabels := map[string]string{
-			"captacao":             "Captação de Recursos (Operações de Crédito)",
-			"transferencias_uniao": "Transferências da União & Vinculadas",
-			"tesouro":              "Tesouro Estadual & Outras Fontes",
-		}
-		grupoMap := map[string]FonteMacroResumo{
-			"captacao":             {Grupo: "captacao", Label: grupoLabels["captacao"]},
-			"transferencias_uniao": {Grupo: "transferencias_uniao", Label: grupoLabels["transferencias_uniao"]},
-			"tesouro":              {Grupo: "tesouro", Label: grupoLabels["tesouro"]},
-		}
-		var m90TotSub int64
-		var m90TotVal float64
-		rowsM90, errM90 := DuckDB.Query(qMod90, argsLiqNoMod...)
-		if errM90 == nil {
-			defer rowsM90.Close()
-			for rowsM90.Next() {
+		var fTotSub int64
+		var fTotVal float64
+		gruposFontes := []FonteMacroResumo{}
+		rowsFG, errFG := DuckDB.Query(qFontesGrp, argsLiqAll...)
+		if errFG == nil {
+			defer rowsFG.Close()
+			for rowsFG.Next() {
 				var grp string
 				var sub int64
 				var val float64
-				if err := rowsM90.Scan(&grp, &sub, &val); err == nil {
-					item := grupoMap[grp]
-					item.QtdSubacoes = sub
-					item.ValorLiquidado = round2(val)
-					grupoMap[grp] = item
-					m90TotSub += sub
-					m90TotVal += val
+				if err := rowsFG.Scan(&grp, &sub, &val); err == nil {
+					gruposFontes = append(gruposFontes, FonteMacroResumo{
+						Grupo:          grp,
+						Label:          grp,
+						QtdSubacoes:    sub,
+						ValorLiquidado: round2(val),
+					})
+					fTotSub += sub
+					fTotVal += val
 				}
 			}
 		}
-		gruposOrd := make([]FonteMacroResumo, 0, 3)
-		for _, k := range []string{"captacao", "transferencias_uniao", "tesouro"} {
-			it := grupoMap[k]
-			if m90TotSub > 0 {
-				it.PctSubacoes = round2((float64(it.QtdSubacoes) / float64(m90TotSub)) * 100)
+		for i := range gruposFontes {
+			if fTotSub > 0 {
+				gruposFontes[i].PctSubacoes = round2((float64(gruposFontes[i].QtdSubacoes) / float64(fTotSub)) * 100)
 			}
-			if m90TotVal > 0 {
-				it.PctValor = round2((it.ValorLiquidado / m90TotVal) * 100)
+			if fTotVal > 0 {
+				gruposFontes[i].PctValor = round2((gruposFontes[i].ValorLiquidado / fTotVal) * 100)
 			}
-			gruposOrd = append(gruposOrd, it)
 		}
 
-		// Top 8 fontes da Mod. 90 para o <details>
+		// Top 12 fontes individuais (todas as modalidades)
 		topFontes := []FonteDetalheItem{}
 		qTopF := fmt.Sprintf(`
 			SELECT
 				TRIM(CAST(l.fonterecur_cd AS VARCHAR)) AS cod,
 				ANY_VALUE(TRIM(CAST(l.fonterecur_nm AS VARCHAR))) AS nome,
+				ANY_VALUE(COALESCE(NULLIF(TRIM(CAST(l.fonte_agregada AS VARCHAR)), ''), 'Outras Fontes')) AS fa,
 				COUNT(DISTINCT l.chave_convenio) AS qtd_sub,
 				COALESCE(SUM(l.val_clean), 0) AS valor
 			FROM v_efisco_liquidacao l
-			WHERE %s AND l.mod_clean = '90'
+			WHERE %s
 			GROUP BY 1
 			ORDER BY valor DESC
-			LIMIT 8
-		`, whereLiqNoMod)
-		rowsTopF, errTopF := DuckDB.Query(qTopF, argsLiqNoMod...)
+			LIMIT 12
+		`, whereLiqAll)
+		rowsTopF, errTopF := DuckDB.Query(qTopF, argsLiqAll...)
 		if errTopF == nil {
 			defer rowsTopF.Close()
 			for rowsTopF.Next() {
-				var cod, nome sql.NullString
+				var cod, nome, fa sql.NullString
 				var sub int64
 				var val float64
-				if err := rowsTopF.Scan(&cod, &nome, &sub, &val); err == nil {
+				if err := rowsTopF.Scan(&cod, &nome, &fa, &sub, &val); err == nil {
 					pct := 0.0
-					if m90TotVal > 0 {
-						pct = round2((val / m90TotVal) * 100)
+					if fTotVal > 0 {
+						pct = round2((val / fTotVal) * 100)
 					}
 					topFontes = append(topFontes, FonteDetalheItem{
 						Codigo:         cod.String,
 						Nome:           nome.String,
+						FonteAgregada:  fa.String,
 						QtdSubacoes:    sub,
 						ValorLiquidado: round2(val),
 						PctValor:       pct,
@@ -781,15 +863,15 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 			}
 		}
 
-		mod90FontesResp = gin.H{
-			"total_subacoes": m90TotSub,
-			"total_valor":    round2(m90TotVal),
-			"grupos":         gruposOrd,
+		fontesResumoResp = gin.H{
+			"total_subacoes": fTotSub,
+			"total_valor":    round2(fTotVal),
+			"grupos":         gruposFontes,
 			"top_fontes":     topFontes,
 		}
 
-		// Série Mensal do ano selecionado
-		if req.Ano > 0 {
+		// Série Mensal dos anos selecionados
+		if len(req.Anos) > 0 {
 			whereMensal, argsMensal := buildEfiscoWhere(req, "l", false, true)
 			qMensal := fmt.Sprintf(`
 				SELECT
@@ -825,6 +907,7 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 	// 4. Série Histórica Anual (todos os anos, sem duplicação N:N)
 	reqSemAno := req
 	reqSemAno.Ano = 0
+	reqSemAno.Anos = nil
 	if !useLiq {
 		whereAnual, argsAnual := buildEfiscoWhere(reqSemAno, "b", false, false)
 		qAnual := fmt.Sprintf(`
@@ -900,32 +983,33 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 	res := gin.H{
 		"disponivel": true,
 		"filtros": gin.H{
-			"ano":        req.Ano,
-			"modalidade": req.Modalidade,
-			"sg_ugc":     req.SGUGC,
-			"fonte":      req.Fonte,
+			"anos":             req.Anos,
+			"modalidades":      req.Modalidades,
+			"sg_ugcs":          req.SGUGCs,
+			"fontes_agregadas": req.FontesAgregadas,
+			"fontes":           req.Fontes,
 		},
 		"kpis": gin.H{
-			"valor_total":          round2(totalValor),
-			"valor_anterior":       round2(antValor),
-			"var_valor_pct":        calcVarPct(totalValor, antValor),
-			"qtd_subacoes":         totalSubacoes,
-			"subacoes_anterior":    antSubacoes,
-			"var_subacoes_pct":     calcVarPct(float64(totalSubacoes), float64(antSubacoes)),
-			"qtd_credores":         totalCredores,
-			"qtd_municipios":       totalMunicipios,
-			"consolidado_transf":   gin.H{
+			"valor_total":        round2(totalValor),
+			"valor_anterior":     round2(antValor),
+			"var_valor_pct":      calcVarPct(totalValor, antValor),
+			"qtd_subacoes":       totalSubacoes,
+			"subacoes_anterior":  antSubacoes,
+			"var_subacoes_pct":   calcVarPct(float64(totalSubacoes), float64(antSubacoes)),
+			"qtd_credores":       totalCredores,
+			"qtd_municipios":     totalMunicipios,
+			"consolidado_transf": gin.H{
 				"valor_liquidado": round2(transfValor),
 				"qtd_subacoes":    transfSub,
 				"qtd_credores":    transfCred,
 				"pct_valor":       pctTransf,
 			},
 		},
-		"modalidades":  modalidadesResp,
-		"emendas":      emendasResp,
-		"mod90_fontes": mod90FontesResp,
-		"serie_anual":  serieAnual,
-		"serie_mensal": serieMensal,
+		"modalidades":   modalidadesResp,
+		"emendas":       emendasResp,
+		"fontes_resumo": fontesResumoResp,
+		"serie_anual":   serieAnual,
+		"serie_mensal":  serieMensal,
 	}
 
 	cacheGastosMutex.Lock()
@@ -1012,11 +1096,8 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 	}
 
 	req := parseGastosEstaduaisRequest(c)
-	if req.Ano == 0 {
-		req.Ano = resolverAnoPadraoEfisco()
-	}
 
-	cacheKey := fmt.Sprintf("mapa|%d|%s|%s|%s", req.Ano, req.Modalidade, req.SGUGC, req.Fonte)
+	cacheKey := req.cacheKey("mapa")
 	cacheGastosMutex.RLock()
 	if cached, ok := cacheGastosData[cacheKey]; ok {
 		cacheGastosMutex.RUnlock()
@@ -1025,7 +1106,7 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 	}
 	cacheGastosMutex.RUnlock()
 
-	useLiq := (req.SGUGC != "" || req.Fonte != "") && efiscoTabelaExiste("v_efisco_liquidacao")
+	useLiq := req.hasLiqFilters() && efiscoTabelaExiste("v_efisco_liquidacao")
 
 	munMap := make(map[string]*MunicipioMapaItem)
 	getOrCreateMun := func(ibge6, nome string) *MunicipioMapaItem {
@@ -1262,11 +1343,8 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 	}
 
 	req := parseGastosEstaduaisRequest(c)
-	if req.Ano == 0 {
-		req.Ano = resolverAnoPadraoEfisco()
-	}
 
-	cacheKey := fmt.Sprintf("mun|%s|%d|%s|%s|%s", ibge6, req.Ano, req.Modalidade, req.SGUGC, req.Fonte)
+	cacheKey := req.cacheKey("mun|" + ibge6)
 	cacheGastosMutex.RLock()
 	if cached, ok := cacheGastosData[cacheKey]; ok {
 		cacheGastosMutex.RUnlock()
@@ -1275,7 +1353,7 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 	}
 	cacheGastosMutex.RUnlock()
 
-	useLiq := (req.SGUGC != "" || req.Fonte != "") && efiscoTabelaExiste("v_efisco_liquidacao")
+	useLiq := req.hasLiqFilters() && efiscoTabelaExiste("v_efisco_liquidacao")
 
 	var nomeMun string
 	var totalValor float64
@@ -1538,9 +1616,6 @@ func PostGastosEstaduaisDetalhamento(c *gin.Context) {
 	}
 
 	req := parseGastosEstaduaisRequest(c)
-	if req.Ano == 0 {
-		req.Ano = resolverAnoPadraoEfisco()
-	}
 	if req.Limite <= 0 || req.Limite > 1000 {
 		req.Limite = 200
 	}

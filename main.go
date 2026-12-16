@@ -109,6 +109,17 @@ func main() {
 		rg.Any("/economia-regional/mapa", handlers.GetEconomiaRegionalMapa)
 		rg.Any("/economia-regional/comparar", handlers.GetEconomiaRegionalComparar)
 
+		// Pernambuco em Rede (Redes Urbanas, Fluxos SUS, CNPJ, Gestão, Educação & Infra)
+		rg.Any("/redes/resumo", handlers.GetRedesResumo)
+		rg.Any("/redes/municipios", handlers.GetRedesMunicipios)
+		rg.Any("/redes/municipio/:ibge6", handlers.GetRedesMunicipioDetalhe)
+		rg.Any("/redes/fluxos", handlers.GetRedesFluxos)
+		rg.Any("/redes/aderencia", handlers.GetRedesAderencia)
+		rg.Any("/redes/educacao-superior/areas", handlers.GetRedesEducacaoSuperiorAreas)
+		rg.Any("/redes/recorte", handlers.GetRedesRecorte)
+		rg.Any("/redes/comparar-divisoes", handlers.GetRedesCompararDivisoes)
+		rg.Any("/redes/ficha-rede", handlers.GetRedesFichaRede)
+
 		// Módulo Gastos Estaduais (Convênios e Liquidações e-Fisco)
 		rg.Any("/gastos-estaduais/filtros", handlers.GetGastosEstaduaisFiltros)
 		rg.Any("/gastos-estaduais/resumo", handlers.PostGastosEstaduaisResumo)

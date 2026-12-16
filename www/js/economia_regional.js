@@ -708,12 +708,14 @@
         renderizarTabelaSS();
     };
 
-    // Contrato reservado para o próximo lote de orientações estratégicas por RD
+    // Renderiza diagnóstico dinâmico (Bloco A: Capacidades Existentes; Bloco B: Novas Capacidades & Lacunas)
     window.renderizarOrientacoesDesenvolvimentoRegional = function (rd, orientacoes) {
         const nomeEl = document.getElementById('eco_orientacoes_rd_nome');
         const textoEl = document.getElementById('eco_orientacoes_texto');
         const cardsEl = document.getElementById('eco_orientacoes_cards');
+        const blocoEl = document.getElementById('eco_bloco_orientacoes');
         if (nomeEl) nomeEl.textContent = rd || 'Região';
+
         if (!orientacoes || (Array.isArray(orientacoes) && !orientacoes.length)) {
             if (cardsEl) {
                 cardsEl.classList.add('d-none');
@@ -721,8 +723,54 @@
             }
             return;
         }
+
+        if (blocoEl) {
+            const badge = blocoEl.querySelector('span.badge');
+            if (badge && (orientacoes.bloco_a || orientacoes.bloco_b)) {
+                badge.textContent = `Diagnóstico Dinâmico v${orientacoes.versao || '1.0'}`;
+            }
+        }
+
         if (textoEl && orientacoes.resumo) textoEl.textContent = orientacoes.resumo;
+
+        if (cardsEl && (orientacoes.bloco_a || orientacoes.bloco_b)) {
+            const renderGrupo = (grupo, corAccent, icone) => {
+                if (!grupo || !Array.isArray(grupo.itens) || !grupo.itens.length) return '';
+                const itensHtml = grupo.itens.map(it => `
+                    <div class="border-b border-slate-100 last:border-0 pb-2.5 last:pb-0">
+                        <div class="text-[11px] font-black uppercase tracking-wide mb-1" style="color:${corAccent};">${esc(it.titulo || '')}</div>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-0">${esc(it.texto || '')}</p>
+                    </div>
+                `).join('');
+                return `
+                    <div class="bg-white rounded-2xl border border-amber-200/80 p-4 shadow-2xs d-flex flex-column gap-3">
+                        <div class="d-flex align-items-center gap-2 pb-2 border-b border-amber-100">
+                            <i class="fas ${icone}" style="color:${corAccent};"></i>
+                            <h5 class="text-sm font-black text-slate-900 uppercase tracking-tight mb-0">${esc(grupo.titulo || '')}</h5>
+                        </div>
+                        <div class="d-flex flex-column gap-2.5">${itensHtml}</div>
+                    </div>
+                `;
+            };
+
+            const alertas = Array.isArray(orientacoes.alertas_ativos) ? orientacoes.alertas_ativos : [];
+            const alertasHtml = alertas.length
+                ? `<div class="col-span-full bg-white/80 rounded-xl border border-amber-200/70 px-3 py-2 text-[11px] text-slate-600 d-flex flex-wrap gap-x-4 gap-y-1">
+                    ${alertas.map(a => `<span><i class="fas fa-circle-info text-amber-600 me-1"></i>${esc(a)}</span>`).join('')}
+                   </div>`
+                : '';
+
+            cardsEl.className = 'grid grid-cols-1 lg:grid-cols-2 gap-4 mt-3';
+            cardsEl.classList.remove('d-none');
+            cardsEl.innerHTML =
+                renderGrupo(orientacoes.bloco_a, '#0c2854', 'fa-layer-group') +
+                renderGrupo(orientacoes.bloco_b, '#c2410c', 'fa-seedling') +
+                alertasHtml;
+            return;
+        }
+
         if (cardsEl && Array.isArray(orientacoes.diretrizes) && orientacoes.diretrizes.length) {
+            cardsEl.className = 'grid grid-cols-1 md:grid-cols-3 gap-3 mt-3';
             cardsEl.classList.remove('d-none');
             cardsEl.innerHTML = orientacoes.diretrizes.slice(0, 3).map(d => `
                 <div class="bg-white rounded-xl border border-amber-200/80 p-3 shadow-2xs">
@@ -837,28 +885,30 @@
     ];
 
     window.trocarSubabaRegioes = function (subaba) {
-        const isComp = subaba === 'comparacao';
+        const modo = (subaba === 'comparacao' || subaba === 'redes') ? subaba : 'diagnostico';
         const divDiag = document.getElementById('subaba_rd_diagnostico');
         const divComp = document.getElementById('subaba_rd_comparacao');
+        const divRedes = document.getElementById('subaba_rd_redes');
         const ctrlInd = document.getElementById('controles_regioes_individual');
         const btnDiag = document.getElementById('btn_subaba_rd_diagnostico');
         const btnComp = document.getElementById('btn_subaba_rd_comparacao');
+        const btnRedes = document.getElementById('btn_subaba_rd_redes');
 
-        if (divDiag) divDiag.classList.toggle('d-none', isComp);
-        if (divComp) divComp.classList.toggle('d-none', !isComp);
-        if (ctrlInd) ctrlInd.classList.toggle('d-none', isComp);
+        if (divDiag) divDiag.classList.toggle('d-none', modo !== 'diagnostico');
+        if (divComp) divComp.classList.toggle('d-none', modo !== 'comparacao');
+        if (divRedes) divRedes.classList.toggle('d-none', modo !== 'redes');
+        if (ctrlInd) ctrlInd.classList.toggle('d-none', modo !== 'diagnostico');
 
-        if (btnDiag && btnComp) {
-            btnDiag.className = isComp
-                ? 'btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0'
-                : 'btn btn-sm rounded-pill px-3 py-1 font-bold text-xs shadow-xs btn-primary text-white';
-            btnComp.className = isComp
-                ? 'btn btn-sm rounded-pill px-3 py-1 font-bold text-xs shadow-xs btn-primary text-white'
-                : 'btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0';
-        }
+        const activeCls = 'btn btn-sm rounded-pill px-3 py-1 font-bold text-xs shadow-xs btn-primary text-white';
+        const idleCls = 'btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0';
+        if (btnDiag) btnDiag.className = modo === 'diagnostico' ? activeCls : idleCls;
+        if (btnComp) btnComp.className = modo === 'comparacao' ? activeCls : idleCls;
+        if (btnRedes) btnRedes.className = modo === 'redes' ? activeCls : idleCls;
 
-        if (isComp) {
+        if (modo === 'comparacao') {
             inicializarSelectsCompRegional().then(() => window.atualizarComparacaoRegional());
+        } else if (modo === 'redes') {
+            if (typeof window.iniciarSubabaRedesRegioes === 'function') window.iniciarSubabaRedesRegioes();
         } else {
             setTimeout(() => {
                 redimensionarChartsEco();

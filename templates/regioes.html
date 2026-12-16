@@ -26,6 +26,10 @@
                         <i class="fas fa-code-compare me-1.5"></i>
                         Comparativo Regional
                       </button>
+                      <button id="btn_subaba_rd_redes" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.trocarSubabaRegioes('redes')" title="Panorama das 20 Redes Urbanas, Evolução 2011×2018 e Comparador de Divisões 27×27">
+                        <i class="fas fa-diagram-project me-1.5"></i>
+                        Redes &amp; Aderência
+                      </button>
                     </div>
                   </div>
                   <div id="controles_regioes" class="d-flex align-items-center gap-2 flex-wrap d-print-none">
@@ -44,6 +48,8 @@
                           <option value="bioma">Bioma Predominante</option>
                           <option value="aridez">Semiárido / Aridez</option>
                           <option value="hierarquia_regic">Hierarquia Urbana (REGIC)</option>
+                          <option value="rede_imediata">Rede Urbana Imediata (REGIC)</option>
+                          <option value="rede_regional">Rede Urbana Regional (REGIC)</option>
                         </select>
                       </div>
                       <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
@@ -69,8 +75,7 @@
                   <nav aria-label="Seções de Regiões" class="d-none d-md-flex align-items-center gap-4" id="rd_scrollspy_nav">
                     <button type="button" data-rd-spy="sec_rd_resumo_executivo" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-[#ff5a26] text-[#c2410c] font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_rd_resumo_executivo')">Síntese Executiva</button>
                     <button type="button" data-rd-spy="sec_desenvolvimento_regional" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_desenvolvimento_regional')">Desenvolvimento Regional</button>
-                    <button type="button" data-rd-spy="sec_cluster0" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_cluster0')">Mapa Territorial &amp; REGIC</button>
-                    <button type="button" data-rd-spy="sec_mapa_multi_rd" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_mapa_multi_rd')">Mapa Multidimensional</button>
+                    <button type="button" data-rd-spy="sec_cluster0" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_cluster0')">Redes &amp; Território</button>
                     <button type="button" data-rd-spy="sec_matriz_rd" class="rd-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoRegioes('sec_matriz_rd')">Matriz Diagnóstica</button>
                   </nav>
                 </div>
@@ -397,202 +402,41 @@
                   </div>
                 </div>
                 <div id="sec_cluster0" class="subsecao-print-break mb-5">
-                  <div class="border-b-2 border-slate-200 pb-2 mb-3">
-                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">Mapa 1: Territorial &amp; Redes Urbanas (<abbr title="Regiões de Influência das Cidades — IBGE">REGIC</abbr>)</h3>
-                    <p class="text-xs font-bold text-slate-500 mb-0">Camadas territoriais de Pernambuco combinadas aos polos (<abbr title="Regiões de Influência das Cidades — IBGE">REGIC</abbr>), acessibilidade e fluxos de serviços</p>
-                  </div>
-                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 relative">
-                    <!-- Camadas Territoriais (espelho do Mapa Geral de Municípios) -->
-                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-b border-slate-100">
-                      <span class="text-xs font-black text-slate-700 uppercase tracking-wider">
-                        <i class="fas fa-layer-group text-[#ff5a26] me-1.5"></i>Camadas Territoriais:
-                      </span>
-                      <div class="d-flex align-items-center gap-2.5 flex-wrap">
-                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
-                          <input class="form-check-input cursor-pointer" type="checkbox" id="rd_chk_camada_indigena" onchange="window.toggleCamadaTerritorialRegioes('indigena', this.checked)">
-                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #d97706; border: 1px solid #92400e;"></span>
-                            Terras Indígenas
-                          </span>
-                        </label>
-                        <div class="vr my-1 text-slate-300"></div>
-                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
-                          <input class="form-check-input cursor-pointer" type="checkbox" id="rd_chk_camada_rodovias" onchange="window.toggleCamadaTerritorialRegioes('rodovias', this.checked)">
-                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #2563eb; border: 1px solid #1d4ed8;"></span>
-                            Rodovias
-                          </span>
-                        </label>
-                        <div class="vr my-1 text-slate-300"></div>
-                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
-                          <input class="form-check-input cursor-pointer" type="checkbox" id="rd_chk_camada_mananciais" onchange="window.toggleCamadaTerritorialRegioes('mananciais', this.checked)">
-                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #0284c7; border: 1px solid #0369a1;"></span>
-                            Mananciais
-                          </span>
-                        </label>
-                        <div class="vr my-1 text-slate-300"></div>
-                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
-                          <input class="form-check-input cursor-pointer" type="checkbox" id="rd_chk_camada_biomas" onchange="window.toggleCamadaTerritorialRegioes('biomas', this.checked)">
-                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #16a34a; border: 1px solid #166534;"></span>
-                            Biomas
-                          </span>
-                        </label>
-                        <div class="vr my-1 text-slate-300"></div>
-                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
-                          <input class="form-check-input cursor-pointer" type="checkbox" id="rd_chk_camada_quilombolas" onchange="window.toggleCamadaTerritorialRegioes('quilombolas', this.checked)">
-                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #9333ea; border: 1px solid #6b21a8;"></span>
-                            Quilombolas
-                          </span>
-                        </label>
-                        <div class="vr my-1 text-slate-300"></div>
-                        <label class="form-check form-switch m-0 d-flex align-items-center gap-1.5 cursor-pointer select-none">
-                          <input class="form-check-input cursor-pointer" type="checkbox" id="rd_chk_camada_semiarido" onchange="window.toggleCamadaTerritorialRegioes('semiarido', this.checked)">
-                          <span class="text-xs font-bold text-slate-700 d-flex align-items-center gap-1.5">
-                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: #ea580c; border: 1px solid #9a3412;"></span>
-                            Semiárido
-                          </span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 border-b border-slate-100 pb-3">
-                      <div>
-                        <span class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Camada de Rede e Interação</span>
-                        <span id="rd_map_cluster0_var_label" class="text-sm font-black text-slate-800">Acessibilidade (Busca/Escoamento)</span>
-                      </div>
-                      <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <div class="btn-group shadow-2xs rounded-xl p-0.5 bg-slate-100 border border-slate-200" role="group">
-                          <button id="rd_btn_regic_poligonos" type="button" class="btn btn-sm rounded-lg font-bold text-xs d-flex align-items-center gap-1.5 px-2.5 py-1.5 active text-white" style="background: #ff5a26; border: none;" onclick="window.selecionarModoRegicCluster0(&#39;poligonos&#39;)" title="Visualização de Polígonos Municipais de Pernambuco">
-                            <i class="fas fa-draw-polygon"></i>
-                            <span>Polígonos</span>
-                          </button>
-                          <button id="rd_btn_regic_internas" type="button" class="btn btn-sm rounded-lg font-bold text-xs d-flex align-items-center gap-1.5 px-2.5 py-1.5 text-slate-700 hover:text-slate-950" style="background: transparent; border: none;" onclick="window.selecionarModoRegicCluster0(&#39;internas&#39;)" title="Redes Internas: Apenas conexões dentro de Pernambuco">
-                            <i class="fas fa-network-wired"></i>
-                            <span>Redes Internas</span>
-                          </button>
-                          <button id="rd_btn_regic_estaduais" type="button" class="btn btn-sm rounded-lg font-bold text-xs d-flex align-items-center gap-1.5 px-2.5 py-1.5 text-slate-700 hover:text-slate-950" style="background: transparent; border: none;" onclick="window.selecionarModoRegicCluster0(&#39;estaduais&#39;)" title="Redes Estaduais: Conexões dentro de PE + Estados que fazem fronteira (AL, BA, CE, PB, PI)">
-                            <i class="fas fa-share-nodes"></i>
-                            <span>Redes Estaduais</span>
-                          </button>
-                          <button id="rd_btn_regic_nacionais" type="button" class="btn btn-sm rounded-lg font-bold text-xs d-flex align-items-center gap-1.5 px-2.5 py-1.5 text-slate-700 hover:text-slate-950" style="background: transparent; border: none;" onclick="window.selecionarModoRegicCluster0(&#39;nacionais&#39;)" title="Redes Nacionais: Conexões internas + conexões com qualquer estado do Brasil">
-                            <i class="fas fa-globe-americas"></i>
-                            <span>Redes Nacionais</span>
-                          </button>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                          <label for="rd_select_cluster0" class="text-xs font-bold text-slate-600 mb-0">Indicador:</label>
-                          <select id="rd_select_cluster0" class="form-select form-select-sm fw-bold text-slate-700 w-100" style="max-width: 270px; font-size: 0.8rem;" onchange="window.atualizarVariavelCluster(0, this.value)"></select>
-                        </div>
-                        <button id="rd_btn_toggle_chart0" type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-bold text-xs d-inline-flex align-items-center gap-1.5" onclick="window.toggleRankingCluster0()" aria-expanded="false" aria-controls="rd_chart0_collapse">
-                          <i class="fas fa-chart-bar text-[#ff5a26]" aria-hidden="true"></i>
-                          <span>Ver Ranking</span>
-                        </button>
-                      </div>
-                    </div>
-                    <div class="row g-3">
-                      <div class="col-12">
-                        <div class="map-clean-container ficha-map-wrapper w-full relative rounded-xl overflow-hidden shadow-xs border border-slate-200">
-                          <div id="rd_spinner_map_cluster0" class="rd-cluster-spinner">
-                            <div class="spinner-border text-primary" role="status"></div>
-                            <span class="rd-cluster-spinner-text">Carregando mapa territorial...</span>
-                          </div>
-                          <div id="rd_map_cluster0" class="w-full h-full"></div>
-                          <div id="rd_legenda_cluster0" class="bg-white/95 backdrop-blur border border-slate-200 rounded-xl p-3 shadow-md position-absolute bottom-4 left-4 z-10 text-xs"></div>
-                        </div>
-                      </div>
-                      <div id="rd_chart0_collapse" class="col-12 d-none">
-                        <div class="bg-slate-50/70 rounded-xl border border-slate-200 w-full p-4 relative shadow-2xs" style="max-height: 440px; overflow-y: auto;">
-                          <div id="rd_spinner_chart_cluster0" class="rd-cluster-spinner">
-                            <div class="spinner-border text-primary" role="status"></div>
-                            <span class="rd-cluster-spinner-text">Carregando ranking...</span>
-                          </div>
-                          <div id="rd_chart_cluster0" class="w-full"></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div id="sec_mapa_multi_rd" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-3 d-flex justify-content-between align-items-end flex-wrap gap-2">
                     <div>
-                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">Mapa 2: Multidimensional da Região</h3>
-                      <p class="text-xs font-bold text-slate-500 mb-0">Explore indicadores demográficos, tecnológicos, econômicos, sociais e fiscais nos municípios da <abbr title="Região de Desenvolvimento">RD</abbr></p>
+                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">Redes Urbanas &amp; Território (<abbr title="Regiões de Influência das Cidades — IBGE">REGIC</abbr>)</h3>
+                      <p class="text-xs font-bold text-slate-500 mb-0">Síntese de centralidade, fluxos, acessibilidade e perfil territorial do recorte · Exploração cartográfica completa na aba Mapas</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap d-print-none">
+                      <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 font-bold text-xs d-inline-flex align-items-center gap-1.5 shadow-2xs" onclick="window.abrirRegiaoNaAbaMapas('redes')">
+                        <i class="fas fa-diagram-project" aria-hidden="true"></i>
+                        <span>Explorar Redes no Mapa</span>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 font-bold text-xs d-inline-flex align-items-center gap-1.5" onclick="window.abrirRegiaoNaAbaMapas('indicadores')">
+                        <i class="fas fa-map-location-dot text-[#ff5a26]" aria-hidden="true"></i>
+                        <span>Indicadores &amp; Ranking no Mapa</span>
+                      </button>
                     </div>
                   </div>
-                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 relative">
-                    <div class="row g-2 align-items-end mb-3 pb-3 border-b border-slate-100">
-                      <div class="col-md-4">
-                        <label for="rd_select_multi_cluster" class="text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1 d-block">1. Dimensão / Cluster</label>
-                        <select id="rd_select_multi_cluster" class="form-select form-select-sm fw-bold text-slate-800" onchange="window.trocarClusterMultiRD(this.value)">
-                          <option value="1" selected>1. Demografia &amp; População</option>
-                          <option value="2">2. Inovação, CTI &amp; Conectividade</option>
-                          <option value="3">3. Economia, Emprego &amp; Renda</option>
-                          <option value="4">4. Social, Educação, Saúde &amp; Segurança</option>
-                          <option value="5">5. Capacidade &amp; Gestão Fiscal (CAPAG)</option>
-                        </select>
-                      </div>
-                      <div class="col-md-4">
-                        <label for="rd_select_cluster1" class="text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1 d-block">2. Indicador Exibido</label>
-                        <select id="rd_select_cluster1" class="form-select form-select-sm fw-bold text-slate-800" onchange="window.atualizarIndicadorMultiRD(this.value)"></select>
-                      </div>
-                      <div class="col-md-4 d-flex flex-column align-items-md-end justify-content-end gap-1.5">
-                        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-md-end">
-                          <span id="rd_map_cluster1_var_label" class="text-xs font-black text-slate-800">População Estimada (2026)</span>
-                          <span id="rd_badge_tipo_valor_multi" class="badge bg-amber-50 text-amber-800 border border-amber-200 rounded-pill text-[11px] font-bold d-none" title="Indicador em contagem absoluta: municípios mais populosos tendem a apresentar valores maiores.">
-                            <i class="fas fa-circle-info me-1" aria-hidden="true"></i>Valor absoluto
-                          </span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                          <button id="rd_btn_toggle_chart1" type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-bold text-xs d-inline-flex align-items-center gap-1.5" onclick="window.toggleRankingCluster1()" aria-expanded="false" aria-controls="rd_chart1_collapse">
-                            <i class="fas fa-ranking-star text-[#ff5a26]" aria-hidden="true"></i>
-                            <span>Ver Ranking</span>
-                          </button>
-                          <button id="rd_btn_toggle_hist1" type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-bold text-xs d-inline-flex align-items-center gap-1.5" onclick="window.toggleHistCluster1()" aria-expanded="false" aria-controls="rd_hist1_collapse">
-                            <i class="fas fa-chart-line text-[#ff5a26]" aria-hidden="true"></i>
-                            <span>Série Histórica</span>
-                          </button>
-                        </div>
-                      </div>
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                    <div id="rd_resumo_territorial_cards" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">Carregando síntese territorial e de redes...</div>
                     </div>
-                    <div class="row g-3">
-                      <div class="col-12">
-                        <div class="map-clean-container ficha-mapa-multi-wrapper w-full relative rounded-xl overflow-hidden border border-slate-200">
-                          <div id="rd_spinner_map_cluster1" class="rd-cluster-spinner">
-                            <div class="spinner-border text-primary" role="status"></div>
-                            <span class="rd-cluster-spinner-text">Carregando mapa multidimensional...</span>
-                          </div>
-                          <div id="rd_map_cluster1" class="w-full h-full"></div>
-                          <div id="rd_legenda_cluster1" class="bg-white/95 backdrop-blur border border-slate-200 rounded-xl p-3 shadow-md position-absolute bottom-4 left-4 z-10 text-xs"></div>
-                        </div>
+                    <details class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-600">
+                      <summary class="fw-bold text-[#c2410c] cursor-pointer select-none">Glossário territorial (Centro 3+, Isolado &gt;60 km, ICSAP, Retenção SUS e Aderência)</summary>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
+                        <div><strong>• Centro 3+ e Isolado (&gt;60 km):</strong> centro urbano de nível Sub-Regional 3B ou superior na REGIC/IBGE; municípios a mais de 60 km por rodovia são classificados como isolados.</div>
+                        <div><strong>• ICSAP e Retenção SUS (SIH 2025):</strong> internações evitáveis na atenção básica (ICSAP) e % de residentes atendidos dentro da própria região/município.</div>
+                        <div><strong>• Aderência Territorial (Matriz 27×27):</strong> percentual da população em que o recorte administrativo coincide com a Rede Urbana Imediata funcional.</div>
+                        <div><strong>• Nota populacional:</strong> taxas por habitante do bloco Pernambuco em Rede usam o Censo 2022 (9,06 mi hab.) para aderência à CONDEPE/FIDEM.</div>
                       </div>
-                      <div id="rd_chart1_collapse" class="col-12 d-none">
-                        <div class="bg-slate-50/70 rounded-xl border border-slate-200 w-full p-4 relative shadow-2xs" style="max-height: 440px; overflow-y: auto;">
-                          <div id="rd_spinner_chart_cluster1" class="rd-cluster-spinner">
-                            <div class="spinner-border text-primary" role="status"></div>
-                            <span class="rd-cluster-spinner-text">Carregando ranking...</span>
-                          </div>
-                          <div id="rd_chart_cluster1" class="w-full"></div>
-                        </div>
-                      </div>
-                      <div id="rd_hist1_collapse" class="col-12 d-none">
-                        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs w-full h-[260px] p-2 relative">
-                          <div id="rd_spinner_hist_cluster1" class="rd-cluster-spinner">
-                            <div class="spinner-border text-primary" role="status"></div>
-                            <span class="rd-cluster-spinner-text">Carregando série histórica...</span>
-                          </div>
-                          <div id="rd_chart_hist_cluster1" class="w-full h-full"></div>
-                        </div>
-                      </div>
-                    </div>
+                    </details>
                   </div>
                 </div>
                 <div id="sec_matriz_rd" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-3">
                     <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">Matriz Diagnóstica dos Municípios</h3>
-                    <p class="text-xs font-bold text-slate-500 mb-0">Visão analítica comparando todos os municípios pertencentes ao recorte regional selecionado</p>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Indicadores-chave alinhados ao Resumo Executivo e Pernambuco em Rede · Clique em um município para abrir sua ficha completa</p>
                   </div>
                   <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 relative min-h-[220px]">
                     <div id="rd_spinner_matriz" class="rd-cluster-spinner">
@@ -712,6 +556,193 @@
                     <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-bullseye text-[#ff5a26] me-1.5"></i>Principais Vocações Produtivas Lado a Lado (Top 5 QL com Massa Crítica)</h5>
                     <p class="text-[11px] text-slate-500 mb-3">Setores CNAE 2.0 com maior especialização relativa em cada RD comparada.</p>
                     <div id="rd_comp_ql_grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                  </div>
+                </div>
+
+                <!-- SUBABA 3: REDES & ADERÊNCIA (PANORAMA 20 REDES + FICHA 2011x2018 + COMPARADOR 27x27) -->
+                <div id="subaba_rd_redes" class="d-none">
+                  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                      <div>
+                        <span class="badge bg-orange-100 text-orange-950 font-bold px-3 py-1 rounded-pill uppercase tracking-wider text-[10px] mb-1 d-inline-block">
+                          <i class="fas fa-diagram-project me-1 text-[#ff5a26]"></i>Pernambuco em Rede · REGIC 2018 &amp; Qualificação Aurora
+                        </span>
+                        <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">Redes Urbanas &amp; Aderência Territorial</h3>
+                        <p class="text-xs font-medium text-slate-500 mb-0">Articulação funcional das 20 redes de PE (+ 5 polos externos), evolução 2011→2018, alcance temático e comparador espacial 27×27.</p>
+                      </div>
+                      <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200" role="tablist" aria-label="Visões de Redes e Aderência">
+                        <button id="btn_rd_redes_visao_panorama" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs btn-primary text-white shadow-xs" onclick="window.rdRedesTrocarVisao('panorama')">
+                          <i class="fas fa-table-list me-1"></i>Panorama (25 Redes)
+                        </button>
+                        <button id="btn_rd_redes_visao_ficha" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.rdRedesTrocarVisao('ficha')">
+                          <i class="fas fa-circle-nodes me-1"></i>Ficha da Rede (2011×2018)
+                        </button>
+                        <button id="btn_rd_redes_visao_comparador" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.rdRedesTrocarVisao('comparador')">
+                          <i class="fas fa-code-compare me-1"></i>Comparar Divisões (27×27)
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- VISÃO 1: PANORAMA DAS 25 REDES + ALCANCE DOS POLOS -->
+                  <div id="rd_redes_visao_panorama">
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                          <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">Redes Urbanas Imediatas (20 Redes de PE + 5 Polos Externos)</h5>
+                          <p class="text-[11px] text-slate-500 mb-0">Clique em qualquer linha de Pernambuco para abrir sua Ficha da Rede (2011×2018, alcance temático e equipamentos).</p>
+                        </div>
+                        <input id="rd_redes_pan_busca" type="text" class="form-control form-control-sm rounded-lg text-xs" placeholder="Filtrar rede ou polo..." oninput="window.rdRedesFiltrarPanorama(this.value)" style="max-width: 220px;">
+                      </div>
+                      <div class="table-responsive border border-slate-200 rounded-xl" style="max-height: 460px; overflow-y: auto;">
+                        <table class="table table-sm table-hover align-middle mb-0 text-xs">
+                          <thead class="table-light sticky-top">
+                            <tr>
+                              <th class="cursor-pointer select-none" onclick="window.rdRedesOrdenarPanorama('rede_imediata')">Rede Imediata</th>
+                              <th class="text-center cursor-pointer select-none" onclick="window.rdRedesOrdenarPanorama('hierarquia_2018')">Hier.</th>
+                              <th class="text-end cursor-pointer select-none" onclick="window.rdRedesOrdenarPanorama('n_municipios')">Muns (11→18)</th>
+                              <th class="text-end cursor-pointer select-none" onclick="window.rdRedesOrdenarPanorama('pop_2022')">Pop. (2022)</th>
+                              <th class="text-end cursor-pointer select-none" onclick="window.rdRedesOrdenarPanorama('leitos_sus_mil_rede')">Leitos/mil</th>
+                              <th class="text-end cursor-pointer select-none" onclick="window.rdRedesOrdenarPanorama('taxa_icsap_10k_rede')">ICSAP/10k</th>
+                              <th class="text-end cursor-pointer select-none" onclick="window.rdRedesOrdenarPanorama('mat_pres_por_10k')">Sup. Pres./10k</th>
+                              <th class="text-end cursor-pointer select-none" onclick="window.rdRedesOrdenarPanorama('ibc_anatel_pond')">IBC Anatel</th>
+                              <th class="text-end cursor-pointer select-none" onclick="window.rdRedesOrdenarPanorama('n_mun_isolados_60km')">Isol. &gt;60km</th>
+                            </tr>
+                          </thead>
+                          <tbody id="rd_redes_pan_tbody"></tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                      <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-bullseye text-[#ff5a26] me-1.5"></i>Alcance Rodoviário dos Polos (50 / 100 / 150 km)</h5>
+                      <p class="text-[11px] text-slate-500 mb-3">População estadual alcançada a partir dos 28 polos urbanos por distância rodoviária.</p>
+                      <div id="rd_redes_alcance_grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                    </div>
+                  </div>
+
+                  <!-- VISÃO 2: FICHA DA REDE (2011 x 2018, MAPA, TEMAS, EQUIPAMENTOS & CINE) -->
+                  <div id="rd_redes_visao_ficha" class="d-none">
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                          <label for="rd_redes_ficha_sel" class="text-xs font-black uppercase text-slate-600 mb-0">Rede Urbana:</label>
+                          <select id="rd_redes_ficha_sel" class="form-select form-select-sm fw-bold text-slate-800 rounded-xl" style="min-width: 220px;" onchange="window.rdRedesCarregarFicha(this.value)"></select>
+                        </div>
+                        <div class="btn-group btn-group-sm bg-slate-100 p-0.5 rounded-xl border border-slate-200" role="group" aria-label="Recorte temporal da rede">
+                          <button type="button" id="btn_ficha_rede_2018" class="btn btn-sm rounded-lg font-bold text-xs px-2.5 py-1 text-white" style="background:#ff5a26;border:none;" onclick="window.rdRedesMudarModoFicha('2018')">Rede 2018</button>
+                          <button type="button" id="btn_ficha_rede_2011" class="btn btn-sm rounded-lg font-bold text-xs px-2.5 py-1 text-slate-700" style="background:transparent;border:none;" onclick="window.rdRedesMudarModoFicha('2011')">Rede 2011</button>
+                          <button type="button" id="btn_ficha_rede_mudancas" class="btn btn-sm rounded-lg font-bold text-xs px-2.5 py-1 text-slate-700" style="background:transparent;border:none;" onclick="window.rdRedesMudarModoFicha('mudancas')">Mudanças (11→18)</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="rd_redes_ficha_kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4"></div>
+
+                    <div class="row g-4 mb-4">
+                      <div class="col-lg-6">
+                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-3 h-100">
+                          <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">Mapa da Rede (2011 × 2018)</h5>
+                            <span id="rd_redes_ficha_mapa_legenda" class="text-[11px] font-bold text-slate-600"></span>
+                          </div>
+                          <div id="rd_redes_ficha_mapa" class="w-100 rounded-xl border border-slate-200" style="height: 360px;"></div>
+                        </div>
+                      </div>
+                      <div class="col-lg-6">
+                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100 d-flex flex-column justify-content-between">
+                          <div>
+                            <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1">Alcance nos 8 Temas (REGIC)</h5>
+                            <p class="text-[11px] text-slate-500 mb-3">Quantos municípios membros recorrem à rede em cada tema específico.</p>
+                            <div id="rd_redes_ficha_temas" class="d-flex flex-column gap-2 mb-3"></div>
+                          </div>
+                          <div id="rd_redes_ficha_extra" class="pt-3 border-t border-slate-100 text-xs"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                      <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-2">Municípios da Rede (Evolução 2011→2018, Isolamento, Bypass &amp; Saúde/Educação)</h5>
+                      <div class="table-responsive border border-slate-200 rounded-xl" style="max-height: 380px; overflow-y: auto;">
+                        <table class="table table-sm table-hover align-middle mb-0 text-xs">
+                          <thead class="table-light sticky-top">
+                            <tr>
+                              <th>Município</th>
+                              <th>Status 11→18</th>
+                              <th class="text-end">Pop. 2022</th>
+                              <th class="text-end">Dist. Centro 3+</th>
+                              <th class="text-center">Alertas</th>
+                              <th class="text-end">Tempo Méd./Alta</th>
+                              <th class="text-end">Leitos/mil</th>
+                              <th class="text-end">Sup. Pres./10k</th>
+                            </tr>
+                          </thead>
+                          <tbody id="rd_redes_ficha_tbody"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- VISÃO 3: COMPARADOR DE DIVISÕES 27x27 (COINCIDE vs. DIVERGE) -->
+                  <div id="rd_redes_visao_comparador" class="d-none">
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                      <div class="d-flex flex-wrap align-items-end gap-3">
+                        <div class="flex-grow-1" style="min-width: 220px;">
+                          <label for="rd_redes_comp_a" class="text-[11px] font-black uppercase text-slate-500 mb-1 d-block">Divisão A (Referência de leitura)</label>
+                          <select id="rd_redes_comp_a" class="form-select form-select-sm fw-bold text-slate-800 rounded-xl" onchange="window.rdRedesAtualizarComparador()"></select>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-xl px-3 py-1.5 font-bold text-xs" onclick="window.rdRedesTrocarAB()" title="Inverter Divisão A e B">
+                          <i class="fas fa-arrow-right-arrow-left"></i> Trocar
+                        </button>
+                        <div class="flex-grow-1" style="min-width: 220px;">
+                          <label for="rd_redes_comp_b" class="text-[11px] font-black uppercase text-slate-500 mb-1 d-block">Divisão B (Comparada)</label>
+                          <select id="rd_redes_comp_b" class="form-select form-select-sm fw-bold text-slate-800 rounded-xl" onchange="window.rdRedesAtualizarComparador()"></select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="rd_redes_comp_leitura" class="bg-[#fbf7e8] border border-amber-200/80 rounded-2xl p-3.5 mb-4 text-xs text-slate-800 leading-relaxed"></div>
+                    <div id="rd_redes_comp_kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4"></div>
+
+                    <div class="row g-4 mb-4">
+                      <div class="col-lg-6">
+                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-3 h-100">
+                          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                            <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">Mapa de Aderência (Coincide × Diverge)</h5>
+                            <div class="d-flex align-items-center gap-3 text-[11px] font-bold">
+                              <span><span class="inline-block w-2.5 h-2.5 rounded-sm me-1" style="background:#2563eb;"></span>Coincide</span>
+                              <span><span class="inline-block w-2.5 h-2.5 rounded-sm me-1" style="background:#ff5a26;"></span>Diverge</span>
+                            </div>
+                          </div>
+                          <div id="rd_redes_comp_mapa" class="w-100 rounded-xl border border-slate-200" style="height: 390px;"></div>
+                        </div>
+                      </div>
+                      <div class="col-lg-6">
+                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
+                          <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                              <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">Aderência por Unidade de A</h5>
+                              <p class="text-[11px] text-slate-500 mb-0">Ordenada da menor para a maior aderência; clique na linha para destacar no mapa.</p>
+                            </div>
+                            <button id="rd_redes_comp_limpar_dest" type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-0.5 text-[11px] font-bold d-none" onclick="window.rdRedesDestacarUnidadeComp('')">Limpar foco</button>
+                          </div>
+                          <div class="table-responsive border border-slate-200 rounded-xl" style="max-height: 350px; overflow-y: auto;">
+                            <table class="table table-sm table-hover align-middle mb-0 text-xs">
+                              <thead class="table-light sticky-top">
+                                <tr>
+                                  <th>Unidade (A)</th>
+                                  <th>Predominante em B</th>
+                                  <th class="text-end">% Pop. Coincide</th>
+                                  <th class="text-end">Muns</th>
+                                  <th class="text-center">Classes B</th>
+                                </tr>
+                              </thead>
+                              <tbody id="rd_redes_comp_tbody"></tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

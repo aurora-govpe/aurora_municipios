@@ -6,7 +6,9 @@
 - **Arquitetura Front-end:** Go `html/template` (`templates/*.html`) + JS modular (`www/js/*.js`) + CSS estático (`www/style.css`, `www/css/core.css`), sem pipeline Node/Tailwind CLI.
 - **Navegação e Abas:** Abas client-side via `.tab-pane` / `.tab-pane.active`. Em `templates/base.html`, `Programas` está desabilitada via `d-none` (`data-feature="programas"`) e bloqueada em `www/js/app.js` (`window.AURORA_ENABLE_PROGRAMAS = false`).
 - **Scrollspy e Barras Sticky:** **Regiões** (`#rd_scrollspy_nav`), **UFs** (`#ufs_scrollspy_nav`) e **Gastos Estaduais** (`#gastos_scrollspy_nav`) usam barra sticky com indicador à esquerda (`REGIÃO:` / `UF:` / `RECORTE:`) e links de seção com offset `-64px` em `.aurora-content-area`.
-- **Mapas (`Regiões` / `Gastos Estaduais`):** `.ficha-map-wrapper` (`330px`) no Mapa 1 (`#sec_cluster0`, padrão `cgt`) e `.ficha-mapa-multi-wrapper` (`390px`–`410px`) no Mapa 2 (`#sec_mapa_multi_rd`) e no mapa municipal de **Gastos Estaduais** (`#gastos_mapa_pe`).
+- **Aba `Mapas` (Estúdio Cartográfico em Tela Cheia — `templates/mapas.html`, `www/js/mapas.js`, `www/css/mapas.css`, `www/js/redes.js`):** concentra a exploração espacial interativa de Pernambuco (4 modos em 1 linha: `Geral`, `Indicadores`, `Economia`, `Redes` com 6 lentes exclusivas, painel de **Ranking** `#mapas_ranking_panel`, filtro por RD ou recorte customizado via `abrirAbaMapasComRecorte`, e drawer municipal) e o comparativo nacional (`Brasil (UFs)`).
+- **Aba `Regiões` (`templates/regioes.html`, `www/js/regioes.js`, `www/js/redes_subaba.js`):** organizada em 3 subabas (`Diagnóstico`, `Comparativo Regional`, `Redes & Aderência`). Na Subaba 1, os mapas interativos foram removidos/migrados para **Mapas**: `#sec_cluster0` exibe uma síntese territorial/REGIC leve com atalhos diretos (`abrirRegiaoNaAbaMapas`) e `#sec_matriz_rd` traz uma *Matriz Diagnóstica* enxuta focada nos indicadores do *Resumo Executivo* e *Pernambuco em Rede*, com link direto para a aba **Municípios** (`irParaMunicipio`).
+- **Mapas em `Gastos Estaduais`:** `.ficha-mapa-multi-wrapper` (`390px`–`410px`) no mapa municipal (`#gastos_mapa_pe`).
 
 ## 2. Decisões e Armadilhas Resolvidas
 - **Desabilitação Reversível de `Programas`:** Ocultada nos 3 pontos de entrada (`base.html` e `landing.html` com `d-none` + `data-feature="programas"`) e redirecionada para `inicio` em `mudarAbaAurora` quando `AURORA_ENABLE_PROGRAMAS === false`; `tematicas.html`, `programa.js` e a seção interna `Programas & Obras` de `Municípios` permanecem intactos.
@@ -14,6 +16,7 @@
 - **CSS `:has()` para KPIs Legados:** `.kpi-modern-body:has(> .kpi-modern-icon)` em `core.css` mantém compatibilidade horizontal com cards legados sem quebrar o padrão vertical de 5 linhas.
 - **Isolamento de Cliques em Info Cards (`UFs`):** Scroll para seção colocado apenas no cabeçalho do card e `event.stopPropagation()` aplicado no `<details>` para não disparar scroll ao expandir diagnóstico.
 - **Limites de Grid Padronizados:** Máximo de **3 cards/linha** para Info Cards e Combo Cards (`lg:grid-cols-3`), e máximo de **4 cards/linha** para KPI Cards (`lg:grid-cols-4`).
+- **Linguagem Institucional na UI:** Proibido expor jargão técnico interno de pipeline/armazenamento (`Gold`, `Parquet`, `DuckDB`, `ETL`, `Handover`) em textos, badges ou alertas visíveis ao usuário final; usar termos de domínio ou fonte oficial (`Censo 2022`, `Base Oficial`, etc.).
 
 ## 3. Pendências Atuais
 - **Exceção `templates/landing.html`:** Os 4 KPIs (`Grandes Números de Pernambuco`) e os Cards de Navegação usam classes Tailwind inline no HTML; extrair `.aurora-nav-card` no `core.css` apenas se houver reuso fora da tela inicial.

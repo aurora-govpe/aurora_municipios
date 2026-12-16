@@ -161,12 +161,8 @@ async function hidratarSecaoRegioes(secaoId) {
         }
     } else if (secaoId === 'sec_cluster0' || secaoId === 'rd_map_cluster0') {
         if (!clusterRenderizado[0]) {
-            await renderizarClusterEspecifico(0);
-        }
-    } else if (secaoId === 'sec_mapa_multi_rd' || secaoId === 'rd_map_cluster1') {
-        const cAtual = Number(window.clusterMultiAtivoRD) || 1;
-        if (!clusterRenderizado[cAtual]) {
-            await renderizarClusterEspecifico(cAtual);
+            clusterRenderizado[0] = true;
+            renderizarResumoTerritorialRedes(dadosBrutosRD, window._redesRecorteAtual || null);
         }
     } else if (secaoId === 'sec_matriz_rd' || secaoId === 'rd_tabela_matriz_municipios') {
         if (!matrizRenderizada) {
@@ -221,7 +217,8 @@ function ocultarTodosSpinnersRD() {
 window.ocultarTodosSpinnersRD = ocultarTodosSpinnersRD;
 
 const INDICADORES_CLUSTER0_PADRAO = [
-    'indice_acessibilidade_from', 'indice_acessibilidade_to', 'cgt', 'indice_centralidade_interm_tempo', 'indice_centralidade_interm_dist'
+    'indice_acessibilidade_from', 'indice_acessibilidade_to', 'cgt', 'indice_centralidade_interm_tempo', 'indice_centralidade_interm_dist',
+    'dist_centro_3_mais_km', 'leitos_sus_por_mil', 'taxa_icsap_10k', 'retencao_local_pct', 'saude_m_tempo_med_min', 'saude_a_tempo_med_min', 'mat_pres_por_10k_hab', 'ibc_anatel'
 ];
 
 const INDICADORES_CLUSTER0_FLUXOS = [
@@ -231,7 +228,8 @@ const INDICADORES_CLUSTER0_FLUXOS = [
     'pct_peso_geral', 'pct_intensidade_geral', 'pct_peso_saude_alta', 'pct_peso_saude_baixa_media',
     'pct_peso_ensino_superior', 'pct_peso_vestuario_calcados', 'pct_peso_moveis_eletro',
     'pct_peso_transporte_publico', 'pct_peso_aeroportos', 'pct_peso_ativ_culturais',
-    'pct_peso_ativ_esportivas', 'pct_peso_jornais'
+    'pct_peso_ativ_esportivas', 'pct_peso_jornais',
+    'rede_sih_alta', 'rede_sih_media', 'rede_sih_parto_ar', 'rede_cnpj', 'rede_gestao_emp', 'rede_gestao_pub'
 ];
 
 const DICIONARIO_INDICADORES = {
@@ -242,6 +240,20 @@ const DICIONARIO_INDICADORES = {
     'indice_acessibilidade_to': { nome: 'Acessibilidade (Atração/Chegada)', tipo: 'indice', sufixo: '' },
     'indice_centralidade_interm_tempo': { nome: 'Centralidade por Tempo', tipo: 'indice', sufixo: '' },
     'indice_centralidade_interm_dist': { nome: 'Centralidade por Distância', tipo: 'indice', sufixo: '' },
+    'dist_centro_3_mais_km': { nome: 'Distância a Centro 3+ (km)', tipo: 'absoluto', sufixo: 'km' },
+    'leitos_sus_por_mil': { nome: 'Leitos SUS / mil hab.', tipo: 'indice', sufixo: 'leitos/mil' },
+    'taxa_icsap_10k': { nome: 'Taxa ICSAP / 10k hab.', tipo: 'indice', sufixo: '/10k' },
+    'retencao_local_pct': { nome: '% Retenção Hospitalar Local (SIH)', tipo: 'percentual', sufixo: '%' },
+    'saude_m_tempo_med_min': { nome: 'Tempo Médio Saúde — Média Complex. (min)', tipo: 'absoluto', sufixo: 'min' },
+    'saude_a_tempo_med_min': { nome: 'Tempo Médio Saúde — Alta Complex. (min)', tipo: 'absoluto', sufixo: 'min' },
+    'mat_pres_por_10k_hab': { nome: 'Superior Presencial / 10k hab.', tipo: 'indice', sufixo: '/10k' },
+    'ibc_anatel': { nome: 'Conectividade (IBC Anatel)', tipo: 'indice', sufixo: 'pts' },
+    'rede_sih_alta': { nome: 'SUS SIH 2025 — Alta Complexidade', tipo: 'absoluto', sufixo: 'internações' },
+    'rede_sih_media': { nome: 'SUS SIH 2025 — Média Complexidade', tipo: 'absoluto', sufixo: 'internações' },
+    'rede_sih_parto_ar': { nome: 'SUS SIH 2025 — Partos Alto Risco', tipo: 'absoluto', sufixo: 'partos' },
+    'rede_cnpj': { nome: 'Rede Corporativa — CNPJ Matriz → Filial', tipo: 'absoluto', sufixo: 'filiais' },
+    'rede_gestao_emp': { nome: 'Gestão Empresarial (IBGE 2024)', tipo: 'absoluto', sufixo: 'intensidade' },
+    'rede_gestao_pub': { nome: 'Gestão Pública (IBGE 2024)', tipo: 'absoluto', sufixo: 'intensidade' },
 
     // Cluster 0 - Rotas de Atração e Fluxos (REGIC Fluxos)
     'peso_geral': { nome: 'Peso Geral (Atração Total)', tipo: 'absoluto', sufixo: 'ligações' },
@@ -840,6 +852,23 @@ async function renderizarClusterEspecifico(cNum) {
             }
         }
     }
+    if (cNum === 0 && Array.isArray(data.regic_rd) && window.AuroraRedes && !data._regicRedesMerged) {
+        const munsRedes = await window.AuroraRedes.carregarMunicipiosRedes();
+        if (Array.isArray(munsRedes) && munsRedes.length) {
+            const camposRedes = ['dist_centro_3_mais_km', 'leitos_sus_por_mil', 'taxa_icsap_10k', 'retencao_local_pct', 'saude_m_tempo_med_min', 'saude_a_tempo_med_min', 'mat_pres_por_10k_hab', 'ibc_anatel'];
+            data.regic_rd.forEach(r => {
+                const ib = String(r.ibge6_clean || r.ibge6 || '').slice(0, 6);
+                const m = window.AuroraRedes.getMunicipioCache(ib);
+                if (m) {
+                    camposRedes.forEach(k => {
+                        if (m[k] !== undefined && m[k] !== null) r[k] = m[k];
+                    });
+                }
+            });
+            data._regicRedesMerged = true;
+            if (!modoRotasCluster0) populaSelectsClusters();
+        }
+    }
     if (!data.geojson_rd && data.geojson_pe) {
         const ibges = data.ibges_rd || muns.map(m => m.ibge6 || m.ibge6_clean).filter(Boolean);
         data.geojson_rd = construirGeoJSONRDLocal(data.geojson_pe, ibges);
@@ -855,21 +884,52 @@ async function renderizarClusterEspecifico(cNum) {
     const geoJsonTarget = cNum === 0 ? (data.geojson_pe || data.geojson_rd) : data.geojson_rd;
 
     if (cNum === 0 && modoRotasCluster0) {
-        const fluxosData = await garantirRegicFluxos();
-        if (fluxosData && fluxosData.fluxos_pe) data.fluxos_pe = fluxosData.fluxos_pe;
+        let fluxosParaMapa0 = [];
+        if (sig.startsWith('rede_') && window.AuroraRedes) {
+            const mapaCfg = {
+                rede_sih_alta: { tipo: 'sih', subtipo: 'alta' },
+                rede_sih_media: { tipo: 'sih', subtipo: 'media' },
+                rede_sih_parto_ar: { tipo: 'sih', subtipo: 'parto_ar' },
+                rede_cnpj: { tipo: 'cnpj', subtipo: 'todos' },
+                rede_gestao_emp: { tipo: 'gestao', subtipo: 'gestao_empresarial' },
+                rede_gestao_pub: { tipo: 'gestao', subtipo: 'gestao_publica' }
+            };
+            const cfg = mapaCfg[sig] || { tipo: 'sih', subtipo: 'alta' };
+            const resFluxos = await window.AuroraRedes.carregarFluxosRedes({
+                tipo: cfg.tipo,
+                subtipo: cfg.subtipo,
+                min_valor: 5,
+                limit: 600
+            });
+            fluxosParaMapa0 = ((resFluxos && resFluxos.arcos) || []).map(a => ({
+                origem_nome: a.orig_nome,
+                origem_uf: a.orig_uf,
+                origem_lon: a.orig_lon,
+                origem_lat: a.orig_lat,
+                destino_nome: a.dest_nome,
+                destino_uf: a.dest_uf,
+                destino_lon: a.dest_lon,
+                destino_lat: a.dest_lat,
+                [sig]: a.valor
+            }));
+        } else {
+            const fluxosData = await garantirRegicFluxos();
+            if (fluxosData && fluxosData.fluxos_pe) data.fluxos_pe = fluxosData.fluxos_pe;
+            fluxosParaMapa0 = data.fluxos_pe || [];
+        }
         const geoJsonRegic = await obterGeoJSONRedeRegic();
         renderizarMapaRotasCluster0(
             `rd_map_cluster0`,
             `rd_legenda_cluster0`,
             sig,
             geoJsonRegic || geoJsonTarget,
-            data.fluxos_pe || [],
+            fluxosParaMapa0,
             mapasRD[0],
             (m) => { mapasRD[0] = m; window.reaplicarCamadasTerritoriaisRegioes(); },
             nomeRD
         );
         if (!document.getElementById('rd_chart0_collapse')?.classList.contains('d-none')) {
-            renderizarChartCluster0RD(sig, data.regic_rd, nomeRD);
+            renderizarChartCluster0RD(sig, data.regic_rd, nomeRD, fluxosParaMapa0);
         }
     } else {
         renderizarMapaClusterRD(
@@ -1200,9 +1260,23 @@ function renderizarModuloRegional(data) {
         $('#rd_fisc_kpi_capag').text(`Grau ${modaCapag} (${contagemCapag[modaCapag] || 0} muns)`);
     }
 
-    // Renderiza a Análise Dimensional Integrada da RD (6 Dimensões)
+    // Renderiza a Análise Dimensional Integrada da RD (6 Dimensões) e enriquece assincronamente com Pernambuco em Rede
     try {
-        renderizarResumoExecutivoRegional(data, nomeRD, isCons);
+        window._redesRecorteAtual = null;
+        renderizarResumoExecutivoRegional(data, nomeRD, isCons, null);
+        renderizarResumoTerritorialRedes(data, null);
+        if (window.AuroraRedes && typeof window.AuroraRedes.carregarRecorteRedes === 'function') {
+            const reqKey = `${tipoAtivo}|${nomeRD}`;
+            window._rdResumoRedesReqKey = reqKey;
+            window.AuroraRedes.carregarRecorteRedes(tipoAtivo, nomeRD).then(redesRecorte => {
+                if (window._rdResumoRedesReqKey === reqKey && redesRecorte && redesRecorte.resumo) {
+                    window._redesRecorteAtual = redesRecorte;
+                    renderizarResumoExecutivoRegional(data, nomeRD, isCons, redesRecorte);
+                    renderizarResumoTerritorialRedes(data, redesRecorte);
+                    if (matrizRenderizada) renderizarMatrizMunicipiosRD(data.demografia_rd || [], data.indicadores_rd || []);
+                }
+            }).catch(() => {});
+        }
     } catch (errResumo) {
         console.error("[Regioes] Erro nao fatal no resumo executivo:", errResumo);
     }
@@ -1234,7 +1308,7 @@ function renderizarModuloRegional(data) {
             threshold: 0.01
         });
 
-        ['sec_desenvolvimento_regional', 'sec_cluster0', 'sec_mapa_multi_rd', 'sec_matriz_rd'].forEach(id => {
+        ['sec_desenvolvimento_regional', 'sec_cluster0', 'sec_matriz_rd'].forEach(id => {
             const el = document.getElementById(id);
             if (el) regioesObserver.observe(el);
         });
@@ -1260,7 +1334,6 @@ window.addEventListener('beforeprint', function () {
     document.querySelectorAll('.rd-card-details').forEach(d => { d.open = true; });
     hidratarSecaoRegioes('sec_desenvolvimento_regional');
     hidratarSecaoRegioes('sec_cluster0');
-    hidratarSecaoRegioes('sec_mapa_multi_rd');
     hidratarSecaoRegioes('sec_matriz_rd');
     $('.rd-cluster-spinner').addClass('d-none');
 });
@@ -1352,18 +1425,19 @@ function renderizarCardsRankingRD(dom, itens, opts) {
 // -------------------------------------------------------------
 // RANKING CLUSTER 0 (REGIC ESTADUAL COMPLETO - CARDS)
 // -------------------------------------------------------------
-function renderizarChartCluster0RD(siglaChave, dadosRegicEstadual, nomeRD) {
+function renderizarChartCluster0RD(siglaChave, dadosRegicEstadual, nomeRD, fluxosCustom) {
     const dom = document.getElementById('rd_chart_cluster0');
     if (!dom) return;
 
     const normText = (str) => String(str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
     const rdNorm = normText(nomeRD);
     const isCons = Boolean(dadosBrutosRD && (dadosBrutosRD.is_consorcio || window.tipoAgrupamentoRegioes === 'consorcio'));
+    const usarMunsRecorte = isCons || (window.tipoAgrupamentoRegioes && window.tipoAgrupamentoRegioes !== 'rd');
 
     if (modoRotasCluster0) {
         const modo = window.modoRegicCluster0 || 'internas';
         const ufsFronteira = ['PE', 'PB', 'CE', 'PI', 'BA', 'AL'];
-        let fluxosBase = (dadosBrutosRD?.fluxos_pe || []).filter(f => {
+        let fluxosBase = (fluxosCustom || dadosBrutosRD?.fluxos_pe || []).filter(f => {
             const oUf = String(f.origem_uf || '').toUpperCase().trim();
             const dUf = String(f.destino_uf || '').toUpperCase().trim();
             if (modo === 'internas') return (oUf === 'PE' || !oUf) && (dUf === 'PE' || !dUf);
@@ -1379,7 +1453,7 @@ function renderizarChartCluster0RD(siglaChave, dadosRegicEstadual, nomeRD) {
             if (valRaw !== null && valRaw !== undefined && valRaw !== "-") {
                 let val = parseFloat(String(valRaw).replace(',', '.'));
                 if (!isNaN(val) && val > 0) {
-                    let pertenceRD = isCons
+                    let pertenceRD = usarMunsRecorte
                         ? (dadosBrutosRD?.demografia_rd || []).some(m => normText(m.municipio) === normText(dest))
                         : normText(f.destino_rd) === rdNorm;
                     if (!destinosAgregados[dest]) {
@@ -1412,7 +1486,7 @@ function renderizarChartCluster0RD(siglaChave, dadosRegicEstadual, nomeRD) {
         if (valRaw !== null && valRaw !== undefined && valRaw !== "-") {
             let val = parseFloat(String(valRaw).replace(',', '.'));
             if (!isNaN(val)) {
-                let pertenceRD = isCons
+                let pertenceRD = usarMunsRecorte
                     ? (dadosBrutosRD?.demografia_rd || []).some(m => normText(m.municipio) === normText(d.municipio))
                     : normText(d.regiao_de_desenvolvimento) === rdNorm;
                 if (!polosUnicos[nomePolo]) {
@@ -1887,7 +1961,7 @@ function renderizarMapaRotasCluster0(containerId, legendaId, siglaChave, geojson
 
         let pertenceRDOrig = false;
         let pertenceRDDest = false;
-        if (isCons) {
+        if (isCons || (window.tipoAgrupamentoRegioes && window.tipoAgrupamentoRegioes !== 'rd')) {
             pertenceRDOrig = (dadosBrutosRD?.demografia_rd || []).some(m => normText(m.municipio) === normText(f.origem_nome));
             pertenceRDDest = (dadosBrutosRD?.demografia_rd || []).some(m => normText(m.municipio) === normText(f.destino_nome));
         } else {
@@ -2687,7 +2761,7 @@ function renderizarMapaClusterRD(cNum, containerId, legendaId, siglaChave, geojs
 
 function renderizarMatrizMunicipiosRD(muns, ind) {
     const normText = (str) => String(str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
-    const siglasAlvo = new Set(['pibpc', 'capag', 'ivcad', 'idhm', 'mvi', 'ideb_5ano']);
+    const siglasAlvo = new Set(['pibpc', 'capag', 'ivcad', 'ideb_9ano', 'mvi', 'dist_centro_3_mais_km', 'leitos_sus_por_mil']);
     const indPorIbge = {};
     const indPorNome = {};
 
@@ -2715,10 +2789,20 @@ function renderizarMatrizMunicipiosRD(muns, ind) {
         }
     });
 
+    const redesPorIbge = {};
+    if (window._redesRecorteAtual && Array.isArray(window._redesRecorteAtual.municipios)) {
+        window._redesRecorteAtual.municipios.forEach(rm => {
+            if (rm.ibge6) redesPorIbge[String(rm.ibge6).slice(0, 6)] = rm;
+        });
+    }
+
     const dadosMatriz = muns.map(m => {
         const normName = normText(m.municipio || '');
         const ib = m.ibge6 ? String(m.ibge6).slice(0, 6) : '';
         const getInd = (s) => {
+            if (ib && redesPorIbge[ib] && redesPorIbge[ib][s] !== undefined && redesPorIbge[ib][s] !== null) {
+                return redesPorIbge[ib][s];
+            }
             const hit = (ib && indPorIbge[ib] && indPorIbge[ib][s]) || (normName && indPorNome[normName] && indPorNome[normName][s]);
             if (hit && hit.val !== undefined && hit.val !== null && hit.val !== '') return hit.val;
             if (s === 'capag' && (m.capag || m.CAPAG) && String(m.capag || m.CAPAG).trim() !== 'n.d.') {
@@ -2727,15 +2811,22 @@ function renderizarMatrizMunicipiosRD(muns, ind) {
             return '-';
         };
 
+        const fmtNumOpt = (raw, dec = 1, suf = '') => {
+            if (raw === '-' || raw === null || raw === undefined || raw === '') return '-';
+            const n = parseFloat(String(raw).replace(',', '.'));
+            return isNaN(n) ? '-' : n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+        };
+
         return {
             municipio: m.municipio,
             pop: parseFloat(m.pop_2026) || 0,
             pibpc: formatarValorAmigavel(getInd('pibpc'), 'pibpc'),
             capag: getInd('capag'),
             ivcad: formatarValorAmigavel(getInd('ivcad'), 'ivcad'),
-            idhm: formatarValorAmigavel(getInd('idhm'), 'idhm'),
+            ideb9: formatarValorAmigavel(getInd('ideb_9ano'), 'ideb_9ano'),
             mvi: formatarValorAmigavel(getInd('mvi'), 'mvi'),
-            ideb: formatarValorAmigavel(getInd('ideb_5ano'), 'ideb_5ano')
+            dist3: fmtNumOpt(getInd('dist_centro_3_mais_km'), 1, ' km'),
+            leitos: fmtNumOpt(getInd('leitos_sus_por_mil'), 2, '')
         };
     });
 
@@ -2763,7 +2854,7 @@ function renderizarMatrizMunicipiosRD(muns, ind) {
                     render: (d) => `<button type="button" class="btn btn-link p-0 text-start fw-bold text-slate-900 hover:text-[#ff5a26] text-decoration-none" onclick="window.irParaMunicipio && window.irParaMunicipio('${String(d).replace(/'/g, "\\'")}')" title="Abrir Ficha Municipal de ${d}">${d} <i class="fas fa-arrow-up-right-from-square text-[10px] text-slate-400 ms-1" aria-hidden="true"></i></button>`
                 },
                 { title: "População (2026)", data: "pop", render: d => d.toLocaleString('pt-BR') },
-                { title: "PIB Per Capita", data: "pibpc" },
+                { title: "PIB per Capita", data: "pibpc" },
                 {
                     title: "CAPAG",
                     data: "capag",
@@ -2778,9 +2869,10 @@ function renderizarMatrizMunicipiosRD(muns, ind) {
                     }
                 },
                 { title: "IVCAD", data: "ivcad" },
-                { title: "IDHM", data: "idhm" },
-                { title: "MVI (Homicídios)", data: "mvi" },
-                { title: "IDEB (Anos Iniciais)", data: "ideb" }
+                { title: "IDEB (9º ano)", data: "ideb9" },
+                { title: "MVI", data: "mvi" },
+                { title: "Dist. Centro 3+", data: "dist3" },
+                { title: "Leitos SUS/mil", data: "leitos" }
             ]
         });
     }
@@ -2790,7 +2882,7 @@ function renderizarMatrizMunicipiosRD(muns, ind) {
 /* ==========================================================================
    RESUMO EXECUTIVO REGIONAL INTEGRADO (6 DIMENSÕES DE DESENVOLVIMENTO)
    ========================================================================== */
-function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
+function renderizarResumoExecutivoRegional(data, nomeRD, isCons, redesRecorte = null) {
     try {
         const $container = $('#rd_container_resumo_executivo');
         if (!$container.length) return;
@@ -2894,15 +2986,37 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
             pibTotal += (safeNum(i.indicador, 0) * 1000);
         });
 
-        const pctPopPE = (popTotal / 9058931 * 100).toFixed(1);
-        const pctPibPE = pibTotal > 0 ? (pibTotal / 254800000000 * 100).toFixed(1) : '0.0';
+        const pctPopPE = (popTotal / 9583176 * 100).toFixed(1);
+        const pctPibPE = pibTotal > 0 ? (pibTotal / 270470000000 * 100).toFixed(1) : '0.0';
 
-        // 2. Dimensão 0: Redes & Centralidade
+        // 2. Dimensão 0: Redes & Centralidade (+ Pernambuco em Rede)
         const cgtMed = getMed('cgt');
-        const acessMed = getMed('indice_acessibilidade_from');
         const arranjosQtd = muns.filter(m => (m.arranjos_produtivos_locais && m.arranjos_produtivos_locais !== '-' && m.arranjos_produtivos_locais !== '')).length;
+        const rr = (redesRecorte && redesRecorte.resumo) ? redesRecorte.resumo : null;
+        const rEq = (redesRecorte && redesRecorte.equipamentos) ? redesRecorte.equipamentos : {};
+        const rAder = (redesRecorte && Array.isArray(redesRecorte.aderencia)) ? redesRecorte.aderencia : [];
+        const rAderUnid = (redesRecorte && redesRecorte.aderencia_unidade) ? redesRecorte.aderencia_unidade : null;
+        const rHabs = (redesRecorte && Array.isArray(redesRecorte.habilitacoes)) ? redesRecorte.habilitacoes : [];
+        const rAreas = (redesRecorte && Array.isArray(redesRecorte.areas_cine)) ? redesRecorte.areas_cine : [];
+        const fmtR = (v, dec = 0) => (v !== null && v !== undefined && !isNaN(Number(v)))
+            ? Number(v).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+            : '-';
 
-        let textoRedes = `A articulação da rede urbana regional tem como polo estruturador o município de <strong>${poloPrincipal}</strong> (maior contingente com ${maxPopMun > 0 ? maxPopMun.toLocaleString('pt-BR') : '-'} habitantes). Apresenta Índice Médio de Acessibilidade Rodoviária de <strong>${acessMed > 0 ? acessMed.toFixed(2) : '1,00'}</strong> e Centralidade de Gestão (CGT) de <strong>${cgtMed > 0 ? cgtMed.toFixed(2) : '-'}</strong>, definindo o alcance de busca de serviços de alta complexidade e a polarização intermunicipal.`;
+        const pop22R = rr ? Number(rr.pop_2022 || 0) : 0;
+        const pctIsolR = (rr && pop22R > 0) ? (Number(rr.pop_isolada_60km || 0) / pop22R) * 100 : 0;
+        const distMedC3 = rr ? rr.dist_med_c3_km : null;
+
+        let textoRedes = rr
+            ? `Polarizada por <strong>${poloPrincipal}</strong> (${maxPopMun > 0 ? maxPopMun.toLocaleString('pt-BR') : '-'} hab.), a região fica a uma distância rodoviária média de <strong>${fmtR(distMedC3, 1)} km</strong> de um centro nível 3+, com <strong>${fmtR(rr.n_mun_isolados_60km)}</strong> município(s) isolado(s) (&gt;60 km) e <strong>${fmtR(rr.n_mun_bypass || 0)}</strong> em bypass (escolhem polo mais distante pela oferta).`
+            : `A articulação da rede urbana regional tem como polo estruturador o município de <strong>${poloPrincipal}</strong> (maior contingente com ${maxPopMun > 0 ? maxPopMun.toLocaleString('pt-BR') : '-'} habitantes) e Centralidade de Gestão (CGT) de <strong>${cgtMed > 0 ? cgtMed.toFixed(2) : '-'}</strong>.`;
+
+        const aderUnidTxt = rAderUnid
+            ? `<div class="mb-2"><strong>Aderência deste recorte à Rede Imediata (REGIC 2018):</strong> rede predominante <b>${rAderUnid.rede_modal}</b> concentra <b>${fmtR(rAderUnid.pct_pop_match, 1)}%</b> da população e <b>${fmtR(rAderUnid.pct_mun_match, 1)}%</b> dos municípios (${rAderUnid.n_redes_cruzadas} rede(s) cruzada(s)).</div>`
+            : '';
+        const aderResumoHTML = rAder.length
+            ? `<div class="mb-2"><strong>Aderência Estadual da Divisão (Matriz 27×27):</strong> ${rAder.map(a => `${a.divisao_alvo_label}: <b>${fmtR(a.pct_populacao_match, 1)}%</b> pop.`).join(' • ')}.</div>`
+            : '';
+        const detalheRedes = `${aderUnidTxt}${aderResumoHTML}<strong>Centro 3+, Isolamento &amp; Bypass:</strong> municípios a &gt;60 km de centro Sub-Regional 3B+ são isolados; bypass indica deslocamento para centro mais distante que o vizinho por maior oferta de serviços.`;
 
         // 3. Dimensão 1: Demografia Regional
         let pctUrbMed = getMediaPondPop('perc_pop_urb') || getMed('perc_pop_urb');
@@ -2937,10 +3051,9 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
         let cobFibra = getMed('cob_fibra');
         if (cobFibra <= 1 && cobFibra > 0) cobFibra *= 100;
 
-        let qlIndVal = (parseFloat(pctInd) / 10.672);
-        let qlIndFmt = isNaN(qlIndVal) ? '-' : qlIndVal.toFixed(2);
-
-        let textoEcon = `A economia regional movimenta um PIB de <strong>${formataMoedaCompacta(pibTotal)}</strong> (${pctPibPE}% da riqueza de PE), com PIB per capita mediano de <strong>${pibpcMed > 0 ? 'R$ ' + pibpcMed.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-'}</strong>. A matriz do VAB tem liderança de <strong>${setorLider}</strong> (Serviços: ${pctServ}%, Adm. Pública: ${pctAdm}%, Indústria: ${pctInd}%, Agropecuária: ${pctAgro}%). Cobertura por fibra óptica em <strong>${safeFmt(cobFibra, 1, '%')}</strong> dos domicílios e QL Indústria em <strong>${qlIndFmt}</strong>.`;
+        let textoEcon = rr
+            ? `A economia regional movimenta um PIB de <strong>${formataMoedaCompacta(pibTotal)}</strong> (${pctPibPE}% do PIB de PE), com PIB per capita mediano de <strong>${pibpcMed > 0 ? 'R$ ' + pibpcMed.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-'}</strong> e matriz do VAB liderada por <strong>${setorLider}</strong> (Serviços: ${pctServ}%, Adm. Pública: ${pctAdm}%, Indústria: ${pctInd}%, Agropecuária: ${pctAgro}%). Registra <strong>${fmtR(rr.total_ativas)}</strong> empresas ativas e conectividade IBC Anatel de <strong>${fmtR(rr.ibc_anatel_pond, 1)}</strong>.`
+            : `A economia regional movimenta um PIB de <strong>${formataMoedaCompacta(pibTotal)}</strong> (${pctPibPE}% da riqueza de PE), com PIB per capita mediano de <strong>${pibpcMed > 0 ? 'R$ ' + pibpcMed.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-'}</strong>. A matriz do VAB tem liderança de <strong>${setorLider}</strong> (Serviços: ${pctServ}%, Adm. Pública: ${pctAdm}%, Indústria: ${pctInd}%, Agropecuária: ${pctAgro}%). Cobertura por fibra óptica em <strong>${safeFmt(cobFibra, 1, '%')}</strong> dos domicílios.`;
 
         // 5. Dimensão 3: Capital Humano & Educação
         const ideb5Med = getMed('ideb_5ano');
@@ -2956,8 +3069,13 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
         let drMed = getMed('ivcad_dr');
         if (drMed <= 1 && drMed > 0) drMed *= 100;
         const aguaMed = getMed('pct_agua_rede');
+        const aguaCad = rr && rr.pct_agua_cadunico != null ? rr.pct_agua_cadunico : aguaMed;
+        const leitosMilR = (rr && pop22R > 0) ? (Number(rr.leitos_sus || 0) / (pop22R / 1000)) : null;
+        const pctIcsapR = (rr && Number(rr.internacoes_total || 0) > 0) ? (Number(rr.icsap_total || 0) / Number(rr.internacoes_total)) * 100 : null;
 
-        let textoSocial = `O Índice de Vulnerabilidade Social (IVCAD) registra mediana regional de <strong>${safeFmt(ivcadMed, 3)}</strong>, com <strong>${safeFmt(txCadMed, 1, '% da população')}</strong> inscrita no CadÚnico. A dimensão de Disponibilidade de Recursos (IVCAD-DR) em <strong>${safeFmt(drMed, 1, '%')}</strong> reflete dependência de transferências de renda. O abastecimento de água pela rede geral atende <strong>${safeFmt(aguaMed, 1, '%')}</strong> dos domicílios.`;
+        let textoSocial = rr
+            ? `O IVCAD mediano é <strong>${safeFmt(ivcadMed, 3)}</strong>, com <strong>${safeFmt(txCadMed, 1, '%')}</strong> da população no CadÚnico e <strong>${fmtR(aguaCad, 1)}%</strong> de água na rede (CadÚnico/MDS 08/2026). Na Saúde SUS, oferece <strong>${fmtR(leitosMilR, 2)}</strong> leitos/mil hab., retenção de <strong>${fmtR(rr.retencao_media_pct, 0)}% / ${fmtR(rr.retencao_alta_pct, 0)}%</strong> (Méd./Alta), tempo médio de <strong>${fmtR(rr.saude_m_tempo_med_min, 0)} min</strong> e <strong>${fmtR(pctIcsapR, 1)}%</strong> de ICSAP.`
+            : `O Índice de Vulnerabilidade Social (IVCAD) registra mediana regional de <strong>${safeFmt(ivcadMed, 3)}</strong>, com <strong>${safeFmt(txCadMed, 1, '% da população')}</strong> inscrita no CadÚnico. A dimensão de Disponibilidade de Recursos (IVCAD-DR) em <strong>${safeFmt(drMed, 1, '%')}</strong> reflete dependência de transferências de renda. O abastecimento de água (CadÚnico/MDS 08/2026) atende <strong>${safeFmt(aguaMed, 1, '%')}</strong> das famílias.`;
 
         // 7. Dimensão 5: Gestão & Finanças Públicas
         const anoRef = (typeof obterAnoFiscalReferencia === 'function') ? obterAnoFiscalReferencia(fisc) : 2024;
@@ -3036,6 +3154,28 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
                 </div>`;
         };
 
+        const fraseBannerRede = rr
+            ? ` ${rAderUnid ? `A rede urbana predominante (<strong>${rAderUnid.rede_modal}</strong>) abrange <strong>${fmtR(rAderUnid.pct_pop_match, 1)}%</strong> da população do recorte` : `Articula <strong>${fmtR(rr.n_redes_imediatas)}</strong> redes urbanas imediatas`}, com ${Number(rr.n_mun_isolados_60km || 0) > 0 ? `<strong>${fmtR(rr.n_mun_isolados_60km)}</strong> município(s) isolado(s) a &gt;60 km de centro 3+.` : `nenhum município isolado (&gt;60 km de centro 3+).`}`
+            : '';
+
+        const matPres10kR = (rr && pop22R > 0) ? (Number(rr.matriculas_sup_pres || 0) / (pop22R / 10000)) : null;
+        const pctSupPresR = (rr && Number(rr.matriculas_sup_total || 0) > 0) ? (Number(rr.matriculas_sup_pres || 0) / Number(rr.matriculas_sup_total)) * 100 : null;
+
+        const detalheEconExtra = rr
+            ? `<div class="mb-2 pt-2 border-t border-slate-100"><strong>Rede Corporativa (CNPJ Matriz → Filial):</strong> <b>${fmtR(rr.filiais_comandadas || 0)}</b> filiais comandadas por matrizes locais e <b>${fmtR(rr.filiais_recebidas_fora || 0)}</b> filiais recebidas de fora.</div>`
+            : '';
+
+        const detalheEduExtra = rr
+            ? `<div class="mb-1"><strong>Ensino Superior (Censo 2024):</strong> <b>${fmtR(rr.matriculas_sup_pres)}</b> matrículas presenciais (${fmtR(pctSupPresR, 1)}%) vs. <b>${fmtR(rr.matriculas_sup_ead)}</b> em EAD.</div>`
+              + (rAreas.length ? `<div><strong>Principais Áreas Cine/OCDE:</strong> ${rAreas.slice(0, 4).map(a => `${a.area_cine} (${a.modalidade}: <b>${fmtR(a.matriculas)}</b>)`).join(' • ')}.</div>` : '')
+            : '';
+
+        const detalheSaudeExtra = rr
+            ? `<div class="mb-2"><strong>Oferta Hospitalar &amp; Equipamentos CNES:</strong> <b>${fmtR(rr.n_hospitais_sus)}</b> hospitais, <b>${fmtR(rr.leitos_sus)}</b> leitos SUS (<b>${fmtR(rr.leitos_uti_sus)}</b> UTI). Equipamentos: Tomógrafo (<b>${fmtR(rEq.tomo || 0)}</b>), Ressonância (<b>${fmtR(rEq.rm || 0)}</b>), Mamógrafo (<b>${fmtR(rEq.mamo || 0)}</b>), Hemodiálise (<b>${fmtR(rEq.hd || 0)}</b>), PET-CT (<b>${fmtR(rEq.pet || 0)}</b>).</div>`
+              + (rHabs.length ? `<div class="mb-2"><strong>Habilitações Alta Complexidade:</strong> ${rHabs.slice(0, 6).map(h => `${String(h.grupo_hc || '').toUpperCase()} (<b>${h.n_hospitais}</b>)`).join(' • ')}.</div>` : '')
+              + `<div class="mb-2"><strong>Fluxos SUS (SIH 2025 / CONDEPE):</strong> retenção regional de <b>${fmtR(rr.retencao_media_pct, 1)}%</b> na média complexidade (<b>${fmtR(rr.saude_m_tempo_med_min, 0)} min</b>) e <b>${fmtR(rr.retencao_alta_pct, 1)}%</b> na alta complexidade (<b>${fmtR(rr.saude_a_tempo_med_min, 0)} min</b>); evasão fora de PE de <b>${fmtR(rr.evasao_fora_pe_pct, 2)}%</b>.</div>`
+            : '';
+
         const htmlResumo = `
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
                 <div class="lg:col-span-8 aurora-bento-narrative d-flex flex-column justify-content-center">
@@ -3044,7 +3184,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
                         <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Síntese Multidimensional &middot; ${nomeRD}</span>
                     </div>
                     <p class="text-sm md:text-base text-slate-700 leading-relaxed mb-0 max-w-3xl text-start">
-                        A Região de Desenvolvimento <strong>${nomeRD}</strong> congrega <strong>${muns.length} municípios</strong> e polarização central exercida por <strong>${poloPrincipal}</strong>. Representa <strong>${pctPopPE}% da população</strong> e <strong>${pctPibPE}% da economia</strong> pernambucana, com taxa de urbanização de <strong>${safeFmt(pctUrbMed, 1, '%')}</strong> e dinamismo produtivo liderado pelo setor de <strong>${setorLider}</strong>.
+                        A região <strong>${nomeRD}</strong> congrega <strong>${muns.length} municípios</strong> e polarização central exercida por <strong>${poloPrincipal}</strong>. Representa <strong>${pctPopPE}% da população</strong> e <strong>${pctPibPE}% da economia</strong> pernambucana, com taxa de urbanização de <strong>${safeFmt(pctUrbMed, 1, '%')}</strong> e dinamismo produtivo liderado pelo setor de <strong>${setorLider}</strong>.${fraseBannerRede}
                     </p>
                 </div>
                 <div class="lg:col-span-4 aurora-bento-highlights d-flex flex-column justify-content-center">
@@ -3074,14 +3214,18 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
                 ${renderInfoCard(
                     '01', 'Redes & Centralidade', 'fas fa-diagram-project',
                     poloPrincipal,
-                    `Acessibilidade média: ${acessMed > 0 ? acessMed.toFixed(2) : '1,00'}`,
-                    [
+                    rr ? `Dist. média a Centro 3+: ${fmtR(distMedC3, 1)} km` : `Centralidade (CGT): ${cgtMed > 0 ? cgtMed.toFixed(2) : '-'}`,
+                    rr ? [
+                        ['Aderência à Rede Imediata', rAderUnid ? `${fmtR(rAderUnid.pct_pop_match, 1)}% pop. (${rAderUnid.rede_modal})` : `${fmtR(rr.n_redes_imediatas)} redes`],
+                        ['Isolados (>60 km) / Bypass', `${fmtR(rr.n_mun_isolados_60km)} (${fmtR(pctIsolR, 1)}%) • ${fmtR(rr.n_mun_bypass || 0)} bypass`],
+                        ['Redes / GREs / GERES', `${fmtR(rr.n_redes_imediatas)} / ${fmtR(rr.n_gres)} / ${fmtR(rr.n_geres)}`]
+                    ] : [
                         ['Centralidade (CGT)', cgtMed > 0 ? cgtMed.toFixed(2) : '-'],
                         ['Arranjos (APL)', `${arranjosQtd} municípios`],
                         ['Municípios na região', `${muns.length} municípios`]
                     ],
                     textoRedes,
-                    ''
+                    detalheRedes
                 )}
                 ${renderInfoCard(
                     '02', 'Demografia', 'fas fa-users',
@@ -3090,7 +3234,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
                     [
                         ['Taxa de Urbanização', safeFmt(pctUrbMed, 1, '%')],
                         ['Razão de Dependência', safeFmt(rdPopMed, 1)],
-                        ['Índice de Envelhecimento', safeFmt(indEnvMed, 1)]
+                        rr ? ['Domicílios Resp. Mulher (2022)', `${fmtR(rr.pct_dom_resp_mulher, 1)}%`] : ['Índice de Envelhecimento', safeFmt(indEnvMed, 1)]
                     ],
                     textoDemo,
                     gerarSinteseCluster(1, muns, ind, nomeRD)
@@ -3101,11 +3245,11 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
                     `Setor líder: ${setorLider} (${pctPibPE}% do PIB de PE)`,
                     [
                         ['PIB per Capita mediano', pibpcMed > 0 ? 'R$ ' + pibpcMed.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-'],
-                        ['Cobertura Fibra Óptica', safeFmt(cobFibra, 1, '%')],
-                        ['QL Indústria', qlIndFmt]
+                        rr ? ['Conectividade (IBC Anatel)', `${fmtR(rr.ibc_anatel_pond, 1)} / 100`] : ['Cobertura Fibra Óptica', safeFmt(cobFibra, 1, '%')],
+                        rr ? ['Empresas Ativas (CNPJ)', `${fmtR(rr.total_ativas)} (${fmtR(rr.total_mei)} MEI)`] : ['Cobertura Fibra Óptica', safeFmt(cobFibra, 1, '%')]
                     ],
                     textoEcon,
-                    `${gerarSinteseCluster(2, muns, ind, nomeRD)}<br/><br/>${gerarSinteseCluster(3, muns, ind, nomeRD)}`
+                    `${gerarSinteseCluster(2, muns, ind, nomeRD)}<br/><br/>${gerarSinteseCluster(3, muns, ind, nomeRD)}${detalheEconExtra}`
                 )}
                 ${renderInfoCard(
                     '04', 'Capital Humano', 'fas fa-graduation-cap',
@@ -3114,22 +3258,26 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons) {
                     [
                         ['Distorção Idade-Série (TDI)', safeFmt(tdiMed, 1, '%')],
                         ['IDHM Médio', safeFmt(idhmMed, 3)],
-                        ['Rede de ensino básica', '5º e 9º anos avaliados']
+                        rr ? ['Superior Presencial / 10k hab.', `${fmtR(matPres10kR, 1)} (${fmtR(pctSupPresR, 1)}% pres.)`] : ['Anos Finais (IDEB 9º)', safeFmt(ideb9Med, 1)]
                     ],
                     textoEdu,
-                    ''
+                    detalheEduExtra
                 )}
                 ${renderInfoCard(
-                    '05', 'Social & Saneamento', 'fas fa-hand-holding-heart',
+                    '05', 'Social, Saúde & Saneamento', 'fas fa-hand-holding-heart',
                     `IVCAD ${safeFmt(ivcadMed, 3)}`,
                     `${safeFmt(txCadMed, 1, '%')} da população no CadÚnico`,
-                    [
+                    rr ? [
+                        ['Água / Esgoto (CadÚnico 08/2026)', `${fmtR(aguaCad, 1)}% / ${fmtR(rr.pct_esgoto_cadunico, 1)}%`],
+                        ['Leitos SUS / mil (UTI)', `${fmtR(leitosMilR, 2)} (${fmtR(rr.leitos_uti_sus)} UTI)`],
+                        ['Retenção (Méd./Alta) • ICSAP', `${fmtR(rr.retencao_media_pct, 0)}% / ${fmtR(rr.retencao_alta_pct, 0)}% • ${fmtR(pctIcsapR, 1)}%`]
+                    ] : [
                         ['Dep. de Renda (IVCAD-DR)', safeFmt(drMed, 1, '%')],
-                        ['Água pela Rede Geral', safeFmt(aguaMed, 1, '%')],
+                        ['Água (CadÚnico/MDS 08/2026)', safeFmt(aguaMed, 1, '%')],
                         ['CadÚnico Regional', safeFmt(txCadMed, 1, '%')]
                     ],
                     textoSocial,
-                    gerarSinteseCluster(4, muns, ind, nomeRD)
+                    `${detalheSaudeExtra}${gerarSinteseCluster(4, muns, ind, nomeRD)}`
                 )}
                 ${renderInfoCard(
                     '06', 'Gestão Fiscal', 'fas fa-landmark',
@@ -3393,7 +3541,7 @@ window.inicializarScrollspyRegioes = function () {
     if (!contentArea || !nav || nav.dataset.spyBound) return;
     nav.dataset.spyBound = '1';
 
-    const ids = ['sec_rd_resumo_executivo', 'sec_desenvolvimento_regional', 'sec_cluster0', 'sec_mapa_multi_rd', 'sec_matriz_rd'];
+    const ids = ['sec_rd_resumo_executivo', 'sec_desenvolvimento_regional', 'sec_cluster0', 'sec_matriz_rd'];
     contentArea.addEventListener('scroll', () => {
         const aba = document.getElementById('aba_regioes');
         if (!aba || !aba.classList.contains('active')) return;
@@ -3413,6 +3561,81 @@ window.inicializarScrollspyRegioes = function () {
             btn.classList.toggle('text-slate-600', !isAtivo);
         });
     }, { passive: true });
+};
+
+function renderizarResumoTerritorialRedes(data, redesRecorte = null) {
+    const container = document.getElementById('rd_resumo_territorial_cards');
+    if (!container || !data) return;
+
+    const muns = data.demografia_rd || [];
+    const totalMuns = muns.length;
+    const semiaridoCount = muns.filter(m => String(m.semiarido || '').toLowerCase() === 'sim').length;
+    const biomaMap = {};
+    muns.forEach(m => {
+        const b = String(m.bioma || '').trim();
+        if (b && b !== 'n.d.') biomaMap[b] = (biomaMap[b] || 0) + 1;
+    });
+    const biomaPredom = Object.entries(biomaMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+
+    const regicList = data.regic_rd || [];
+    const polosSet = new Set();
+    regicList.forEach(r => {
+        const niv = String(r.hierarquia_urbana || r.nivel_regic || '').toLowerCase();
+        if (niv.includes('metropole') || niv.includes('capital') || niv.includes('sub-regional') || niv.includes('zona')) {
+            if (r.municipio) polosSet.add(r.municipio);
+        }
+    });
+    const polosTxt = polosSet.size > 0 ? Array.from(polosSet).slice(0, 3).join(', ') + (polosSet.size > 3 ? ` (+${polosSet.size - 3})` : '') : 'Sem polo de nível 3+ interno';
+
+    const k = (redesRecorte && redesRecorte.resumo) ? redesRecorte.resumo : {};
+    const distMed = k.dist_media_centro3_km != null ? `${Number(k.dist_media_centro3_km).toFixed(1).replace('.', ',')} km` : '-';
+    const isolados = k.qtd_isolados_60km != null ? `${k.qtd_isolados_60km} mun. (${Number(k.pct_pop_isolada_60km || 0).toFixed(1).replace('.', ',')}%)` : '-';
+    const aderencia = k.aderencia_unidade_pct != null ? `${Number(k.aderencia_unidade_pct).toFixed(1).replace('.', ',')}%` : '-';
+    const ibc = k.ibc_anatel_medio != null ? `${Number(k.ibc_anatel_medio).toFixed(1).replace('.', ',')} pts` : '-';
+
+    container.innerHTML = `
+      <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200">
+        <div class="text-[10px] font-black uppercase tracking-wider text-[#c2410c] mb-1">Centralidade &amp; Polos REGIC</div>
+        <div class="text-sm font-black text-slate-900 mb-1">${polosSet.size} polo(s) de referência</div>
+        <div class="text-xs text-slate-600 leading-relaxed">${polosTxt}</div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200">
+        <div class="text-[10px] font-black uppercase tracking-wider text-[#c2410c] mb-1">Acessibilidade &amp; Aderência</div>
+        <div class="d-flex justify-content-between text-xs text-slate-700 mb-1"><span>Dist. média a Centro 3+</span><strong>${distMed}</strong></div>
+        <div class="d-flex justify-content-between text-xs text-slate-700 mb-1"><span>Isolados (&gt;60 km)</span><strong>${isolados}</strong></div>
+        <div class="d-flex justify-content-between text-xs text-slate-700"><span>Aderência Rede Imediata</span><strong>${aderencia}</strong></div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200">
+        <div class="text-[10px] font-black uppercase tracking-wider text-[#c2410c] mb-1">Perfil Territorial</div>
+        <div class="d-flex justify-content-between text-xs text-slate-700 mb-1"><span>No Semiárido</span><strong>${semiaridoCount} de ${totalMuns} mun.</strong></div>
+        <div class="d-flex justify-content-between text-xs text-slate-700 mb-1"><span>Bioma predominante</span><strong>${biomaPredom}</strong></div>
+        <div class="d-flex justify-content-between text-xs text-slate-700"><span>Conectividade (IBC)</span><strong>${ibc}</strong></div>
+      </div>
+    `;
+}
+
+window.abrirRegiaoNaAbaMapas = function (modo = 'redes') {
+    if (typeof window.abrirAbaMapasComRecorte !== 'function' || !dadosBrutosRD) return;
+    const tipo = dadosBrutosRD.tipo || window.tipoAgrupamentoRegioes || 'rd';
+    const labels = {
+        rd: 'RD',
+        geres: 'GERES',
+        gre: 'GRE',
+        consorcio: 'Consórcio',
+        rede_imediata: 'Rede Imediata',
+        rede_regional: 'Rede Regional'
+    };
+    const ibges = (dadosBrutosRD.demografia_rd || [])
+        .map(m => String(m.ibge6 || '').slice(0, 6))
+        .filter(Boolean);
+    window.abrirAbaMapasComRecorte({
+        modo: modo,
+        regTipo: tipo,
+        regTipoLabel: labels[tipo] || 'Recorte',
+        regNome: dadosBrutosRD.rd || '',
+        ibges: ibges,
+        lente: modo === 'redes' ? 'redes' : undefined
+    });
 };
 
 window.redimensionarMapasRegioes = function () {

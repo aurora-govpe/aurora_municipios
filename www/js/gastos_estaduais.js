@@ -2,14 +2,17 @@
 
 (function () {
   const ESTADO_GASTOS = {
-    ano: 0,
-    modalidade: '',
-    sg_ugc: '',
-    fonte: '',
+    anos: [],
+    modalidades: [],
+    sg_ugcs: [],
+    fontes_agregadas: [],
+    fontes: [],
+    todasFontes: [],
     metricaSerie: 'subacoes', // 'subacoes' | 'valor'
     periodoSerie: 'anual',    // 'anual' | 'mensal'
     resumoAtual: null,
     chartSerie: null,
+    chartEmendasMod: null,
     chartsExtra: {},
     mapaGastos: null,
     scrollspyAtivo: false,
@@ -76,25 +79,38 @@
     throw new Error(`Não foi possível consultar /gastos-estaduais/${rota}`);
   }
 
+  function labelAnosAtivos() {
+    if (!ESTADO_GASTOS.anos.length) return '-';
+    if (ESTADO_GASTOS.anos.length === 1) return String(ESTADO_GASTOS.anos[0]);
+    return ESTADO_GASTOS.anos.join(', ');
+  }
+
   function atualizarRecorteSticky() {
     const el = document.getElementById('gastos_sticky_recorte');
     const capaEl = document.getElementById('capa_gastos_exercicio');
     const btnLimpar = document.getElementById('gastos_btn_limpar');
 
-    const partes = [`EXERCÍCIO ${ESTADO_GASTOS.ano || '-'}`];
-    if (ESTADO_GASTOS.modalidade) {
-      partes.push(`MOD. ${ESTADO_GASTOS.modalidade}`);
+    const anosTxt = labelAnosAtivos();
+    const partes = [`EXERCÍCIO ${anosTxt}`];
+    if (ESTADO_GASTOS.modalidades.length) {
+      partes.push(`MOD. ${ESTADO_GASTOS.modalidades.join(', ')}`);
     } else {
       partes.push('TODAS AS MODALIDADES');
     }
-    if (ESTADO_GASTOS.sg_ugc) partes.push(`UG: ${ESTADO_GASTOS.sg_ugc}`);
-    if (ESTADO_GASTOS.fonte) partes.push(`FONTE: ${ESTADO_GASTOS.fonte}`);
+    if (ESTADO_GASTOS.sg_ugcs.length) partes.push(`UGs: ${ESTADO_GASTOS.sg_ugcs.length}`);
+    if (ESTADO_GASTOS.fontes_agregadas.length) partes.push(`ORIGEM: ${ESTADO_GASTOS.fontes_agregadas.length}`);
+    if (ESTADO_GASTOS.fontes.length) partes.push(`FONTES: ${ESTADO_GASTOS.fontes.length}`);
 
     if (el) el.innerHTML = partes.map(esc).join(' &middot; ');
-    if (capaEl) capaEl.textContent = `EXERCÍCIO ${ESTADO_GASTOS.ano || '-'}`;
+    if (capaEl) capaEl.textContent = `EXERCÍCIO ${anosTxt}`;
 
     if (btnLimpar) {
-      const temFiltroSecundario = Boolean(ESTADO_GASTOS.modalidade || ESTADO_GASTOS.sg_ugc || ESTADO_GASTOS.fonte);
+      const temFiltroSecundario = Boolean(
+        ESTADO_GASTOS.modalidades.length ||
+        ESTADO_GASTOS.sg_ugcs.length ||
+        ESTADO_GASTOS.fontes_agregadas.length ||
+        ESTADO_GASTOS.fontes.length
+      );
       btnLimpar.classList.toggle('d-none', !temFiltroSecundario);
     }
   }
@@ -107,6 +123,7 @@
 
     const ids = [
       'sec_gastos_panorama',
+      'sec_gastos_emendas',
       'sec_gastos_fontes',
       'sec_gastos_serie',
       'sec_gastos_mapa',
@@ -142,24 +159,76 @@
     container.scrollTo({ top: Math.max(0, offset), behavior: 'smooth' });
   };
 
-  window.limparFiltrosGastosEstaduais = function () {
-    ESTADO_GASTOS.modalidade = '';
-    ESTADO_GASTOS.sg_ugc = '';
-    ESTADO_GASTOS.fonte = '';
-    const selMod = document.getElementById('gastos_f_modalidade');
-    const selUG = document.getElementById('gastos_f_ug');
+  function syncSelectPickerVal(id, vals) {
+    if (typeof $ !== 'undefined' && $.fn && $.fn.selectpicker) {
+      const $el = $('#' + id);
+      if ($el.length) {
+        $el.selectpicker('val', vals.map(String));
+        return;
+      }
+    }
+    const el = document.getElementById(id);
+    if (el) {
+      const set = new Set(vals.map(String));
+      Array.from(el.options).forEach(o => { o.selected = set.has(o.value); });
+    }
+  }
+
+  function getSelectPickerVals(id) {
+    if (typeof $ !== 'undefined' && $.fn && $.fn.selectpicker) {
+      const val = $('#' + id).val();
+      if (Array.isArray(val)) return val.filter(Boolean);
+      return val ? [val] : [];
+    }
+    const el = document.getElementById(id);
+    if (!el) return [];
+    return Array.from(el.selectedOptions || []).map(o => o.value).filter(Boolean);
+  }
+
+  function atualizarOpcoesFontePorAgregada() {
     const selFonte = document.getElementById('gastos_f_fonte');
-    if (selMod) selMod.value = '';
-    if (selUG) selUG.value = '';
-    if (selFonte) selFonte.value = '';
+    if (!selFonte) return;
+    const fas = new Set(ESTADO_GASTOS.fontes_agregadas);
+    const filtradas = fas.size === 0
+      ? ESTADO_GASTOS.todasFontes
+      : ESTADO_GASTOS.todasFontes.filter(f => fas.has(f.fonte_agregada));
+
+    const codigosValidos = new Set(filtradas.map(f => f.codigo));
+    ESTADO_GASTOS.fontes = ESTADO_GASTOS.fontes.filter(c => codigosValidos.has(c));
+
+    selFonte.innerHTML = filtradas.map(f =>
+      `<option value="${esc(f.codigo)}" data-subtext="${esc(f.fonte_agregada || '')}">${esc(f.codigo)} - ${esc(f.nome)}</option>`
+    ).join('');
+
+    if (typeof $ !== 'undefined' && $.fn && $.fn.selectpicker) {
+      const $f = $('#gastos_f_fonte');
+      $f.selectpicker('refresh');
+      $f.selectpicker('val', ESTADO_GASTOS.fontes);
+    } else {
+      syncSelectPickerVal('gastos_f_fonte', ESTADO_GASTOS.fontes);
+    }
+  }
+
+  window.limparFiltrosGastosEstaduais = function () {
+    ESTADO_GASTOS.modalidades = [];
+    ESTADO_GASTOS.sg_ugcs = [];
+    ESTADO_GASTOS.fontes_agregadas = [];
+    ESTADO_GASTOS.fontes = [];
+    syncSelectPickerVal('gastos_f_modalidade', []);
+    syncSelectPickerVal('gastos_f_ug', []);
+    syncSelectPickerVal('gastos_f_fonte_agregada', []);
+    atualizarOpcoesFontePorAgregada();
     window.carregarDadosGastosEstaduais();
   };
 
   window.filtrarPorModalidadeGastos = function (cod) {
-    const novo = ESTADO_GASTOS.modalidade === cod ? '' : cod;
-    ESTADO_GASTOS.modalidade = novo;
-    const selMod = document.getElementById('gastos_f_modalidade');
-    if (selMod) selMod.value = novo;
+    const idx = ESTADO_GASTOS.modalidades.indexOf(cod);
+    if (idx >= 0) {
+      ESTADO_GASTOS.modalidades.splice(idx, 1);
+    } else {
+      ESTADO_GASTOS.modalidades.push(cod);
+    }
+    syncSelectPickerVal('gastos_f_modalidade', ESTADO_GASTOS.modalidades);
     window.carregarDadosGastosEstaduais();
   };
 
@@ -172,8 +241,9 @@
     const topMod = [...mods].sort((a, b) => (b.valor_liquidado || 0) - (a.valor_liquidado || 0))[0];
     const emendas = data.emendas || {};
 
-    const modLabel = ESTADO_GASTOS.modalidade
-      ? `Modalidade ${ESTADO_GASTOS.modalidade} (${(MOD_META[ESTADO_GASTOS.modalidade] || {}).label || ''})`
+    const anosTxt = labelAnosAtivos();
+    const modLabel = ESTADO_GASTOS.modalidades.length
+      ? `Modalidade(s) ${ESTADO_GASTOS.modalidades.join(', ')}`
       : 'todas as modalidades (40, 41, 50, 70 e 90)';
 
     cont.innerHTML = `
@@ -181,18 +251,18 @@
         <div class="lg:col-span-8 aurora-bento-narrative d-flex flex-column justify-content-center">
           <div class="d-flex align-items-center gap-2 mb-2.5">
             <span class="w-2 h-2 rounded-full bg-[#ff5a26]"></span>
-            <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Panorama Geral &middot; Exercício ${esc(ESTADO_GASTOS.ano)}</span>
+            <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Panorama Geral &middot; Exercício ${esc(anosTxt)}</span>
           </div>
           <p class="text-sm md:text-base text-slate-700 leading-relaxed mb-0 max-w-3xl text-start">
-            No exercício de <strong>${esc(ESTADO_GASTOS.ano)}</strong>, considerando ${esc(modLabel)}, o Estado liquidou <strong>${esc(fmtMoedaCompacta(kpis.valor_total))}</strong> (${esc(fmtMoeda(kpis.valor_total))}) distribuídos em <strong>${esc(fmtInt(kpis.qtd_subacoes))} subações</strong> distintas e <strong>${esc(fmtInt(kpis.qtd_credores))} credores</strong>. As transferências e parcerias (modalidades 40, 41, 50 e 70) somam <strong>${esc(fmtMoedaCompacta(transf.valor_liquidado))}</strong> (${esc(fmtPct(transf.pct_valor))}), enquanto a maior participação financeira está na <strong>${esc(topMod ? 'Mod. ' + topMod.codigo + ' (' + topMod.nome + ')' : '-')}</strong>${emendas.pct_subacoes ? `, com emendas parlamentares presentes em <strong>${esc(fmtPct(emendas.pct_subacoes))}</strong> das subações de transferência` : ''}.
+            No recorte de <strong>${esc(anosTxt)}</strong>, considerando ${esc(modLabel)}, o Estado liquidou <strong>${esc(fmtMoedaCompacta(kpis.valor_total))}</strong> (${esc(fmtMoeda(kpis.valor_total))}) distribuídos em <strong>${esc(fmtInt(kpis.qtd_subacoes))} subações</strong> distintas e <strong>${esc(fmtInt(kpis.qtd_credores))} credores</strong>. As transferências e parcerias (modalidades 40, 41, 50 e 70) somam <strong>${esc(fmtMoedaCompacta(transf.valor_liquidado))}</strong> (${esc(fmtPct(transf.pct_valor))}), enquanto a maior participação financeira está na <strong>${esc(topMod ? 'Mod. ' + topMod.codigo + ' (' + topMod.nome + ')' : '-')}</strong>${emendas.pct_subacoes ? `, com emendas parlamentares presentes em <strong>${esc(fmtPct(emendas.pct_subacoes))}</strong> das subações do universo total` : ''}.
           </p>
         </div>
         <div class="lg:col-span-4 aurora-bento-highlights d-flex flex-column justify-content-center">
           <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-3">Destaques do Exercício</div>
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <div class="text-[11px] font-semibold text-slate-600">Ano de Referência</div>
-              <div class="text-lg font-black text-[#c2410c] mt-0.5">${esc(ESTADO_GASTOS.ano)}</div>
+              <div class="text-[11px] font-semibold text-slate-600">Exercício(s)</div>
+              <div class="text-base font-black text-[#c2410c] mt-0.5">${esc(anosTxt)}</div>
             </div>
             <div>
               <div class="text-[11px] font-semibold text-slate-600">Total Liquidado</div>
@@ -226,6 +296,9 @@
     const vVal = formatVar(k.var_valor_pct);
     const vSub = formatVar(k.var_subacoes_pct);
 
+    const anoUnico = ESTADO_GASTOS.anos.length === 1 ? ESTADO_GASTOS.anos[0] : 0;
+    const antSuffix = anoUnico > 0 ? `Ant. (${anoUnico - 1}):` : 'Recorte:';
+
     const cards = [
       {
         titulo: 'Valor Total Liquidado',
@@ -234,12 +307,12 @@
         valor: fmtMoedaCompacta(k.valor_total),
         titleValor: fmtMoeda(k.valor_total),
         subtitulo: 'Liquidações no recorte ativo',
-        antLabel: `Ant. (${(ESTADO_GASTOS.ano || 1) - 1}):`,
-        antVal: fmtMoedaCompacta(k.valor_anterior),
-        varTxt: vVal.txt,
+        antLabel: antSuffix,
+        antVal: anoUnico > 0 ? fmtMoedaCompacta(k.valor_anterior) : `${ESTADO_GASTOS.anos.length} anos`,
+        varTxt: anoUnico > 0 ? vVal.txt : '',
         varCor: vVal.cor,
-        badge1: `PE · ${ESTADO_GASTOS.ano}`,
-        badge2: vVal.badge,
+        badge1: `PE · ${labelAnosAtivos()}`,
+        badge2: anoUnico > 0 ? vVal.badge : 'Consolidado',
         alvo: 'sec_gastos_serie'
       },
       {
@@ -249,12 +322,12 @@
         valor: fmtInt(k.qtd_subacoes),
         titleValor: `${fmtInt(k.qtd_subacoes)} subações distintas`,
         subtitulo: 'Chaves únicas de convênio/subação',
-        antLabel: `Ant. (${(ESTADO_GASTOS.ano || 1) - 1}):`,
-        antVal: fmtInt(k.subacoes_anterior),
-        varTxt: vSub.txt,
+        antLabel: antSuffix,
+        antVal: anoUnico > 0 ? fmtInt(k.subacoes_anterior) : `${ESTADO_GASTOS.anos.length} anos`,
+        varTxt: anoUnico > 0 ? vSub.txt : '',
         varCor: vSub.cor,
         badge1: 'Sem duplicação N:N',
-        badge2: vSub.badge,
+        badge2: anoUnico > 0 ? vSub.badge : 'Multianual',
         alvo: 'sec_gastos_panorama'
       },
       {
@@ -331,7 +404,7 @@
 
     const cardsHtml = mods.map(m => {
       const meta = MOD_META[m.codigo] || { label: m.nome, badge: `MOD ${m.codigo}`, icon: 'fas fa-circle', cor: '#ff5a26', bg: '#fff7ed' };
-      const ativo = ESTADO_GASTOS.modalidade === m.codigo;
+      const ativo = ESTADO_GASTOS.modalidades.includes(m.codigo);
       const borderStyle = ativo ? 'border-color: #ff5a26 !important; box-shadow: 0 0 0 2px rgba(255,90,38,0.2) !important;' : '';
 
       return `
@@ -407,53 +480,47 @@
     cont.innerHTML = cardsHtml.join('') + cardConsolidado;
   }
 
-  function renderizarFontesEEmendas(data) {
-    const cont = document.getElementById('gastos_fontes_container');
-    if (!cont) return;
+  function renderizarEmendasEFontes(data) {
+    // 1. Seção Emendas Parlamentares (universo total, todas as modalidades inclusive Mod. 90)
+    const emCont = document.getElementById('gastos_emendas_container');
+    if (emCont) {
+      const em = data.emendas || {};
+      const emMods = em.por_modalidade || [];
+      const pctEmSub = Number(em.pct_subacoes || 0);
 
-    const em = data.emendas || {};
-    const m90 = data.mod90_fontes || {};
-    const grupos = m90.grupos || [];
-    const topFontes = m90.top_fontes || [];
-    const emMods = em.por_modalidade || [];
-
-    const pctEmSub = Number(em.pct_subacoes || 0);
-
-    const cardEmendas = `
-      <div class="aurora-info-card">
-        <div>
-          <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-            <div>
-              <span class="text-[11px] font-black uppercase tracking-wider text-amber-700 d-block">01 &middot; Emendas Parlamentares</span>
-              <h4 class="font-black text-slate-900 text-base mb-0">Modalidades 40, 41, 50 e 70</h4>
+      const cardResumoEmendas = `
+        <div class="aurora-info-card">
+          <div>
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <span class="text-[11px] font-black uppercase tracking-wider text-amber-700 d-block">01 &middot; Emendas Parlamentares</span>
+                <h4 class="font-black text-slate-900 text-base mb-0">Total do Recorte (Todas as Modalidades)</h4>
+              </div>
+              <span class="badge bg-amber-100 text-amber-900 rounded-pill px-3 py-1.5 text-xs font-black">${esc(fmtPct(pctEmSub))}</span>
             </div>
-            <span class="badge bg-amber-100 text-amber-900 rounded-pill px-3 py-1.5 text-xs font-black">${esc(fmtPct(pctEmSub))}</span>
-          </div>
-          <div class="grid grid-cols-2 gap-3 mb-3">
-            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
-              <div class="text-[11px] font-bold uppercase text-slate-500">Subações de Emendas</div>
-              <div class="text-2xl font-black text-slate-900 mt-0.5">${esc(fmtInt(em.subacoes_emendas))}</div>
-              <div class="text-xs text-slate-500">${esc(fmtMoedaCompacta(em.valor_emendas))} liquidados</div>
+            <div class="grid grid-cols-2 gap-3 mb-3">
+              <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                <div class="text-[11px] font-bold uppercase text-slate-500">Subações de Emendas</div>
+                <div class="text-2xl font-black text-slate-900 mt-0.5">${esc(fmtInt(em.subacoes_emendas))}</div>
+                <div class="text-xs text-slate-500">${esc(fmtMoedaCompacta(em.valor_emendas))} liquidados</div>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                <div class="text-[11px] font-bold uppercase text-slate-500">Universo Total do Gasto</div>
+                <div class="text-2xl font-black text-slate-900 mt-0.5">${esc(fmtInt(em.universo_subacoes))}</div>
+                <div class="text-xs text-slate-500">${esc(fmtMoedaCompacta(em.universo_valor))} liquidados</div>
+              </div>
             </div>
-            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
-              <div class="text-[11px] font-bold uppercase text-slate-500">Universo (40, 41, 50, 70)</div>
-              <div class="text-2xl font-black text-slate-900 mt-0.5">${esc(fmtInt(em.universo_subacoes))}</div>
-              <div class="text-xs text-slate-500">${esc(fmtMoedaCompacta(em.universo_valor))} liquidados</div>
-            </div>
-          </div>
-          <div class="mb-3">
-            <div class="d-flex justify-content-between text-xs font-bold text-slate-600 mb-1">
-              <span>Concentração de Emendas (Subações)</span>
-              <span>${esc(fmtPct(pctEmSub))} do universo (${esc(fmtPct(em.pct_valor))} do valor)</span>
-            </div>
-            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-              <div class="h-2 rounded-full bg-[#f59e0b]" style="width: ${Math.min(100, Math.max(0, pctEmSub))}%;"></div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between text-xs font-bold text-slate-600 mb-1">
+                <span>Concentração de Emendas (Subações)</span>
+                <span>${esc(fmtPct(pctEmSub))} do universo (${esc(fmtPct(em.pct_valor))} do valor)</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="h-2 rounded-full bg-[#f59e0b]" style="width: ${Math.min(100, Math.max(0, pctEmSub))}%;"></div>
+              </div>
             </div>
           </div>
-        </div>
-        <details class="mt-2 border-t border-slate-100 pt-2">
-          <summary class="text-xs font-black text-[#c2410c] cursor-pointer select-none">Ver abertura por modalidade (40, 41, 50, 70)</summary>
-          <div class="mt-2 space-y-1.5">
+          <div class="mt-2 border-t border-slate-100 pt-2 space-y-1.5">
             ${emMods.length ? emMods.map(item => `
               <div class="d-flex justify-content-between align-items-center text-xs py-1 border-b border-slate-100">
                 <span class="font-bold text-slate-700">Modalidade ${esc(item.modalidade)}</span>
@@ -461,47 +528,114 @@
               </div>
             `).join('') : '<div class="text-xs text-slate-500">Sem registros de emendas no recorte atual.</div>'}
           </div>
-        </details>
-      </div>
-    `;
+        </div>
+      `;
 
-    const cardMod90 = `
-      <div class="aurora-info-card">
-        <div>
-          <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-            <div>
-              <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c] d-block">02 &middot; Modalidade 90 (Aplicações Diretas)</span>
-              <h4 class="font-black text-slate-900 text-base mb-0">Fontes Externas &amp; Governo Federal</h4>
-            </div>
-            <span class="badge bg-slate-100 text-slate-800 rounded-pill px-3 py-1 text-xs font-black">TOTAL 90: ${esc(fmtInt(m90.total_subacoes))} subações</span>
-          </div>
-          <div class="space-y-2.5 mb-3">
-            ${grupos.map(g => `
-              <div class="d-flex justify-content-between align-items-center bg-slate-50 rounded-2xl px-3 py-2.5 border border-slate-100 gap-2">
-                <div style="min-width: 0;">
-                  <div class="text-xs font-black text-slate-800 text-truncate">${esc(g.label)}</div>
-                  <div class="text-[11px] text-slate-500">${esc(fmtInt(g.qtd_subacoes))} subações &bull; ${esc(fmtMoedaCompacta(g.valor_liquidado))}</div>
-                </div>
-                <span class="badge bg-white border border-slate-200 text-slate-800 rounded-pill px-2.5 py-1 text-xs font-black flex-shrink-0">${esc(fmtPct(g.pct_valor))}</span>
+      const cardChartEmendas = `
+        <div class="aurora-info-card">
+          <div>
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <div>
+                <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c] d-block">02 &middot; Comparativo por Modalidade</span>
+                <h4 class="font-black text-slate-900 text-base mb-0">Emendas vs. Demais Despesas (R$)</h4>
               </div>
-            `).join('')}
+              <span class="badge bg-slate-100 text-slate-700 rounded-pill px-2.5 py-1 text-[11px] font-bold">40, 41, 50, 70 e 90</span>
+            </div>
+            <div id="gastos_chart_emendas_mod" style="width: 100%; height: 290px;"></div>
           </div>
         </div>
-        <details class="mt-2 border-t border-slate-100 pt-2">
-          <summary class="text-xs font-black text-[#c2410c] cursor-pointer select-none">Ver principais fontes individuais da Modalidade 90</summary>
-          <div class="mt-2 space-y-1.5">
-            ${topFontes.length ? topFontes.map(f => `
-              <div class="d-flex justify-content-between align-items-center text-xs py-1 border-b border-slate-100 gap-2">
-                <span class="font-semibold text-slate-700 text-truncate" title="${esc(f.codigo + ' - ' + f.nome)}"><code class="text-[11px] text-slate-500">${esc(f.codigo)}</code> ${esc(f.nome)}</span>
-                <span class="font-black text-slate-900 flex-shrink-0">${esc(fmtMoedaCompacta(f.valor_liquidado))} (${esc(fmtPct(f.pct_valor, 1))})</span>
-              </div>
-            `).join('') : '<div class="text-xs text-slate-500">Sem fontes detalhadas no recorte.</div>'}
-          </div>
-        </details>
-      </div>
-    `;
+      `;
 
-    cont.innerHTML = cardEmendas + cardMod90;
+      emCont.innerHTML = cardResumoEmendas + cardChartEmendas;
+
+      const domEm = document.getElementById('gastos_chart_emendas_mod');
+      if (domEm && typeof echarts !== 'undefined') {
+        if (!ESTADO_GASTOS.chartEmendasMod || ESTADO_GASTOS.chartEmendasMod.getDom() !== domEm) {
+          ESTADO_GASTOS.chartEmendasMod = echarts.init(domEm);
+        }
+        if (!emMods.length) {
+          window.renderizarEstadoVazioAurora(domEm, 'Sem dados de emendas', 'Nenhum registro no recorte atual.');
+        } else {
+          ESTADO_GASTOS.chartEmendasMod.setOption({
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmtMoeda(v) },
+            legend: { top: 0, textStyle: { fontFamily: 'Jost, sans-serif', fontSize: 11 } },
+            grid: { left: 60, right: 16, top: 36, bottom: 28 },
+            xAxis: { type: 'category', data: emMods.map(m => `Mod. ${m.modalidade}`), axisLabel: { fontFamily: 'Jost, sans-serif', fontWeight: 700 } },
+            yAxis: { type: 'value', axisLabel: { formatter: v => fmtMoedaCompacta(v), fontFamily: 'Jost, sans-serif' } },
+            series: [
+              { name: 'Emendas', type: 'bar', stack: 'tot', itemStyle: { color: '#f59e0b' }, data: emMods.map(m => Number(m.emenda_valor || 0)) },
+              { name: 'Demais Despesas', type: 'bar', stack: 'tot', itemStyle: { color: '#cbd5e1' }, data: emMods.map(m => Math.max(0, Number(m.univ_valor || 0) - Number(m.emenda_valor || 0))) }
+            ]
+          }, true);
+        }
+      }
+    }
+
+    // 2. Seção Fontes de Recursos (todas as modalidades, agrupadas por fonte_agregada)
+    const fCont = document.getElementById('gastos_fontes_container');
+    if (fCont) {
+      const fr = data.fontes_resumo || {};
+      const grupos = fr.grupos || [];
+      const topFontes = fr.top_fontes || [];
+
+      const cardAgregadas = `
+        <div class="aurora-info-card">
+          <div>
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c] d-block">01 &middot; Origem Agregada</span>
+                <h4 class="font-black text-slate-900 text-base mb-0">Composição por Fonte Agregada</h4>
+              </div>
+              <span class="badge bg-slate-100 text-slate-800 rounded-pill px-3 py-1 text-xs font-black">TOTAL: ${esc(fmtInt(fr.total_subacoes))} subações</span>
+            </div>
+            <div class="space-y-2.5">
+              ${grupos.length ? grupos.map(g => `
+                <div class="bg-slate-50 rounded-2xl px-3 py-2.5 border border-slate-100">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                    <div class="text-xs font-black text-slate-800 text-truncate">${esc(g.label)}</div>
+                    <span class="badge bg-white border border-slate-200 text-slate-800 rounded-pill px-2.5 py-0.5 text-xs font-black flex-shrink-0">${esc(fmtPct(g.pct_valor))}</span>
+                  </div>
+                  <div class="d-flex justify-content-between text-[11px] text-slate-500 mb-1.5">
+                    <span>${esc(fmtInt(g.qtd_subacoes))} subações</span>
+                    <strong class="text-slate-800">${esc(fmtMoedaCompacta(g.valor_liquidado))}</strong>
+                  </div>
+                  <div class="w-full bg-slate-200/70 rounded-full h-1.5 overflow-hidden">
+                    <div class="h-1.5 rounded-full bg-[#ff5a26]" style="width: ${Math.min(100, Math.max(0, Number(g.pct_valor || 0)))}%;"></div>
+                  </div>
+                </div>
+              `).join('') : '<div class="text-xs text-slate-500">Sem grupos de fontes no recorte atual.</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const cardTopFontes = `
+        <div class="aurora-info-card">
+          <div>
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <span class="text-[11px] font-black uppercase tracking-wider text-indigo-700 d-block">02 &middot; Fontes Detalhadas</span>
+                <h4 class="font-black text-slate-900 text-base mb-0">Principais Fontes Individuais (Top 12)</h4>
+              </div>
+              <span class="badge bg-indigo-50 text-indigo-800 rounded-pill px-2.5 py-1 text-[11px] font-bold">${esc(fmtMoedaCompacta(fr.total_valor))}</span>
+            </div>
+            <div class="space-y-1.5" style="max-height: 320px; overflow-y: auto;">
+              ${topFontes.length ? topFontes.map(f => `
+                <div class="d-flex justify-content-between align-items-center text-xs py-1.5 border-b border-slate-100 gap-2">
+                  <div style="min-width: 0;">
+                    <div class="font-semibold text-slate-800 text-truncate" title="${esc(f.codigo + ' - ' + f.nome)}"><code class="text-[11px] text-slate-500">${esc(f.codigo)}</code> ${esc(f.nome)}</div>
+                    <div class="text-[10px] text-slate-500">${esc(f.fonte_agregada || 'Outras')} &bull; ${esc(fmtInt(f.qtd_subacoes))} subações</div>
+                  </div>
+                  <span class="font-black text-slate-900 flex-shrink-0">${esc(fmtMoedaCompacta(f.valor_liquidado))} (${esc(fmtPct(f.pct_valor, 1))})</span>
+                </div>
+              `).join('') : '<div class="text-xs text-slate-500">Sem fontes detalhadas no recorte.</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+
+      fCont.innerHTML = cardAgregadas + cardTopFontes;
+    }
   }
 
   function renderizarSerieHistorica() {
@@ -515,7 +649,7 @@
     const subtituloEl = document.getElementById('gastos_serie_subtitulo');
     if (subtituloEl) {
       subtituloEl.textContent = ESTADO_GASTOS.periodoSerie === 'mensal'
-        ? `Evolução mensal no exercício ${ESTADO_GASTOS.ano} por modalidade de despesa`
+        ? `Evolução mensal no recorte ${labelAnosAtivos()} por modalidade de despesa`
         : 'Evolução anual consolidada de subações e valores liquidados por modalidade';
     }
 
@@ -604,6 +738,16 @@
     renderizarSerieHistorica();
   };
 
+  function construirPayloadGastos() {
+    return {
+      anos: ESTADO_GASTOS.anos.map(Number),
+      modalidades: ESTADO_GASTOS.modalidades,
+      sg_ugcs: ESTADO_GASTOS.sg_ugcs,
+      fontes_agregadas: ESTADO_GASTOS.fontes_agregadas,
+      fontes: ESTADO_GASTOS.fontes
+    };
+  }
+
   window.carregarDadosGastosEstaduais = async function () {
     if (ESTADO_GASTOS.carregando) return;
     ESTADO_GASTOS.carregando = true;
@@ -611,12 +755,7 @@
     window.limparAlertaAurora('#gastos_alert_container');
 
     try {
-      const payload = {
-        ano: Number(ESTADO_GASTOS.ano || 0),
-        modalidade: ESTADO_GASTOS.modalidade || '',
-        sg_ugc: ESTADO_GASTOS.sg_ugc || '',
-        fonte: ESTADO_GASTOS.fonte || ''
-      };
+      const payload = construirPayloadGastos();
       const resumo = await apiGastos('resumo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -624,7 +763,7 @@
       });
 
       if (!resumo || !resumo.disponivel) {
-        window.mostrarAlertaAurora('#gastos_alert_container', 'Base e-Fisco indisponível', resumo?.erro || 'Os arquivos Parquet de Gastos Estaduais não foram encontrados no ambiente.', window.carregarDadosGastosEstaduais);
+        window.mostrarAlertaAurora('#gastos_alert_container', 'Base e-Fisco indisponível', resumo?.erro || 'Os dados de Gastos Estaduais não foram encontrados no ambiente.', window.carregarDadosGastosEstaduais);
         return;
       }
 
@@ -632,7 +771,7 @@
       renderizarBentoGastos(resumo);
       renderizarKPIsGastos(resumo);
       renderizarModalidadesCombo(resumo);
-      renderizarFontesEEmendas(resumo);
+      renderizarEmendasEFontes(resumo);
       renderizarSerieHistorica();
 
       // Hooks para Mapa e Tabela Analítica
@@ -652,50 +791,75 @@
     try {
       const filtros = await apiGastos('filtros');
       if (!filtros || !filtros.disponivel) {
-        window.mostrarAlertaAurora('#gastos_alert_container', 'Base e-Fisco não carregada', filtros?.mensagem || 'Verifique a disponibilidade dos arquivos Parquet.');
+        window.mostrarAlertaAurora('#gastos_alert_container', 'Base e-Fisco não carregada', filtros?.mensagem || 'Verifique a disponibilidade da base de dados.');
         return;
       }
+
+      ESTADO_GASTOS.todasFontes = filtros.fontes || [];
 
       const selAno = document.getElementById('gastos_f_ano');
       const selMod = document.getElementById('gastos_f_modalidade');
       const selUG = document.getElementById('gastos_f_ug');
+      const selFA = document.getElementById('gastos_f_fonte_agregada');
       const selFonte = document.getElementById('gastos_f_fonte');
 
       if (selAno) {
         selAno.innerHTML = (filtros.anos || []).map(a => `<option value="${a}">${a}</option>`).join('');
-        ESTADO_GASTOS.ano = filtros.ano_padrao || (filtros.anos && filtros.anos[0]) || 0;
-        selAno.value = String(ESTADO_GASTOS.ano);
-        selAno.onchange = function () {
-          ESTADO_GASTOS.ano = Number(this.value || 0);
-          window.carregarDadosGastosEstaduais();
-        };
+        const anoDef = filtros.ano_padrao || (filtros.anos && filtros.anos[0]) || 0;
+        ESTADO_GASTOS.anos = anoDef ? [Number(anoDef)] : [];
       }
 
       if (selMod) {
-        selMod.innerHTML = '<option value="">Todas as Modalidades</option>' +
-          (filtros.modalidades || []).map(m => `<option value="${esc(m.codigo)}">${esc(m.codigo)} - ${esc(m.nome)}</option>`).join('');
-        selMod.onchange = function () {
-          ESTADO_GASTOS.modalidade = this.value || '';
-          window.carregarDadosGastosEstaduais();
-        };
+        selMod.innerHTML = (filtros.modalidades || []).map(m => `<option value="${esc(m.codigo)}">${esc(m.codigo)} - ${esc(m.nome)}</option>`).join('');
       }
 
       if (selUG) {
-        selUG.innerHTML = '<option value="">Todas as UGs</option>' +
-          (filtros.ugs || []).map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
-        selUG.onchange = function () {
-          ESTADO_GASTOS.sg_ugc = this.value || '';
-          window.carregarDadosGastosEstaduais();
-        };
+        selUG.innerHTML = (filtros.ugs || []).map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+      }
+
+      if (selFA) {
+        selFA.innerHTML = (filtros.fontes_agregadas || []).map(fa => `<option value="${esc(fa)}">${esc(fa)}</option>`).join('');
       }
 
       if (selFonte) {
-        selFonte.innerHTML = '<option value="">Todas as Fontes</option>' +
-          (filtros.fontes || []).map(f => `<option value="${esc(f.codigo)}">${esc(f.codigo)} - ${esc(f.nome)}</option>`).join('');
-        selFonte.onchange = function () {
-          ESTADO_GASTOS.fonte = this.value || '';
+        selFonte.innerHTML = ESTADO_GASTOS.todasFontes.map(f =>
+          `<option value="${esc(f.codigo)}" data-subtext="${esc(f.fonte_agregada || '')}">${esc(f.codigo)} - ${esc(f.nome)}</option>`
+        ).join('');
+      }
+
+      // Inicializar bootstrap-select exatamente uma vez após popular as opções (sem auto-init prévio)
+      if (typeof $ !== 'undefined' && $.fn && $.fn.selectpicker) {
+        const $pickers = $('#controles_gastos_estaduais .gastos-multi-select');
+        $pickers.each(function () {
+          const $p = $(this);
+          if ($p.data('selectpicker')) {
+            try { $p.selectpicker('destroy'); } catch (e) {}
+          }
+        });
+        $pickers.selectpicker({ size: 8 });
+        syncSelectPickerVal('gastos_f_ano', ESTADO_GASTOS.anos);
+
+        $('#gastos_f_ano').off('changed.bs.select').on('changed.bs.select', function () {
+          ESTADO_GASTOS.anos = getSelectPickerVals('gastos_f_ano').map(Number).filter(n => n > 0);
           window.carregarDadosGastosEstaduais();
-        };
+        });
+        $('#gastos_f_modalidade').off('changed.bs.select').on('changed.bs.select', function () {
+          ESTADO_GASTOS.modalidades = getSelectPickerVals('gastos_f_modalidade');
+          window.carregarDadosGastosEstaduais();
+        });
+        $('#gastos_f_ug').off('changed.bs.select').on('changed.bs.select', function () {
+          ESTADO_GASTOS.sg_ugcs = getSelectPickerVals('gastos_f_ug');
+          window.carregarDadosGastosEstaduais();
+        });
+        $('#gastos_f_fonte_agregada').off('changed.bs.select').on('changed.bs.select', function () {
+          ESTADO_GASTOS.fontes_agregadas = getSelectPickerVals('gastos_f_fonte_agregada');
+          atualizarOpcoesFontePorAgregada();
+          window.carregarDadosGastosEstaduais();
+        });
+        $('#gastos_f_fonte').off('changed.bs.select').on('changed.bs.select', function () {
+          ESTADO_GASTOS.fontes = getSelectPickerVals('gastos_f_fonte');
+          window.carregarDadosGastosEstaduais();
+        });
       }
 
       await window.carregarDadosGastosEstaduais();
@@ -707,6 +871,9 @@
   window.redimensionarGastosEstaduais = function () {
     if (ESTADO_GASTOS.chartSerie && typeof ESTADO_GASTOS.chartSerie.resize === 'function') {
       ESTADO_GASTOS.chartSerie.resize();
+    }
+    if (ESTADO_GASTOS.chartEmendasMod && typeof ESTADO_GASTOS.chartEmendasMod.resize === 'function') {
+      ESTADO_GASTOS.chartEmendasMod.resize();
     }
     Object.values(ESTADO_GASTOS.chartsExtra || {}).forEach(c => {
       if (c && typeof c.resize === 'function') c.resize();
@@ -785,10 +952,11 @@
     painel.innerHTML = `<div class="d-flex align-items-center justify-content-center h-100 text-xs text-slate-500 gap-2 py-5"><i class="fas fa-circle-notch fa-spin text-[#ff5a26]"></i>Carregando abertura de ${esc(ibge6)}...</div>`;
 
     const qs = new URLSearchParams({
-      ano: String(st.ano || 0),
-      modalidade: st.modalidade || '',
-      sg_ugc: st.sg_ugc || '',
-      fonte: st.fonte || ''
+      anos: (st.anos || []).join(','),
+      modalidades: (st.modalidades || []).join(','),
+      sg_ugcs: (st.sg_ugcs || []).join(','),
+      fontes_agregadas: (st.fontes_agregadas || []).join(','),
+      fontes: (st.fontes || []).join(',')
     }).toString();
 
     const det = await apiGastosMapa(`municipio/${encodeURIComponent(ibge6)}?${qs}`);
@@ -1117,10 +1285,11 @@
 
   window.buscarDetalhamentoGastos = function () {
     window.carregarDetalhamentoGastosEstaduais({
-      ano: Number(st.ano || 0),
-      modalidade: st.modalidade || '',
-      sg_ugc: st.sg_ugc || '',
-      fonte: st.fonte || ''
+      anos: (st.anos || []).map(Number),
+      modalidades: st.modalidades || [],
+      sg_ugcs: st.sg_ugcs || [],
+      fontes_agregadas: st.fontes_agregadas || [],
+      fontes: st.fontes || []
     });
   };
 
@@ -1135,7 +1304,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `gastos_estaduais_${st.ano || 'recorte'}.csv`;
+    a.download = `gastos_estaduais_${(st.anos || []).join('_') || 'recorte'}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

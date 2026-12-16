@@ -54,13 +54,17 @@ aurora_municipios/
 ├── main.go            # Entry point do servidor Go e registro de rotas
 ├── go.mod / go.sum    # Módulos e dependências Go
 ├── handlers/          # Controladores HTTP e lógica analítica DuckDB/SQLite
-│   ├── base.go        # Inicialização do DuckDB e índices em RAM
-│   ├── ficha.go       # Endpoints da Ficha Municipal
-│   ├── regioes.go     # Endpoints das Regiões de Desenvolvimento
-│   ├── ufs.go         # Endpoints de Benchmarking entre Estados
-│   ├── aguas.go       # Endpoints e mapas da Compesa e Adutoras
-│   └── aurora.go      # Integração com assistente inteligente
-├── www/               # Frontend estático (HTML, CSS, JS, mapas)
+│   ├── base.go                    # Inicialização do DuckDB e índices em RAM
+│   ├── ficha.go                   # Endpoints da Ficha Municipal
+│   ├── regioes.go                 # Endpoints das Regiões e recortes territoriais
+│   ├── redes.go                   # Endpoints do estudo Pernambuco em Rede
+│   ├── economia_regional.go       # Endpoints de QL, HHI e Shift-Share regional
+│   ├── gastos_estaduais.go        # Endpoints de Gastos Estaduais (e-Fisco)
+│   ├── ufs.go                     # Endpoints de Benchmarking entre Estados
+│   ├── aguas.go                   # Endpoints e mapas da Compesa e Adutoras
+│   └── aurora.go                  # Integração com assistente inteligente
+├── templates/                     # Templates HTML (base.html como shell SPA)
+├── www/                           # Frontend estático (CSS, JS modular, assets)
 ├── data/              # Junction para C:\dados\aurora (ignorado no Git)
 └── Dockerfile         # Multi-stage build otimizado para produção
 ```

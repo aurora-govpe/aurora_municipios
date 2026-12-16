@@ -88,6 +88,13 @@ func InitEconomiaRegionalData(db *sql.DB) {
 				"CREATE INDEX IF NOT EXISTS idx_eco_ss_setor ON v_eco_shift_share_rd (setor, janela, ano_fim, referencia)",
 			},
 		},
+		{
+			table: "v_eco_complementares_rd",
+			file:  "df_indicadores_complementares_rd.parquet",
+			indexes: []string{
+				"CREATE INDEX IF NOT EXISTS idx_eco_comp_rd_ano ON v_eco_complementares_rd (rd, ano)",
+			},
+		},
 	}
 
 	okCount := 0
@@ -505,7 +512,7 @@ func GetEconomiaRegionalRD(c *gin.Context) {
 			"n_novos":        nNovos,
 			"n_extintos":     nExtintos,
 		},
-		"orientacoes":         nil,
+		"orientacoes":         montarOrientacoesDiagnosticoRD(DuckDB, rd, ano, ref, janela, anoIni, anoFim, massaCritica, vinculosAtivos, massaSalarialReal, nSetores, hhiNorm, rankHHI, qlRows, hhiSerie, ssRows, totValIni, totValFim, totDelta, totEfEst, totEfEstr, totEfComp, nNovos, nExtintos),
 		"notas_metodologicas": notasMetodologicasEconomiaRegional(),
 	}
 

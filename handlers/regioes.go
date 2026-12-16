@@ -57,6 +57,8 @@ var RegionalizacoesDisponiveis = []RegionalizacaoDef{
 	{Key: "bioma", Label: "Bioma Predominante", Icon: "fa-leaf", Column: "bioma"},
 	{Key: "aridez", Label: "Semiárido / Aridez", Icon: "fa-sun", Column: "aridez"},
 	{Key: "hierarquia_regic", Label: "Hierarquia Urbana (REGIC)", Icon: "fa-diagram-project", Column: "hierarquia_regic"},
+	{Key: "rede_imediata", Label: "Rede Urbana Imediata (REGIC)", Icon: "fa-network-wired", Column: "rede_imediata"},
+	{Key: "rede_regional", Label: "Rede Urbana Regional (REGIC)", Icon: "fa-share-nodes", Column: "rede_regional"},
 }
 
 func buscarRegionalizacaoDef(tipo string) (RegionalizacaoDef, bool) {
@@ -111,9 +113,16 @@ func GetRegioesFiltros(c *gin.Context) {
 		if regDef.Column == "" {
 			continue
 		}
+		tableName := "v_demografia"
+		if regDef.Key == "rede_imediata" || regDef.Key == "rede_regional" {
+			if !redesTablesReady {
+				continue
+			}
+			tableName = "v_redes_particao"
+		}
 		q := fmt.Sprintf(
-			"SELECT DISTINCT CAST(%s AS VARCHAR) AS val FROM v_demografia WHERE %s IS NOT NULL AND TRIM(CAST(%s AS VARCHAR)) != '' ORDER BY val ASC",
-			regDef.Column, regDef.Column, regDef.Column,
+			"SELECT DISTINCT CAST(%s AS VARCHAR) AS val FROM %s WHERE %s IS NOT NULL AND TRIM(CAST(%s AS VARCHAR)) != '' ORDER BY val ASC",
+			regDef.Column, tableName, regDef.Column, regDef.Column,
 		)
 		rows, err := DuckDB.Query(q)
 		var vals []string
@@ -248,8 +257,24 @@ func PostRegioesData(c *gin.Context) {
 						munsRDIbge6 = append(munsRDIbge6, ibge)
 					}
 				}
-				rowsRD.Close()
+			rowsRD.Close()
 			}
+		}
+	} else if (regDef.Key == "rede_imediata" || regDef.Key == "rede_regional") && redesTablesReady {
+		queryCol := fmt.Sprintf(`
+			SELECT ibge6_clean
+			FROM v_redes_particao
+			WHERE TRIM(CAST(%s AS VARCHAR)) = ?
+		`, regDef.Column)
+		rowsRD, err := DuckDB.Query(queryCol, nomeAgrupamento)
+		if err == nil {
+			for rowsRD.Next() {
+				var ibge string
+				if err := rowsRD.Scan(&ibge); err == nil && ibge != "" {
+					munsRDIbge6 = append(munsRDIbge6, ibge)
+				}
+			}
+			rowsRD.Close()
 		}
 	} else {
 		// Busca municípios pela coluna correspondente à regionalização selecionada

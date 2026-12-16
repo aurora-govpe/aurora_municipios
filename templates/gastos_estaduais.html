@@ -14,33 +14,64 @@
                 </div>
 
                 <!-- Cabeçalho + Filtros no Topo -->
-                <div class="d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
+                <style>
+                  .gastos-filter-bar { position: relative; z-index: 1035; }
+                  .gastos-filter-bar .bootstrap-select > .dropdown-toggle {
+                    background: transparent !important;
+                    border: 0 !important;
+                    box-shadow: none !important;
+                    padding: 2px 4px !important;
+                    font-size: 0.85rem !important;
+                    font-weight: 700 !important;
+                  }
+                  .gastos-filter-bar .bootstrap-select .dropdown-menu {
+                    min-width: 270px !important;
+                    max-width: 380px !important;
+                    z-index: 1055 !important;
+                    border-radius: 14px !important;
+                    border: 1px solid #e2e8f0 !important;
+                    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14) !important;
+                    padding: 6px !important;
+                  }
+                  .gastos-filter-bar .bootstrap-select .dropdown-menu .inner {
+                    max-height: 280px !important;
+                    overflow-y: auto !important;
+                  }
+                  .gastos-filter-bar .bs-actionsbox { padding: 4px 4px 6px !important; }
+                  .gastos-filter-bar .bs-actionsbox .btn-group { display: flex !important; width: 100% !important; gap: 4px; }
+                  .gastos-filter-bar .bs-actionsbox .btn-group .btn {
+                    font-size: 0.72rem !important;
+                    font-weight: 700 !important;
+                    white-space: nowrap !important;
+                    padding: 4px 8px !important;
+                    border-radius: 8px !important;
+                  }
+                </style>
+                <div class="gastos-filter-bar d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
                   <div>
                     <h2 id="gastos_header_titulo" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">GASTOS ESTADUAIS — CONVÊNIOS &amp; LIQUIDAÇÕES</h2>
                     <p id="gastos_header_subtitulo" class="text-sm font-bold text-slate-500 mb-0">Execução Orçamentária Liquidada por Modalidade de Aplicação, Fontes e Repasses a Entes Públicos Municipais</p>
                   </div>
                   <div id="controles_gastos_estaduais" class="d-flex align-items-center gap-2 flex-wrap d-print-none">
-                    <div class="d-flex align-items-center gap-2 bg-orange-50/80 rounded-pill px-3 py-1 border border-orange-200 shadow-2xs">
+                    <div class="d-flex align-items-center gap-1.5 bg-orange-50/80 rounded-pill px-3 py-1 border border-orange-200 shadow-2xs">
                       <i class="fas fa-calendar-alt text-[#ff5a26]"></i>
-                      <select id="gastos_f_ano" aria-label="Ano de Referência" class="form-select form-select-sm fw-bold text-orange-950 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="min-width: 90px; font-size: 0.85rem; outline: none; box-shadow: none;"></select>
+                      <select id="gastos_f_ano" multiple aria-label="Ano de Referência" class="gastos-multi-select" data-width="135px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} anos" data-none-selected-text="Todos os anos"></select>
                     </div>
-                    <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                    <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
                       <i class="fas fa-layer-group text-[#ff5a26]"></i>
-                      <select id="gastos_f_modalidade" aria-label="Modalidade de Despesa" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 240px; font-size: 0.85rem; outline: none; box-shadow: none;">
-                        <option value="">Todas as Modalidades</option>
-                      </select>
+                      <select id="gastos_f_modalidade" multiple aria-label="Modalidade de Despesa" class="gastos-multi-select" data-width="195px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} modalidades" data-none-selected-text="Todas as Modalidades"></select>
                     </div>
-                    <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                    <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
                       <i class="fas fa-building-columns text-[#ff5a26]"></i>
-                      <select id="gastos_f_ug" aria-label="Unidade Gestora" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 170px; font-size: 0.85rem; outline: none; box-shadow: none;">
-                        <option value="">Todas as UGs</option>
-                      </select>
+                      <select id="gastos_f_ug" multiple aria-label="Unidade Gestora" class="gastos-multi-select" data-width="160px" data-size="8" data-live-search="true" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} UGs" data-none-selected-text="Todas as UGs"></select>
                     </div>
-                    <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                    <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                      <i class="fas fa-filter text-[#ff5a26]"></i>
+                      <select id="gastos_f_fonte_agregada" multiple aria-label="Fonte Agregada" class="gastos-multi-select" data-width="190px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} grupos" data-none-selected-text="Todas Fontes Agreg."></select>
+                    </div>
+                    <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
                       <i class="fas fa-coins text-[#ff5a26]"></i>
-                      <select id="gastos_f_fonte" aria-label="Fonte de Recurso" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 220px; font-size: 0.85rem; outline: none; box-shadow: none;">
-                        <option value="">Todas as Fontes</option>
-                      </select>
+                      <select id="gastos_f_fonte" multiple aria-label="Fonte de Recurso" class="gastos-multi-select" data-width="200px" data-size="8" data-live-search="true" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} fontes" data-none-selected-text="Todas as Fontes"></select>
                     </div>
                     <button id="gastos_btn_limpar" type="button" class="btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3 transition-all d-none" onclick="window.limparFiltrosGastosEstaduais()" title="Limpar filtros ativos">
                       <i class="fas fa-filter-circle-xmark me-1"></i>Limpar
@@ -60,7 +91,8 @@
                   </div>
                   <nav aria-label="Seções de Gastos Estaduais" class="d-none d-md-flex align-items-center gap-4 flex-wrap" id="gastos_scrollspy_nav">
                     <button type="button" data-gastos-spy="sec_gastos_panorama" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-[#ff5a26] text-[#c2410c] font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_panorama')">Panorama &amp; Modalidades</button>
-                    <button type="button" data-gastos-spy="sec_gastos_fontes" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_fontes')">Emendas &amp; Fontes</button>
+                    <button type="button" data-gastos-spy="sec_gastos_emendas" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_emendas')">Emendas Parlamentares</button>
+                    <button type="button" data-gastos-spy="sec_gastos_fontes" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_fontes')">Fontes de Recursos</button>
                     <button type="button" data-gastos-spy="sec_gastos_serie" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_serie')">Série Histórica</button>
                     <button type="button" data-gastos-spy="sec_gastos_mapa" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_mapa')">Mapa Municipal</button>
                     <button type="button" data-gastos-spy="sec_gastos_tabela" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_tabela')">Detalhamento</button>
@@ -88,14 +120,26 @@
                   <div id="gastos_modalidades_container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-2"></div>
                 </section>
 
-                <!-- SEÇÃO 2: EMENDAS PARLAMENTARES & FONTES DA MODALIDADE 90 -->
+                <!-- SEÇÃO 2: EMENDAS PARLAMENTARES (UNIVERSO TOTAL) -->
+                <section id="sec_gastos_emendas" class="subsecao-print-break mb-5">
+                  <div class="border-b-2 border-slate-200 pb-2 mb-4">
+                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
+                      <i class="fas fa-file-signature text-[#ff5a26] me-2"></i>
+                      Emendas Parlamentares no Universo Total do Gasto
+                    </h3>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Participação das emendas no total do exercício e abertura em todas as modalidades (40, 41, 50, 70 e 90)</p>
+                  </div>
+                  <div id="gastos_emendas_container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+                </section>
+
+                <!-- SEÇÃO 3: FONTES DE RECURSOS (TODAS AS MODALIDADES) -->
                 <section id="sec_gastos_fontes" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-4">
                     <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
                       <i class="fas fa-diagram-project text-[#ff5a26] me-2"></i>
-                      Emendas Parlamentares &amp; Origem dos Recursos (Modalidade 90)
+                      Fontes de Recursos por Origem Agregada (Todas as Modalidades)
                     </h3>
-                    <p class="text-xs font-bold text-slate-500 mb-0">Participação de emendas nas transferências (40, 41, 50 e 70) e composição das fontes na Modalidade 90</p>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Composição consolidada por <code class="text-[#c2410c]">fonte_agregada</code> e principais fontes individuais em todo o recorte selecionado</p>
                   </div>
                   <div id="gastos_fontes_container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
                 </section>

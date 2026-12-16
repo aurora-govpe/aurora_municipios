@@ -67,7 +67,8 @@ func setupEfiscoTestDB(t *testing.T) func() {
 			mod_clean VARCHAR,
 			elemdesp_id VARCHAR,
 			val_clean DOUBLE,
-			chave_convenio VARCHAR
+			chave_convenio VARCHAR,
+			fonte_agregada VARCHAR
 		)`,
 		`INSERT INTO v_efisco_dim_credor VALUES
 			(1, '11111111000101', 'PREFEITURA MUNICIPAL DE CARUARU', '260410', 'CARUARU', 'PE', '1244', 'Município', TRUE, '260410', 'CARUARU', 'PE'),
@@ -78,9 +79,9 @@ func setupEfiscoTestDB(t *testing.T) func() {
 			('100-1', 2025, '100', '1', '41', 2, '22222222000102', TRUE, '260410', 'CARUARU', 500.0),
 			('200-2', 2026, '200', '2', '50', 3, '33333333000103', FALSE, NULL, NULL, 2500.0)`,
 		`INSERT INTO v_efisco_liquidacao VALUES
-			(2025, 'SES', '100', 'Apoio à Saúde', '1', 'Subação Emenda Parlamentar', 'N', '0500000000', 'Recursos não vinculados de Impostos', '11111111000101', 'PREFEITURA MUNICIPAL DE CARUARU', '03', '3', '40', '334041', 1000.0, '100-1'),
-			(2025, 'SES', '100', 'Apoio à Saúde', '1', 'Subação Emenda Parlamentar', 'N', '0600000000', 'Transferências Fundo a Fundo SUS', '22222222000102', 'FUNDO MUNICIPAL DE SAUDE DE CARUARU', '04', '3', '41', '334141', 500.0, '100-1'),
-			(2026, 'SEPLAG', '200', 'Fomento Social', '2', 'Parcerias', 'N', '0754005292', 'CEF Operação de Crédito', '33333333000103', 'INSTITUTO SOCIAL EXEMPLO SP', '01', '4', '50', '335043', 2500.0, '200-2')`,
+			(2025, 'SES', '100', 'Apoio à Saúde', '1', 'Subação Emenda Parlamentar', 'N', '0500000000', 'Recursos não vinculados de Impostos', '11111111000101', 'PREFEITURA MUNICIPAL DE CARUARU', '03', '3', '40', '334041', 1000.0, '100-1', 'Recursos Próprios'),
+			(2025, 'SES', '100', 'Apoio à Saúde', '1', 'Subação Emenda Parlamentar', 'N', '0600000000', 'Transferências Fundo a Fundo SUS', '22222222000102', 'FUNDO MUNICIPAL DE SAUDE DE CARUARU', '04', '3', '41', '334141', 500.0, '100-1', 'Recursos Vinculados'),
+			(2026, 'SEPLAG', '200', 'Fomento Social', '2', 'Parcerias', 'N', '0754005292', 'CEF Operação de Crédito', '33333333000103', 'INSTITUTO SOCIAL EXEMPLO SP', '01', '4', '50', '335043', 2500.0, '200-2', 'Operações de Crédito')`,
 	}
 
 	for _, q := range queries {
@@ -117,12 +118,13 @@ func TestGastosEstaduaisFiltros(t *testing.T) {
 	}
 
 	var resp struct {
-		Disponivel  bool               `json:"disponivel"`
-		Anos        []int              `json:"anos"`
-		AnoPadrao   int                `json:"ano_padrao"`
-		Modalidades []ModalidadeOption `json:"modalidades"`
-		UGs         []string           `json:"ugs"`
-		Fontes      []FonteOption      `json:"fontes"`
+		Disponivel      bool               `json:"disponivel"`
+		Anos            []int              `json:"anos"`
+		AnoPadrao       int                `json:"ano_padrao"`
+		Modalidades     []ModalidadeOption `json:"modalidades"`
+		UGs             []string           `json:"ugs"`
+		FontesAgregadas []string           `json:"fontes_agregadas"`
+		Fontes          []FonteOption      `json:"fontes"`
 	}
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatalf("erro ao decodificar JSON: %v", err)
@@ -139,6 +141,9 @@ func TestGastosEstaduaisFiltros(t *testing.T) {
 	}
 	if len(resp.UGs) != 2 || resp.UGs[0] != "SEPLAG" || resp.UGs[1] != "SES" {
 		t.Fatalf("UGs inesperadas: %+v", resp.UGs)
+	}
+	if len(resp.FontesAgregadas) != 3 {
+		t.Fatalf("esperado 3 fontes_agregadas, obtido %d", len(resp.FontesAgregadas))
 	}
 	if len(resp.Fontes) != 3 {
 		t.Fatalf("esperado 3 fontes, obtido %d", len(resp.Fontes))

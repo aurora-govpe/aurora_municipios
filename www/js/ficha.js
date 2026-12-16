@@ -2579,7 +2579,7 @@ window.abrirModalFonteReferencia = function (sigla) {
     }
     if (!fonte) {
         const defaultFontes = {
-            "MATRIZ-PE": { titulo: "Matriz de Indicadores de Desenvolvimento Regional de Pernambuco", orgao: "Governo de Pernambuco / IBGE / RAIS / SNIS", tipo: "Base de Dados Operacional Municipal", arquivo: "matriz_desenvolvimento_regional.parquet" },
+            "MATRIZ-PE": { titulo: "Matriz de Indicadores de Desenvolvimento Regional de Pernambuco", orgao: "Governo de Pernambuco / IBGE / RAIS / SNIS", tipo: "Base de Dados Operacional Municipal", arquivo: "Matriz de Desenvolvimento Regional (IBGE / RAIS / SNIS)" },
             "PLP-MET": { titulo: "Planejamento Regional de Longo Prazo: Dimensões e Indicadores Operacionais", orgao: "SEPLAG / Condepe-Fidem", tipo: "Marco Metodológico de Planejamento", arquivo: "Planejamento Regional de Longo Prazo(1).html" },
             "REGIC": { titulo: "Regiões de Influência das Cidades (REGIC) & Arranjos Populacionais", orgao: "IBGE - Instituto Brasileiro de Geografia e Estatística", tipo: "Estudo de Rede Urbana e Centralidades", arquivo: "REGIC - Livro.pdf / REGIC - NM - Metodologia.pdf" },
             "PE-2050": { titulo: "Pernambuco em Perspectiva: Estratégias e Cenários de Desenvolvimento de Longo Prazo", orgao: "Revista Algo Mais / Ceplan Consultoria", tipo: "Planejamento Estratégico Estadual", arquivo: "Pernambuco em Perspectiva - Algo Mais.pdf" },

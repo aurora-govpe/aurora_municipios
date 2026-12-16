@@ -18,8 +18,13 @@ Este repositório contém o backend Go de alta performance do projeto Aurora Mun
 4. **Controle de versão, Docker e servidores locais sob responsabilidade humana (economia de tokens)**:
    - Não execute `git commit`, `git push`, `git pull`, `docker build`, `docker push` ou `docker pull` automaticamente.
    - Não suba servidores locais (`localhost:8000`, `localhost:8080`) por conta própria, salvo quando solicitado explicitamente para testar um endpoint ou interface.
-   - Para validação de código local no Windows, restrinja-se a `go vet ./...` e `go test ./...` (não rode `go build` local, pois o link com `libduckdb.a` via MinGW falha; a compilação do binário é feita via Docker) e informe quando estiver pronto para revisão humana.
+   - Para validação de código local no Windows, restrinja-se a `go vet ./...` e `node --check` nos arquivos `.js` alterados (não rode `go build` ou `go test` local no Windows, pois o link CGO com `libduckdb.a` via MinGW falha; a compilação do binário é feita via Docker) e informe quando estiver pronto para revisão humana.
 
 5. **Memória do projeto:** Antes de iniciar tarefas de backend ou frontend, consulte `.antigravity/knowledge/aurora_municipios_contexto_backend.md` e `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`.
 
+6. **Atualização contínua de `CHANGELOG.md` e documentação:**
+   - Sempre que concluir alterações funcionais, estruturais ou de interface, adicione uma entrada datada no topo do `CHANGELOG.md` resumindo as mudanças, os arquivos afetados e a validação executada.
+   - Atualize os arquivos em `.antigravity/knowledge/` (e o `README.md`, quando aplicável) sempre que houver novas rotas, módulos, regras de arquitetura ou mudanças relevantes de UI/UX.
+
 - **Padronização de UI:** antes de criar ou alterar cards, banners ou grids, consulte o inventário de componentes em `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md` (classes `.aurora-*` do `core.css`: Banner Bento, Card de Navegação, KPI Card 5 linhas, Info Card e Combo Card) e reutilize os padrões fechados (máx. 4 KPIs/linha; máx. 3 Info/Combo cards/linha).
+- **Linguagem institucional na UI:** nunca exponha jargão técnico interno de pipeline ou armazenamento (`Gold`, `Parquet`, `DuckDB`, `ETL`, `Handover`) em textos, badges, tooltips ou alertas visíveis ao usuário final; use termos de domínio ou fonte oficial (ex.: `Censo 2022`, `Base Oficial`).

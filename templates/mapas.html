@@ -25,16 +25,19 @@
           </button>
         </div>
 
-        <!-- Seletor de Modo (PE): Mapa Geral vs Indicadores vs Economia RD -->
+        <!-- Seletor de Modo (PE): 4 modos em 1 linha compacta -->
         <div id="mapas_mode_switch_pe" class="aurora-mapas-mode-switch" role="tablist" aria-label="Modo do mapa">
           <button type="button" id="mapas_tab_geral" role="tab" aria-selected="true" class="aurora-mapas-mode-btn active" onclick="window.alternarModoAbaMapas('geral')">
-            <i class="fas fa-layer-group me-1"></i>Mapa Geral
+            <i class="fas fa-layer-group me-1"></i>Geral
           </button>
           <button type="button" id="mapas_tab_indicadores" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('indicadores')">
             <i class="fas fa-chart-area me-1"></i>Indicadores
           </button>
           <button type="button" id="mapas_tab_economia" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('economia')">
-            <i class="fas fa-industry me-1"></i>Economia RD
+            <i class="fas fa-industry me-1"></i>Economia
+          </button>
+          <button type="button" id="mapas_tab_redes" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('redes')">
+            <i class="fas fa-diagram-project me-1"></i>Redes
           </button>
         </div>
       </div>
@@ -61,13 +64,9 @@
                 <i class="fas fa-shapes"></i>
                 <span>12 RDs</span>
               </button>
-              <button type="button" class="aurora-mapas-chip" data-base-modo="regic_internas" onclick="window.selecionarBaseMapaGeral('regic_internas')">
-                <i class="fas fa-network-wired"></i>
-                <span>Redes PE</span>
-              </button>
-              <button type="button" class="aurora-mapas-chip" data-base-modo="regic_estaduais" onclick="window.selecionarBaseMapaGeral('regic_estaduais')">
-                <i class="fas fa-share-nodes"></i>
-                <span>Redes NE</span>
+              <button type="button" class="aurora-mapas-chip" data-base-modo="redes_pe" onclick="window.selecionarBaseMapaGeral('redes_pe')">
+                <i class="fas fa-diagram-project"></i>
+                <span>20 Redes PE</span>
               </button>
             </div>
           </div>
@@ -232,6 +231,158 @@
             </div>
           </div>
         </div>
+
+        <!-- MODO 4: PERNAMBUCO EM REDE (6 LENTES MUTUAMENTE EXCLUSIVAS) -->
+        <div id="mapas_painel_redes" class="d-none">
+          <div class="aurora-mapas-section mb-2">
+            <span class="aurora-mapas-section-title d-block mb-2">
+              <i class="fas fa-diagram-project me-1.5 text-[#ff5a26]"></i>Lentes — Pernambuco em Rede
+            </span>
+
+            <!-- Seletor de 6 lentes exclusivas -->
+            <div class="grid grid-cols-3 gap-1.5 mb-3" role="tablist" aria-label="Lentes Pernambuco em Rede">
+              <button type="button" class="aurora-mapas-chip justify-content-center py-1.5 px-1 text-[11px] active" data-rede-lente="redes" onclick="window.mapasRedesSelecionarLente('redes')">Redes</button>
+              <button type="button" class="aurora-mapas-chip justify-content-center py-1.5 px-1 text-[11px]" data-rede-lente="acessibilidade" onclick="window.mapasRedesSelecionarLente('acessibilidade')">Acesso</button>
+              <button type="button" class="aurora-mapas-chip justify-content-center py-1.5 px-1 text-[11px]" data-rede-lente="saude" onclick="window.mapasRedesSelecionarLente('saude')">Saúde</button>
+              <button type="button" class="aurora-mapas-chip justify-content-center py-1.5 px-1 text-[11px]" data-rede-lente="fluxos" onclick="window.mapasRedesSelecionarLente('fluxos')">Fluxos OD</button>
+              <button type="button" class="aurora-mapas-chip justify-content-center py-1.5 px-1 text-[11px]" data-rede-lente="educacao" onclick="window.mapasRedesSelecionarLente('educacao')">Educação</button>
+              <button type="button" class="aurora-mapas-chip justify-content-center py-1.5 px-1 text-[11px]" data-rede-lente="economia_infra" onclick="window.mapasRedesSelecionarLente('economia_infra')">Econ./Infra</button>
+            </div>
+
+            <!-- Controles Coropléticos (Lentes 1, 2, 3, 5, 6) -->
+            <div id="mapas_redes_wrap_coropletico" class="mb-2.5">
+              <label for="mapas_redes_coropletico" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Indicador da Lente</label>
+              <select id="mapas_redes_coropletico" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesAtualizarCoropletico(this.value)"></select>
+            </div>
+
+            <!-- Controle de Limiar de Isolamento & Alcance (Lente 2: Acessibilidade) -->
+            <div id="mapas_redes_wrap_limiar" class="mb-2.5 d-none space-y-2">
+              <div>
+                <label for="mapas_redes_limiar_km" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Limiar de Isolamento (Centro 3+)</label>
+                <select id="mapas_redes_limiar_km" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesAtualizarCoropletico(document.getElementById('mapas_redes_coropletico').value)">
+                  <option value="60" selected>Acima de 60 km (padrão CONDEPE)</option>
+                  <option value="80">Acima de 80 km</option>
+                  <option value="100">Acima de 100 km</option>
+                </select>
+              </div>
+              <label class="aurora-mapas-layer-row" for="mapas_redes_chk_alcance">
+                <span class="d-flex align-items-center gap-2">
+                  <span class="aurora-mapas-dot" style="background-color: #2563eb; border-color: #ffffff;"></span>
+                  <span class="text-xs text-white font-bold">Alcance dos Polos (100 km)</span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_redes_chk_alcance" onchange="window.mapasRedesToggleAlcance(this.checked)">
+              </label>
+            </div>
+
+            <!-- Controles de Equipamentos Educacionais (Lente 5: Educação) -->
+            <div id="mapas_redes_wrap_educacao" class="mb-2.5 d-none space-y-2">
+              <label class="aurora-mapas-layer-row" for="mapas_redes_chk_escolas">
+                <span class="d-flex align-items-center gap-2">
+                  <span class="aurora-mapas-dot" style="background-color: #0d9488; border-color: #ffffff;"></span>
+                  <span class="text-xs text-white font-bold">Escolas Est./Fed. (1.098)</span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_redes_chk_escolas" onchange="window.mapasRedesToggleEscolas(this.checked)">
+              </label>
+              <div id="mapas_redes_wrap_filtros_esc" class="d-none">
+                <select id="mapas_redes_esc_filtro" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesFiltrarEscolas()">
+                  <option value="todas" selected>Todas as Escolas (1.098)</option>
+                  <option value="ete">Escolas Técnicas — ETEs (58)</option>
+                  <option value="erem">Referência Médio — EREMs (608)</option>
+                  <option value="federal">Rede Federal (26)</option>
+                </select>
+              </div>
+              <label class="aurora-mapas-layer-row" for="mapas_redes_chk_ies">
+                <span class="d-flex align-items-center gap-2">
+                  <span class="aurora-mapas-dot" style="background-color: #2563eb; border-color: #ffffff;"></span>
+                  <span class="text-xs text-white font-bold">Campi / Sedes de IES (157)</span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_redes_chk_ies" onchange="window.mapasRedesToggleIES(this.checked)">
+              </label>
+              <div id="mapas_redes_wrap_filtros_ies" class="d-none">
+                <select id="mapas_redes_ies_filtro" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesFiltrarIES()">
+                  <option value="todas" selected>Todas as IES / Campi (157)</option>
+                  <option value="publica">IES Públicas</option>
+                  <option value="privada">IES Privadas</option>
+                  <option value="fora_sede">Campi fora do município sede</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Controles de Equipamentos SUS (Lente 3: Saúde) -->
+            <div id="mapas_redes_wrap_saude" class="mb-2.5 d-none">
+              <label class="aurora-mapas-layer-row mb-2" for="mapas_redes_chk_hospitais">
+                <span class="d-flex align-items-center gap-2">
+                  <span class="aurora-mapas-dot" style="background-color: #7c3aed; border-color: #ffffff;"></span>
+                  <span class="text-xs text-white font-bold">Mostrar Hospitais &amp; Equip. SUS</span>
+                </span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_redes_chk_hospitais" onchange="window.mapasRedesToggleHospitais(this.checked)">
+              </label>
+              <div id="mapas_redes_wrap_filtros_hosp" class="d-none space-y-2">
+                <div>
+                  <label for="mapas_redes_eq_filtro" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Equipamento CNES</label>
+                  <select id="mapas_redes_eq_filtro" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesFiltrarHospitais()">
+                    <option value="todos" selected>Todos os Hospitais SUS (344)</option>
+                    <option value="uti">Com Leitos de UTI SUS</option>
+                    <option value="tomo">Tomógrafo (49)</option>
+                    <option value="rm">Ressonância Magnética (12)</option>
+                    <option value="mamo">Mamógrafo (41)</option>
+                    <option value="hd">Hemodiálise (111)</option>
+                    <option value="pet">PET-CT / Cintilografia (78)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="mapas_redes_hc_filtro" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Alta Complexidade</label>
+                  <select id="mapas_redes_hc_filtro" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesFiltrarHospitais()">
+                    <option value="todas" selected>Todas as habilitações</option>
+                    <option value="onco">Oncologia</option>
+                    <option value="cardio">Cardiologia</option>
+                    <option value="neuro">Neurologia / AVC</option>
+                    <option value="trauma">Traumatologia / Ortopedia</option>
+                    <option value="nefro">Nefrologia</option>
+                    <option value="utia">UTI Adulto</option>
+                    <option value="utip">UTI Pediátrica</option>
+                    <option value="utin">UTI Neonatal</option>
+                    <option value="transp">Transplantes</option>
+                    <option value="queim">Queimados</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Controles de Fluxos OD (Lente 4: Fluxos) -->
+            <div id="mapas_redes_wrap_fluxos" class="d-none">
+              <div class="mb-2">
+                <label for="mapas_redes_fluxo_tipo" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Fonte dos Fluxos (OD)</label>
+                <select id="mapas_redes_fluxo_tipo" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesMudarTipoFluxo(this.value)">
+                  <option value="sih" selected>Saúde SUS (SIH 2025)</option>
+                  <option value="tematica">8 Redes Temáticas (REGIC)</option>
+                  <option value="cnpj">Rede Corporativa (Matriz → Filial)</option>
+                  <option value="gestao">Gestão do Território (IBGE 2024)</option>
+                </select>
+              </div>
+              <div id="mapas_redes_wrap_subtipo" class="mb-2">
+                <label for="mapas_redes_fluxo_subtipo" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Recorte</label>
+                <select id="mapas_redes_fluxo_subtipo" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesCarregarFluxos()"></select>
+              </div>
+              <div class="mb-2">
+                <label for="mapas_redes_fluxo_min" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Volume Mínimo (anti-poluição)</label>
+                <select id="mapas_redes_fluxo_min" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesCarregarFluxos()">
+                  <option value="0">Todos os principais (Top 250)</option>
+                  <option value="10" selected>Mínimo 10 ocorrências</option>
+                  <option value="50">Mínimo 50 ocorrências</option>
+                  <option value="200">Apenas grandes fluxos (≥200)</option>
+                </select>
+              </div>
+              <label class="aurora-mapas-layer-row" for="mapas_redes_chk_selecionado">
+                <span class="text-xs text-white font-bold">Isolar arcos do município clicado</span>
+                <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_redes_chk_selecionado" onchange="window.mapasRedesCarregarFluxos()">
+              </label>
+            </div>
+
+            <!-- Caixa Didática Dinâmica -->
+            <div id="mapas_redes_meta_box" class="mt-3 p-2.5 rounded-xl bg-white/10 border border-white/15 text-[11px] text-slate-200 leading-relaxed"></div>
+          </div>
+        </div>
         </div>
 
         <!-- RECORTE BRASIL (27 UFs) -->
@@ -291,6 +442,12 @@
           <option value="">Todas as RDs (PE)</option>
         </select>
 
+        <div id="mapas_recorte_custom_pill" class="d-none d-inline-flex align-items-center gap-1.5 bg-[#0f172a] text-white rounded-pill px-3 py-1.5 text-[11px] font-bold shadow-sm border border-white/15">
+          <i class="fas fa-filter text-[#ff5a26]"></i>
+          <span id="mapas_recorte_custom_label">Recorte Regional</span>
+          <button type="button" onclick="window.limparRecorteCustomAbaMapas()" class="btn btn-link p-0 ms-1 text-slate-300 hover:text-white text-xs text-decoration-none" title="Limpar recorte regional" aria-label="Limpar recorte regional">&times;</button>
+        </div>
+
         <select id="mapas_ufs_filtro_regiao" aria-label="Filtrar por Grande Região do Brasil" class="form-select form-select-sm aurora-mapas-rd-select d-none" onchange="window.filtrarRegiaoUFsAbaMapas(this.value)">
           <option value="">Todas as Regiões (BR)</option>
           <option value="Nordeste">Nordeste</option>
@@ -312,7 +469,12 @@
       <div id="mapas_legenda_flutuante" class="aurora-mapas-legend-card d-print-none">
         <div class="d-flex align-items-center justify-content-between gap-2 mb-1.5">
           <span id="mapas_legenda_titulo" class="text-[10px] font-black uppercase tracking-wider text-slate-700">Malha Territorial</span>
-          <span id="mapas_legenda_badge" class="badge bg-orange-50 text-[#c2410c] border border-orange-200 rounded-pill text-[9px] font-bold px-2 py-0.5">Mapa Geral</span>
+          <div class="d-flex align-items-center gap-1.5">
+            <button type="button" id="mapas_btn_ranking" onclick="window.mapasToggleRankingPanel()" class="d-none btn btn-xs btn-outline-secondary rounded-pill px-2 py-0.5 text-[9px] font-black text-slate-700" title="Ver ranking dos municípios neste indicador">
+              <i class="fas fa-ranking-star text-[#ff5a26] me-1"></i>Ranking
+            </button>
+            <span id="mapas_legenda_badge" class="badge bg-orange-50 text-[#c2410c] border border-orange-200 rounded-pill text-[9px] font-bold px-2 py-0.5">Mapa Geral</span>
+          </div>
         </div>
         <div id="mapas_legenda_conteudo" class="text-[11px] text-slate-700"></div>
       </div>
@@ -378,10 +540,65 @@
           </div>
         </div>
 
+        <div id="mapas_drawer_redes_pe" class="p-3 rounded-xl bg-white/10 border border-white/15 mb-3 d-none">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
+            <span class="text-[10px] font-black uppercase tracking-wider text-[#fdba74]">Pernambuco em Rede</span>
+            <div class="d-flex flex-wrap gap-1">
+              <span id="mapas_drawer_redes_isolado" class="badge bg-red-500/20 text-red-200 border border-red-400/40 rounded-pill text-[9px] font-bold px-2 py-0.5 d-none">Isolado &gt;60 km</span>
+              <span id="mapas_drawer_redes_bypass" class="badge bg-amber-500/20 text-amber-200 border border-amber-400/40 rounded-pill text-[9px] font-bold px-2 py-0.5 d-none">Bypass</span>
+              <span id="mapas_drawer_redes_mudou" class="badge bg-blue-500/20 text-blue-200 border border-blue-400/40 rounded-pill text-[9px] font-bold px-2 py-0.5 d-none">Mudou 11→18</span>
+            </div>
+          </div>
+          <div class="d-flex flex-column gap-1.5 text-xs">
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Rede Urbana Imediata</span>
+              <strong id="mapas_drawer_redes_imediata" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Dist. a Centro 3+</span>
+              <strong id="mapas_drawer_redes_dist" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Leitos SUS / mil hab.</span>
+              <strong id="mapas_drawer_redes_leitos" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Tempo SUS (Méd./Alta)</span>
+              <strong id="mapas_drawer_redes_temposus" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Internações evitáveis (ICSAP)</span>
+              <strong id="mapas_drawer_redes_icsap" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Sup. Presencial / 10k hab.</span>
+              <strong id="mapas_drawer_redes_sup" class="text-white text-end">-</strong>
+            </div>
+            <div class="d-flex justify-content-between gap-2">
+              <span class="text-slate-300">Conectividade (IBC Anatel)</span>
+              <strong id="mapas_drawer_redes_ibc" class="text-white text-end">-</strong>
+            </div>
+          </div>
+        </div>
+
         <button type="button" id="mapas_drawer_btn_ficha" class="btn btn-primary w-100 rounded-xl font-bold text-xs py-2.5 d-flex align-items-center justify-content-center gap-2 shadow-sm">
           <span>Abrir Ficha Completa</span>
           <i class="fas fa-arrow-right"></i>
         </button>
+      </aside>
+
+      <!-- Painel Flutuante de Ranking do Indicador (Migrado da aba Regiões) -->
+      <aside id="mapas_ranking_panel" class="d-none d-print-none position-absolute bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-xl p-3" style="top: 66px; left: 16px; width: 320px; max-width: calc(100vw - 32px); max-height: calc(100% - 170px); z-index: 25; display: flex; flex-direction: column;" aria-label="Ranking de municípios">
+        <div class="d-flex align-items-start justify-content-between gap-2 pb-2 mb-2 border-b border-slate-100">
+          <div>
+            <span id="mapas_ranking_escopo" class="text-[10px] font-black uppercase tracking-wider text-[#c2410c] d-block">Pernambuco</span>
+            <h4 id="mapas_ranking_titulo" class="text-xs font-black text-slate-900 mb-0 leading-snug">Ranking do Indicador</h4>
+          </div>
+          <button type="button" onclick="window.mapasToggleRankingPanel(false)" class="btn btn-sm btn-link p-0 text-slate-400 hover:text-slate-700 text-decoration-none" aria-label="Fechar ranking">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div id="mapas_ranking_lista" class="overflow-y-auto flex-grow-1 pr-1 space-y-1 text-xs"></div>
       </aside>
     </div>
   </div>
