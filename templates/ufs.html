@@ -12,14 +12,25 @@
                   <h4 class="fw-bold text-secondary mt-4">RELATÓRIO COMPARATIVO NACIONAL</h4>
                 </div>
                 <div class="d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
-                  <div class="d-flex align-items-center gap-3">
+                  <div class="d-flex align-items-center gap-3 flex-wrap">
                     <img id="ufs_img_bandeira" src="images/bandeiras/PE.png" alt="Bandeira Pernambuco" class="rounded-lg shadow-sm border border-slate-200 object-cover flex-shrink-0 transition-all" style="width: 52px; height: 36px;"/>
                     <div>
                       <h2 id="ufs_header_titulo" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">BENCHMARKING DAS <abbr title="Unidades da Federação">UFs</abbr> — PERNAMBUCO (PE)</h2>
                       <p id="ufs_header_subtitulo" class="text-sm font-bold text-slate-500 mb-0">Comparativo Socioeconômico, Ambiental e Fiscal entre os 26 Estados e o <abbr title="Distrito Federal">DF</abbr></p>
                     </div>
+                    <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 shadow-2xs d-print-none">
+                      <button id="btn_subaba_ufs_painel" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs shadow-xs btn-primary text-white" onclick="window.trocarSubabaUFs('painel')" title="Painel Individual da UF Selecionada">
+                        <i class="fas fa-flag me-1.5"></i>
+                        Painel da UF
+                      </button>
+                      <button id="btn_subaba_ufs_comparacao" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.trocarSubabaUFs('comparacao')" title="Comparar até 3 Unidades da Federação lado a lado">
+                        <i class="fas fa-code-compare me-1.5"></i>
+                        Comparativo
+                      </button>
+                    </div>
                   </div>
                   <div id="controles_ufs" class="d-flex align-items-center gap-2 d-print-none flex-wrap">
+                    <div id="ufs_controles_individual" class="d-flex align-items-center gap-2 flex-wrap">
                     <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
                       <i class="fas fa-flag text-[#ff5a26]"></i>
                       <select id="ufs_f_uf" aria-label="Selecionar Unidade da Federação" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 190px; font-size: 0.85rem; outline: none; box-shadow: none;"></select>
@@ -63,6 +74,7 @@
                         </li>
                       </ul>
                     </div>
+                    </div>
                     <button id="ufs_btn_ipca" class="btn btn-outline-dark btn-sm rounded-pill font-bold text-xs d-flex align-items-center gap-1.5 px-3 py-1.5 shadow-none" onclick="window.toggleIPCAUFs()">
                       <i class="fas fa-coins text-amber-500"></i>
                       <span id="ufs_btn_ipca_label">Valores Nominais</span>
@@ -73,6 +85,7 @@
                     </button>
                   </div>
                 </div>
+                <div id="subaba_ufs_painel">
                 <!-- Barra Sticky de Navegação Editorial e Scrollspy de UFs -->
                 <div class="d-flex justify-content-between align-items-center gap-3 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2 mb-4 d-print-none" style="position: sticky; top: 0; z-index: 1020;">
                   <div class="d-flex align-items-center gap-2 text-xs flex-shrink-0">
@@ -192,6 +205,97 @@
                     Despesas de Gestão e Investimentos
                   </h5>
                   <div id="grid_ufs_fiscal_despesas" class="row g-3 mb-4"></div>
+                </div>
+                </div><!-- /#subaba_ufs_painel -->
+
+                <!-- SUBABA 2: COMPARATIVO ESTADUAL (ATÉ 3 UFs) -->
+                <div id="subaba_ufs_comparacao" class="d-none">
+                  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-b border-slate-100">
+                      <div>
+                        <span class="badge bg-orange-100 text-orange-950 font-bold px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs mb-1 d-inline-block">
+                          <i class="fas fa-code-compare me-1 text-[#ff5a26]"></i>
+                          Benchmarking Nacional
+                        </span>
+                        <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">Comparativo entre Unidades da Federação</h3>
+                        <p class="text-xs font-medium text-slate-500 mb-0">Compare 2 ou 3 estados lado a lado nos 5 eixos estratégicos, posição no ranking nacional e indicadores fiscais.</p>
+                      </div>
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 font-bold text-xs shadow-2xs" onclick="window.ufsCompInverter1e2()">
+                          <i class="fas fa-arrow-right-arrow-left me-1"></i>
+                          Inverter 1 &amp; 2
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3.5 font-bold text-xs shadow-xs text-white" onclick="window.atualizarComparacaoUFs()">
+                          <i class="fas fa-rotate me-1"></i>
+                          Atualizar Comparação
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        <div class="p-3 rounded-2xl border-2 border-[#ff5a26] bg-orange-50/40 h-100">
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge bg-[#ff5a26] text-white rounded-pill px-2.5 py-1 text-xs font-bold">UF 1 (Base)</span>
+                            <img id="ufs_comp_flag_1" src="images/bandeiras/PE.png" alt="Bandeira UF 1" class="rounded border border-slate-200 object-cover" style="width: 30px; height: 20px;"/>
+                          </div>
+                          <select id="ufs_comp_sel_1" aria-label="Selecionar UF 1" class="form-select form-select-sm fw-bold border-orange-200 text-orange-950 rounded-xl" onchange="window.atualizarComparacaoUFs()"></select>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/40 h-100">
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge bg-emerald-600 text-white rounded-pill px-2.5 py-1 text-xs font-bold">UF 2</span>
+                            <img id="ufs_comp_flag_2" src="images/bandeiras/BA.png" alt="Bandeira UF 2" class="rounded border border-slate-200 object-cover" style="width: 30px; height: 20px;"/>
+                          </div>
+                          <select id="ufs_comp_sel_2" aria-label="Selecionar UF 2" class="form-select form-select-sm fw-bold border-emerald-200 text-emerald-900 rounded-xl" onchange="window.atualizarComparacaoUFs()"></select>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="p-3 rounded-2xl border-2 border-purple-400 bg-purple-50/40 h-100">
+                          <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge bg-purple-600 text-white rounded-pill px-2.5 py-1 text-xs font-bold">UF 3 (Opcional)</span>
+                            <img id="ufs_comp_flag_3" src="images/bandeiras/CE.png" alt="Bandeira UF 3" class="rounded border border-slate-200 object-cover" style="width: 30px; height: 20px;"/>
+                          </div>
+                          <select id="ufs_comp_sel_3" aria-label="Selecionar UF 3" class="form-select form-select-sm fw-bold border-purple-200 text-purple-900 rounded-xl" onchange="window.atualizarComparacaoUFs()"></select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="ufs_comp_spinner" class="d-none text-center py-5">
+                    <div class="spinner-border text-[#ff5a26]" role="status"></div>
+                    <div class="text-xs font-bold text-slate-500 mt-2">Carregando indicadores das Unidades da Federação...</div>
+                  </div>
+
+                  <div id="ufs_comp_cards_resumo" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"></div>
+
+                  <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
+                        <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-chart-column text-[#ff5a26] me-1.5"></i>Comparativo de Indicadores Sociais &amp; Educação</h5>
+                        <p class="text-[11px] text-slate-500 mb-2">IDEB (Anos Iniciais e Finais) e Taxa de Desocupação (%).</p>
+                        <div id="ufs_comp_chart_social" style="width: 100%; height: 300px;"></div>
+                      </div>
+                    </div>
+                    <div class="col-lg-6">
+                      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
+                        <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-scale-balanced text-emerald-600 me-1.5"></i>Comparativo Fiscal (R$ Bilhões)</h5>
+                        <p class="text-[11px] text-slate-500 mb-2">Receita Corrente Líquida (RCL), Receita Total e Investimentos Liquidados.</p>
+                        <div id="ufs_comp_chart_fiscal" style="width: 100%; height: 300px;"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                      <div>
+                        <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0"><i class="fas fa-table-columns text-[#ff5a26] me-1.5"></i>Matriz Comparativa pelos 5 Eixos</h5>
+                        <p class="text-[11px] text-slate-500 mb-0">Destaque em verde para o melhor desempenho entre as UFs selecionadas.</p>
+                      </div>
+                    </div>
+                    <div id="ufs_comp_tabela" class="table-responsive"></div>
+                  </div>
                 </div>
                 <div class="modal fade" id="modal_ufs_kpi_serie" tabindex="-1" aria-labelledby="modal_ufs_kpi_titulo" aria-hidden="true">
                   <div class="modal-dialog modal-xl modal-dialog-centered">

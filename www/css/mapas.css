@@ -20,6 +20,7 @@
 /* Sidebar Esquerda */
 .aurora-mapas-sidebar {
   width: 356px;
+  min-width: 356px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -27,6 +28,14 @@
   border-right: 1px solid #cbd5e1;
   background-color: var(--aurora-navy, #0c2854);
   z-index: 20;
+  transition: width 0.22s ease, min-width 0.22s ease;
+}
+
+.aurora-mapas-sidebar.collapsed {
+  width: 0;
+  min-width: 0;
+  border-right: 0;
+  overflow: hidden;
 }
 
 .aurora-mapas-sidebar-header {
@@ -65,10 +74,10 @@
 
 .aurora-mapas-mode-switch {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
   background: rgba(12, 40, 84, 0.08);
-  padding: 0.22rem;
+  padding: 0.25rem;
   border-radius: 10px;
 }
 
@@ -76,9 +85,9 @@
   border: 0;
   background: transparent;
   color: #334155;
-  font-size: 0.69rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.42rem 0.2rem;
+  padding: 0.44rem 0.5rem;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s ease;

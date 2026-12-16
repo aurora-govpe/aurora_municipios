@@ -100,6 +100,7 @@ func main() {
 		rg.Any("/regioes/regic-base", handlers.GetRegioesRegicBase)
 		rg.Any("/regioes/regic-fluxos", handlers.GetRegioesRegicFluxos)
 		rg.Any("/regioes/mapa-indicador", handlers.PostRegioesMapaIndicador)
+		rg.Any("/regioes/mapa-regionalizacao", handlers.GetRegioesMapaRegionalizacao)
 		rg.Any("/regioes/matriz", handlers.PostRegioesMatriz)
 
 		// Economia Regional por RD (QL, HHI, Shift-Share, Base Setorial)
@@ -135,6 +136,11 @@ func main() {
     rg.Any("/ufs/metadados", handlers.GetUFsMetadados)
     rg.Any("/data/json/:arquivo", handlers.GetUFsMetadados)
     rg.Any("/data/geojson/:arquivo", handlers.GetArquivoDataGeoJSON) 
+
+		// Notas Técnicas (NTs) & Equipe (Sobre) — carregados dinamicamente de data/NTs e data/sobre
+		rg.GET("/nts/catalogo", handlers.GetNTsCatalogo)
+		rg.GET("/nts/:arquivo", handlers.GetNTArquivo)
+		rg.GET("/sobre/equipe", handlers.GetSobreEquipe)
 
 		// Assistente Inteligente Aurora
 		rg.Any("/aurora/perguntar", handlers.PostAuroraPerguntar)

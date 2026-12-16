@@ -265,15 +265,21 @@ func InitData() error {
 	queryFluxos := `
 		SELECT 
 			f.*,
-			COALESCE(NULLIF(CAST(dem_orig.latitude AS VARCHAR), ''), CAST(f.origem_lat AS VARCHAR), '') AS origem_lat,
-			COALESCE(NULLIF(CAST(dem_orig.longitude AS VARCHAR), ''), CAST(f.origem_lon AS VARCHAR), '') AS origem_lon,
-			COALESCE(NULLIF(dem_orig.regiao_de_desenvolvimento, ''), f.origem_uf, '') AS origem_rd,
-			COALESCE(NULLIF(CAST(dem_dest.latitude AS VARCHAR), ''), CAST(f.destino_lat AS VARCHAR), '') AS destino_lat,
-			COALESCE(NULLIF(CAST(dem_dest.longitude AS VARCHAR), ''), CAST(f.destino_lon AS VARCHAR), '') AS destino_lon,
-			COALESCE(NULLIF(dem_dest.regiao_de_desenvolvimento, ''), f.destino_uf, '') AS destino_rd
+			SUBSTR(CAST(f.origem AS VARCHAR), 1, 6) AS origem_ibge6,
+			SUBSTR(CAST(f.destino AS VARCHAR), 1, 6) AS destino_ibge6,
+			COALESCE(NULLIF(CAST(rc_orig.uf AS VARCHAR), ''), CASE WHEN SUBSTR(CAST(f.origem AS VARCHAR), 1, 2) = '26' THEN 'PE' ELSE '' END) AS origem_uf,
+			COALESCE(NULLIF(CAST(rc_dest.uf AS VARCHAR), ''), CASE WHEN SUBSTR(CAST(f.destino AS VARCHAR), 1, 2) = '26' THEN 'PE' ELSE '' END) AS destino_uf,
+			COALESCE(NULLIF(CAST(dem_orig.latitude AS VARCHAR), ''), NULLIF(CAST(rc_orig.latitude AS VARCHAR), ''), '') AS origem_lat,
+			COALESCE(NULLIF(CAST(dem_orig.longitude AS VARCHAR), ''), NULLIF(CAST(rc_orig.longitude AS VARCHAR), ''), '') AS origem_lon,
+			COALESCE(NULLIF(dem_orig.regiao_de_desenvolvimento, ''), NULLIF(CAST(rc_orig.uf AS VARCHAR), ''), '') AS origem_rd,
+			COALESCE(NULLIF(CAST(dem_dest.latitude AS VARCHAR), ''), NULLIF(CAST(rc_dest.latitude AS VARCHAR), ''), '') AS destino_lat,
+			COALESCE(NULLIF(CAST(dem_dest.longitude AS VARCHAR), ''), NULLIF(CAST(rc_dest.longitude AS VARCHAR), ''), '') AS destino_lon,
+			COALESCE(NULLIF(dem_dest.regiao_de_desenvolvimento, ''), NULLIF(CAST(rc_dest.uf AS VARCHAR), ''), '') AS destino_rd
 		FROM v_fluxos f
 		LEFT JOIN v_demografia dem_orig ON SUBSTR(CAST(f.origem AS VARCHAR), 1, 6) = dem_orig.ibge6_clean
 		LEFT JOIN v_demografia dem_dest ON SUBSTR(CAST(f.destino AS VARCHAR), 1, 6) = dem_dest.ibge6_clean
+		LEFT JOIN v_rede_regic_coords rc_orig ON SUBSTR(CAST(f.origem AS VARCHAR), 1, 6) = rc_orig.ibge6_clean
+		LEFT JOIN v_rede_regic_coords rc_dest ON SUBSTR(CAST(f.destino AS VARCHAR), 1, 6) = rc_dest.ibge6_clean
 	`
 	dfFluxos, err := QueryToMaps(DuckDB, queryFluxos)
 	if err == nil {

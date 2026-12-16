@@ -1,3 +1,23 @@
+## 2026-12-16 13h45 (branch `feat/pernambuco-em-rede`)
+Correções e evoluções nas abas Regiões, Mapas e UFs:
+
+- **Aba NTs (`handlers/conteudo.go`, `main.go`, `templates/nts.html`, `www/js/app.js`):**
+  - Criado carregamento dinâmico via `AURORA_DATA_DIR/NTs` (`data/NTs/`), com endpoints `/nts/catalogo`, `/nts/:arquivo` e planilha de controle `nts_catalogo.csv` + descoberta automática de novos arquivos `NT*.html`.
+  - Interface redesenhada com cards no padrão da tela inicial (ícone, código, categoria, preview, palavras-chave), busca textual, filtro por categoria e alternância entre catálogo e visualizador integrado.
+- **Aba Sobre (`handlers/conteudo.go`, `main.go`, `templates/sobre.html`, `www/js/app.js`):**
+  - Carregamento dinâmico via `AURORA_DATA_DIR/sobre/sobre_equipe.csv` (`/sobre/equipe`), removidos Fabrício Marques, Maria Fernanda Ribeiro e Paula Guedes, e adicionada Cíntia Cunha (`cintia_cunha.jpeg`).
+- **Aba Regiões (`templates/regioes.html`, `www/js/regioes.js`):**
+  - Removidas as seções obsoletas `#sec_cluster0` (*Redes Urbanas & Território (REGIC)*) e `#sec_matriz_rd` (*Matriz Diagnóstica dos Municípios*) da Subaba 1 e do scrollspy (`#rd_scrollspy_nav`).
+- **Aba Mapas (`templates/mapas.html`, `www/js/mapas.js`, `www/css/mapas.css`, `handlers/regioes.go`, `main.go`):**
+  - **Ranking:** corrigido `renderizarRankingPanelMapas()` para usar `AuroraRedes.getMunicipioCache()`, corrigidas as propriedades de metadados (`neg`/`dec`), definida `window.focarMunicipioAbaMapas` e ampliado o suporte de ranking para **Desenvolvimento Regional (12 RDs)** e **Brasil (27 UFs)**.
+  - **Redes & Fluxos OD:** corrigida a query `queryFluxos` em `handlers/base.go` (removidas referências às colunas inexistentes `f.origem_lat`/`f.origem_uf` em `regic_pe_fluxos.parquet` e adicionado `LEFT JOIN v_rede_regic_coords` para coordenadas e UFs de todas as 951 ligações); adicionadas conexões da rede (`peso_geral`) sobre a lente `Redes` com seletor de abrangência (`Internas PE`, `Estaduais`, `Nacionais`, `Apenas Polígonos`) e métricas de centralidade REGIC (`cgt`, `indice_centralidade_interm_tempo`, `indice_centralidade_interm_dist`); redesenhados os arcos em `desenharArcosFluxosNoMapa()` (cor e espessura uniformes, sem hover nas linhas, todos os pontos de origem e destino representados incluindo fora de PE, e hover nos círculos exibindo total de conexões + Top 5 origens).
+  - **Nomenclatura & Linguagem Institucional:** botão `Desenvolvimento Regional` abreviado para `Des. Reg.` em `templates/mapas.html`; removidos termos técnicos internos (`padrão CONDEPE`, `CONDEPE-FIDEM`, `CONDEPE`) de indicadores/filtros em `mapas.html`, `mapas.js`, `redes.js` e `regioes.js`, e regra adicionada ao `AGENTS.md`.
+  - **Regionalizações na camada Geral:** criado endpoint `/regioes/mapa-regionalizacao` (`GetRegioesMapaRegionalizacao`) e seletor `#mapas_geral_regionalizacao` permitindo colorir o mapa por RD, GERES, GRE, Consórcios, Hierarquia Urbana, Rede Imediata, Rede Regional, Região Fiscal, Macrorregião, Mesorregião, Microrregião, Bioma e Semiárido.
+  - **UI & Nomenclatura:** renomeado o modo `Economia` para `Desenvolvimento Regional`, alterada a grade de modos para 2 botões por linha (`.aurora-mapas-mode-switch`) e adicionada sidebar colapsável (`toggleSidebarMapasDesktop` + botão `#mapas_btn_expand_sidebar`).
+- **Aba UFs (`templates/ufs.html`, `www/js/ufs.js`):**
+  - Adicionada a subaba **Comparativo** (`#subaba_ufs_comparacao`) para comparação lado a lado de até 3 UFs com cards de síntese, gráficos ECharts (Social/Educação e Fiscal) e matriz comparativa pelos 5 eixos.
+- **Validação:** `go vet ./...` e `node --check` em `www/js/regioes.js`, `www/js/mapas.js` e `www/js/ufs.js`.
+
 ## 2026-12-16 13h25 (branch `feat/pernambuco-em-rede`)
 Resumo das entregas e consolidação de arquitetura:
 

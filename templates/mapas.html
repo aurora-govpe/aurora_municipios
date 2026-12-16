@@ -10,9 +10,14 @@
             <span class="text-[10px] font-black uppercase tracking-widest text-[#c2410c] d-block">Estúdio Cartográfico</span>
             <h2 class="text-lg font-black text-slate-900 uppercase tracking-tight mb-0 leading-tight">Mapas de Pernambuco</h2>
           </div>
-          <button type="button" id="mapas_btn_toggle_sidebar" class="btn btn-sm btn-outline-secondary rounded-lg px-2 py-1 d-lg-none text-xs font-bold" onclick="window.toggleSidebarMapasMobile()" aria-expanded="true">
-            <i class="fas fa-sliders me-1"></i>Painel
-          </button>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" id="mapas_btn_collapse_sidebar" class="btn btn-sm btn-outline-secondary rounded-lg px-2 py-1 d-none d-lg-inline-flex align-items-center text-xs font-bold" onclick="window.toggleSidebarMapasDesktop(true)" title="Recolher painel lateral" aria-label="Recolher painel lateral">
+              <i class="fas fa-angles-left"></i>
+            </button>
+            <button type="button" id="mapas_btn_toggle_sidebar" class="btn btn-sm btn-outline-secondary rounded-lg px-2 py-1 d-lg-none text-xs font-bold" onclick="window.toggleSidebarMapasMobile()" aria-expanded="true">
+              <i class="fas fa-sliders me-1"></i>Painel
+            </button>
+          </div>
         </div>
 
         <!-- Seletor de Recorte Territorial: Pernambuco vs Brasil (UFs) -->
@@ -25,7 +30,7 @@
           </button>
         </div>
 
-        <!-- Seletor de Modo (PE): 4 modos em 1 linha compacta -->
+        <!-- Seletor de Modo (PE): 2 botões por linha para leitura completa -->
         <div id="mapas_mode_switch_pe" class="aurora-mapas-mode-switch" role="tablist" aria-label="Modo do mapa">
           <button type="button" id="mapas_tab_geral" role="tab" aria-selected="true" class="aurora-mapas-mode-btn active" onclick="window.alternarModoAbaMapas('geral')">
             <i class="fas fa-layer-group me-1"></i>Geral
@@ -33,8 +38,8 @@
           <button type="button" id="mapas_tab_indicadores" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('indicadores')">
             <i class="fas fa-chart-area me-1"></i>Indicadores
           </button>
-          <button type="button" id="mapas_tab_economia" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('economia')">
-            <i class="fas fa-industry me-1"></i>Economia
+          <button type="button" id="mapas_tab_economia" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('economia')" title="Desenvolvimento Regional">
+            <i class="fas fa-industry me-1"></i>Des. Reg.
           </button>
           <button type="button" id="mapas_tab_redes" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('redes')">
             <i class="fas fa-diagram-project me-1"></i>Redes
@@ -60,14 +65,28 @@
                 <i class="fas fa-border-all"></i>
                 <span>Municípios</span>
               </button>
-              <button type="button" class="aurora-mapas-chip" data-base-modo="rds" onclick="window.selecionarBaseMapaGeral('rds')">
+              <button type="button" class="aurora-mapas-chip" data-base-modo="regionalizacao" onclick="window.selecionarBaseMapaGeral('regionalizacao')">
                 <i class="fas fa-shapes"></i>
-                <span>12 RDs</span>
+                <span>Regionalização</span>
               </button>
-              <button type="button" class="aurora-mapas-chip" data-base-modo="redes_pe" onclick="window.selecionarBaseMapaGeral('redes_pe')">
-                <i class="fas fa-diagram-project"></i>
-                <span>20 Redes PE</span>
-              </button>
+            </div>
+            <div id="mapas_geral_reg_wrap" class="mt-2.5">
+              <label for="mapas_geral_regionalizacao" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Recorte / Regionalização</label>
+              <select id="mapas_geral_regionalizacao" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.selecionarRegionalizacaoMapaGeral(this.value)">
+                <option value="rd" selected>Região de Desenvolvimento (12 RDs)</option>
+                <option value="regiao_de_saude">Região de Saúde (GERES)</option>
+                <option value="gerencia_regional_de_educacao">Gerência Reg. de Educação (GRE)</option>
+                <option value="consorcio">Consórcios Intermunicipais</option>
+                <option value="hierarquia_regic">Hierarquia Urbana (REGIC)</option>
+                <option value="rede_imediata">Rede Urbana Imediata (REGIC 2018)</option>
+                <option value="rede_regional">Rede Urbana Regional (REGIC 2018)</option>
+                <option value="regiao_fiscal">Região Fiscal</option>
+                <option value="macrorregiao">Macrorregião Estadual</option>
+                <option value="mesorregiao">Mesorregião (IBGE)</option>
+                <option value="microrregiao">Microrregião (IBGE)</option>
+                <option value="bioma">Bioma Predominante</option>
+                <option value="aridez">Semiárido / Aridez</option>
+              </select>
             </div>
           </div>
 
@@ -178,11 +197,11 @@
           </div>
         </div>
 
-        <!-- MODO 3: ECONOMIA REGIONAL (12 RDs — QL, HHI, SHIFT-SHARE) -->
+        <!-- MODO 3: DESENVOLVIMENTO REGIONAL (12 RDs — QL, HHI, SHIFT-SHARE) -->
         <div id="mapas_painel_economia" class="d-none">
           <div class="aurora-mapas-section">
             <span class="aurora-mapas-section-title d-block mb-2">
-              <i class="fas fa-industry me-1.5 text-[#ff5a26]"></i>Economia Regional (12 RDs)
+              <i class="fas fa-industry me-1.5 text-[#ff5a26]"></i>Desenvolvimento Regional (12 RDs)
             </span>
             <div class="mb-2.5">
               <label for="mapas_eco_metrica" class="text-[11px] font-bold text-slate-300 mb-1 d-block">1. Métrica Regional</label>
@@ -255,12 +274,23 @@
               <select id="mapas_redes_coropletico" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesAtualizarCoropletico(this.value)"></select>
             </div>
 
+            <!-- Controle de Conexões (Lente 1: Redes) -->
+            <div id="mapas_redes_wrap_conexoes" class="mb-2.5">
+              <label for="mapas_redes_escopo_conexoes" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Conexões Cidade → Polo (REGIC)</label>
+              <select id="mapas_redes_escopo_conexoes" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesMudarEscopoConexoes(this.value)">
+                <option value="internas" selected>Redes Internas (Pernambuco)</option>
+                <option value="estaduais">Redes Estaduais (PE + Fronteira)</option>
+                <option value="nacionais">Redes Nacionais (Brasil)</option>
+                <option value="poligonos">Apenas Polígonos (sem arcos)</option>
+              </select>
+            </div>
+
             <!-- Controle de Limiar de Isolamento & Alcance (Lente 2: Acessibilidade) -->
             <div id="mapas_redes_wrap_limiar" class="mb-2.5 d-none space-y-2">
               <div>
                 <label for="mapas_redes_limiar_km" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Limiar de Isolamento (Centro 3+)</label>
                 <select id="mapas_redes_limiar_km" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesAtualizarCoropletico(document.getElementById('mapas_redes_coropletico').value)">
-                  <option value="60" selected>Acima de 60 km (padrão CONDEPE)</option>
+                  <option value="60" selected>Acima de 60 km (referência)</option>
                   <option value="80">Acima de 80 km</option>
                   <option value="100">Acima de 100 km</option>
                 </select>
@@ -354,7 +384,8 @@
               <div class="mb-2">
                 <label for="mapas_redes_fluxo_tipo" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Fonte dos Fluxos (OD)</label>
                 <select id="mapas_redes_fluxo_tipo" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesMudarTipoFluxo(this.value)">
-                  <option value="sih" selected>Saúde SUS (SIH 2025)</option>
+                  <option value="regic" selected>REGIC (IBGE) — Todos os Fluxos OD</option>
+                  <option value="sih">Saúde SUS (SIH 2025) — Internações</option>
                   <option value="tematica">8 Redes Temáticas (REGIC)</option>
                   <option value="cnpj">Rede Corporativa (Matriz → Filial)</option>
                   <option value="gestao">Gestão do Território (IBGE 2024)</option>
@@ -364,11 +395,19 @@
                 <label for="mapas_redes_fluxo_subtipo" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Recorte</label>
                 <select id="mapas_redes_fluxo_subtipo" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesCarregarFluxos()"></select>
               </div>
+              <div id="mapas_redes_wrap_abrangencia" class="mb-2">
+                <label for="mapas_redes_fluxo_abrangencia" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Abrangência das Ligações</label>
+                <select id="mapas_redes_fluxo_abrangencia" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesCarregarFluxos()">
+                  <option value="internas" selected>Internas (Pernambuco)</option>
+                  <option value="estaduais">Estaduais (PE + Fronteira NE)</option>
+                  <option value="nacionais">Nacionais (Todo o Brasil)</option>
+                </select>
+              </div>
               <div class="mb-2">
                 <label for="mapas_redes_fluxo_min" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Volume Mínimo (anti-poluição)</label>
                 <select id="mapas_redes_fluxo_min" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasRedesCarregarFluxos()">
-                  <option value="0">Todos os principais (Top 250)</option>
-                  <option value="10" selected>Mínimo 10 ocorrências</option>
+                  <option value="0" selected>Todos os principais (Top 250)</option>
+                  <option value="10">Mínimo 10 ocorrências</option>
                   <option value="50">Mínimo 50 ocorrências</option>
                   <option value="200">Apenas grandes fluxos (≥200)</option>
                 </select>
@@ -432,6 +471,10 @@
 
       <!-- Barra Flutuante Superior Esquerda: Busca & Recorte RD -->
       <div class="aurora-mapas-floating-top d-print-none">
+        <button type="button" id="mapas_btn_expand_sidebar" onclick="window.toggleSidebarMapasDesktop(false)" class="d-none btn btn-sm bg-white/95 border border-slate-300 text-slate-800 rounded-xl px-2.5 py-1.5 font-bold text-xs shadow-sm d-inline-flex align-items-center gap-1.5" title="Abrir painel lateral">
+          <i class="fas fa-angles-right text-[#ff5a26]"></i>
+          <span>Painel</span>
+        </button>
         <div class="aurora-mapas-search-box">
           <i class="fas fa-search text-slate-400 text-xs"></i>
           <input id="mapas_busca_municipio" type="text" autocomplete="off" placeholder="Pesquisar município..." aria-label="Pesquisar município no mapa" oninput="window.filtrarSugestoesAbaMapas(this.value)" onkeydown="if(event.key==='Enter') window.selecionarPrimeiroResultadoAbaMapas()">

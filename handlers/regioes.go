@@ -17,6 +17,7 @@ var (
 	cacheRegioesResumo      = make(map[string]gin.H)
 	cacheRegioesMapaInd     = make(map[string]gin.H)
 	cacheRegioesMatriz      = make(map[string]gin.H)
+	cacheRegioesMapaReg     = make(map[string]gin.H)
 
 	consorciosPEOnce sync.Once
 	consorciosPEList []ConsorcioItem
@@ -816,6 +817,100 @@ func PostRegioesMatriz(c *gin.Context) {
 
 	cacheRegioesMutex.Lock()
 	cacheRegioesMatriz[cacheKey] = res
+	cacheRegioesMutex.Unlock()
+
+	c.JSON(http.StatusOK, res)
+}
+
+// GetRegioesMapaRegionalizacao retorna o mapeamento ibge6 -> categoria para qualquer regionalização suportada.
+func GetRegioesMapaRegionalizacao(c *gin.Context) {
+	tipo := strings.ToLower(strings.TrimSpace(c.DefaultQuery("tipo", "rd")))
+	regDef, found := buscarRegionalizacaoDef(tipo)
+	if !found {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Tipo de regionalização inválido"})
+		return
+	}
+
+	cacheRegioesMutex.RLock()
+	if cached, ok := cacheRegioesMapaReg[regDef.Key]; ok {
+		cacheRegioesMutex.RUnlock()
+		c.JSON(http.StatusOK, cached)
+		return
+	}
+	cacheRegioesMutex.RUnlock()
+
+	municipios := make(map[string]string)
+	catSet := make(map[string]bool)
+
+	if regDef.Key == "consorcio" {
+		for _, it := range carregarConsorciosPE() {
+			ib := fmt.Sprintf("%d", it.CodMunicipioIBGE)
+			if len(ib) >= 6 {
+				ib = ib[:6]
+			}
+			nome := strings.TrimSpace(it.Consorcio)
+			if ib != "" && nome != "" {
+				if _, exists := municipios[ib]; !exists {
+					municipios[ib] = nome
+				}
+				catSet[nome] = true
+			}
+		}
+	} else {
+		tableName := "v_demografia"
+		if regDef.Key == "rede_imediata" || regDef.Key == "rede_regional" {
+			if !redesTablesReady {
+				c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Bases de redes não carregadas"})
+				return
+			}
+			tableName = "v_redes_particao"
+		}
+		q := fmt.Sprintf(
+			"SELECT ibge6_clean, CAST(%s AS VARCHAR) AS val FROM %s WHERE ibge6_clean IS NOT NULL AND %s IS NOT NULL AND TRIM(CAST(%s AS VARCHAR)) != ''",
+			regDef.Column, tableName, regDef.Column, regDef.Column,
+		)
+		rows, err := DuckDB.Query(q)
+		if err == nil {
+			defer rows.Close()
+			for rows.Next() {
+				var ib, val string
+				if err := rows.Scan(&ib, &val); err == nil {
+					ib = strings.TrimSpace(ib)
+					val = strings.TrimSpace(val)
+					if len(ib) >= 6 {
+						ib = ib[:6]
+					}
+					if ib != "" && val != "" {
+						municipios[ib] = val
+						catSet[val] = true
+					}
+				}
+			}
+		}
+	}
+
+	var categorias []string
+	for k := range catSet {
+		categorias = append(categorias, k)
+	}
+	// Ordenação alfabética simples
+	for i := 0; i < len(categorias); i++ {
+		for j := i + 1; j < len(categorias); j++ {
+			if strings.ToLower(categorias[j]) < strings.ToLower(categorias[i]) {
+				categorias[i], categorias[j] = categorias[j], categorias[i]
+			}
+		}
+	}
+
+	res := gin.H{
+		"tipo":       regDef.Key,
+		"label":      regDef.Label,
+		"categorias": categorias,
+		"municipios": municipios,
+	}
+
+	cacheRegioesMutex.Lock()
+	cacheRegioesMapaReg[regDef.Key] = res
 	cacheRegioesMutex.Unlock()
 
 	c.JSON(http.StatusOK, res)

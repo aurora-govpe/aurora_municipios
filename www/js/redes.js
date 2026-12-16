@@ -76,8 +76,38 @@
       label: 'Mudanças de Rede (2011 → 2018)',
       tipo: 'booleano',
       unidade: '',
-      o_que_mede: 'Compara a rede urbana imediata de 2018 (REGIC/IBGE) com a composição histórica de 2011 (CONDEPE/FIDEM).',
+      o_que_mede: 'Compara a rede urbana imediata de 2018 (REGIC/IBGE) com a composição histórica de 2011.',
       como_ler: 'Laranja = município mudou de polo/rede entre 2011 e 2018; Azul = permaneceu na mesma rede.'
+    },
+    cgt: {
+      lente: 'redes',
+      label: 'Centralidade de Gestão (CGT · REGIC)',
+      tipo: 'continuo',
+      neg: false,
+      unidade: 'pts',
+      dec: 2,
+      o_que_mede: 'Índice de Centralidade de Gestão do Território (REGIC/IBGE), medindo o poder de comando público e empresarial da cidade.',
+      como_ler: 'Valores mais altos identificam os principais polos decisórios e de comando estadual e regional.'
+    },
+    indice_centralidade_interm_tempo: {
+      lente: 'redes',
+      label: 'Centralidade por Tempo (REGIC)',
+      tipo: 'continuo',
+      neg: false,
+      unidade: '',
+      dec: 3,
+      o_que_mede: 'Centralidade de intermediação calculada pelo tempo rodoviário na rede urbana.',
+      como_ler: 'Identifica entroncamentos e cidades-ponte estratégicas nos deslocamentos por tempo de viagem.'
+    },
+    indice_centralidade_interm_dist: {
+      lente: 'redes',
+      label: 'Centralidade por Distância (REGIC)',
+      tipo: 'continuo',
+      neg: false,
+      unidade: '',
+      dec: 3,
+      o_que_mede: 'Centralidade de intermediação calculada pela distância rodoviária na rede urbana.',
+      como_ler: 'Mostra os municípios que concentram rotas de passagem na malha viária estadual.'
     },
 
     // Lente 2: Acessibilidade & Isolamento
@@ -176,7 +206,7 @@
       neg: true,
       unidade: 'min',
       dec: 0,
-      o_que_mede: 'Tempo médio rodoviário percorrido pelos residentes até o hospital de internação em média complexidade (SIH 2025 / CONDEPE-FIDEM).',
+      o_que_mede: 'Tempo médio rodoviário percorrido pelos residentes até o hospital de internação em média complexidade (SIH 2025).',
       como_ler: 'Inclui 0 min para internações locais; Fernando de Noronha não se aplica (sem dado rodoviário).'
     },
     saude_a_tempo_med_min: {
@@ -186,7 +216,7 @@
       neg: true,
       unidade: 'min',
       dec: 0,
-      o_que_mede: 'Tempo médio rodoviário percorrido pelos residentes para internações de alta complexidade (SIH 2025 / CONDEPE-FIDEM).',
+      o_que_mede: 'Tempo médio rodoviário percorrido pelos residentes para internações de alta complexidade (SIH 2025).',
       como_ler: 'Evidencia os vazios assistenciais de alta complexidade no interior; Fernando de Noronha não se aplica.'
     },
 

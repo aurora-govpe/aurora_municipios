@@ -159,15 +159,6 @@ async function hidratarSecaoRegioes(secaoId) {
             _ecoRegionalHidratado = true;
             await window.carregarDesenvolvimentoRegionalRD(dadosBrutosRD.rd, dadosBrutosRD.tipo || window.tipoAgrupamentoRegioes || 'rd');
         }
-    } else if (secaoId === 'sec_cluster0' || secaoId === 'rd_map_cluster0') {
-        if (!clusterRenderizado[0]) {
-            clusterRenderizado[0] = true;
-            renderizarResumoTerritorialRedes(dadosBrutosRD, window._redesRecorteAtual || null);
-        }
-    } else if (secaoId === 'sec_matriz_rd' || secaoId === 'rd_tabela_matriz_municipios') {
-        if (!matrizRenderizada) {
-            await garantirMatrizRD();
-        }
     }
 }
 
@@ -1264,7 +1255,6 @@ function renderizarModuloRegional(data) {
     try {
         window._redesRecorteAtual = null;
         renderizarResumoExecutivoRegional(data, nomeRD, isCons, null);
-        renderizarResumoTerritorialRedes(data, null);
         if (window.AuroraRedes && typeof window.AuroraRedes.carregarRecorteRedes === 'function') {
             const reqKey = `${tipoAtivo}|${nomeRD}`;
             window._rdResumoRedesReqKey = reqKey;
@@ -1272,8 +1262,6 @@ function renderizarModuloRegional(data) {
                 if (window._rdResumoRedesReqKey === reqKey && redesRecorte && redesRecorte.resumo) {
                     window._redesRecorteAtual = redesRecorte;
                     renderizarResumoExecutivoRegional(data, nomeRD, isCons, redesRecorte);
-                    renderizarResumoTerritorialRedes(data, redesRecorte);
-                    if (matrizRenderizada) renderizarMatrizMunicipiosRD(data.demografia_rd || [], data.indicadores_rd || []);
                 }
             }).catch(() => {});
         }
@@ -1308,14 +1296,13 @@ function renderizarModuloRegional(data) {
             threshold: 0.01
         });
 
-        ['sec_desenvolvimento_regional', 'sec_cluster0', 'sec_matriz_rd'].forEach(id => {
+        ['sec_desenvolvimento_regional'].forEach(id => {
             const el = document.getElementById(id);
             if (el) regioesObserver.observe(el);
         });
     } else {
         setTimeout(() => {
             hidratarSecaoRegioes('sec_desenvolvimento_regional');
-            hidratarSecaoRegioes('sec_cluster0');
         }, 200);
     }
 
@@ -1333,8 +1320,6 @@ window.addEventListener('beforeprint', function () {
     if (!dadosBrutosRD) return;
     document.querySelectorAll('.rd-card-details').forEach(d => { d.open = true; });
     hidratarSecaoRegioes('sec_desenvolvimento_regional');
-    hidratarSecaoRegioes('sec_cluster0');
-    hidratarSecaoRegioes('sec_matriz_rd');
     $('.rd-cluster-spinner').addClass('d-none');
 });
 
@@ -3173,7 +3158,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, isCons, redesRecorte = 
         const detalheSaudeExtra = rr
             ? `<div class="mb-2"><strong>Oferta Hospitalar &amp; Equipamentos CNES:</strong> <b>${fmtR(rr.n_hospitais_sus)}</b> hospitais, <b>${fmtR(rr.leitos_sus)}</b> leitos SUS (<b>${fmtR(rr.leitos_uti_sus)}</b> UTI). Equipamentos: Tomógrafo (<b>${fmtR(rEq.tomo || 0)}</b>), Ressonância (<b>${fmtR(rEq.rm || 0)}</b>), Mamógrafo (<b>${fmtR(rEq.mamo || 0)}</b>), Hemodiálise (<b>${fmtR(rEq.hd || 0)}</b>), PET-CT (<b>${fmtR(rEq.pet || 0)}</b>).</div>`
               + (rHabs.length ? `<div class="mb-2"><strong>Habilitações Alta Complexidade:</strong> ${rHabs.slice(0, 6).map(h => `${String(h.grupo_hc || '').toUpperCase()} (<b>${h.n_hospitais}</b>)`).join(' • ')}.</div>` : '')
-              + `<div class="mb-2"><strong>Fluxos SUS (SIH 2025 / CONDEPE):</strong> retenção regional de <b>${fmtR(rr.retencao_media_pct, 1)}%</b> na média complexidade (<b>${fmtR(rr.saude_m_tempo_med_min, 0)} min</b>) e <b>${fmtR(rr.retencao_alta_pct, 1)}%</b> na alta complexidade (<b>${fmtR(rr.saude_a_tempo_med_min, 0)} min</b>); evasão fora de PE de <b>${fmtR(rr.evasao_fora_pe_pct, 2)}%</b>.</div>`
+              + `<div class="mb-2"><strong>Fluxos SUS (SIH 2025):</strong> retenção regional de <b>${fmtR(rr.retencao_media_pct, 1)}%</b> na média complexidade (<b>${fmtR(rr.saude_m_tempo_med_min, 0)} min</b>) e <b>${fmtR(rr.retencao_alta_pct, 1)}%</b> na alta complexidade (<b>${fmtR(rr.saude_a_tempo_med_min, 0)} min</b>); evasão fora de PE de <b>${fmtR(rr.evasao_fora_pe_pct, 2)}%</b>.</div>`
             : '';
 
         const htmlResumo = `
@@ -3541,7 +3526,7 @@ window.inicializarScrollspyRegioes = function () {
     if (!contentArea || !nav || nav.dataset.spyBound) return;
     nav.dataset.spyBound = '1';
 
-    const ids = ['sec_rd_resumo_executivo', 'sec_desenvolvimento_regional', 'sec_cluster0', 'sec_matriz_rd'];
+    const ids = ['sec_rd_resumo_executivo', 'sec_desenvolvimento_regional'];
     contentArea.addEventListener('scroll', () => {
         const aba = document.getElementById('aba_regioes');
         if (!aba || !aba.classList.contains('active')) return;

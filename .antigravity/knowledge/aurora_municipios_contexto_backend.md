@@ -8,10 +8,11 @@
   - **GeoJSON em memória (`handlers/base.go`)**: `GeoJSONFeaturesByIBGE6` indexa as 185 feições de `data/geojson/empresas_municipios_pe.geojson` por `ibge6` para lookup $O(1)$ via `ObterGeoJSONFeaturePorIBGE6` e `ConstruirGeoJSONPorIBGE6`; camadas pontuais (`hospitais_sus_pe.geojson`, `escolas_pe.geojson`, `ies_campus_pe.geojson`) são servidas via `/data/geojson/:arquivo`.
 - **Rotas Principais** (registradas nos prefixos `/api`, `/`, `/app/aurora_municipios/api` e `/app/aurora_municipios`):
   - **Municípios / Ficha**: `/municipios/filtros`, `/municipios/metadados`, `/municipios/data`, `/municipios/mapa_indicador`, `/municipios/resumo/{capag,aguas,cozinhas,estradas,habitacao,obras,creches}` (espelhadas em `/ficha/*`).
-  - **Regiões**: `/regioes/filtros` (retorna `tipos`, `categorias` para 13 regionalizações, incluindo `rede_imediata` e `rede_regional`, `regioes`, `consorcios`), `/regioes/data` (aceita `{tipo, valor, rd, consorcio}`).
+  - **Regiões**: `/regioes/filtros` (retorna `tipos`, `categorias` para 13 regionalizações, incluindo `rede_imediata` e `rede_regional`, `regioes`, `consorcios`), `/regioes/data` (aceita `{tipo, valor, rd, consorcio}`), `/regioes/mapa-regionalizacao` (`GET ?tipo=<key>` retorna mapa `ibge6 -> categoria` cacheado).
   - **Pernambuco em Rede (`handlers/redes.go`)**: `/redes/{resumo,municipios,municipio/:ibge6,fluxos,aderencia,educacao_superior_areas,recorte,comparar_divisoes,ficha_rede}`.
   - **Economia Regional (`handlers/economia_regional.go`)**: `/economia_regional/{filtros,resumo,mapa,serie}`.
   - **UFs & Dados Estáticos**: `/ufs/{filtros,data,fiscal,ranking,metadados}`, `/data/json/:arquivo`, `/data/geojson/:arquivo`.
+  - **NTs & Sobre (`handlers/conteudo.go`)**: `/nts/catalogo`, `/nts/:arquivo`, `/sobre/equipe` (lidos dinamicamente de `AURORA_DATA_DIR/{NTs,sobre}` ou `data/{NTs,sobre}`, com planilhas `nts_catalogo.csv` e `sobre_equipe.csv`).
   - **Gastos Estaduais (e-Fisco)**: `/gastos-estaduais/{filtros,resumo,mapa,municipio/:ibge6,detalhamento}` (`handlers/gastos_estaduais.go` sobre `v_efisco_bridge`, `v_efisco_dim_credor` e `v_efisco_liquidacao` via `AURORA_PARQUET_DIR` ou `data/parquet/`).
   - **IA & Saúde**: `/aurora/perguntar`, `/health`.
 - **Convenções de Payload JSON**:

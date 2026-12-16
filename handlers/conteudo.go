@@ -1,0 +1,271 @@
+package handlers
+
+import (
+	"bytes"
+	"encoding/csv"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/gin-gonic/gin"
+)
+
+type NTCatalogoItem struct {
+	Arquivo       string   `json:"arquivo"`
+	Codigo        string   `json:"codigo"`
+	Titulo        string   `json:"titulo"`
+	Categoria     string   `json:"categoria"`
+	PalavrasChave []string `json:"palavras_chave"`
+	Preview       string   `json:"preview"`
+	Icone         string   `json:"icone"`
+	Cor           string   `json:"cor"`
+	Ordem         int      `json:"ordem"`
+}
+
+type SobreMembro struct {
+	Nome     string `json:"nome"`
+	Cargo    string `json:"cargo"`
+	Email    string `json:"email"`
+	Foto     string `json:"foto"`
+	CorBorda string `json:"cor_borda"`
+	Ordem    int    `json:"ordem"`
+}
+
+func resolverSubdirDados(subdir string) string {
+	var candidatos []string
+	if envDir := strings.TrimSpace(os.Getenv("AURORA_DATA_DIR")); envDir != "" {
+		candidatos = append(candidatos, filepath.Join(envDir, subdir))
+	}
+	candidatos = append(candidatos,
+		filepath.Join("data", subdir),
+		filepath.Join("..", "data", subdir),
+		filepath.Join("app_aurora_municipios", "data", subdir),
+	)
+	for _, c := range candidatos {
+		if info, err := os.Stat(c); err == nil && info.IsDir() {
+			return c
+		}
+	}
+	return filepath.Join("data", subdir)
+}
+
+func lerCSVRegistros(caminho string) ([]map[string]string, error) {
+	raw, err := os.ReadFile(caminho)
+	if err != nil {
+		return nil, err
+	}
+	raw = bytes.TrimPrefix(raw, []byte{0xEF, 0xBB, 0xBF})
+
+	// Detecta delimitador (; usado pelo Excel pt-BR ou ,)
+	delim := ','
+	firstLine := string(bytes.SplitN(raw, []byte("\n"), 2)[0])
+	if strings.Count(firstLine, ";") >= strings.Count(firstLine, ",") {
+		delim = ';'
+	}
+
+	r := csv.NewReader(bytes.NewReader(raw))
+	r.Comma = delim
+	r.LazyQuotes = true
+	r.FieldsPerRecord = -1
+
+	headers, err := r.Read()
+	if err != nil {
+		return nil, err
+	}
+	for i := range headers {
+		headers[i] = strings.ToLower(strings.TrimSpace(headers[i]))
+	}
+
+	var rows []map[string]string
+	for {
+		rec, err := r.Read()
+		if err == io.EOF {
+			break
+		}
+		if err != nil || len(rec) == 0 {
+			continue
+		}
+		m := make(map[string]string, len(headers))
+		for i, h := range headers {
+			if i < len(rec) {
+				m[h] = strings.TrimSpace(rec[i])
+			}
+		}
+		rows = append(rows, m)
+	}
+	return rows, nil
+}
+
+func isAtivoRegistro(val string) bool {
+	v := strings.ToLower(strings.TrimSpace(val))
+	return v == "" || v == "sim" || v == "true" || v == "1" || v == "s"
+}
+
+// GetNTsCatalogo lista todas as Notas Técnicas a partir de data/NTs/nts_catalogo.csv e arquivos NT*.html na pasta.
+func GetNTsCatalogo(c *gin.Context) {
+	dir := resolverSubdirDados("NTs")
+	var itens []NTCatalogoItem
+	vistos := make(map[string]bool)
+
+	if registros, err := lerCSVRegistros(filepath.Join(dir, "nts_catalogo.csv")); err == nil {
+		for idx, r := range registros {
+			arq := filepath.Base(strings.TrimSpace(r["arquivo"]))
+			if arq == "" || arq == "." || !isAtivoRegistro(r["ativo"]) {
+				continue
+			}
+			// Confirma existência do HTML na pasta
+			if _, errStat := os.Stat(filepath.Join(dir, arq)); errStat != nil {
+				continue
+			}
+			ordem, errOrd := strconv.Atoi(r["ordem"])
+			if errOrd != nil || ordem <= 0 {
+				ordem = idx + 1
+			}
+			var kws []string
+			for _, kw := range strings.Split(r["palavras_chave"], ",") {
+				k := strings.TrimSpace(kw)
+				if k != "" {
+					kws = append(kws, k)
+				}
+			}
+			icone := r["icone"]
+			if icone == "" {
+				icone = "fa-file-lines"
+			}
+			cor := r["cor"]
+			if cor == "" {
+				cor = "orange"
+			}
+			itens = append(itens, NTCatalogoItem{
+				Arquivo:       arq,
+				Codigo:        r["codigo"],
+				Titulo:        r["titulo"],
+				Categoria:     r["categoria"],
+				PalavrasChave: kws,
+				Preview:       r["preview"],
+				Icone:         icone,
+				Cor:           cor,
+				Ordem:         ordem,
+			})
+			vistos[arq] = true
+		}
+	}
+
+	// Descoberta automática de novos arquivos NT*.html ainda não cadastrados no CSV
+	if entries, err := os.ReadDir(dir); err == nil {
+		for _, ent := range entries {
+			if ent.IsDir() {
+				continue
+			}
+			name := ent.Name()
+			if !strings.HasPrefix(strings.ToUpper(name), "NT") || !strings.HasSuffix(strings.ToLower(name), ".html") {
+				continue
+			}
+			if vistos[name] {
+				continue
+			}
+			titulo := strings.TrimSuffix(name, filepath.Ext(name))
+			titulo = strings.ReplaceAll(titulo, "_", " ")
+			itens = append(itens, NTCatalogoItem{
+				Arquivo:       name,
+				Codigo:        strings.Split(name, "_")[0],
+				Titulo:        titulo,
+				Categoria:     "Publicações Técnicas",
+				PalavrasChave: []string{"Nota Técnica", "Pernambuco"},
+				Preview:       "Nota Técnica oficial disponibilizada no repositório Aurora.",
+				Icone:         "fa-file-lines",
+				Cor:           "slate",
+				Ordem:         len(itens) + 100,
+			})
+		}
+	}
+
+	sort.Slice(itens, func(i, j int) bool {
+		if itens[i].Ordem != itens[j].Ordem {
+			return itens[i].Ordem < itens[j].Ordem
+		}
+		return itens[i].Arquivo < itens[j].Arquivo
+	})
+
+	c.JSON(http.StatusOK, gin.H{
+		"total": len(itens),
+		"nts":   itens,
+	})
+}
+
+// GetNTArquivo serve o arquivo HTML de uma Nota Técnica diretamente da pasta externa data/NTs/.
+func GetNTArquivo(c *gin.Context) {
+	arquivo := filepath.Base(strings.TrimSpace(c.Param("arquivo")))
+	if arquivo == "" || arquivo == "." || strings.Contains(arquivo, "..") || !strings.HasSuffix(strings.ToLower(arquivo), ".html") {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Arquivo de Nota Técnica inválido"})
+		return
+	}
+
+	dir := resolverSubdirDados("NTs")
+	caminho := filepath.Join(dir, arquivo)
+	if _, err := os.Stat(caminho); err == nil {
+		c.Header("Cache-Control", "no-cache, must-revalidate")
+		c.File(caminho)
+		return
+	}
+
+	// Fallback para www/nts caso exista legado estático
+	fallback := filepath.Join("www", "nts", arquivo)
+	if _, err := os.Stat(fallback); err == nil {
+		c.File(fallback)
+		return
+	}
+
+	c.JSON(http.StatusNotFound, gin.H{"error": "Nota Técnica não encontrada"})
+}
+
+// GetSobreEquipe retorna a lista dinâmica de integrantes da aba Sobre a partir de data/sobre/sobre_equipe.csv.
+func GetSobreEquipe(c *gin.Context) {
+	dir := resolverSubdirDados("sobre")
+	var equipe []SobreMembro
+
+	if registros, err := lerCSVRegistros(filepath.Join(dir, "sobre_equipe.csv")); err == nil {
+		for idx, r := range registros {
+			nome := strings.TrimSpace(r["nome"])
+			if nome == "" || !isAtivoRegistro(r["ativo"]) {
+				continue
+			}
+			ordem, errOrd := strconv.Atoi(r["ordem"])
+			if errOrd != nil || ordem <= 0 {
+				ordem = idx + 1
+			}
+			cor := strings.ToLower(strings.TrimSpace(r["cor_borda"]))
+			if cor == "" {
+				cor = "azul"
+			}
+			foto := strings.TrimSpace(r["foto"])
+			if foto == "" {
+				foto = "fotos/user_default.png"
+			}
+			equipe = append(equipe, SobreMembro{
+				Nome:     nome,
+				Cargo:    strings.TrimSpace(r["cargo"]),
+				Email:    strings.TrimSpace(r["email"]),
+				Foto:     foto,
+				CorBorda: cor,
+				Ordem:    ordem,
+			})
+		}
+	}
+
+	sort.Slice(equipe, func(i, j int) bool {
+		if equipe[i].Ordem != equipe[j].Ordem {
+			return equipe[i].Ordem < equipe[j].Ordem
+		}
+		return equipe[i].Nome < equipe[j].Nome
+	})
+
+	c.JSON(http.StatusOK, gin.H{
+		"total":  len(equipe),
+		"equipe": equipe,
+	})
+}

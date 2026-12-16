@@ -378,7 +378,28 @@ function preencherDropdownsUFs() {
         window.filtrarUFsLocal();
     });
 
+    popularSelectsComparativoUFs();
     window.filtrarUFsLocal();
+}
+
+function popularSelectsComparativoUFs() {
+    const listaUFs = Object.keys(NOMES_UFS_COMPLETOS).sort((a, b) => a.localeCompare(b));
+    const opts = listaUFs.map(u => `<option value="${u}">${u} — ${NOMES_UFS_COMPLETOS[u]}</option>`).join('');
+    const s1 = document.getElementById('ufs_comp_sel_1');
+    const s2 = document.getElementById('ufs_comp_sel_2');
+    const s3 = document.getElementById('ufs_comp_sel_3');
+    if (s1 && s1.options.length === 0) {
+        s1.innerHTML = opts;
+        s1.value = 'PE';
+    }
+    if (s2 && s2.options.length === 0) {
+        s2.innerHTML = opts;
+        s2.value = 'BA';
+    }
+    if (s3 && s3.options.length === 0) {
+        s3.innerHTML = '<option value="">— Nenhuma —</option>' + opts;
+        s3.value = 'CE';
+    }
 }
 
 // Alterna valores nominais vs corrigidos pelo IPCA
@@ -402,6 +423,9 @@ window.toggleIPCAUFs = function() {
     }
 
     window.filtrarUFsLocal();
+    if (window.subabaUFsAtiva === 'comparacao') {
+        window.atualizarComparacaoUFs();
+    }
 };
 
 // Aplica fator de correção de inflação IPCA
@@ -1986,3 +2010,256 @@ function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
 
     elContainer.innerHTML = html;
 }
+
+// =========================================================================
+// SUBABA COMPARATIVO ESTADUAL (ATÉ 3 UFs LADO A LADO)
+// =========================================================================
+window.subabaUFsAtiva = 'painel';
+var _chartUFsCompSocial = null;
+var _chartUFsCompFiscal = null;
+
+window.trocarSubabaUFs = function (subaba) {
+    const modo = subaba === 'comparacao' ? 'comparacao' : 'painel';
+    window.subabaUFsAtiva = modo;
+
+    const pPainel = document.getElementById('subaba_ufs_painel');
+    const pComp = document.getElementById('subaba_ufs_comparacao');
+    const ctrlInd = document.getElementById('ufs_controles_individual');
+    const btnPainel = document.getElementById('btn_subaba_ufs_painel');
+    const btnComp = document.getElementById('btn_subaba_ufs_comparacao');
+
+    if (pPainel) pPainel.classList.toggle('d-none', modo !== 'painel');
+    if (pComp) pComp.classList.toggle('d-none', modo !== 'comparacao');
+    if (ctrlInd) ctrlInd.classList.toggle('d-none', modo === 'comparacao');
+
+    const ativarBtn = (btn, ativo) => {
+        if (!btn) return;
+        btn.classList.toggle('btn-primary', ativo);
+        btn.classList.toggle('text-white', ativo);
+        btn.classList.toggle('shadow-xs', ativo);
+        btn.classList.toggle('text-slate-600', !ativo);
+        btn.classList.toggle('bg-transparent', !ativo);
+        btn.classList.toggle('border-0', !ativo);
+    };
+    ativarBtn(btnPainel, modo === 'painel');
+    ativarBtn(btnComp, modo === 'comparacao');
+
+    if (modo === 'comparacao') {
+        popularSelectsComparativoUFs();
+        window.atualizarComparacaoUFs();
+    }
+};
+
+window.ufsCompInverter1e2 = function () {
+    const s1 = document.getElementById('ufs_comp_sel_1');
+    const s2 = document.getElementById('ufs_comp_sel_2');
+    if (!s1 || !s2) return;
+    const tmp = s1.value;
+    s1.value = s2.value;
+    s2.value = tmp;
+    window.atualizarComparacaoUFs();
+};
+
+window.atualizarComparacaoUFs = async function () {
+    const u1 = document.getElementById('ufs_comp_sel_1')?.value || 'PE';
+    const u2 = document.getElementById('ufs_comp_sel_2')?.value || 'BA';
+    const u3 = document.getElementById('ufs_comp_sel_3')?.value || '';
+
+    const setFlag = (id, uf) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!uf) {
+            el.classList.add('d-none');
+        } else {
+            el.src = `images/bandeiras/${uf}.png`;
+            el.alt = `Bandeira ${uf}`;
+            el.classList.remove('d-none');
+        }
+    };
+    setFlag('ufs_comp_flag_1', u1);
+    setFlag('ufs_comp_flag_2', u2);
+    setFlag('ufs_comp_flag_3', u3);
+
+    const ufsSel = [u1, u2, u3].filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+    const spinner = document.getElementById('ufs_comp_spinner');
+    if (spinner) spinner.classList.remove('d-none');
+
+    try {
+        await Promise.all(ufsSel.map(u => carregarDadosUF(u)));
+    } finally {
+        if (spinner) spinner.classList.add('d-none');
+    }
+
+    const coresUFs = ['#ff5a26', '#059669', '#7c3aed'];
+    const cardsEl = document.getElementById('ufs_comp_cards_resumo');
+    if (cardsEl) {
+        cardsEl.innerHTML = ufsSel.map((uf, idx) => {
+            const base = dadosSocioAmbientaisUFs[uf] || [];
+            const pop = extrairSocio(base, 'populacao_total');
+            const pibpc = extrairSocio(base, 'pib_per_capita');
+            const ideb9 = extrairSocio(base, 'ideb_9ano');
+            const desemp = extrairSocio(base, 'taxa_desocupacao_media');
+            const rcl = extrairFiscal(uf, 'Receita Corrente Líquida');
+            const dtp = extrairFiscal(uf, 'DTP/RCL');
+            const cor = coresUFs[idx % coresUFs.length];
+            const nome = NOMES_UFS_COMPLETOS[uf] || uf;
+
+            return `
+              <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4" style="border-top: 4px solid ${cor};">
+                <div class="d-flex align-items-center justify-content-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
+                  <div class="d-flex align-items-center gap-2.5">
+                    <img src="images/bandeiras/${uf}.png" alt="${uf}" class="rounded border border-slate-200 object-cover" style="width: 38px; height: 26px;"/>
+                    <div>
+                      <h5 class="font-black text-slate-900 text-base mb-0">${nome}</h5>
+                      <span class="text-[11px] font-bold text-slate-500 uppercase">${uf} • Benchmarking Nacional</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                  <div class="p-2 rounded-xl bg-slate-50">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">População</div>
+                    <div class="font-black text-slate-900 mt-0.5">${pop.valAtual ? formatarValorUFs(pop.valAtual, obterConfigUFs('populacao_total')) : '-'}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-50">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">PIB per Capita</div>
+                    <div class="font-black text-slate-900 mt-0.5">${pibpc.valAtual ? formatarValorUFs(pibpc.valAtual, obterConfigUFs('pib_per_capita')) : '-'}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-50">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">IDEB (9º ano)</div>
+                    <div class="font-black text-slate-900 mt-0.5">${ideb9.valAtual ? formatarValorUFs(ideb9.valAtual, obterConfigUFs('ideb_9ano')) : '-'}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-50">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">Desocupação</div>
+                    <div class="font-black text-slate-900 mt-0.5">${desemp.valAtual ? formatarValorUFs(desemp.valAtual, obterConfigUFs('taxa_desocupacao_media')) : '-'}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-50">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">RCL</div>
+                    <div class="font-black text-slate-900 mt-0.5">${rcl.valAtual ? formatarValorUFs(rcl.valAtual, obterConfigUFs('Receita Corrente Líquida')) : '-'}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-slate-50">
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">DTP / RCL</div>
+                    <div class="font-black text-slate-900 mt-0.5">${dtp.valAtual ? formatarValorUFs(dtp.valAtual, obterConfigUFs('DTP/RCL')) : '-'}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+        }).join('');
+    }
+
+    // Gráficos comparativos
+    if (typeof echarts !== 'undefined') {
+        const domSoc = document.getElementById('ufs_comp_chart_social');
+        if (domSoc) {
+            if (_chartUFsCompSocial) _chartUFsCompSocial.dispose();
+            _chartUFsCompSocial = echarts.init(domSoc);
+            _chartUFsCompSocial.setOption({
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                legend: { bottom: 0, textStyle: { fontSize: 11, fontWeight: 700 } },
+                grid: { top: 20, left: 40, right: 16, bottom: 40 },
+                xAxis: { type: 'category', data: ['IDEB 5º ano', 'IDEB 9º ano', 'IDEB EM', 'Desocupação (%)'] },
+                yAxis: { type: 'value' },
+                series: ufsSel.map((uf, idx) => {
+                    const base = dadosSocioAmbientaisUFs[uf] || [];
+                    return {
+                        name: uf,
+                        type: 'bar',
+                        itemStyle: { color: coresUFs[idx % coresUFs.length], borderRadius: [4, 4, 0, 0] },
+                        data: [
+                            Number(extrairSocio(base, 'ideb_5ano').valAtual || 0).toFixed(2),
+                            Number(extrairSocio(base, 'ideb_9ano').valAtual || 0).toFixed(2),
+                            Number(extrairSocio(base, 'ideb_em').valAtual || 0).toFixed(2),
+                            Number(extrairSocio(base, 'taxa_desocupacao_media').valAtual || 0).toFixed(1)
+                        ]
+                    };
+                })
+            });
+        }
+
+        const domFisc = document.getElementById('ufs_comp_chart_fiscal');
+        if (domFisc) {
+            if (_chartUFsCompFiscal) _chartUFsCompFiscal.dispose();
+            _chartUFsCompFiscal = echarts.init(domFisc);
+            _chartUFsCompFiscal.setOption({
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} Bi` },
+                legend: { bottom: 0, textStyle: { fontSize: 11, fontWeight: 700 } },
+                grid: { top: 20, left: 48, right: 16, bottom: 40 },
+                xAxis: { type: 'category', data: ['RCL', 'Receitas Totais', 'Investimentos'] },
+                yAxis: { type: 'value', name: 'R$ Bi' },
+                series: ufsSel.map((uf, idx) => ({
+                    name: uf,
+                    type: 'bar',
+                    itemStyle: { color: coresUFs[idx % coresUFs.length], borderRadius: [4, 4, 0, 0] },
+                    data: [
+                        Number((extrairFiscal(uf, 'Receita Corrente Líquida').valAtual || 0) / 1e9).toFixed(2),
+                        Number((extrairFiscal(uf, 'Receitas Realizadas').valAtual || 0) / 1e9).toFixed(2),
+                        Number((extrairFiscal(uf, 'Investimentos').valAtual || 0) / 1e9).toFixed(2)
+                    ]
+                }))
+            });
+        }
+    }
+
+    // Tabela comparativa pelos 5 eixos
+    const metricas = [
+        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_5ano', label: 'IDEB — Anos Iniciais (5º)', menorMelhor: false },
+        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_9ano', label: 'IDEB — Anos Finais (9º)', menorMelhor: false },
+        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_em', label: 'IDEB — Ensino Médio', menorMelhor: false },
+        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'aba_em', label: 'Abandono Escolar EM (%)', menorMelhor: true },
+        { eixo: '1. Conhecimento e Inovação', tipo: 'fiscal', key: 'Educação', label: 'Despesa com Educação', menorMelhor: false },
+        { eixo: '2. Segurança e Cidadania', tipo: 'socio', key: 'tx_mvi', label: 'Taxa de Mortes Violentas (MVI)', menorMelhor: true },
+        { eixo: '2. Segurança e Cidadania', tipo: 'socio', key: 'tx_cvp', label: 'Taxa de Crimes Patrimoniais (CVP)', menorMelhor: true },
+        { eixo: '2. Segurança e Cidadania', tipo: 'fiscal', key: 'Segurança Pública', label: 'Despesa com Segurança Pública', menorMelhor: false },
+        { eixo: '3. Saúde e Qualidade de Vida', tipo: 'fiscal', key: 'Saúde', label: 'Despesa com Saúde', menorMelhor: false },
+        { eixo: '3. Saúde e Qualidade de Vida', tipo: 'socio', key: 'abastecimento_pop_agua_pct', label: 'Atendimento com Água (%)', menorMelhor: false },
+        { eixo: '3. Saúde e Qualidade de Vida', tipo: 'socio', key: 'abastecimento_pop_esgoto_pct', label: 'Atendimento com Esgoto (%)', menorMelhor: false },
+        { eixo: '4. Desenvolvimento Sustentável', tipo: 'socio', key: 'pib_total_reais', label: 'PIB Total', menorMelhor: false },
+        { eixo: '4. Desenvolvimento Sustentável', tipo: 'socio', key: 'pib_per_capita', label: 'PIB per Capita', menorMelhor: false },
+        { eixo: '4. Desenvolvimento Sustentável', tipo: 'socio', key: 'taxa_desocupacao_media', label: 'Taxa de Desocupação (%)', menorMelhor: true },
+        { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Receita Corrente Líquida', label: 'Receita Corrente Líquida (RCL)', menorMelhor: false },
+        { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Investimentos', label: 'Investimentos Liquidados', menorMelhor: false },
+        { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'DTP/RCL', label: 'Despesa com Pessoal (% RCL)', menorMelhor: true },
+        { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Resultado Primário', label: 'Resultado Primário', menorMelhor: false }
+    ];
+
+    const tabEl = document.getElementById('ufs_comp_tabela');
+    if (tabEl) {
+        let eixoAtual = '';
+        let tbodyHtml = '';
+        metricas.forEach(m => {
+            if (m.eixo !== eixoAtual) {
+                eixoAtual = m.eixo;
+                tbodyHtml += `<tr class="table-light"><td colspan="${ufsSel.length + 1}" class="font-black text-xs text-[#c2410c] uppercase tracking-wider py-2">${eixoAtual}</td></tr>`;
+            }
+            const cfg = obterConfigUFs(m.key);
+            const vals = ufsSel.map(uf => {
+                const d = m.tipo === 'socio' ? extrairSocio(dadosSocioAmbientaisUFs[uf] || [], m.key) : extrairFiscal(uf, m.key);
+                return { uf, val: d.valAtual, rank: d.rank, fmt: d.valAtual ? formatarValorUFs(d.valAtual, cfg) : '-' };
+            });
+            const validos = vals.filter(v => v.val !== null && v.val !== undefined && v.val !== 0 && !isNaN(v.val));
+            let melhorVal = null;
+            if (validos.length > 1) {
+                melhorVal = m.menorMelhor ? Math.min(...validos.map(v => v.val)) : Math.max(...validos.map(v => v.val));
+            }
+            tbodyHtml += `<tr>
+                <td class="fw-bold text-slate-700">${m.label}</td>
+                ${vals.map(v => {
+                    const isBest = melhorVal !== null && v.val === melhorVal;
+                    const rankTag = v.rank > 0 ? `<span class="badge bg-slate-100 text-slate-600 ms-1 text-[10px]">${v.rank}º BR</span>` : '';
+                    return `<td class="text-end ${isBest ? 'bg-emerald-50/70 font-black text-emerald-800' : 'text-slate-800 font-semibold'}">${v.fmt}${rankTag}</td>`;
+                }).join('')}
+            </tr>`;
+        });
+
+        tabEl.innerHTML = `
+          <table class="table table-sm table-hover align-middle mb-0 text-xs">
+            <thead class="table-light">
+              <tr>
+                <th>Indicador</th>
+                ${ufsSel.map((uf, idx) => `<th class="text-end" style="color:${coresUFs[idx % coresUFs.length]};">${uf} — ${NOMES_UFS_COMPLETOS[uf] || uf}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>${tbodyHtml}</tbody>
+          </table>
+        `;
+    }
+};

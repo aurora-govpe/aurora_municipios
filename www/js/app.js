@@ -337,6 +337,8 @@ window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
   const isAbaGastos = norm.includes('gasto') || norm.includes('convenio') || norm.includes('estad');
   const isAbaMapas = norm.includes('mapa');
   const isAbaMetadados = norm.includes('meta');
+  const isAbaNTs = slugHash === 'nts';
+  const isAbaSobre = slugHash === 'sobre';
 
   if (controlesRegional) {
     if (isAbaRegioes) {
@@ -463,6 +465,14 @@ window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
       }
       window.dispatchEvent(new Event('resize'));
     }, 150);
+  } else if (isAbaNTs) {
+    if (typeof window.carregarCatalogoNTs === 'function') {
+      window.carregarCatalogoNTs();
+    }
+  } else if (isAbaSobre) {
+    if (typeof window.carregarEquipeSobre === 'function') {
+      window.carregarEquipeSobre();
+    }
   } else if (isAbaMetadados) {
     if (typeof window.renderizarAbaMetadados === 'function') {
       window.renderizarAbaMetadados();
@@ -892,24 +902,165 @@ window.togglePainelExecutivoProgramas = function() {
 };
 
 /* ==========================================================================
-   MÓDULO: NOTAS TÉCNICAS (NTs)
+   MÓDULO: NOTAS TÉCNICAS (NTs) — CATÁLOGO DINÂMICO & VISUALIZADOR
    ========================================================================== */
-window.NT_TITULOS = {
-  "NT-01-2026_Pobreza_Fome_Desigualdade_PE.html": "NT 01/2026 - Pobreza, Fome e Desigualdade em PE",
-  "NT-02-2026_Mercado_Trabalho_Emprego_Empresas_PE.html": "NT 02/2026 - Mercado de Trabalho, Emprego e Empresas em PE",
-  "NT-03-2026_Inovacao_Setor_Publico_PE.html": "NT 03/2026 - Inovação no Setor Público (LISPs, Missões e IA)",
-  "NT-04-2026_Pesquisa_Aplicada_DPE_RNPP_PE.html": "NT 04/2026 - Pesquisas Aplicadas em Planejamento (DPE/RNPP)",
-  "NT-05-2026_Economia_Polo_Confeccoes_PE.html": "NT 05/2026 - Economia e Polo de Confecções do Agreste"
+window.NT_CATALOGO = [];
+window.NT_TITULOS = {};
+window.NT_CATEGORIA_ATIVA = 'todas';
+
+const NT_CORES_MAP = {
+  amber: { iconBg: 'bg-amber-100', iconText: 'text-amber-700', badgeBg: 'bg-amber-50', badgeText: 'text-amber-800', badgeBorder: 'border-amber-200' },
+  purple: { iconBg: 'bg-purple-100', iconText: 'text-purple-700', badgeBg: 'bg-purple-50', badgeText: 'text-purple-800', badgeBorder: 'border-purple-200' },
+  emerald: { iconBg: 'bg-emerald-100', iconText: 'text-emerald-700', badgeBg: 'bg-emerald-50', badgeText: 'text-emerald-800', badgeBorder: 'border-emerald-200' },
+  blue: { iconBg: 'bg-blue-100', iconText: 'text-blue-700', badgeBg: 'bg-blue-50', badgeText: 'text-blue-800', badgeBorder: 'border-blue-200' },
+  rose: { iconBg: 'bg-rose-100', iconText: 'text-rose-700', badgeBg: 'bg-rose-50', badgeText: 'text-rose-800', badgeBorder: 'border-rose-200' },
+  orange: { iconBg: 'bg-orange-100', iconText: 'text-[#ff5a26]', badgeBg: 'bg-orange-50', badgeText: 'text-[#c2410c]', badgeBorder: 'border-orange-200' },
+  cyan: { iconBg: 'bg-cyan-100', iconText: 'text-cyan-700', badgeBg: 'bg-cyan-50', badgeText: 'text-cyan-800', badgeBorder: 'border-cyan-200' },
+  indigo: { iconBg: 'bg-indigo-100', iconText: 'text-indigo-700', badgeBg: 'bg-indigo-50', badgeText: 'text-indigo-800', badgeBorder: 'border-indigo-200' },
+  slate: { iconBg: 'bg-slate-100', iconText: 'text-slate-700', badgeBg: 'bg-slate-50', badgeText: 'text-slate-700', badgeBorder: 'border-slate-200' }
+};
+
+window.carregarCatalogoNTs = async function() {
+  if (window.NT_CATALOGO.length > 0) {
+    window.filtrarCatalogoNTs();
+    return;
+  }
+  const bp = window.basePath || '';
+  try {
+    let res = await window.fetchSeguro(`${bp}/api/nts/catalogo`.replace(/\/+/g, '/'));
+    if (!res || !res.ok) res = await window.fetchSeguro(`${bp}/nts/catalogo`.replace(/\/+/g, '/'));
+    if (res && res.ok) {
+      const json = await res.json();
+      window.NT_CATALOGO = Array.isArray(json.nts) ? json.nts : [];
+    }
+  } catch (e) {
+    console.warn('[NTs] Erro ao carregar catálogo:', e);
+  }
+
+  window.NT_TITULOS = {};
+  window.NT_CATALOGO.forEach(nt => {
+    window.NT_TITULOS[nt.arquivo] = `${nt.codigo ? nt.codigo + ' — ' : ''}${nt.titulo}`;
+  });
+
+  const badgeTotal = document.getElementById('nts_total_badge');
+  if (badgeTotal) badgeTotal.textContent = `${window.NT_CATALOGO.length} Notas Técnicas`;
+
+  const sel = document.getElementById('select_nt_ativa');
+  if (sel) {
+    sel.innerHTML = window.NT_CATALOGO.map(nt =>
+      `<option value="${escapeHtmlAurora(nt.arquivo)}">${escapeHtmlAurora(window.NT_TITULOS[nt.arquivo])}</option>`
+    ).join('');
+  }
+
+  const pillsEl = document.getElementById('nts_categorias_pills');
+  if (pillsEl) {
+    const cats = ['todas', ...Array.from(new Set(window.NT_CATALOGO.map(nt => nt.categoria).filter(Boolean)))];
+    pillsEl.innerHTML = cats.map(c => {
+      const ativo = c === window.NT_CATEGORIA_ATIVA;
+      const lbl = c === 'todas' ? 'Todas' : c;
+      return `<button type="button" data-nt-cat="${escapeHtmlAurora(c)}" onclick="window.selecionarCategoriaNT('${escapeHtmlAurora(c).replace(/'/g, "\\'")}')" class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs ${ativo ? 'btn-primary text-white shadow-xs' : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'}">${escapeHtmlAurora(lbl)}</button>`;
+    }).join('');
+  }
+
+  window.filtrarCatalogoNTs();
+};
+
+window.selecionarCategoriaNT = function(cat) {
+  window.NT_CATEGORIA_ATIVA = cat || 'todas';
+  document.querySelectorAll('[data-nt-cat]').forEach(btn => {
+    const ativo = btn.getAttribute('data-nt-cat') === window.NT_CATEGORIA_ATIVA;
+    btn.className = `btn btn-xs rounded-pill px-3 py-1 font-bold text-xs ${ativo ? 'btn-primary text-white shadow-xs' : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'}`;
+  });
+  window.filtrarCatalogoNTs();
+};
+
+window.filtrarCatalogoNTs = function() {
+  const grid = document.getElementById('nts_cards_grid');
+  if (!grid) return;
+
+  const q = normalizarAba(document.getElementById('nts_busca_input')?.value || '');
+  const cat = window.NT_CATEGORIA_ATIVA || 'todas';
+
+  const filtradas = (window.NT_CATALOGO || []).filter(nt => {
+    if (cat !== 'todas' && nt.categoria !== cat) return false;
+    if (!q) return true;
+    const texto = normalizarAba([
+      nt.codigo,
+      nt.titulo,
+      nt.categoria,
+      nt.preview,
+      ...(nt.palavras_chave || [])
+    ].join(' '));
+    return texto.includes(q);
+  });
+
+  if (!filtradas.length) {
+    grid.innerHTML = `
+      <div class="col-span-full bg-white rounded-3xl border border-slate-200 p-5 text-center text-slate-500">
+        <i class="fas fa-search text-2xl text-slate-300 mb-2"></i>
+        <div class="text-sm font-bold text-slate-700">Nenhuma Nota Técnica encontrada</div>
+        <div class="text-xs mt-1">Tente limpar os filtros ou buscar por outro termo.</div>
+      </div>`;
+    return;
+  }
+
+  const bp = window.basePath || '';
+  grid.innerHTML = filtradas.map(nt => {
+    const c = NT_CORES_MAP[nt.cor] || NT_CORES_MAP.orange;
+    const kws = (nt.palavras_chave || []).slice(0, 4).map(kw =>
+      `<span class="badge bg-slate-100 text-slate-600 border border-slate-200 rounded-pill text-[10px] font-semibold px-2 py-0.5">${escapeHtmlAurora(kw)}</span>`
+    ).join('');
+    const hrefUrl = `${bp}/nts/${encodeURIComponent(nt.arquivo)}`.replace(/\/+/g, '/');
+    const arqEsc = String(nt.arquivo).replace(/'/g, "\\'");
+
+    return `
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+        <div>
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <div class="w-12 h-12 rounded-2xl ${c.iconBg} ${c.iconText} flex items-center justify-center text-xl flex-shrink-0">
+              <i class="fas ${escapeHtmlAurora(nt.icone || 'fa-file-lines')}"></i>
+            </div>
+            <span class="badge bg-slate-900 text-white rounded-pill text-[10px] font-black px-2.5 py-1 tracking-wider">${escapeHtmlAurora(nt.codigo || 'NT')}</span>
+          </div>
+          <span class="badge ${c.badgeBg} ${c.badgeText} border ${c.badgeBorder} rounded-pill text-[10px] font-bold mb-2 uppercase px-2.5 py-1">${escapeHtmlAurora(nt.categoria || 'Nota Técnica')}</span>
+          <h4 class="font-black text-slate-800 text-base mb-2 leading-snug">${escapeHtmlAurora(nt.titulo)}</h4>
+          <p class="text-slate-600 text-xs leading-relaxed mb-3">${escapeHtmlAurora(nt.preview || '')}</p>
+          <div class="d-flex flex-wrap gap-1 mb-4">${kws}</div>
+        </div>
+        <div class="d-flex align-items-center gap-2 pt-2 border-t border-slate-100">
+          <button type="button" class="btn btn-primary rounded-xl font-bold text-xs py-2 px-3 flex-grow-1 d-flex align-items-center justify-content-center gap-2 shadow-sm" onclick="window.trocarNT('${arqEsc}')">
+            <i class="fas fa-book-open"></i>
+            <span>Ler Nota Técnica</span>
+          </button>
+          <a href="${hrefUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary rounded-xl font-bold text-xs py-2 px-3 d-inline-flex align-items-center justify-content-center" title="Abrir em nova aba">
+            <i class="fas fa-arrow-up-right-from-square"></i>
+          </a>
+        </div>
+      </div>`;
+  }).join('');
+};
+
+window.voltarCatalogoNTs = function() {
+  const catView = document.getElementById('nts_catalogo_view');
+  const viewerView = document.getElementById('nts_viewer_view');
+  if (viewerView) viewerView.classList.add('d-none');
+  if (catView) catView.classList.remove('d-none');
 };
 
 window.trocarNT = function(nomeArquivo) {
   if (!nomeArquivo) return;
-  const caminho = `nts/${nomeArquivo}`;
+  const bp = window.basePath || '';
+  const caminho = `${bp}/nts/${encodeURIComponent(nomeArquivo)}`.replace(/\/+/g, '/');
+  const catView = document.getElementById('nts_catalogo_view');
+  const viewerView = document.getElementById('nts_viewer_view');
   const iframe = document.getElementById('iframe_nt_viewer');
   const spinner = document.getElementById('nt_iframe_spinner');
   const btnNovaAba = document.getElementById('btn_abrir_nt_nova_aba');
   const selectNT = document.getElementById('select_nt_ativa');
   const statusIndicador = document.getElementById('nt_status_indicador');
+
+  if (catView) catView.classList.add('d-none');
+  if (viewerView) viewerView.classList.remove('d-none');
 
   if (iframe) {
     if (spinner) spinner.classList.remove('d-none');
@@ -928,17 +1079,6 @@ window.trocarNT = function(nomeArquivo) {
     const titulo = window.NT_TITULOS[nomeArquivo] || nomeArquivo;
     statusIndicador.textContent = `Visualizando: ${titulo}`;
   }
-
-  // Atualizar visual dos cards superiores
-  document.querySelectorAll('.btn-nt-card').forEach(function(card) {
-    card.classList.remove('border-orange-500', 'ring-2', 'ring-orange-200');
-    card.classList.add('border-slate-200');
-  });
-  const cardAtivo = document.getElementById(`card_nt_${nomeArquivo}`);
-  if (cardAtivo) {
-    cardAtivo.classList.remove('border-slate-200');
-    cardAtivo.classList.add('border-orange-500', 'ring-2', 'ring-orange-200');
-  }
 };
 
 window.recarregarIframeNT = function() {
@@ -953,6 +1093,51 @@ window.recarregarIframeNT = function() {
     iframe.src = '';
     setTimeout(() => { iframe.src = srcAtual; }, 50);
   }
+};
+
+/* ==========================================================================
+   MÓDULO: EQUIPE AURORA (ABA SOBRE DINÂMICA)
+   ========================================================================== */
+window.carregarEquipeSobre = async function() {
+  const grid = document.getElementById('sobre_equipe_grid');
+  if (!grid || grid.dataset.loaded === '1') return;
+
+  const bp = window.basePath || '';
+  let equipe = [];
+  try {
+    let res = await window.fetchSeguro(`${bp}/api/sobre/equipe`.replace(/\/+/g, '/'));
+    if (!res || !res.ok) res = await window.fetchSeguro(`${bp}/sobre/equipe`.replace(/\/+/g, '/'));
+    if (res && res.ok) {
+      const json = await res.json();
+      equipe = Array.isArray(json.equipe) ? json.equipe : [];
+    }
+  } catch (e) {
+    console.warn('[Sobre] Erro ao carregar equipe:', e);
+  }
+
+  if (!equipe.length) {
+    grid.innerHTML = `<div class="col-span-full text-center py-5 text-slate-500 text-sm">Nenhum integrante cadastrado no arquivo de equipe.</div>`;
+    return;
+  }
+
+  grid.dataset.loaded = '1';
+  grid.innerHTML = equipe.map(m => {
+    const corVar = m.cor_borda === 'amarelo' ? 'var(--amarelo)' : 'var(--azul-claro)';
+    const fotoPath = String(m.foto || 'fotos/user_default.png').startsWith('images/') ? m.foto : `images/${m.foto}`;
+    return `
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex flex-col items-center text-center hover:-translate-y-1 hover:shadow-md transition-all duration-200 h-full" style="border-bottom: 4px solid ${corVar} !important;">
+        <div class="relative mb-4">
+          <img src="${escapeHtmlAurora(fotoPath)}" onerror="this.src='images/fotos/user_default.png'" class="w-24 h-24 rounded-full object-cover border-4 border-slate-50 shadow-sm" alt="${escapeHtmlAurora(m.nome)}"/>
+          <span class="absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-white" style="background-color: ${corVar};"></span>
+        </div>
+        <h3 class="font-bold text-slate-800 text-lg mb-1">${escapeHtmlAurora(m.nome)}</h3>
+        <p class="text-slate-500 text-xs font-medium leading-relaxed mb-4 flex-grow">${escapeHtmlAurora(m.cargo)}</p>
+        ${m.email ? `<a href="mailto:${escapeHtmlAurora(m.email)}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-800 hover:text-white px-3.5 py-1.5 rounded-full border border-slate-200 transition-colors duration-200 mt-auto">
+          <i class="fas fa-envelope text-blue-500"></i>
+          ${escapeHtmlAurora(m.email)}
+        </a>` : ''}
+      </div>`;
+  }).join('');
 };
 
 /* ==========================================================================
