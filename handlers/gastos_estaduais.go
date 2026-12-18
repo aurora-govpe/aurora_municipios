@@ -83,8 +83,14 @@ func InitEfiscoData(db *sql.DB) {
 				TRY_CAST(id_credor AS INTEGER) AS id_credor,
 				TRIM(CAST(nu_documento_credor AS VARCHAR)) AS nu_documento_credor,
 				COALESCE(TRY_CAST(is_credor_municipal AS BOOLEAN), FALSE) AS is_credor_municipal,
+				SUBSTR(TRIM(CAST(cod_ibge_credor AS VARCHAR)), 1, 6) AS ibge6_credor,
+				TRIM(CAST(municipio_credor AS VARCHAR)) AS municipio_credor,
+				UPPER(TRIM(CAST(uf_credor AS VARCHAR))) AS uf_credor_clean,
+				COALESCE(NULLIF(TRIM(CAST(origem_estabelecimento AS VARCHAR)), ''), 'Não identificado') AS origem_estabelecimento,
 				SUBSTR(TRIM(CAST(cod_ibge_municipio_repasse AS VARCHAR)), 1, 6) AS ibge6_repasse,
 				TRIM(CAST(municipio_repasse AS VARCHAR)) AS municipio_repasse,
+				COALESCE(TRY_CAST(is_regionalizado AS INTEGER), 0) AS is_regionalizado,
+				COALESCE(NULLIF(TRIM(CAST(criterio_regionalizacao AS VARCHAR)), ''), 'Sede CNPJ (não regionalizado)') AS criterio_regionalizacao,
 				COALESCE(TRY_CAST(valor_liquido_le_2 AS DOUBLE), 0.0) AS val_clean
 			FROM read_parquet('%s')
 		`, path)
@@ -94,6 +100,8 @@ func InitEfiscoData(db *sql.DB) {
 			_, _ = db.Exec("CREATE INDEX IF NOT EXISTS idx_efisco_bridge_ano_mod ON v_efisco_bridge (ano_clean, mod_clean)")
 			_, _ = db.Exec("CREATE INDEX IF NOT EXISTS idx_efisco_bridge_credor ON v_efisco_bridge (id_credor)")
 			_, _ = db.Exec("CREATE INDEX IF NOT EXISTS idx_efisco_bridge_ibge6 ON v_efisco_bridge (ibge6_repasse)")
+			_, _ = db.Exec("CREATE INDEX IF NOT EXISTS idx_efisco_bridge_reg ON v_efisco_bridge (is_regionalizado, ibge6_repasse)")
+			_, _ = db.Exec("CREATE INDEX IF NOT EXISTS idx_efisco_bridge_orig ON v_efisco_bridge (origem_estabelecimento)")
 			log.Println("✅ Tabela v_efisco_bridge carregada com sucesso.")
 		}
 	}
@@ -541,7 +549,7 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 	useLiq := req.hasLiqFilters() && efiscoTabelaExiste("v_efisco_liquidacao")
 
 	// 1. KPIs Globais (evita N:N usando v_efisco_bridge quando sem filtro de UG/Fonte)
-	var totalValor float64
+	var totalValor, valorRegionalizado float64
 	var totalSubacoes, totalCredores, totalMunicipios int64
 	var antValor float64
 	var antSubacoes int64
@@ -551,13 +559,14 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 		qKPI := fmt.Sprintf(`
 			SELECT
 				COALESCE(SUM(b.val_clean), 0),
+				COALESCE(SUM(CASE WHEN b.is_regionalizado = 1 AND b.ibge6_repasse IS NOT NULL AND SUBSTR(b.ibge6_repasse, 1, 2) = '26' THEN b.val_clean ELSE 0 END), 0),
 				COUNT(DISTINCT b.chave_convenio),
 				COUNT(DISTINCT b.id_credor),
-				COUNT(DISTINCT CASE WHEN b.is_credor_municipal AND b.ibge6_repasse IS NOT NULL AND b.ibge6_repasse != '' THEN b.ibge6_repasse END)
+				COUNT(DISTINCT CASE WHEN b.is_regionalizado = 1 AND b.ibge6_repasse IS NOT NULL AND SUBSTR(b.ibge6_repasse, 1, 2) = '26' THEN b.ibge6_repasse END)
 			FROM v_efisco_bridge b
 			WHERE %s
 		`, whereSQL)
-		_ = DuckDB.QueryRow(qKPI, args...).Scan(&totalValor, &totalSubacoes, &totalCredores, &totalMunicipios)
+		_ = DuckDB.QueryRow(qKPI, args...).Scan(&totalValor, &valorRegionalizado, &totalSubacoes, &totalCredores, &totalMunicipios)
 
 		if len(req.Anos) == 1 && req.Anos[0] > 0 {
 			reqAnt := req
@@ -582,15 +591,25 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 		`, whereSQL)
 		_ = DuckDB.QueryRow(qKPI, args...).Scan(&totalValor, &totalSubacoes, &totalCredores)
 
-		// Municípios alcançados via join com dimensão de credor por documento quando filtrado por UG/Fonte
+		// Municípios alcançados e valor regionalizado (todas as modalidades exceto 90, em PE)
 		qMun := fmt.Sprintf(`
-			SELECT COUNT(DISTINCT d.ibge6_repasse)
+			WITH dim_doc AS (
+				SELECT
+					nu_documento_credor,
+					COALESCE(NULLIF(ANY_VALUE(ibge6_repasse), ''), ANY_VALUE(ibge6_credor)) AS mun_ibge6
+				FROM v_efisco_dim_credor
+				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
+				GROUP BY nu_documento_credor
+			)
+			SELECT
+				COUNT(DISTINCT d.mun_ibge6),
+				COALESCE(SUM(l.val_clean), 0)
 			FROM v_efisco_liquidacao l
-			INNER JOIN v_efisco_dim_credor d
+			INNER JOIN dim_doc d
 				ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
-			WHERE %s AND d.is_credor_municipal AND d.ibge6_repasse IS NOT NULL AND d.ibge6_repasse != ''
+			WHERE %s AND l.mod_clean != '90' AND d.mun_ibge6 IS NOT NULL AND SUBSTR(d.mun_ibge6, 1, 2) = '26'
 		`, whereSQL)
-		_ = DuckDB.QueryRow(qMun, args...).Scan(&totalMunicipios)
+		_ = DuckDB.QueryRow(qMun, args...).Scan(&totalMunicipios, &valorRegionalizado)
 
 		if len(req.Anos) == 1 && req.Anos[0] > 0 {
 			reqAnt := req
@@ -980,6 +999,233 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 		pctTransf = round2((transfValor / somaModsValor) * 100)
 	}
 
+	pctRegionalizado := 0.0
+	pctNaoRegionalizado := 0.0
+	if totalValor > 0 {
+		pctRegionalizado = round2((valorRegionalizado / totalValor) * 100)
+		if pctRegionalizado > 100 {
+			pctRegionalizado = 100
+		}
+		pctNaoRegionalizado = round2(100 - pctRegionalizado)
+	}
+
+	// 6. Objeto Temático: SECULT, SETUR, SECTI, SEDUH, SEE, SES (combo) e Demais Temas
+	temaOrder := []string{"SECULT", "SETUR", "SECTI", "SEDUH", "SEE", "SES", "DEMAIS"}
+	temaMeta := map[string]struct {
+		Nome      string
+		Subtitulo string
+	}{
+		"SECULT": {Nome: "SECULT", Subtitulo: "Cultura"},
+		"SETUR":  {Nome: "SETUR", Subtitulo: "Turismo e Lazer"},
+		"SECTI":  {Nome: "SECTI", Subtitulo: "Ciência, Tecnologia e Inovação"},
+		"SEDUH":  {Nome: "SEDUH", Subtitulo: "Desenvolvimento Urbano e Habitação"},
+		"SEE":    {Nome: "SEE", Subtitulo: "Educação e Esportes"},
+		"SES":    {Nome: "SES", Subtitulo: "Saúde (SES, FES-PE, HAM, HBL, HGV, HR, HRA, HOF)"},
+		"DEMAIS": {Nome: "Demais Temas", Subtitulo: "Demais órgãos e secretarias"},
+	}
+
+	type secTematicaRow struct {
+		Chave         string             `json:"chave"`
+		SGUGC         string             `json:"sg_ugc"`
+		Subtitulo     string             `json:"subtitulo"`
+		ValorTotal    float64            `json:"valor_total"`
+		PorModalidade map[string]float64 `json:"por_modalidade"`
+		PctModalidade map[string]float64 `json:"pct_modalidade"`
+	}
+	type munTematicoRow struct {
+		IBGE6      string             `json:"ibge6"`
+		Municipio  string             `json:"municipio"`
+		ValorTotal float64            `json:"valor_total"`
+		PorUG      map[string]float64 `json:"por_ug,omitempty"`
+	}
+	secTemMap := make(map[string]*secTematicaRow, len(temaOrder))
+	for _, k := range temaOrder {
+		m := temaMeta[k]
+		secTemMap[k] = &secTematicaRow{
+			Chave:         k,
+			SGUGC:         m.Nome,
+			Subtitulo:     m.Subtitulo,
+			PorModalidade: make(map[string]float64),
+			PctModalidade: make(map[string]float64),
+		}
+	}
+	topMunTematicos := make([]munTematicoRow, 0, 10)
+	topMunPorTema := make(map[string][]munTematicoRow, len(temaOrder)+1)
+	for _, k := range temaOrder {
+		topMunPorTema[k] = []munTematicoRow{}
+	}
+
+	temaCaseExpr := `
+		CASE
+			WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SECULT' THEN 'SECULT'
+			WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SETUR' THEN 'SETUR'
+			WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SECTI' THEN 'SECTI'
+			WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SEDUH' THEN 'SEDUH'
+			WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SEE' THEN 'SEE'
+			WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) IN ('SES', 'FES-PE', 'HAM', 'HBL', 'HGV', 'HR', 'HRA', 'HOF') THEN 'SES'
+			ELSE 'DEMAIS'
+		END
+	`
+
+	if efiscoTabelaExiste("v_efisco_liquidacao") {
+		whereTem, argsTem := buildEfiscoWhere(req, "l", true, true)
+		qTemSec := fmt.Sprintf(`
+			SELECT
+				%s AS tema_key,
+				l.mod_clean,
+				COALESCE(SUM(l.val_clean), 0) AS valor
+			FROM v_efisco_liquidacao l
+			WHERE %s
+			GROUP BY 1, 2
+		`, temaCaseExpr, whereTem)
+		rowsTemSec, errTemSec := DuckDB.Query(qTemSec, argsTem...)
+		if errTemSec == nil {
+			defer rowsTemSec.Close()
+			for rowsTemSec.Next() {
+				var ug, mod string
+				var val float64
+				if err := rowsTemSec.Scan(&ug, &mod, &val); err == nil {
+					if row, ok := secTemMap[ug]; ok {
+						v := round2(val)
+						row.PorModalidade[mod] = v
+						row.ValorTotal = round2(row.ValorTotal + v)
+					}
+				}
+			}
+		}
+		for _, k := range temaOrder {
+			row := secTemMap[k]
+			if row.ValorTotal > 0 {
+				for mod, v := range row.PorModalidade {
+					row.PctModalidade[mod] = round2((v / row.ValorTotal) * 100)
+				}
+			}
+		}
+
+		// Top 10 municípios por tema (para filtro rápido ao clicar na linha — todas modalidades exceto 90 em PE)
+		qTemMunPorTema := fmt.Sprintf(`
+			WITH dim_doc AS (
+				SELECT
+					nu_documento_credor,
+					COALESCE(NULLIF(ANY_VALUE(ibge6_repasse), ''), ANY_VALUE(ibge6_credor)) AS mun_ibge6,
+					COALESCE(NULLIF(ANY_VALUE(municipio_repasse), ''), ANY_VALUE(municipio_credor)) AS mun_nome
+				FROM v_efisco_dim_credor
+				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
+				GROUP BY nu_documento_credor
+			),
+			agg AS (
+				SELECT
+					%s AS tema_key,
+					d.mun_ibge6 AS ibge6_repasse,
+					ANY_VALUE(NULLIF(d.mun_nome, '')) AS mun,
+					COALESCE(SUM(l.val_clean), 0) AS valor_total
+				FROM v_efisco_liquidacao l
+				INNER JOIN dim_doc d
+					ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
+				WHERE %s
+					AND l.mod_clean != '90'
+					AND d.mun_ibge6 IS NOT NULL
+					AND SUBSTR(d.mun_ibge6, 1, 2) = '26'
+				GROUP BY 1, 2
+			),
+			ranked AS (
+				SELECT *, ROW_NUMBER() OVER (PARTITION BY tema_key ORDER BY valor_total DESC) AS rn
+				FROM agg
+			)
+			SELECT tema_key, ibge6_repasse, mun, valor_total
+			FROM ranked
+			WHERE rn <= 10
+			ORDER BY tema_key, valor_total DESC
+		`, temaCaseExpr, whereTem)
+		rowsTemPorTema, errTemPorTema := DuckDB.Query(qTemMunPorTema, argsTem...)
+		if errTemPorTema == nil {
+			defer rowsTemPorTema.Close()
+			for rowsTemPorTema.Next() {
+				var tk, ibge6 string
+				var mun sql.NullString
+				var vTot float64
+				if err := rowsTemPorTema.Scan(&tk, &ibge6, &mun, &vTot); err == nil {
+					nome := mun.String
+					if nome == "" {
+						nome = ibge6
+					}
+					topMunPorTema[tk] = append(topMunPorTema[tk], munTematicoRow{
+						IBGE6:      ibge6,
+						Municipio:  nome,
+						ValorTotal: round2(vTot),
+					})
+				}
+			}
+		}
+
+		// Top 10 consolidado dos 6 temas prioritários (SECULT, SETUR, SECTI, SEDUH, SEE, SES)
+		qTemMun := fmt.Sprintf(`
+			WITH dim_doc AS (
+				SELECT
+					nu_documento_credor,
+					COALESCE(NULLIF(ANY_VALUE(ibge6_repasse), ''), ANY_VALUE(ibge6_credor)) AS mun_ibge6,
+					COALESCE(NULLIF(ANY_VALUE(municipio_repasse), ''), ANY_VALUE(municipio_credor)) AS mun_nome
+				FROM v_efisco_dim_credor
+				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
+				GROUP BY nu_documento_credor
+			)
+			SELECT
+				d.mun_ibge6,
+				ANY_VALUE(NULLIF(d.mun_nome, '')) AS mun,
+				COALESCE(SUM(l.val_clean), 0) AS valor_total,
+				COALESCE(SUM(CASE WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SECULT' THEN l.val_clean ELSE 0 END), 0) AS v_secult,
+				COALESCE(SUM(CASE WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SETUR' THEN l.val_clean ELSE 0 END), 0) AS v_setur,
+				COALESCE(SUM(CASE WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SECTI' THEN l.val_clean ELSE 0 END), 0) AS v_secti,
+				COALESCE(SUM(CASE WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SEDUH' THEN l.val_clean ELSE 0 END), 0) AS v_seduh,
+				COALESCE(SUM(CASE WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'SEE' THEN l.val_clean ELSE 0 END), 0) AS v_see,
+				COALESCE(SUM(CASE WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) IN ('SES', 'FES-PE', 'HAM', 'HBL', 'HGV', 'HR', 'HRA', 'HOF') THEN l.val_clean ELSE 0 END), 0) AS v_ses
+			FROM v_efisco_liquidacao l
+			INNER JOIN dim_doc d
+				ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
+			WHERE %s
+				AND l.mod_clean != '90'
+				AND TRIM(CAST(l.sg_ugc AS VARCHAR)) IN ('SECULT', 'SETUR', 'SECTI', 'SEDUH', 'SEE', 'SES', 'FES-PE', 'HAM', 'HBL', 'HGV', 'HR', 'HRA', 'HOF')
+				AND d.mun_ibge6 IS NOT NULL
+				AND SUBSTR(d.mun_ibge6, 1, 2) = '26'
+			GROUP BY d.mun_ibge6
+			ORDER BY valor_total DESC
+			LIMIT 10
+		`, whereTem)
+		rowsTemMun, errTemMun := DuckDB.Query(qTemMun, argsTem...)
+		if errTemMun == nil {
+			defer rowsTemMun.Close()
+			for rowsTemMun.Next() {
+				var ibge6 string
+				var mun sql.NullString
+				var vTot, vSecult, vSetur, vSecti, vSeduh, vSee, vSes float64
+				if err := rowsTemMun.Scan(&ibge6, &mun, &vTot, &vSecult, &vSetur, &vSecti, &vSeduh, &vSee, &vSes); err == nil {
+					nome := mun.String
+					if nome == "" {
+						nome = ibge6
+					}
+					topMunTematicos = append(topMunTematicos, munTematicoRow{
+						IBGE6:      ibge6,
+						Municipio:  nome,
+						ValorTotal: round2(vTot),
+						PorUG: map[string]float64{
+							"SECULT": round2(vSecult),
+							"SETUR":  round2(vSetur),
+							"SECTI":  round2(vSecti),
+							"SEDUH":  round2(vSeduh),
+							"SEE":    round2(vSee),
+							"SES":    round2(vSes),
+						},
+					})
+				}
+			}
+		}
+	}
+
+	secTemResp := make([]secTematicaRow, 0, len(temaOrder))
+	for _, ug := range temaOrder {
+		secTemResp = append(secTemResp, *secTemMap[ug])
+	}
+
 	res := gin.H{
 		"disponivel": true,
 		"filtros": gin.H{
@@ -990,14 +1236,17 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 			"fontes":           req.Fontes,
 		},
 		"kpis": gin.H{
-			"valor_total":        round2(totalValor),
-			"valor_anterior":     round2(antValor),
-			"var_valor_pct":      calcVarPct(totalValor, antValor),
-			"qtd_subacoes":       totalSubacoes,
-			"subacoes_anterior":  antSubacoes,
-			"var_subacoes_pct":   calcVarPct(float64(totalSubacoes), float64(antSubacoes)),
-			"qtd_credores":       totalCredores,
-			"qtd_municipios":     totalMunicipios,
+			"valor_total":           round2(totalValor),
+			"valor_anterior":        round2(antValor),
+			"var_valor_pct":         calcVarPct(totalValor, antValor),
+			"valor_regionalizado":   round2(valorRegionalizado),
+			"pct_regionalizado":     pctRegionalizado,
+			"pct_nao_regionalizado": pctNaoRegionalizado,
+			"qtd_subacoes":          totalSubacoes,
+			"subacoes_anterior":     antSubacoes,
+			"var_subacoes_pct":      calcVarPct(float64(totalSubacoes), float64(antSubacoes)),
+			"qtd_credores":          totalCredores,
+			"qtd_municipios":        totalMunicipios,
 			"consolidado_transf": gin.H{
 				"valor_liquidado": round2(transfValor),
 				"qtd_subacoes":    transfSub,
@@ -1010,6 +1259,11 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 		"fontes_resumo": fontesResumoResp,
 		"serie_anual":   serieAnual,
 		"serie_mensal":  serieMensal,
+		"tematico_secretarias": gin.H{
+			"secretarias":             secTemResp,
+			"top_municipios":          topMunTematicos,
+			"top_municipios_por_tema": topMunPorTema,
+		},
 	}
 
 	cacheGastosMutex.Lock()
@@ -1019,14 +1273,18 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 	c.JSON(http.StatusOK, res)
 }
 
-// MunicipioMapaItem representa um município no mapa coroplético de repasses municipais.
+// MunicipioMapaItem representa um município no mapa de gastos estaduais nos municípios.
 type MunicipioMapaItem struct {
-	IBGE6          string             `json:"ibge6"`
-	Municipio      string             `json:"municipio"`
-	ValorTotal     float64            `json:"valor_total"`
-	QtdSubacoes    int64              `json:"qtd_subacoes"`
-	QtdCredores    int64              `json:"qtd_credores"`
-	PorModalidade  map[string]float64 `json:"por_modalidade"`
+	IBGE6          string              `json:"ibge6"`
+	Municipio      string              `json:"municipio"`
+	Populacao      float64             `json:"populacao"`
+	ValorTotal     float64             `json:"valor_total"`
+	ValorPerCapita float64             `json:"valor_per_capita"`
+	ValorEmendas   float64             `json:"valor_emendas"`
+	PctEmendas     float64             `json:"pct_emendas"`
+	QtdSubacoes    int64               `json:"qtd_subacoes"`
+	QtdCredores    int64               `json:"qtd_credores"`
+	PorModalidade  map[string]float64  `json:"por_modalidade"`
 	TopEntes       []EnteResumoSimples `json:"top_entes"`
 }
 
@@ -1047,6 +1305,7 @@ type CredorMunicipalDetalhe struct {
 	CategoriaEnte    string   `json:"categoria_ente"`
 	QtdSubacoes      int64    `json:"qtd_subacoes"`
 	ValorLiquidado   float64  `json:"valor_liquidado"`
+	ValorEmendas     float64  `json:"valor_emendas"`
 	PctMunicipio     float64  `json:"pct_municipio"`
 	Modalidades      []string `json:"modalidades"`
 }
@@ -1068,24 +1327,63 @@ type DetalhamentoItem struct {
 	ValorLiquidado float64 `json:"valor_liquidado"`
 }
 
-func classificarEnteMunicipal(razaoSocial, codNatJur, natJur string) string {
+type demografiaMunInfo struct {
+	Nome string
+	Pop  float64
+}
+
+func obterDemografiaPEMap() map[string]demografiaMunInfo {
+	out := make(map[string]demografiaMunInfo)
+	if !efiscoTabelaExiste("v_demografia") {
+		return out
+	}
+	rows, err := DuckDB.Query("SELECT ibge6_clean, COALESCE(municipio, ''), COALESCE(pop_clean, 0) FROM v_demografia WHERE ibge6_clean IS NOT NULL AND ibge6_clean != ''")
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var ibge6, nome string
+		var pop float64
+		if err := rows.Scan(&ibge6, &nome, &pop); err == nil {
+			out[ibge6] = demografiaMunInfo{Nome: nome, Pop: pop}
+		}
+	}
+	return out
+}
+
+func classificarEnteMunicipal(razaoSocial, codNatJur, natJur string, isCredorMun bool, modsStr string) string {
 	rs := strings.ToUpper(strings.TrimSpace(razaoSocial))
 	nj := strings.ToUpper(strings.TrimSpace(natJur))
 	cod := strings.TrimSpace(codNatJur)
 
-	if strings.Contains(rs, "FUNDO") || strings.Contains(nj, "FUNDO") || cod == "1333" {
-		return "Fundos Municipais"
+	if isCredorMun {
+		if strings.Contains(rs, "FUNDO") || strings.Contains(nj, "FUNDO") || cod == "1333" {
+			return "Fundos Municipais"
+		}
+		if cod == "1120" || cod == "1155" || strings.Contains(nj, "AUTARQUIA") || strings.Contains(nj, "FUNDA") || strings.Contains(rs, "AUTARQUIA") {
+			return "Autarquias e Fundações"
+		}
+		if cod == "1066" || strings.Contains(nj, "LEGISLATIVO") || strings.Contains(rs, "CAMARA MUNICIPAL") || strings.Contains(rs, "CÂMARA MUNICIPAL") {
+			return "Legislativo Municipal"
+		}
+		if cod == "1244" || cod == "1031" || strings.Contains(rs, "PREFEITURA") || strings.Contains(rs, "MUNICIPIO") || strings.Contains(rs, "MUNICÍPIO") {
+			return "Prefeitura / Executivo"
+		}
+		return "Outros Entes Municipais"
 	}
-	if cod == "1120" || cod == "1155" || strings.Contains(nj, "AUTARQUIA") || strings.Contains(nj, "FUNDA") || strings.Contains(rs, "AUTARQUIA") {
-		return "Autarquias e Fundações"
+
+	if strings.Contains(modsStr, "90") {
+		return "Aplicações Diretas Regionalizadas (Mod. 90)"
 	}
-	if cod == "1066" || strings.Contains(nj, "LEGISLATIVO") || strings.Contains(rs, "CAMARA MUNICIPAL") || strings.Contains(rs, "CÂMARA MUNICIPAL") {
-		return "Legislativo Municipal"
+	if strings.Contains(modsStr, "70") || strings.Contains(rs, "CONSORCIO") || strings.Contains(rs, "CONSÓRCIO") || strings.Contains(nj, "CONSÓRCIO") {
+		return "Consórcios Públicos"
 	}
-	if cod == "1244" || cod == "1031" || strings.Contains(rs, "PREFEITURA") || strings.Contains(rs, "MUNICIPIO") || strings.Contains(rs, "MUNICÍPIO") {
-		return "Prefeitura / Executivo"
+	if strings.Contains(modsStr, "50") || strings.HasPrefix(cod, "3") || strings.HasPrefix(cod, "2") ||
+		strings.Contains(nj, "ASSOCIA") || strings.Contains(nj, "FUNDA") || strings.Contains(rs, "INSTITUTO") || strings.Contains(rs, "ASSOCIA") {
+		return "Entidades Privadas / Sem Fins Lucrativos"
 	}
-	return "Outros Entes Municipais"
+	return "Outros Credores Locais"
 }
 
 // PostGastosEstaduaisMapa retorna os totais municipais para o mapa coroplético (is_credor_municipal = TRUE).
@@ -1128,19 +1426,33 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 
 	if !useLiq {
 		whereSQL, args := buildEfiscoWhere(req, "b", true, false)
-
-		// 1. Totais por município
-		qTot := fmt.Sprintf(`
-			SELECT
-				b.ibge6_repasse,
-				ANY_VALUE(NULLIF(b.municipio_repasse, '')) AS mun,
-				COALESCE(SUM(b.val_clean), 0) AS valor,
-				COUNT(DISTINCT b.chave_convenio) AS qtd_sub,
-				COUNT(DISTINCT b.id_credor) AS qtd_cred
-			FROM v_efisco_bridge b
-			WHERE %s AND b.is_credor_municipal AND b.ibge6_repasse IS NOT NULL AND b.ibge6_repasse != ''
-			GROUP BY b.ibge6_repasse
+		bridgeMunCTE := fmt.Sprintf(`
+			WITH base_mun AS (
+				SELECT
+					b.*,
+					b.ibge6_repasse AS mun_ibge6,
+					b.municipio_repasse AS mun_nome,
+					COALESCE(d.pessoa_nm_razao_social, b.nu_documento_credor) AS cred_razao,
+					COALESCE(d.codigo_natureza_juridica, '') AS cod_nj,
+					COALESCE(d.natureza_juridica, '') AS nj,
+					COALESCE(d.is_credor_municipal, b.is_credor_municipal) AS cred_is_mun
+				FROM v_efisco_bridge b
+				LEFT JOIN v_efisco_dim_credor d ON b.id_credor = d.id_credor
+				WHERE %s AND b.is_regionalizado = 1 AND b.ibge6_repasse IS NOT NULL AND SUBSTR(b.ibge6_repasse, 1, 2) = '26'
+			)
 		`, whereSQL)
+
+		// 1. Totais por município (is_regionalizado = 1 em PE, incluindo Mod. 90 hospitalar e Mães de PE)
+		qTot := bridgeMunCTE + `
+			SELECT
+				mun_ibge6,
+				ANY_VALUE(NULLIF(mun_nome, '')) AS mun,
+				COALESCE(SUM(val_clean), 0) AS valor,
+				COUNT(DISTINCT chave_convenio) AS qtd_sub,
+				COUNT(DISTINCT id_credor) AS qtd_cred
+			FROM base_mun
+			GROUP BY mun_ibge6
+		`
 		rows, err := DuckDB.Query(qTot, args...)
 		if err == nil {
 			defer rows.Close()
@@ -1159,15 +1471,14 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 		}
 
 		// 2. Quebra por modalidade para tooltip
-		qMod := fmt.Sprintf(`
+		qMod := bridgeMunCTE + `
 			SELECT
-				b.ibge6_repasse,
-				b.mod_clean,
-				COALESCE(SUM(b.val_clean), 0) AS valor
-			FROM v_efisco_bridge b
-			WHERE %s AND b.is_credor_municipal AND b.ibge6_repasse IS NOT NULL AND b.ibge6_repasse != ''
+				mun_ibge6,
+				mod_clean,
+				COALESCE(SUM(val_clean), 0) AS valor
+			FROM base_mun
 			GROUP BY 1, 2
-		`, whereSQL)
+		`
 		rowsMod, errMod := DuckDB.Query(qMod, args...)
 		if errMod == nil {
 			defer rowsMod.Close()
@@ -1183,42 +1494,84 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 		}
 
 		// 3. Top 3 entes por município para tooltip
-		qTop := fmt.Sprintf(`
-			WITH agg AS (
+		qTop := bridgeMunCTE + `
+			, agg AS (
 				SELECT
-					b.ibge6_repasse,
-					b.id_credor,
-					COALESCE(d.pessoa_nm_razao_social, b.nu_documento_credor) AS razao,
-					COALESCE(d.codigo_natureza_juridica, '') AS cod_nj,
-					COALESCE(d.natureza_juridica, '') AS nj,
-					COALESCE(SUM(b.val_clean), 0) AS valor
-				FROM v_efisco_bridge b
-				LEFT JOIN v_efisco_dim_credor d ON b.id_credor = d.id_credor
-				WHERE %s AND b.is_credor_municipal AND b.ibge6_repasse IS NOT NULL AND b.ibge6_repasse != ''
-				GROUP BY 1, 2, 3, 4, 5
+					mun_ibge6,
+					id_credor,
+					ANY_VALUE(cred_razao) AS razao,
+					ANY_VALUE(cod_nj) AS cod_nj,
+					ANY_VALUE(nj) AS nj,
+					BOOL_OR(cred_is_mun) AS is_mun,
+					STRING_AGG(DISTINCT mod_clean, ',') AS mods,
+					COALESCE(SUM(val_clean), 0) AS valor
+				FROM base_mun
+				GROUP BY 1, 2
 			),
 			ranked AS (
-				SELECT *, ROW_NUMBER() OVER (PARTITION BY ibge6_repasse ORDER BY valor DESC) AS rn
+				SELECT *, ROW_NUMBER() OVER (PARTITION BY mun_ibge6 ORDER BY valor DESC) AS rn
 				FROM agg
 			)
-			SELECT ibge6_repasse, razao, cod_nj, nj, valor
+			SELECT mun_ibge6, razao, cod_nj, nj, is_mun, mods, valor
 			FROM ranked
 			WHERE rn <= 3
-			ORDER BY ibge6_repasse, valor DESC
-		`, whereSQL)
+			ORDER BY mun_ibge6, valor DESC
+		`
 		rowsTop, errTop := DuckDB.Query(qTop, args...)
 		if errTop == nil {
 			defer rowsTop.Close()
 			for rowsTop.Next() {
-				var ibge6, razao, codNJ, nj string
+				var ibge6, razao, codNJ, nj, mods string
+				var isMun bool
 				var val float64
-				if err := rowsTop.Scan(&ibge6, &razao, &codNJ, &nj, &val); err == nil {
+				if err := rowsTop.Scan(&ibge6, &razao, &codNJ, &nj, &isMun, &mods, &val); err == nil {
 					if it, ok := munMap[ibge6]; ok {
 						it.TopEntes = append(it.TopEntes, EnteResumoSimples{
 							RazaoSocial:    razao,
-							Categoria:      classificarEnteMunicipal(razao, codNJ, nj),
+							Categoria:      classificarEnteMunicipal(razao, codNJ, nj, isMun, mods),
 							ValorLiquidado: round2(val),
 						})
+					}
+				}
+			}
+		}
+		// 4. Valor de Emendas Parlamentares por município (a partir de v_efisco_liquidacao)
+		if efiscoTabelaExiste("v_efisco_liquidacao") {
+			whereEm, argsEm := buildEfiscoWhere(req, "l", true, true)
+			qMunEm := fmt.Sprintf(`
+				WITH dim_doc AS (
+					SELECT
+						nu_documento_credor,
+						COALESCE(NULLIF(ANY_VALUE(ibge6_repasse), ''), ANY_VALUE(ibge6_credor)) AS mun_ibge6
+					FROM v_efisco_dim_credor
+					WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
+					GROUP BY nu_documento_credor
+				)
+				SELECT
+					CASE
+						WHEN l.mod_clean = '90' AND TRIM(CAST(l.sg_ugc AS VARCHAR)) IN ('HAM','HBL','HGV','HOF','HR') THEN '261160'
+						WHEN l.mod_clean = '90' AND TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'HRA' THEN '260410'
+						ELSE d.mun_ibge6
+					END AS mun_ibge6,
+					COALESCE(SUM(l.val_clean), 0) AS valor_emendas
+				FROM v_efisco_liquidacao l
+				INNER JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
+				WHERE %s
+					AND (l.mod_clean != '90' OR TRIM(CAST(l.sg_ugc AS VARCHAR)) IN ('HAM','HBL','HGV','HOF','HR','HRA'))
+					AND LOWER(CAST(l.gposubcad_nm AS VARCHAR)) LIKE '%%emenda%%'
+				GROUP BY 1
+				HAVING mun_ibge6 IS NOT NULL AND SUBSTR(mun_ibge6, 1, 2) = '26'
+			`, whereEm)
+			rowsEm, errEm := DuckDB.Query(qMunEm, argsEm...)
+			if errEm == nil {
+				defer rowsEm.Close()
+				for rowsEm.Next() {
+					var ibge6 string
+					var vEm float64
+					if err := rowsEm.Scan(&ibge6, &vEm); err == nil {
+						if it, ok := munMap[ibge6]; ok {
+							it.ValorEmendas = round2(vEm)
+						}
 					}
 				}
 			}
@@ -1234,8 +1587,8 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 					ANY_VALUE(codigo_natureza_juridica) AS codigo_natureza_juridica,
 					ANY_VALUE(natureza_juridica) AS natureza_juridica,
 					BOOL_OR(is_credor_municipal) AS is_credor_municipal,
-					ANY_VALUE(ibge6_repasse) AS ibge6_repasse,
-					ANY_VALUE(municipio_repasse) AS municipio_repasse
+					COALESCE(NULLIF(ANY_VALUE(ibge6_repasse), ''), ANY_VALUE(ibge6_credor)) AS mun_ibge6,
+					COALESCE(NULLIF(ANY_VALUE(municipio_repasse), ''), ANY_VALUE(municipio_credor)) AS mun_nome
 				FROM v_efisco_dim_credor
 				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
 				GROUP BY nu_documento_credor
@@ -1243,15 +1596,16 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 		`
 		qTot := dimDedupCTE + fmt.Sprintf(`
 			SELECT
-				d.ibge6_repasse,
-				ANY_VALUE(NULLIF(d.municipio_repasse, '')) AS mun,
+				d.mun_ibge6,
+				ANY_VALUE(NULLIF(d.mun_nome, '')) AS mun,
 				COALESCE(SUM(l.val_clean), 0) AS valor,
+				COALESCE(SUM(CASE WHEN LOWER(CAST(l.gposubcad_nm AS VARCHAR)) LIKE '%%emenda%%' THEN l.val_clean ELSE 0 END), 0) AS valor_emendas,
 				COUNT(DISTINCT l.chave_convenio) AS qtd_sub,
 				COUNT(DISTINCT d.id_credor) AS qtd_cred
 			FROM v_efisco_liquidacao l
 			INNER JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
-			WHERE %s AND d.is_credor_municipal AND d.ibge6_repasse IS NOT NULL AND d.ibge6_repasse != ''
-			GROUP BY d.ibge6_repasse
+			WHERE %s AND l.mod_clean != '90' AND d.mun_ibge6 IS NOT NULL AND SUBSTR(d.mun_ibge6, 1, 2) = '26'
+			GROUP BY d.mun_ibge6
 		`, whereSQL)
 		rows, err := DuckDB.Query(qTot, args...)
 		if err == nil {
@@ -1259,11 +1613,12 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 			for rows.Next() {
 				var ibge6 string
 				var mun sql.NullString
-				var val float64
+				var val, vEm float64
 				var sub, cred int64
-				if err := rows.Scan(&ibge6, &mun, &val, &sub, &cred); err == nil {
+				if err := rows.Scan(&ibge6, &mun, &val, &vEm, &sub, &cred); err == nil {
 					it := getOrCreateMun(ibge6, mun.String)
 					it.ValorTotal = round2(val)
+					it.ValorEmendas = round2(vEm)
 					it.QtdSubacoes = sub
 					it.QtdCredores = cred
 				}
@@ -1272,12 +1627,12 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 
 		qMod := dimDedupCTE + fmt.Sprintf(`
 			SELECT
-				d.ibge6_repasse,
+				d.mun_ibge6,
 				l.mod_clean,
 				COALESCE(SUM(l.val_clean), 0) AS valor
 			FROM v_efisco_liquidacao l
 			INNER JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
-			WHERE %s AND d.is_credor_municipal AND d.ibge6_repasse IS NOT NULL AND d.ibge6_repasse != ''
+			WHERE %s AND l.mod_clean != '90' AND d.mun_ibge6 IS NOT NULL AND SUBSTR(d.mun_ibge6, 1, 2) = '26'
 			GROUP BY 1, 2
 		`, whereSQL)
 		rowsMod, errMod := DuckDB.Query(qMod, args...)
@@ -1295,14 +1650,34 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 		}
 	}
 
+	demMap := obterDemografiaPEMap()
 	municipios := make([]MunicipioMapaItem, 0, len(munMap))
 	var totalValorMapa float64
 	var maxValorMun float64
+	var maxValorPerCapita float64
 	for _, it := range munMap {
+		if dem, ok := demMap[it.IBGE6]; ok {
+			if dem.Nome != "" {
+				it.Municipio = dem.Nome
+			}
+			if dem.Pop > 0 {
+				it.Populacao = dem.Pop
+				it.ValorPerCapita = round2(it.ValorTotal / dem.Pop)
+			}
+		}
+		if it.ValorTotal > 0 && it.ValorEmendas > 0 {
+			it.PctEmendas = round2((it.ValorEmendas / it.ValorTotal) * 100)
+			if it.PctEmendas > 100 {
+				it.PctEmendas = 100
+			}
+		}
 		municipios = append(municipios, *it)
 		totalValorMapa += it.ValorTotal
 		if it.ValorTotal > maxValorMun {
 			maxValorMun = it.ValorTotal
+		}
+		if it.ValorPerCapita > maxValorPerCapita {
+			maxValorPerCapita = it.ValorPerCapita
 		}
 	}
 	sort.Slice(municipios, func(i, j int) bool {
@@ -1313,9 +1688,10 @@ func PostGastosEstaduaisMapa(c *gin.Context) {
 		"disponivel": true,
 		"municipios": municipios,
 		"totais_mapa": gin.H{
-			"qtd_municipios": len(municipios),
-			"valor_total":    round2(totalValorMapa),
-			"max_valor":      round2(maxValorMun),
+			"qtd_municipios":       len(municipios),
+			"valor_total":          round2(totalValorMapa),
+			"max_valor":            round2(maxValorMun),
+			"max_valor_per_capita": round2(maxValorPerCapita),
 		},
 	}
 
@@ -1364,18 +1740,34 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 	if !useLiq {
 		whereSQL, args := buildEfiscoWhere(req, "b", true, false)
 		argsMun := append(append([]interface{}{}, args...), ibge6)
-
-		qMod := fmt.Sprintf(`
-			SELECT
-				b.mod_clean,
-				COALESCE(SUM(b.val_clean), 0) AS valor,
-				COUNT(DISTINCT b.chave_convenio) AS qtd_sub,
-				ANY_VALUE(NULLIF(b.municipio_repasse, '')) AS mun
-			FROM v_efisco_bridge b
-			WHERE %s AND b.is_credor_municipal AND b.ibge6_repasse = ?
-			GROUP BY b.mod_clean
-			ORDER BY valor DESC
+		bridgeMunCTE := fmt.Sprintf(`
+			WITH base_mun AS (
+				SELECT
+					b.*,
+					b.ibge6_repasse AS mun_ibge6,
+					b.municipio_repasse AS mun_nome,
+					COALESCE(d.nu_documento_credor, b.nu_documento_credor) AS cred_cnpj,
+					COALESCE(d.pessoa_nm_razao_social, b.nu_documento_credor) AS cred_razao,
+					COALESCE(d.codigo_natureza_juridica, '') AS cod_nj,
+					COALESCE(d.natureza_juridica, '') AS nj,
+					COALESCE(d.is_credor_municipal, b.is_credor_municipal) AS cred_is_mun
+				FROM v_efisco_bridge b
+				LEFT JOIN v_efisco_dim_credor d ON b.id_credor = d.id_credor
+				WHERE %s AND b.is_regionalizado = 1 AND b.ibge6_repasse IS NOT NULL AND SUBSTR(b.ibge6_repasse, 1, 2) = '26'
+			)
 		`, whereSQL)
+
+		qMod := bridgeMunCTE + `
+			SELECT
+				mod_clean,
+				COALESCE(SUM(val_clean), 0) AS valor,
+				COUNT(DISTINCT chave_convenio) AS qtd_sub,
+				ANY_VALUE(NULLIF(mun_nome, '')) AS mun
+			FROM base_mun
+			WHERE mun_ibge6 = ?
+			GROUP BY mod_clean
+			ORDER BY valor DESC
+		`
 		rowsMod, errMod := DuckDB.Query(qMod, argsMun...)
 		if errMod == nil {
 			defer rowsMod.Close()
@@ -1398,37 +1790,38 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 			}
 		}
 
-		qSubTot := fmt.Sprintf(`
-			SELECT COUNT(DISTINCT b.chave_convenio)
-			FROM v_efisco_bridge b
-			WHERE %s AND b.is_credor_municipal AND b.ibge6_repasse = ?
-		`, whereSQL)
+		qSubTot := bridgeMunCTE + `
+			SELECT COUNT(DISTINCT chave_convenio)
+			FROM base_mun
+			WHERE mun_ibge6 = ?
+		`
 		_ = DuckDB.QueryRow(qSubTot, argsMun...).Scan(&totalSubacoes)
 
-		qCred := fmt.Sprintf(`
+		qCred := bridgeMunCTE + `
 			SELECT
-				b.id_credor,
-				ANY_VALUE(COALESCE(d.nu_documento_credor, b.nu_documento_credor)) AS cnpj,
-				ANY_VALUE(COALESCE(d.pessoa_nm_razao_social, b.nu_documento_credor)) AS razao,
-				ANY_VALUE(COALESCE(d.codigo_natureza_juridica, '')) AS cod_nj,
-				ANY_VALUE(COALESCE(d.natureza_juridica, '')) AS nj,
-				COUNT(DISTINCT b.chave_convenio) AS qtd_sub,
-				COALESCE(SUM(b.val_clean), 0) AS valor,
-				STRING_AGG(DISTINCT b.mod_clean, ',') AS mods
-			FROM v_efisco_bridge b
-			LEFT JOIN v_efisco_dim_credor d ON b.id_credor = d.id_credor
-			WHERE %s AND b.is_credor_municipal AND b.ibge6_repasse = ?
-			GROUP BY b.id_credor
+				id_credor,
+				ANY_VALUE(cred_cnpj) AS cnpj,
+				ANY_VALUE(cred_razao) AS razao,
+				ANY_VALUE(cod_nj) AS cod_nj,
+				ANY_VALUE(nj) AS nj,
+				BOOL_OR(cred_is_mun) AS is_mun,
+				COUNT(DISTINCT chave_convenio) AS qtd_sub,
+				COALESCE(SUM(val_clean), 0) AS valor,
+				STRING_AGG(DISTINCT mod_clean, ',') AS mods
+			FROM base_mun
+			WHERE mun_ibge6 = ?
+			GROUP BY id_credor
 			ORDER BY valor DESC
-		`, whereSQL)
+		`
 		rowsCred, errCred := DuckDB.Query(qCred, argsMun...)
 		if errCred == nil {
 			defer rowsCred.Close()
 			for rowsCred.Next() {
 				var idCred, sub int64
 				var cnpj, razao, codNJ, nj, modsStr sql.NullString
+				var isMun bool
 				var val float64
-				if err := rowsCred.Scan(&idCred, &cnpj, &razao, &codNJ, &nj, &sub, &val, &modsStr); err == nil {
+				if err := rowsCred.Scan(&idCred, &cnpj, &razao, &codNJ, &nj, &isMun, &sub, &val, &modsStr); err == nil {
 					pct := 0.0
 					if totalValor > 0 {
 						pct = round2((val / totalValor) * 100)
@@ -1444,7 +1837,7 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 						RazaoSocial:      razao.String,
 						CodigoNatureza:   codNJ.String,
 						NaturezaJuridica: nj.String,
-						CategoriaEnte:    classificarEnteMunicipal(razao.String, codNJ.String, nj.String),
+						CategoriaEnte:    classificarEnteMunicipal(razao.String, codNJ.String, nj.String, isMun, modsStr.String),
 						QtdSubacoes:      sub,
 						ValorLiquidado:   round2(val),
 						PctMunicipio:     pct,
@@ -1465,8 +1858,8 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 					ANY_VALUE(codigo_natureza_juridica) AS codigo_natureza_juridica,
 					ANY_VALUE(natureza_juridica) AS natureza_juridica,
 					BOOL_OR(is_credor_municipal) AS is_credor_municipal,
-					ANY_VALUE(ibge6_repasse) AS ibge6_repasse,
-					ANY_VALUE(municipio_repasse) AS municipio_repasse
+					COALESCE(NULLIF(ANY_VALUE(ibge6_repasse), ''), ANY_VALUE(ibge6_credor)) AS mun_ibge6,
+					COALESCE(NULLIF(ANY_VALUE(municipio_repasse), ''), ANY_VALUE(municipio_credor)) AS mun_nome
 				FROM v_efisco_dim_credor
 				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
 				GROUP BY nu_documento_credor
@@ -1477,10 +1870,10 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 				l.mod_clean,
 				COALESCE(SUM(l.val_clean), 0) AS valor,
 				COUNT(DISTINCT l.chave_convenio) AS qtd_sub,
-				ANY_VALUE(NULLIF(d.municipio_repasse, '')) AS mun
+				ANY_VALUE(NULLIF(d.mun_nome, '')) AS mun
 			FROM v_efisco_liquidacao l
 			INNER JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
-			WHERE %s AND d.is_credor_municipal AND d.ibge6_repasse = ?
+			WHERE %s AND l.mod_clean != '90' AND d.mun_ibge6 = ?
 			GROUP BY l.mod_clean
 			ORDER BY valor DESC
 		`, whereSQL)
@@ -1513,12 +1906,13 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 				ANY_VALUE(d.pessoa_nm_razao_social) AS razao,
 				ANY_VALUE(COALESCE(d.codigo_natureza_juridica, '')) AS cod_nj,
 				ANY_VALUE(COALESCE(d.natureza_juridica, '')) AS nj,
+				BOOL_OR(d.is_credor_municipal) AS is_mun,
 				COUNT(DISTINCT l.chave_convenio) AS qtd_sub,
 				COALESCE(SUM(l.val_clean), 0) AS valor,
 				STRING_AGG(DISTINCT l.mod_clean, ',') AS mods
 			FROM v_efisco_liquidacao l
 			INNER JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
-			WHERE %s AND d.is_credor_municipal AND d.ibge6_repasse = ?
+			WHERE %s AND l.mod_clean != '90' AND d.mun_ibge6 = ?
 			GROUP BY d.id_credor, d.nu_documento_credor
 			ORDER BY valor DESC
 		`, whereSQL)
@@ -1528,8 +1922,9 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 			for rowsCred.Next() {
 				var idCred, sub int64
 				var cnpj, razao, codNJ, nj, modsStr sql.NullString
+				var isMun bool
 				var val float64
-				if err := rowsCred.Scan(&idCred, &cnpj, &razao, &codNJ, &nj, &sub, &val, &modsStr); err == nil {
+				if err := rowsCred.Scan(&idCred, &cnpj, &razao, &codNJ, &nj, &isMun, &sub, &val, &modsStr); err == nil {
 					pct := 0.0
 					if totalValor > 0 {
 						pct = round2((val / totalValor) * 100)
@@ -1545,7 +1940,7 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 						RazaoSocial:      razao.String,
 						CodigoNatureza:   codNJ.String,
 						NaturezaJuridica: nj.String,
-						CategoriaEnte:    classificarEnteMunicipal(razao.String, codNJ.String, nj.String),
+						CategoriaEnte:    classificarEnteMunicipal(razao.String, codNJ.String, nj.String, isMun, modsStr.String),
 						QtdSubacoes:      sub,
 						ValorLiquidado:   round2(val),
 						PctMunicipio:     pct,
@@ -1553,6 +1948,61 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 					})
 				}
 			}
+		}
+	}
+
+	// Emendas Parlamentares no município (total e por CNPJ/credor)
+	var valorEmendasMun float64
+	emendasPorDoc := make(map[string]float64)
+	if efiscoTabelaExiste("v_efisco_liquidacao") {
+		whereEm, argsEm := buildEfiscoWhere(req, "l", true, true)
+		argsMunEm := append(append([]interface{}{}, argsEm...), ibge6)
+		qMunEm := fmt.Sprintf(`
+			WITH dim_doc AS (
+				SELECT
+					nu_documento_credor,
+					COALESCE(NULLIF(ANY_VALUE(ibge6_repasse), ''), ANY_VALUE(ibge6_credor)) AS mun_ibge6
+				FROM v_efisco_dim_credor
+				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
+				GROUP BY nu_documento_credor
+			)
+			SELECT
+				TRIM(CAST(l.nu_documento_credor AS VARCHAR)) AS doc,
+				COALESCE(SUM(l.val_clean), 0) AS valor_emendas
+			FROM v_efisco_liquidacao l
+			INNER JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
+			WHERE %s
+				AND l.mod_clean != '90'
+				AND d.mun_ibge6 = ?
+				AND LOWER(CAST(l.gposubcad_nm AS VARCHAR)) LIKE '%%emenda%%'
+			GROUP BY 1
+		`, whereEm)
+		rowsEm, errEm := DuckDB.Query(qMunEm, argsMunEm...)
+		if errEm == nil {
+			defer rowsEm.Close()
+			for rowsEm.Next() {
+				var doc string
+				var vEm float64
+				if err := rowsEm.Scan(&doc, &vEm); err == nil {
+					vRound := round2(vEm)
+					emendasPorDoc[doc] = round2(emendasPorDoc[doc] + vRound)
+					valorEmendasMun += vEm
+				}
+			}
+		}
+	}
+
+	for i := range credores {
+		if vEm, ok := emendasPorDoc[credores[i].CNPJ]; ok {
+			credores[i].ValorEmendas = vEm
+		}
+	}
+
+	pctEmendasMun := 0.0
+	if totalValor > 0 && valorEmendasMun > 0 {
+		pctEmendasMun = round2((valorEmendasMun / totalValor) * 100)
+		if pctEmendasMun > 100 {
+			pctEmendasMun = 100
 		}
 	}
 
@@ -1590,11 +2040,27 @@ func GetGastosEstaduaisMunicipio(c *gin.Context) {
 		porMod[i]["pct_municipio"] = pct
 	}
 
+	demMap := obterDemografiaPEMap()
+	var popMun, valorPerCapitaMun float64
+	if dem, ok := demMap[ibge6]; ok {
+		if dem.Nome != "" {
+			nomeMun = dem.Nome
+		}
+		if dem.Pop > 0 {
+			popMun = dem.Pop
+			valorPerCapitaMun = round2(totalValor / dem.Pop)
+		}
+	}
+
 	res := gin.H{
 		"disponivel":        true,
 		"ibge6":             ibge6,
 		"municipio":         nomeMun,
+		"populacao":         popMun,
 		"valor_total":       round2(totalValor),
+		"valor_per_capita":  valorPerCapitaMun,
+		"valor_emendas":     round2(valorEmendasMun),
+		"pct_emendas":       pctEmendasMun,
 		"qtd_subacoes":      totalSubacoes,
 		"por_modalidade":    porMod,
 		"resumo_categorias": resumoCategorias,
@@ -1704,4 +2170,284 @@ func PostGastosEstaduaisDetalhamento(c *gin.Context) {
 		"offset":          req.Offset,
 		"itens":           itens,
 	})
+}
+
+// PostGastosEstaduaisEfeitoEconomico retorna o MVP de análise econômica (retenção em PE vs. vazamento fora de PE).
+func PostGastosEstaduaisEfeitoEconomico(c *gin.Context) {
+	if !efiscoTabelaExiste("v_efisco_bridge") {
+		c.JSON(http.StatusOK, gin.H{"disponivel": false})
+		return
+	}
+
+	req := parseGastosEstaduaisRequest(c)
+	cacheKey := req.cacheKey("efeito_econ")
+	cacheGastosMutex.RLock()
+	if cached, ok := cacheGastosData[cacheKey]; ok {
+		cacheGastosMutex.RUnlock()
+		c.JSON(http.StatusOK, cached)
+		return
+	}
+	cacheGastosMutex.RUnlock()
+
+	useLiq := req.hasLiqFilters() && efiscoTabelaExiste("v_efisco_liquidacao")
+
+	var baseCTE string
+	var baseArgs []interface{}
+	if !useLiq {
+		whereSQL, args := buildEfiscoWhere(req, "b", true, false)
+		baseArgs = args
+		baseCTE = fmt.Sprintf(`
+			WITH base_econ AS (
+				SELECT
+					b.val_clean,
+					b.chave_convenio,
+					CAST(b.id_credor AS VARCHAR) AS cred_key,
+					b.mod_clean,
+					b.origem_estabelecimento,
+					b.uf_credor_clean,
+					b.municipio_credor,
+					b.criterio_regionalizacao
+				FROM v_efisco_bridge b
+				WHERE %s
+			)
+		`, whereSQL)
+	} else {
+		whereSQL, args := buildEfiscoWhere(req, "l", true, true)
+		baseArgs = args
+		baseCTE = fmt.Sprintf(`
+			WITH dim_doc AS (
+				SELECT
+					nu_documento_credor,
+					ANY_VALUE(uf_credor_clean) AS uf_credor_clean,
+					ANY_VALUE(municipio_credor) AS municipio_credor
+				FROM v_efisco_dim_credor
+				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
+				GROUP BY nu_documento_credor
+			),
+			base_econ AS (
+				SELECT
+					l.val_clean,
+					l.chave_convenio,
+					COALESCE(NULLIF(TRIM(CAST(l.nu_documento_credor AS VARCHAR)), ''), CAST(ROW_NUMBER() OVER () AS VARCHAR)) AS cred_key,
+					l.mod_clean,
+					CASE
+						WHEN d.uf_credor_clean = 'PE' THEN 'PE'
+						WHEN d.uf_credor_clean IS NOT NULL AND d.uf_credor_clean != '' AND d.uf_credor_clean != 'NONE' THEN 'Fora de PE'
+						ELSE 'Não identificado'
+					END AS origem_estabelecimento,
+					COALESCE(d.uf_credor_clean, '') AS uf_credor_clean,
+					COALESCE(d.municipio_credor, '') AS municipio_credor,
+					CASE
+						WHEN l.mod_clean != '90' THEN 'Transferência'
+						WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) IN ('HAM','HBL','HGV','HOF','HR','HRA') THEN 'UG Hospitalar'
+						WHEN CAST(l.chave_convenio AS VARCHAR) = '4731-2335' THEN 'Rateio Mães PE'
+						WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'CTM' THEN 'Rateio O-D CTM'
+						WHEN CAST(l.chave_convenio AS VARCHAR) = '4094-0348' THEN 'Rateio Chapéu de Palha'
+						ELSE 'Sede CNPJ (não regionalizado)'
+					END AS criterio_regionalizacao
+				FROM v_efisco_liquidacao l
+				LEFT JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
+				WHERE %s
+			)
+		`, whereSQL)
+	}
+
+	// 1. Resumo por origem_estabelecimento
+	type origAgg struct {
+		Credores int64
+		Subacoes int64
+		Valor    float64
+	}
+	origMap := map[string]origAgg{}
+	var totalVal float64
+	rowsOrig, errOrig := DuckDB.Query(baseCTE+`
+		SELECT
+			origem_estabelecimento,
+			COUNT(DISTINCT cred_key),
+			COUNT(DISTINCT chave_convenio),
+			COALESCE(SUM(val_clean), 0)
+		FROM base_econ
+		GROUP BY 1
+	`, baseArgs...)
+	if errOrig == nil {
+		defer rowsOrig.Close()
+		for rowsOrig.Next() {
+			var orig string
+			var cred, sub int64
+			var val float64
+			if err := rowsOrig.Scan(&orig, &cred, &sub, &val); err == nil {
+				origMap[orig] = origAgg{Credores: cred, Subacoes: sub, Valor: val}
+				totalVal += val
+			}
+		}
+	}
+
+	resumoOrigem := make([]gin.H, 0, 3)
+	for _, k := range []string{"PE", "Fora de PE", "Não identificado"} {
+		st := origMap[k]
+		pct := 0.0
+		if totalVal > 0 {
+			pct = round2((st.Valor / totalVal) * 100)
+		}
+		resumoOrigem = append(resumoOrigem, gin.H{
+			"origem":          k,
+			"qtd_credores":    st.Credores,
+			"qtd_subacoes":    st.Subacoes,
+			"valor_liquidado": round2(st.Valor),
+			"pct_valor":       pct,
+		})
+	}
+
+	// 2. Quebra por Modalidade
+	porMod := []gin.H{}
+	rowsMod, errMod := DuckDB.Query(baseCTE+`
+		SELECT
+			mod_clean,
+			COALESCE(SUM(CASE WHEN origem_estabelecimento = 'PE' THEN val_clean ELSE 0 END), 0) AS v_pe,
+			COALESCE(SUM(CASE WHEN origem_estabelecimento = 'Fora de PE' THEN val_clean ELSE 0 END), 0) AS v_fora,
+			COALESCE(SUM(CASE WHEN origem_estabelecimento NOT IN ('PE', 'Fora de PE') THEN val_clean ELSE 0 END), 0) AS v_ni
+		FROM base_econ
+		GROUP BY 1
+		ORDER BY 1 ASC
+	`, baseArgs...)
+	if errMod == nil {
+		defer rowsMod.Close()
+		for rowsMod.Next() {
+			var mod string
+			var vPE, vFora, vNI float64
+			if err := rowsMod.Scan(&mod, &vPE, &vFora, &vNI); err == nil {
+				totM := vPE + vFora + vNI
+				pctPE := 0.0
+				if totM > 0 {
+					pctPE = round2((vPE / totM) * 100)
+				}
+				porMod = append(porMod, gin.H{
+					"modalidade":      mod,
+					"valor_pe":        round2(vPE),
+					"valor_fora_pe":   round2(vFora),
+					"valor_nao_ident": round2(vNI),
+					"pct_pe":          pctPE,
+				})
+			}
+		}
+	}
+
+	// 3. Cruzamento Critério de Regionalização x Origem do Estabelecimento
+	porCriterio := []gin.H{}
+	rowsCrit, errCrit := DuckDB.Query(baseCTE+`
+		SELECT
+			criterio_regionalizacao,
+			COALESCE(SUM(CASE WHEN origem_estabelecimento = 'PE' THEN val_clean ELSE 0 END), 0) AS v_pe,
+			COALESCE(SUM(CASE WHEN origem_estabelecimento = 'Fora de PE' THEN val_clean ELSE 0 END), 0) AS v_fora,
+			COALESCE(SUM(CASE WHEN origem_estabelecimento NOT IN ('PE', 'Fora de PE') THEN val_clean ELSE 0 END), 0) AS v_ni
+		FROM base_econ
+		GROUP BY 1
+		ORDER BY (v_pe + v_fora + v_ni) DESC
+	`, baseArgs...)
+	if errCrit == nil {
+		defer rowsCrit.Close()
+		for rowsCrit.Next() {
+			var crit string
+			var vPE, vFora, vNI float64
+			if err := rowsCrit.Scan(&crit, &vPE, &vFora, &vNI); err == nil {
+				totC := vPE + vFora + vNI
+				pctPE := 0.0
+				if totC > 0 {
+					pctPE = round2((vPE / totC) * 100)
+				}
+				porCriterio = append(porCriterio, gin.H{
+					"criterio":        crit,
+					"valor_pe":        round2(vPE),
+					"valor_fora_pe":   round2(vFora),
+					"valor_nao_ident": round2(vNI),
+					"valor_total":     round2(totC),
+					"pct_pe":          pctPE,
+				})
+			}
+		}
+	}
+
+	// 4. Top UFs fora de PE
+	topUFsFora := []gin.H{}
+	rowsUF, errUF := DuckDB.Query(baseCTE+`
+		SELECT
+			COALESCE(NULLIF(NULLIF(uf_credor_clean, ''), 'NONE'), 'N/I') AS uf,
+			COUNT(DISTINCT cred_key) AS qtd_cred,
+			COALESCE(SUM(val_clean), 0) AS valor
+		FROM base_econ
+		WHERE origem_estabelecimento = 'Fora de PE'
+		GROUP BY 1
+		ORDER BY valor DESC
+		LIMIT 10
+	`, baseArgs...)
+	if errUF == nil {
+		defer rowsUF.Close()
+		for rowsUF.Next() {
+			var uf string
+			var cred int64
+			var val float64
+			if err := rowsUF.Scan(&uf, &cred, &val); err == nil {
+				pct := 0.0
+				if totalVal > 0 {
+					pct = round2((val / totalVal) * 100)
+				}
+				topUFsFora = append(topUFsFora, gin.H{
+					"uf":              uf,
+					"qtd_credores":    cred,
+					"valor_liquidado": round2(val),
+					"pct_valor":       pct,
+				})
+			}
+		}
+	}
+
+	// 5. Top Municípios-Sede de Fornecedores em PE
+	topMunPE := []gin.H{}
+	rowsMP, errMP := DuckDB.Query(baseCTE+`
+		SELECT
+			COALESCE(NULLIF(municipio_credor, ''), 'Não Informado') AS mun,
+			COUNT(DISTINCT cred_key) AS qtd_cred,
+			COALESCE(SUM(val_clean), 0) AS valor
+		FROM base_econ
+		WHERE origem_estabelecimento = 'PE'
+		GROUP BY 1
+		ORDER BY valor DESC
+		LIMIT 10
+	`, baseArgs...)
+	if errMP == nil {
+		defer rowsMP.Close()
+		for rowsMP.Next() {
+			var mun string
+			var cred int64
+			var val float64
+			if err := rowsMP.Scan(&mun, &cred, &val); err == nil {
+				pct := 0.0
+				if totalVal > 0 {
+					pct = round2((val / totalVal) * 100)
+				}
+				topMunPE = append(topMunPE, gin.H{
+					"municipio":       mun,
+					"qtd_credores":    cred,
+					"valor_liquidado": round2(val),
+					"pct_valor":       pct,
+				})
+			}
+		}
+	}
+
+	res := gin.H{
+		"disponivel":        true,
+		"valor_total":       round2(totalVal),
+		"resumo_origem":     resumoOrigem,
+		"por_modalidade":    porMod,
+		"por_criterio":      porCriterio,
+		"top_ufs_fora":      topUFsFora,
+		"top_municipios_pe": topMunPE,
+	}
+
+	cacheGastosMutex.Lock()
+	cacheGastosData[cacheKey] = res
+	cacheGastosMutex.Unlock()
+
+	c.JSON(http.StatusOK, res)
 }

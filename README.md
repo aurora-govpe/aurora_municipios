@@ -60,6 +60,7 @@ aurora_municipios/
 │   ├── redes.go                   # Endpoints do estudo Pernambuco em Rede
 │   ├── economia_regional.go       # Endpoints de QL, HHI e Shift-Share regional
 │   ├── gastos_estaduais.go        # Endpoints de Gastos Estaduais (e-Fisco)
+│   ├── conteudo.go                # Endpoints dinâmicos de NTs e equipe (Sobre)
 │   ├── ufs.go                     # Endpoints de Benchmarking entre Estados
 │   ├── aguas.go                   # Endpoints e mapas da Compesa e Adutoras
 │   └── aurora.go                  # Integração com assistente inteligente
@@ -69,7 +70,27 @@ aurora_municipios/
 └── Dockerfile         # Multi-stage build otimizado para produção
 ```
 
-## 5. Como citar
+## 5. Nota Metodológica — Gastos Estaduais e Regionalização
+
+O módulo **Gastos Estaduais** consome as bases geradas pelo ETL `etl_execucao_regionalizada.R` (`efisco_liquidacao_convenios.parquet`, `efisco_dim_credor_convenios.parquet` e `efisco_bridge_convenio_credor.parquet`), separando duas óticas complementares sobre a despesa liquidada do Executivo Estadual: **Local da Execução/Repasse** e **Sede do Estabelecimento (CNPJ)**. A documentação técnica canônica das regras de regionalização do ETL é mantida em fonte única no repositório `aurora-etl` e referenciada localmente em `.antigravity/knowledge/aurora-etl_contexto_execucao_regionalizada.md`.
+
+### Recorte da Base
+- Considera liquidações do e-Fisco (`valor_liquido_le_2`) nos **Grupos de Despesa 3, 4 e 5** e **Modalidades 40, 41, 50, 70 (incl. 71) e 90**.
+- Exclui despesas de pessoal/encargos, juros, amortização e reserva de contingência (Grupos 1, 2, 6 e 9), Unidades Gestoras fora do Poder Executivo Estadual e encargos gerais (`ALEPE`, `TJPE`, `DPPE`, `TCE`/`TCE-PE`/`TCPE`, `MPPE`, `FUNAFIN`, `ENCARGOS-SAD`, `ENCARGOS-SARE`, `ENCARGOS-SEFAZ`), registros de diárias/folha e pagamentos da modalidade `90` efetuados a entes municipais (ex.: recolhimento de tributos municipais).
+
+### Critérios de Regionalização Territorial (`is_regionalizado = 1`)
+- **Transferências (Mod. `40, 41, 50, 70`):** atribuídas ao município sede do CNPJ recebedor (prefeituras, fundos, entidades sem fins lucrativos e consórcios) — critério `"Transferência"`.
+- **Hospitais Estaduais (Mod. `90`):** unidades de referência alocadas ao município onde o equipamento presta o serviço (`HAM`, `HBL`, `HGV`, `HOF`, `HR` em Recife `2611606`; `HRA` em Caruaru `2604106`) — critério `"UG Hospitalar"`.
+- **De-Para Ação/Credor (Mod. `90`):** despesas do Hospital do Tricentenário (raiz CNPJ `10583920`) com unidade/município mapeados atribuídas ao hospital/UPA de execução real — critério `"De-Para Ação/Credor"`.
+- **Mães de Pernambuco (Ação `4731-2335`, Mod. `90`):** rateado proporcionalmente entre os municípios pelos pagamentos anuais às beneficiárias do programa — critério `"Rateio Mães PE"`.
+- **Transporte Metropolitano — UG CTM (Mod. `90`):** rateado entre os 15 municípios atendidos (14 da RMR + Paudalho) a partir da matriz Origem–Destino do VEM, ponderando `jornadas_dia` por tipo de dia (`dia útil × 21`, `sábado × 4`, `domingo/feriado × 5`) com alocação 50% origem e 50% destino (100% no município em viagens intramunicipais) — critério `"Rateio O-D CTM"`.
+- **Chapéu de Palha (Ação `4094-0348`, Mod. `90`):** rateado proporcionalmente entre os 82 municípios atendidos pelo programa (2020–2026) — critério `"Rateio Chapéu de Palha"`.
+- **Despesas Não Regionalizadas (`is_regionalizado = 0`):** demais despesas da modalidade `90` (contratos centralizados sem chave territorial) não entram nos mapas e totais municipais para evitar concentração artificial na sede administrativa dos fornecedores — critério `"Sede CNPJ (não regionalizado)"`.
+
+### Ótica Econômica (`origem_estabelecimento`)
+- Preserva sempre o município e a UF do CNPJ faturador (`cod_ibge_credor`, `municipio_credor`, `uf_credor`, matriz ou filial via BrasilAPI), classificando em `"PE"`, `"Fora de PE"` e `"Não identificado"` (CPFs ou CNPJs sem retorno cadastral).
+
+## 6. Como citar
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24279684.svg)](https://doi.org/10.5281/zenodo.24279684)
 

@@ -8,7 +8,9 @@
     fontes_agregadas: [],
     fontes: [],
     todasFontes: [],
-    metricaSerie: 'subacoes', // 'subacoes' | 'valor'
+    temaSelecionado: '',
+    modoMapa: 'total',        // 'total' | 'per_capita'
+    metricaSerie: 'valor', // 'valor'
     periodoSerie: 'anual',    // 'anual' | 'mensal'
     resumoAtual: null,
     chartSerie: null,
@@ -127,6 +129,7 @@
       'sec_gastos_fontes',
       'sec_gastos_serie',
       'sec_gastos_mapa',
+      'sec_gastos_efeito_economico',
       'sec_gastos_tabela'
     ];
 
@@ -254,7 +257,7 @@
             <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Panorama Geral &middot; Exercício ${esc(anosTxt)}</span>
           </div>
           <p class="text-sm md:text-base text-slate-700 leading-relaxed mb-0 max-w-3xl text-start">
-            No recorte de <strong>${esc(anosTxt)}</strong>, considerando ${esc(modLabel)}, o Estado liquidou <strong>${esc(fmtMoedaCompacta(kpis.valor_total))}</strong> (${esc(fmtMoeda(kpis.valor_total))}) distribuídos em <strong>${esc(fmtInt(kpis.qtd_subacoes))} subações</strong> distintas e <strong>${esc(fmtInt(kpis.qtd_credores))} credores</strong>. As transferências e parcerias (modalidades 40, 41, 50 e 70) somam <strong>${esc(fmtMoedaCompacta(transf.valor_liquidado))}</strong> (${esc(fmtPct(transf.pct_valor))}), enquanto a maior participação financeira está na <strong>${esc(topMod ? 'Mod. ' + topMod.codigo + ' (' + topMod.nome + ')' : '-')}</strong>${emendas.pct_subacoes ? `, com emendas parlamentares presentes em <strong>${esc(fmtPct(emendas.pct_subacoes))}</strong> das subações do universo total` : ''}.
+            No recorte de <strong>${esc(anosTxt)}</strong>, considerando ${esc(modLabel)}, o Estado liquidou <strong>${esc(fmtMoedaCompacta(kpis.valor_total))}</strong> (${esc(fmtMoeda(kpis.valor_total))}) junto a <strong>${esc(fmtInt(kpis.qtd_credores))} credores</strong>, alcançando <strong>${esc(fmtPct(kpis.pct_regionalizado, 1))}</strong> de regionalização municipal (${esc(fmtPct(kpis.pct_nao_regionalizado, 1))} não regionalizável). As transferências e parcerias (modalidades 40, 41, 50 e 70) somam <strong>${esc(fmtMoedaCompacta(transf.valor_liquidado))}</strong> (${esc(fmtPct(transf.pct_valor))}), enquanto a maior participação financeira está na <strong>${esc(topMod ? 'Mod. ' + topMod.codigo + ' (' + topMod.nome + ')' : '-')}</strong>${emendas.pct_valor ? `, com emendas parlamentares respondendo por <strong>${esc(fmtPct(emendas.pct_valor))}</strong> do valor liquidado` : ''}.
           </p>
         </div>
         <div class="lg:col-span-4 aurora-bento-highlights d-flex flex-column justify-content-center">
@@ -269,8 +272,8 @@
               <div class="text-sm font-black text-slate-900 mt-0.5" title="${esc(fmtMoeda(kpis.valor_total))}">${esc(fmtMoedaCompacta(kpis.valor_total))}</div>
             </div>
             <div>
-              <div class="text-[11px] font-semibold text-slate-600">Subações Únicas</div>
-              <div class="text-sm font-black text-slate-900 mt-0.5">${esc(fmtInt(kpis.qtd_subacoes))}</div>
+              <div class="text-[11px] font-semibold text-slate-600">Regionalizado (Mun.)</div>
+              <div class="text-sm font-black text-slate-900 mt-0.5">${esc(fmtPct(kpis.pct_regionalizado, 1))}</div>
             </div>
             <div>
               <div class="text-[11px] font-semibold text-slate-600">Municípios Alcançados</div>
@@ -294,7 +297,6 @@
     };
 
     const vVal = formatVar(k.var_valor_pct);
-    const vSub = formatVar(k.var_subacoes_pct);
 
     const anoUnico = ESTADO_GASTOS.anos.length === 1 ? ESTADO_GASTOS.anos[0] : 0;
     const antSuffix = anoUnico > 0 ? `Ant. (${anoUnico - 1}):` : 'Recorte:';
@@ -316,19 +318,19 @@
         alvo: 'sec_gastos_serie'
       },
       {
-        titulo: 'Total de Subações',
-        icon: 'fas fa-layer-group',
+        titulo: 'Regionalização no Painel',
+        icon: 'fas fa-map-pin',
         cor: '#4f46e5',
-        valor: fmtInt(k.qtd_subacoes),
-        titleValor: `${fmtInt(k.qtd_subacoes)} subações distintas`,
-        subtitulo: 'Chaves únicas de convênio/subação',
-        antLabel: antSuffix,
-        antVal: anoUnico > 0 ? fmtInt(k.subacoes_anterior) : `${ESTADO_GASTOS.anos.length} anos`,
-        varTxt: anoUnico > 0 ? vSub.txt : '',
-        varCor: vSub.cor,
-        badge1: 'Sem duplicação N:N',
-        badge2: anoUnico > 0 ? vSub.badge : 'Multianual',
-        alvo: 'sec_gastos_panorama'
+        valor: fmtPct(k.pct_regionalizado, 1),
+        titleValor: `${fmtMoeda(k.valor_regionalizado)} regionalizados aos municípios`,
+        subtitulo: `Não regionalizável: ${fmtPct(k.pct_nao_regionalizado, 1)}`,
+        antLabel: 'Valor Reg.:',
+        antVal: fmtMoedaCompacta(k.valor_regionalizado),
+        varTxt: '',
+        varCor: '#64748b',
+        badge1: `Reg.: ${fmtPct(k.pct_regionalizado, 1)}`,
+        badge2: `N/Reg.: ${fmtPct(k.pct_nao_regionalizado, 1)}`,
+        alvo: 'sec_gastos_mapa'
       },
       {
         titulo: 'Credores Atendidos',
@@ -337,8 +339,8 @@
         valor: fmtInt(k.qtd_credores),
         titleValor: `${fmtInt(k.qtd_credores)} credores únicos`,
         subtitulo: 'CNPJ / CPF liquidados no recorte',
-        antLabel: 'Base:',
-        antVal: 'e-Fisco + RFB',
+        antLabel: 'Fonte:',
+        antVal: 'Base Oficial',
         varTxt: '',
         varCor: '#64748b',
         badge1: '100% dos credores',
@@ -351,12 +353,12 @@
         cor: '#d97706',
         valor: fmtInt(k.qtd_municipios),
         titleValor: `${fmtInt(k.qtd_municipios)} municípios`,
-        subtitulo: 'Prefeituras, Fundos e Autarquias',
-        antLabel: 'Critério:',
-        antVal: 'is_credor_municipal',
+        subtitulo: 'Prefeituras, Fundos e Entidades',
+        antLabel: 'Escopo:',
+        antVal: 'Mod. 40, 41, 50, 70 e 90*',
         varTxt: '',
         varCor: '#64748b',
-        badge1: 'Mapa Coroplético',
+        badge1: 'Gastos nos Municípios',
         badge2: 'IBGE Municipal',
         alvo: 'sec_gastos_mapa'
       }
@@ -426,12 +428,12 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="aurora-combo-subkpi">
-              <span class="aurora-combo-subkpi-label">Subações</span>
-              <span class="aurora-combo-subkpi-value">${esc(fmtInt(m.qtd_subacoes))}</span>
-            </div>
-            <div class="aurora-combo-subkpi">
               <span class="aurora-combo-subkpi-label">Liquidado</span>
               <span class="aurora-combo-subkpi-value" title="${esc(fmtMoeda(m.valor_liquidado))}">${esc(fmtMoedaCompacta(m.valor_liquidado))}</span>
+            </div>
+            <div class="aurora-combo-subkpi">
+              <span class="aurora-combo-subkpi-label">Participação</span>
+              <span class="aurora-combo-subkpi-value">${esc(fmtPct(m.pct_valor))}</span>
             </div>
             <div class="aurora-combo-subkpi">
               <span class="aurora-combo-subkpi-label">Credores</span>
@@ -462,12 +464,12 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div class="aurora-combo-subkpi">
-            <span class="aurora-combo-subkpi-label">Subações (soma)</span>
-            <span class="aurora-combo-subkpi-value">${esc(fmtInt(transf.qtd_subacoes))}</span>
-          </div>
-          <div class="aurora-combo-subkpi">
             <span class="aurora-combo-subkpi-label">Total Liquidado</span>
             <span class="aurora-combo-subkpi-value" title="${esc(fmtMoeda(transf.valor_liquidado))}">${esc(fmtMoedaCompacta(transf.valor_liquidado))}</span>
+          </div>
+          <div class="aurora-combo-subkpi">
+            <span class="aurora-combo-subkpi-label">Credores</span>
+            <span class="aurora-combo-subkpi-value">${esc(fmtInt(transf.qtd_credores))}</span>
           </div>
           <div class="aurora-combo-subkpi col-span-2">
             <span class="aurora-combo-subkpi-label">Escopo</span>
@@ -486,7 +488,7 @@
     if (emCont) {
       const em = data.emendas || {};
       const emMods = em.por_modalidade || [];
-      const pctEmSub = Number(em.pct_subacoes || 0);
+      const pctEmVal = Number(em.pct_valor || 0);
 
       const cardResumoEmendas = `
         <div class="aurora-info-card">
@@ -496,27 +498,27 @@
                 <span class="text-[11px] font-black uppercase tracking-wider text-amber-700 d-block">01 &middot; Emendas Parlamentares</span>
                 <h4 class="font-black text-slate-900 text-base mb-0">Total do Recorte (Todas as Modalidades)</h4>
               </div>
-              <span class="badge bg-amber-100 text-amber-900 rounded-pill px-3 py-1.5 text-xs font-black">${esc(fmtPct(pctEmSub))}</span>
+              <span class="badge bg-amber-100 text-amber-900 rounded-pill px-3 py-1.5 text-xs font-black">${esc(fmtPct(pctEmVal))}</span>
             </div>
             <div class="grid grid-cols-2 gap-3 mb-3">
               <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
-                <div class="text-[11px] font-bold uppercase text-slate-500">Subações de Emendas</div>
-                <div class="text-2xl font-black text-slate-900 mt-0.5">${esc(fmtInt(em.subacoes_emendas))}</div>
-                <div class="text-xs text-slate-500">${esc(fmtMoedaCompacta(em.valor_emendas))} liquidados</div>
+                <div class="text-[11px] font-bold uppercase text-slate-500">Valor em Emendas</div>
+                <div class="text-xl font-black text-slate-900 mt-0.5" title="${esc(fmtMoeda(em.valor_emendas))}">${esc(fmtMoedaCompacta(em.valor_emendas))}</div>
+                <div class="text-xs text-slate-500">${esc(fmtMoeda(em.valor_emendas))}</div>
               </div>
               <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
                 <div class="text-[11px] font-bold uppercase text-slate-500">Universo Total do Gasto</div>
-                <div class="text-2xl font-black text-slate-900 mt-0.5">${esc(fmtInt(em.universo_subacoes))}</div>
-                <div class="text-xs text-slate-500">${esc(fmtMoedaCompacta(em.universo_valor))} liquidados</div>
+                <div class="text-xl font-black text-slate-900 mt-0.5" title="${esc(fmtMoeda(em.universo_valor))}">${esc(fmtMoedaCompacta(em.universo_valor))}</div>
+                <div class="text-xs text-slate-500">${esc(fmtMoeda(em.universo_valor))}</div>
               </div>
             </div>
             <div class="mb-3">
               <div class="d-flex justify-content-between text-xs font-bold text-slate-600 mb-1">
-                <span>Concentração de Emendas (Subações)</span>
-                <span>${esc(fmtPct(pctEmSub))} do universo (${esc(fmtPct(em.pct_valor))} do valor)</span>
+                <span>Participação das Emendas no Valor Liquidado</span>
+                <span>${esc(fmtPct(pctEmVal))} do universo</span>
               </div>
               <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                <div class="h-2 rounded-full bg-[#f59e0b]" style="width: ${Math.min(100, Math.max(0, pctEmSub))}%;"></div>
+                <div class="h-2 rounded-full bg-[#f59e0b]" style="width: ${Math.min(100, Math.max(0, pctEmVal))}%;"></div>
               </div>
             </div>
           </div>
@@ -524,7 +526,7 @@
             ${emMods.length ? emMods.map(item => `
               <div class="d-flex justify-content-between align-items-center text-xs py-1 border-b border-slate-100">
                 <span class="font-bold text-slate-700">Modalidade ${esc(item.modalidade)}</span>
-                <span class="text-slate-600">${esc(fmtInt(item.emenda_sub))} / ${esc(fmtInt(item.univ_sub))} (${esc(fmtPct(item.pct_subacoes))}) &bull; <strong>${esc(fmtMoedaCompacta(item.emenda_valor))}</strong></span>
+                <span class="text-slate-600"><strong>${esc(fmtMoedaCompacta(item.emenda_valor))}</strong> de ${esc(fmtMoedaCompacta(item.univ_valor))} (${esc(fmtPct(item.pct_valor))})</span>
               </div>
             `).join('') : '<div class="text-xs text-slate-500">Sem registros de emendas no recorte atual.</div>'}
           </div>
@@ -586,7 +588,7 @@
                 <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c] d-block">01 &middot; Origem Agregada</span>
                 <h4 class="font-black text-slate-900 text-base mb-0">Composição por Fonte Agregada</h4>
               </div>
-              <span class="badge bg-slate-100 text-slate-800 rounded-pill px-3 py-1 text-xs font-black">TOTAL: ${esc(fmtInt(fr.total_subacoes))} subações</span>
+              <span class="badge bg-slate-100 text-slate-800 rounded-pill px-3 py-1 text-xs font-black">TOTAL: ${esc(fmtMoedaCompacta(fr.total_valor))}</span>
             </div>
             <div class="space-y-2.5">
               ${grupos.length ? grupos.map(g => `
@@ -596,7 +598,7 @@
                     <span class="badge bg-white border border-slate-200 text-slate-800 rounded-pill px-2.5 py-0.5 text-xs font-black flex-shrink-0">${esc(fmtPct(g.pct_valor))}</span>
                   </div>
                   <div class="d-flex justify-content-between text-[11px] text-slate-500 mb-1.5">
-                    <span>${esc(fmtInt(g.qtd_subacoes))} subações</span>
+                    <span>Participação no recorte</span>
                     <strong class="text-slate-800">${esc(fmtMoedaCompacta(g.valor_liquidado))}</strong>
                   </div>
                   <div class="w-full bg-slate-200/70 rounded-full h-1.5 overflow-hidden">
@@ -624,7 +626,7 @@
                 <div class="d-flex justify-content-between align-items-center text-xs py-1.5 border-b border-slate-100 gap-2">
                   <div style="min-width: 0;">
                     <div class="font-semibold text-slate-800 text-truncate" title="${esc(f.codigo + ' - ' + f.nome)}"><code class="text-[11px] text-slate-500">${esc(f.codigo)}</code> ${esc(f.nome)}</div>
-                    <div class="text-[10px] text-slate-500">${esc(f.fonte_agregada || 'Outras')} &bull; ${esc(fmtInt(f.qtd_subacoes))} subações</div>
+                    <div class="text-[10px] text-slate-500">${esc(f.fonte_agregada || 'Outras')}</div>
                   </div>
                   <span class="font-black text-slate-900 flex-shrink-0">${esc(fmtMoedaCompacta(f.valor_liquidado))} (${esc(fmtPct(f.pct_valor, 1))})</span>
                 </div>
@@ -636,6 +638,140 @@
 
       fCont.innerHTML = cardAgregadas + cardTopFontes;
     }
+  }
+
+  window.selecionarTemaRepassesGastos = function (chave) {
+    ESTADO_GASTOS.temaSelecionado = ESTADO_GASTOS.temaSelecionado === chave ? '' : (chave || '');
+    if (ESTADO_GASTOS.resumoAtual) {
+      renderizarTematicoSecretarias(ESTADO_GASTOS.resumoAtual);
+    }
+  };
+
+  function renderizarTematicoSecretarias(data) {
+    const cont = document.getElementById('gastos_tematico_container');
+    if (!cont) return;
+    const tem = data.tematico_secretarias || {};
+    const secretarias = tem.secretarias || [];
+    const topMunsConsolidado = tem.top_municipios || [];
+    const topMunsPorTema = tem.top_municipios_por_tema || {};
+    const modsOrdem = ['40', '41', '50', '70', '90'];
+
+    const temaAtivo = ESTADO_GASTOS.temaSelecionado || '';
+    const temaObjAtivo = secretarias.find(s => s.chave === temaAtivo) || null;
+    const topMuns = temaAtivo && Array.isArray(topMunsPorTema[temaAtivo])
+      ? topMunsPorTema[temaAtivo]
+      : topMunsConsolidado;
+
+    const totalTem = secretarias.reduce((acc, s) => acc + Number(s.valor_total || 0), 0);
+
+    const cardSecretarias = `
+      <div class="lg:col-span-7 aurora-info-card">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c] d-block">01 &middot; Liquidação por Tema e Modalidade</span>
+            <h4 class="font-black text-slate-900 text-base mb-0">Secretarias Estratégicas &amp; Demais Temas</h4>
+          </div>
+          <span class="badge bg-orange-50 text-[#c2410c] rounded-pill px-3 py-1 text-xs font-black">TOTAL: ${esc(fmtMoedaCompacta(totalTem))}</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle text-xs mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="min-width: 155px;">Tema</th>
+                ${modsOrdem.map(m => `<th class="text-end" style="min-width: 78px;"><span class="inline-block w-2 h-2 rounded-full me-1" style="background:${MOD_META[m].cor};"></span>Mod. ${m}</th>`).join('')}
+                <th class="text-end" style="min-width: 90px;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${secretarias.map(s => {
+                const isSel = temaAtivo === s.chave;
+                const rowStyle = isSel ? 'background-color: #fff7ed; box-shadow: inset 3px 0 0 #ff5a26;' : '';
+                const stackedSegs = modsOrdem.map(m => {
+                  const pct = Number((s.pct_modalidade || {})[m] || 0);
+                  if (pct <= 0) return '';
+                  return `<div title="Mod. ${m}: ${fmtPct(pct, 1)}" style="width: ${pct}%; background-color: ${MOD_META[m].cor}; height: 100%;"></div>`;
+                }).join('');
+
+                return `
+                  <tr class="cursor-pointer transition-colors" style="${rowStyle}" onclick="window.selecionarTemaRepassesGastos('${esc(s.chave)}')" title="Clique para filtrar Repasses Municipalizados por ${esc(s.sg_ugc)}">
+                    <td>
+                      <div class="d-flex align-items-center gap-1.5">
+                        <span class="fw-bold text-slate-900">${esc(s.sg_ugc)}</span>
+                        ${isSel ? '<span class="badge bg-[#ff5a26] text-white rounded-pill text-[9px] px-1.5 py-0.5">Ativo</span>' : ''}
+                      </div>
+                      <div class="text-[10px] text-slate-500 text-truncate" style="max-width: 175px;" title="${esc(s.subtitulo || '')}">${esc(s.subtitulo || '')}</div>
+                      <div class="w-full bg-slate-100 rounded-full overflow-hidden d-flex mt-1" style="height: 4px; max-width: 150px;">
+                        ${stackedSegs}
+                      </div>
+                    </td>
+                    ${modsOrdem.map(m => {
+                      const v = Number((s.por_modalidade || {})[m] || 0);
+                      const pct = Number((s.pct_modalidade || {})[m] || 0);
+                      return `
+                        <td class="text-end ${v > 0 ? 'text-slate-700' : 'text-slate-300'}" title="${esc(fmtMoeda(v))} (${esc(fmtPct(pct, 1))})">
+                          ${v > 0 ? `
+                            <div class="fw-semibold">${esc(fmtMoedaCompacta(v))}</div>
+                            <div class="text-[10px] text-slate-500">${esc(fmtPct(pct, 1))}</div>
+                            <div class="w-full bg-slate-100 rounded-full overflow-hidden mt-0.5" style="height: 3px;">
+                              <div style="width: ${Math.min(100, Math.max(2, pct))}%; background-color: ${MOD_META[m].cor}; height: 100%;"></div>
+                            </div>
+                          ` : '-'}
+                        </td>
+                      `;
+                    }).join('')}
+                    <td class="text-end fw-bold text-[#c2410c]" title="${esc(fmtMoeda(s.valor_total))}">${esc(fmtMoedaCompacta(s.valor_total))}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-500 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span>Clique em qualquer linha acima para filtrar os Repasses Municipalizados ao lado.</span>
+          <span class="text-slate-400">Barras coloridas indicam % por modalidade em cada tema.</span>
+        </div>
+      </div>
+    `;
+
+    const badgeTema = temaObjAtivo ? temaObjAtivo.sg_ugc : '6 Secretarias';
+    const cardTopMuns = `
+      <div class="lg:col-span-5 aurora-info-card">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wider text-indigo-700 d-block">02 &middot; Repasses Municipalizados</span>
+            <h4 class="font-black text-slate-900 text-base mb-0">Top 10 Municípios Beneficiados</h4>
+          </div>
+          <div class="d-flex align-items-center gap-1.5">
+            <span class="badge ${temaObjAtivo ? 'bg-orange-100 text-[#c2410c]' : 'bg-indigo-50 text-indigo-800'} rounded-pill px-2.5 py-1 text-[11px] font-bold">${esc(badgeTema)}</span>
+            ${temaObjAtivo ? `<button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0.5 text-[10px] fw-bold" onclick="window.selecionarTemaRepassesGastos('')" title="Voltar para visão consolidada">Ver todos</button>` : ''}
+          </div>
+        </div>
+        ${topMuns.length ? `
+          <div class="space-y-2">
+            ${topMuns.map((m, idx) => {
+              const ugTags = ['SECULT', 'SETUR', 'SECTI', 'SEDUH', 'SEE', 'SES']
+                .filter(ug => Number((m.por_ug || {})[ug] || 0) > 0)
+                .map(ug => `${ug}: ${fmtMoedaCompacta(m.por_ug[ug])}`)
+                .join(' · ');
+              return `
+                <div class="d-flex justify-content-between align-items-center text-xs py-1.5 border-b border-slate-100 gap-2 cursor-pointer hover:bg-slate-50 rounded px-1" onclick="window.carregarDetalheMunicipioGastos && window.carregarDetalheMunicipioGastos('${esc(m.ibge6)}')" title="Clique para abrir o detalhamento de ${esc(m.municipio)} no mapa abaixo">
+                  <div style="min-width: 0;">
+                    <div class="fw-bold text-slate-800 text-truncate">
+                      <span class="badge bg-slate-100 text-slate-600 rounded-pill me-1">${idx + 1}º</span>
+                      ${esc(m.municipio)}
+                    </div>
+                    ${ugTags ? `<div class="text-[10px] text-slate-500 text-truncate" title="${esc(ugTags)}">${esc(ugTags)}</div>` : `<div class="text-[10px] text-slate-400">Filtro rápido: ${esc(badgeTema)}</div>`}
+                  </div>
+                  <span class="fw-bold text-slate-900 flex-shrink-0" title="${esc(fmtMoeda(m.valor_total))}">${esc(fmtMoedaCompacta(m.valor_total))}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `<div class="text-xs text-slate-500">Sem repasses municipalizados identificados para ${esc(badgeTema)} no recorte ativo.</div>`}
+      </div>
+    `;
+
+    cont.innerHTML = cardSecretarias + cardTopMuns;
   }
 
   function renderizarSerieHistorica() {
@@ -650,7 +786,7 @@
     if (subtituloEl) {
       subtituloEl.textContent = ESTADO_GASTOS.periodoSerie === 'mensal'
         ? `Evolução mensal no recorte ${labelAnosAtivos()} por modalidade de despesa`
-        : 'Evolução anual consolidada de subações e valores liquidados por modalidade';
+        : 'Evolução anual consolidada dos valores liquidados (R$) por modalidade';
     }
 
     if (!dados.length) {
@@ -664,13 +800,12 @@
 
     const periodos = [...new Set(dados.map(d => d.periodo))].sort();
     const modsOrder = ['40', '41', '50', '70', '90'];
-    const isValor = ESTADO_GASTOS.metricaSerie === 'valor';
 
     const series = modsOrder.map(cod => {
       const meta = MOD_META[cod];
       const mapPer = {};
       dados.filter(d => d.modalidade === cod).forEach(d => {
-        mapPer[d.periodo] = isValor ? Number(d.valor_liquidado || 0) : Number(d.qtd_subacoes || 0);
+        mapPer[d.periodo] = Number(d.valor_liquidado || 0);
       });
       return {
         name: `${cod} - ${meta.label}`,
@@ -694,7 +829,7 @@
     ESTADO_GASTOS.chartSerie.setOption({
       tooltip: {
         trigger: 'axis',
-        valueFormatter: val => isValor ? fmtMoeda(val) : `${fmtInt(val)} subações`
+        valueFormatter: val => fmtMoeda(val)
       },
       legend: {
         top: 0,
@@ -712,7 +847,7 @@
         axisLabel: {
           fontFamily: 'Jost, sans-serif',
           color: '#64748b',
-          formatter: val => isValor ? fmtMoedaCompacta(val) : fmtInt(val)
+          formatter: val => fmtMoedaCompacta(val)
         },
         splitLine: { lineStyle: { color: '#f1f5f9' } }
       },
@@ -720,12 +855,8 @@
     }, true);
   }
 
-  window.trocarMetricaSerieGastos = function (metrica) {
-    ESTADO_GASTOS.metricaSerie = metrica;
-    document.getElementById('gastos_btn_metrica_sub')?.classList.toggle('btn-primary', metrica === 'subacoes');
-    document.getElementById('gastos_btn_metrica_sub')?.classList.toggle('btn-outline-secondary', metrica !== 'subacoes');
-    document.getElementById('gastos_btn_metrica_val')?.classList.toggle('btn-primary', metrica === 'valor');
-    document.getElementById('gastos_btn_metrica_val')?.classList.toggle('btn-outline-secondary', metrica !== 'valor');
+  window.trocarMetricaSerieGastos = function () {
+    ESTADO_GASTOS.metricaSerie = 'valor';
     renderizarSerieHistorica();
   };
 
@@ -772,10 +903,12 @@
       renderizarKPIsGastos(resumo);
       renderizarModalidadesCombo(resumo);
       renderizarEmendasEFontes(resumo);
+      renderizarTematicoSecretarias(resumo);
       renderizarSerieHistorica();
 
-      // Hooks para Mapa e Tabela Analítica
+      // Hooks para Mapa, Efeito Econômico e Tabela Analítica
       if (typeof window.carregarMapaGastosEstaduais === 'function') window.carregarMapaGastosEstaduais(payload);
+      if (typeof window.carregarEfeitoEconomicoGastosEstaduais === 'function') window.carregarEfeitoEconomicoGastosEstaduais(payload);
       if (typeof window.carregarDetalhamentoGastosEstaduais === 'function') window.carregarDetalhamentoGastosEstaduais(payload);
     } catch (e) {
       window.mostrarAlertaAurora('#gastos_alert_container', 'Erro ao carregar Gastos Estaduais', e.message || 'Falha de comunicação com o backend.', window.carregarDadosGastosEstaduais);
@@ -971,7 +1104,7 @@
 
     const modsHtml = mods.length ? mods.map(m => `
       <div class="d-flex justify-content-between align-items-center text-xs py-1 border-b border-slate-100">
-        <span class="font-bold text-slate-700">Modalidade ${esc(m.modalidade)} <span class="text-slate-400">(${esc(fmtInt(m.qtd_subacoes))} sub.)</span></span>
+        <span class="font-bold text-slate-700">Modalidade ${esc(m.modalidade)}</span>
         <span class="font-black text-slate-900">${esc(fmtMoedaCompacta(m.valor_liquidado))} <span class="text-[11px] font-semibold text-slate-500">(${esc(fmtPct(m.pct_municipio))})</span></span>
       </div>
     `).join('') : '<div class="text-xs text-slate-500">Sem repasses por modalidade.</div>';
@@ -994,7 +1127,10 @@
         <div class="d-flex justify-content-between align-items-start gap-2">
           <div style="min-width: 0;">
             <div class="text-xs font-black text-slate-800 text-truncate" title="${esc(cr.razao_social)}">${esc(cr.razao_social)}</div>
-            <div class="text-[11px] text-slate-500">${esc(cr.categoria_ente)} &bull; ${esc(cr.natureza_juridica || '-')}</div>
+            <div class="text-[11px] text-slate-500">
+              ${esc(cr.categoria_ente)} &bull; ${esc(cr.natureza_juridica || '-')}
+              ${Number(cr.valor_emendas || 0) > 0 ? `<span class="badge bg-amber-100 text-amber-900 rounded-pill ms-1 px-1.5 py-0.5 text-[10px] font-bold">Emenda: ${esc(fmtMoedaCompacta(cr.valor_emendas))}</span>` : ''}
+            </div>
           </div>
           <div class="text-end flex-shrink-0">
             <div class="text-xs font-black text-slate-900">${esc(fmtMoedaCompacta(cr.valor_liquidado))}</div>
@@ -1004,81 +1140,94 @@
       </div>
     `).join('') : '<div class="text-xs text-slate-500">Sem credores detalhados.</div>';
 
+    const temEmendaMun = Number(det.valor_emendas || 0) > 0;
+
+    const popTxt = Number(det.populacao || 0) > 0
+      ? `${fmtMoeda(det.valor_per_capita)}/hab. (${fmtInt(det.populacao)} hab.)`
+      : '';
+
     painel.innerHTML = `
       <div>
         <div class="d-flex justify-content-between align-items-start gap-2 pb-2 mb-3 border-b border-slate-200">
           <div>
             <span class="text-[10px] font-black uppercase tracking-wider text-[#c2410c]">Detalhamento Municipal &middot; IBGE ${esc(det.ibge6)}</span>
             <h4 class="font-black text-slate-900 text-lg mb-0">${esc(det.municipio || ibge6)}</h4>
+            ${popTxt ? `<div class="text-[11px] font-bold text-slate-500 mt-0.5">${esc(popTxt)}</div>` : ''}
           </div>
           <div class="text-end">
             <div class="text-base font-black text-[#ff5a26]" title="${esc(fmtMoeda(det.valor_total))}">${esc(fmtMoedaCompacta(det.valor_total))}</div>
-            <div class="text-[11px] font-bold text-slate-500">${esc(fmtInt(det.qtd_subacoes))} subações</div>
+            <div class="text-[11px] font-bold text-slate-500">${esc(fmtInt(credores.length))} recebedor(es)</div>
           </div>
         </div>
 
+        ${temEmendaMun ? `
+          <div class="d-flex justify-content-between align-items-center bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3">
+            <span class="text-xs font-bold text-amber-900"><i class="fas fa-file-signature me-1.5"></i>Emendas Parlamentares</span>
+            <span class="text-xs font-black text-amber-900" title="${esc(fmtMoeda(det.valor_emendas))}">${esc(fmtMoedaCompacta(det.valor_emendas))} (${esc(fmtPct(det.pct_emendas))})</span>
+          </div>
+        ` : ''}
+
         <div class="mb-3">
-          <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">1. Repasses por Modalidade</div>
+          <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">1. Gastos por Modalidade</div>
           <div class="space-y-1">${modsHtml}</div>
         </div>
 
         <div class="mb-3">
-          <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">2. Prefeitura vs. Fundos &amp; Autarquias</div>
+          <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">2. Composição por Natureza do Recebedor</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${catsHtml}</div>
         </div>
 
         <div>
-          <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">Entes &amp; Fundos Beneficiados (${esc(credores.length)})</div>
+          <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">Recebedores Sediados no Município (${esc(credores.length)})</div>
           <div>${credHtml}</div>
         </div>
       </div>
     `;
   };
 
-  window.carregarMapaGastosEstaduais = async function (payload) {
+  let ultimoGeoRaw = null;
+  let ultimoMapaResp = null;
+
+  function renderizarMapaGastosComModo() {
+    if (!ultimoGeoRaw || !ultimoMapaResp || !ultimoMapaResp.disponivel) return;
     const mapaDom = document.getElementById('gastos_mapa_pe');
     const resumoBadge = document.getElementById('gastos_mapa_resumo_badge');
     const legendaEl = document.getElementById('gastos_mapa_legenda');
     const selBusca = document.getElementById('gastos_mapa_busca_mun');
     if (!mapaDom || typeof maplibregl === 'undefined') return;
 
-    const [geoRaw, mapaResp] = await Promise.all([
-      obterGeoJSONPE(),
-      apiGastosMapa('mapa', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-    ]);
-
-    if (!geoRaw || !mapaResp || !mapaResp.disponivel) return;
-
-    const lista = mapaResp.municipios || [];
-    const tot = mapaResp.totais_mapa || {};
-    munDadosByIBGE6 = {};
-    lista.forEach(m => { munDadosByIBGE6[m.ibge6] = m; });
+    const lista = ultimoMapaResp.municipios || [];
+    const tot = ultimoMapaResp.totais_mapa || {};
+    const isPerCapita = st.modoMapa === 'per_capita';
 
     if (resumoBadge) {
-      resumoBadge.innerHTML = `<i class="fas fa-city text-[#ff5a26] me-1"></i>${esc(fmtInt(tot.qtd_municipios))} municípios alcançados &bull; <span class="text-[#c2410c]">${esc(fmtMoedaCompacta(tot.valor_total))}</span>`;
+      resumoBadge.innerHTML = `<i class="fas fa-city text-[#ff5a26] me-1"></i>${esc(fmtInt(tot.qtd_municipios))} municípios alcançados &bull; <span class="text-[#c2410c]">${esc(fmtMoedaCompacta(tot.valor_total))}</span>${isPerCapita ? ' <span class="text-slate-500">(exibindo R$/hab.)</span>' : ''}`;
     }
 
     if (selBusca) {
+      const valAtual = selBusca.value || ibge6Selecionado;
       const ordNome = [...lista].sort((a, b) => (a.municipio || '').localeCompare(b.municipio || '', 'pt-BR'));
       selBusca.innerHTML = '<option value="">Selecionar município...</option>' +
-        ordNome.map(m => `<option value="${esc(m.ibge6)}">${esc(m.municipio || m.ibge6)} (${esc(fmtMoedaCompacta(m.valor_total))})</option>`).join('');
+        ordNome.map(m => {
+          const valLabel = isPerCapita ? `${fmtMoeda(m.valor_per_capita)}/hab.` : fmtMoedaCompacta(m.valor_total);
+          return `<option value="${esc(m.ibge6)}">${esc(m.municipio || m.ibge6)} (${esc(valLabel)})</option>`;
+        }).join('');
+      if (valAtual) selBusca.value = valAtual;
       selBusca.onchange = function () {
         if (this.value) window.carregarDetalheMunicipioGastos(this.value);
       };
     }
 
-    // Clonar GeoJSON injetando valor_total
-    const maxVal = Number(tot.max_valor || 1) || 1;
+    const maxVal = (isPerCapita ? Number(tot.max_valor_per_capita || 1) : Number(tot.max_valor || 1)) || 1;
+    const fmtLim = (v) => isPerCapita ? `${fmtMoeda(v)}/hab.` : fmtMoedaCompacta(v);
+
     const geo = {
       type: 'FeatureCollection',
-      features: (geoRaw.features || []).map(f => {
+      features: (ultimoGeoRaw.features || []).map(f => {
         const p = f.properties || {};
         const ibge6 = String(p.ibge6 || p.cod_ibge || '').trim().slice(0, 6);
         const m = munDadosByIBGE6[ibge6];
+        const metricVal = m ? Number((isPerCapita ? m.valor_per_capita : m.valor_total) || 0) : 0;
         return {
           type: 'Feature',
           geometry: f.geometry,
@@ -1086,7 +1235,7 @@
             ...p,
             ibge6_clean: ibge6,
             mun_nome: (m && m.municipio) || p.municipio || p.nome || ibge6,
-            valor_total: m ? Number(m.valor_total || 0) : 0
+            metric_val: metricVal
           }
         };
       })
@@ -1095,20 +1244,20 @@
     const q1 = maxVal * 0.1, q2 = maxVal * 0.3, q3 = maxVal * 0.6;
     if (legendaEl) {
       legendaEl.innerHTML = `
-        <span><i class="fas fa-square" style="color:#fff7ed;border:1px solid #cbd5e1;"></i> Sem repasse</span>
-        <span><i class="fas fa-square" style="color:#fed7aa;"></i> Até ${esc(fmtMoedaCompacta(q1))}</span>
-        <span><i class="fas fa-square" style="color:#fb923c;"></i> Até ${esc(fmtMoedaCompacta(q2))}</span>
-        <span><i class="fas fa-square" style="color:#ea580c;"></i> Até ${esc(fmtMoedaCompacta(q3))}</span>
-        <span><i class="fas fa-square" style="color:#9a3412;"></i> &gt; ${esc(fmtMoedaCompacta(q3))}</span>
+        <span><i class="fas fa-square" style="color:#fff7ed;border:1px solid #cbd5e1;"></i> Sem gasto</span>
+        <span><i class="fas fa-square" style="color:#fed7aa;"></i> Até ${esc(fmtLim(q1))}</span>
+        <span><i class="fas fa-square" style="color:#fb923c;"></i> Até ${esc(fmtLim(q2))}</span>
+        <span><i class="fas fa-square" style="color:#ea580c;"></i> Até ${esc(fmtLim(q3))}</span>
+        <span><i class="fas fa-square" style="color:#9a3412;"></i> &gt; ${esc(fmtLim(q3))}</span>
       `;
     }
 
     const fillExpr = [
       'case',
-      ['<=', ['get', 'valor_total'], 0], '#f8fafc',
-      ['<=', ['get', 'valor_total'], q1], '#fed7aa',
-      ['<=', ['get', 'valor_total'], q2], '#fb923c',
-      ['<=', ['get', 'valor_total'], q3], '#ea580c',
+      ['<=', ['get', 'metric_val'], 0], '#f8fafc',
+      ['<=', ['get', 'metric_val'], q1], '#fed7aa',
+      ['<=', ['get', 'metric_val'], q2], '#fb923c',
+      ['<=', ['get', 'metric_val'], q3], '#ea580c',
       '#9a3412'
     ];
 
@@ -1149,7 +1298,7 @@
           const p = e.features[0].properties;
           const m = munDadosByIBGE6[p.ibge6_clean];
           if (!m) {
-            popup.setLngLat(e.lngLat).setHTML(`<div class="p-1 text-xs"><strong>${esc(p.mun_nome)}</strong><br/><span class="text-slate-500">Sem repasses no recorte</span></div>`).addTo(mapa);
+            popup.setLngLat(e.lngLat).setHTML(`<div class="p-1 text-xs"><strong>${esc(p.mun_nome)}</strong><br/><span class="text-slate-500">Sem gastos regionalizados no recorte</span></div>`).addTo(mapa);
             return;
           }
           const modChips = Object.entries(m.por_modalidade || {})
@@ -1158,13 +1307,23 @@
           const topEntes = (m.top_entes || []).slice(0, 3)
             .map(te => `<div class="text-[10px] text-slate-600 text-truncate">&bull; ${esc(te.razao_social)}: <strong>${esc(fmtMoedaCompacta(te.valor_liquidado))}</strong></div>`).join('');
 
+          const emendaMunHtml = Number(m.valor_emendas || 0) > 0
+            ? `<div class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mb-1 d-inline-block"><i class="fas fa-file-signature me-1"></i>Emendas: ${esc(fmtMoedaCompacta(m.valor_emendas))} (${esc(fmtPct(m.pct_emendas))})</div>`
+            : '';
+
+          const perCapitaHtml = Number(m.populacao || 0) > 0
+            ? `<div class="text-[11px] font-bold text-slate-700 mb-1">${esc(fmtMoeda(m.valor_per_capita))}/hab. <span class="text-slate-400 font-normal">(${esc(fmtInt(m.populacao))} hab.)</span></div>`
+            : '';
+
           popup.setLngLat(e.lngLat).setHTML(`
-            <div class="p-1.5" style="min-width: 220px; max-width: 280px;">
+            <div class="p-1.5" style="min-width: 225px; max-width: 290px;">
               <div class="text-xs font-black text-slate-900">${esc(m.municipio || p.mun_nome)}</div>
-              <div class="text-sm font-black text-[#ff5a26] mb-1">${esc(fmtMoeda(m.valor_total))}</div>
+              <div class="text-sm font-black text-[#ff5a26]">${esc(fmtMoeda(m.valor_total))}</div>
+              ${perCapitaHtml}
+              ${emendaMunHtml}
               ${modChips ? `<div class="text-[10px] text-slate-600 mb-1">${modChips}</div>` : ''}
               ${topEntes ? `<div class="border-t border-slate-100 pt-1 mt-1">${topEntes}</div>` : ''}
-              <div class="text-[10px] text-[#c2410c] font-bold mt-1">Clique para abrir Prefeitura vs. Fundos</div>
+              <div class="text-[10px] text-[#c2410c] font-bold mt-1">Clique para abrir o detalhamento</div>
             </div>
           `).addTo(mapa);
         });
@@ -1188,6 +1347,39 @@
       }
       st.mapaGastos.resize();
     }
+  }
+
+  window.trocarModoMapaGastos = function (modo) {
+    st.modoMapa = modo === 'per_capita' ? 'per_capita' : 'total';
+    document.getElementById('gastos_btn_mapa_total')?.classList.toggle('btn-primary', st.modoMapa === 'total');
+    document.getElementById('gastos_btn_mapa_total')?.classList.toggle('btn-outline-secondary', st.modoMapa !== 'total');
+    document.getElementById('gastos_btn_mapa_percapita')?.classList.toggle('btn-primary', st.modoMapa === 'per_capita');
+    document.getElementById('gastos_btn_mapa_percapita')?.classList.toggle('btn-outline-secondary', st.modoMapa !== 'per_capita');
+    renderizarMapaGastosComModo();
+  };
+
+  window.carregarMapaGastosEstaduais = async function (payload) {
+    const mapaDom = document.getElementById('gastos_mapa_pe');
+    if (!mapaDom || typeof maplibregl === 'undefined') return;
+
+    const [geoRaw, mapaResp] = await Promise.all([
+      obterGeoJSONPE(),
+      apiGastosMapa('mapa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+    ]);
+
+    if (!geoRaw || !mapaResp || !mapaResp.disponivel) return;
+
+    ultimoGeoRaw = geoRaw;
+    ultimoMapaResp = mapaResp;
+    const lista = mapaResp.municipios || [];
+    munDadosByIBGE6 = {};
+    lista.forEach(m => { munDadosByIBGE6[m.ibge6] = m; });
+
+    renderizarMapaGastosComModo();
 
     // Auto-seleciona o município selecionado anteriormente ou o 1º do ranking
     const alvo = (ibge6Selecionado && munDadosByIBGE6[ibge6Selecionado]) ? ibge6Selecionado : (lista[0] ? lista[0].ibge6 : '');
@@ -1195,7 +1387,7 @@
       window.carregarDetalheMunicipioGastos(alvo);
     } else {
       const painel = document.getElementById('gastos_mapa_painel_municipio');
-      if (painel) window.renderizarEstadoVazioAurora(painel, 'Sem repasses municipais', 'Nenhum município recebeu repasse no recorte atual.');
+      if (painel) window.renderizarEstadoVazioAurora(painel, 'Sem gastos regionalizados', 'Nenhum município recebeu gasto regionalizado no recorte atual.');
     }
   };
 })();
@@ -1258,24 +1450,30 @@
       dataTableInst = null;
     }
 
-    tbody.innerHTML = ultimosItensTabela.map(it => `
+    tbody.innerHTML = ultimosItensTabela.map(it => {
+      const mesNum = parseInt(String(it.mes_liquidacao || '').replace(/\D/g, ''), 10) || 0;
+      const modNum = parseInt(String(it.modalidade_despesa_cod || '').replace(/\D/g, ''), 10) || 0;
+      const valNum = Number(it.valor_liquidado || 0);
+      return `
       <tr>
         <td class="font-bold text-slate-700">${esc(it.chave_convenio)}</td>
-        <td>${esc(it.mes_liquidacao)}</td>
+        <td data-order="${mesNum}">${esc(it.mes_liquidacao)}</td>
         <td><span class="badge bg-slate-100 text-slate-700">${esc(it.sg_ugc)}</span></td>
-        <td><span class="badge bg-orange-50 text-[#c2410c]">${esc(it.modalidade_despesa_cod)}</span></td>
+        <td data-order="${modNum}"><span class="badge bg-orange-50 text-[#c2410c]">${esc(it.modalidade_despesa_cod)}</span></td>
         <td style="max-width: 240px;" class="text-truncate" title="${esc(it.gpoacaocad_nm + ' / ' + it.gposubcad_nm)}">${esc(it.gposubcad_nm || it.gpoacaocad_nm)}</td>
         <td style="max-width: 180px;" class="text-truncate" title="${esc(it.fonterecur_cd + ' - ' + it.fonterecur_nm)}">${esc(it.fonterecur_nm || it.fonterecur_cd)}</td>
         <td style="max-width: 220px;" class="text-truncate font-semibold" title="${esc(it.pessoa_nm_razao_social)}">${esc(it.pessoa_nm_razao_social)}</td>
         <td>${esc(it.uf_credor || '-')}</td>
-        <td class="text-end font-black text-slate-900">${esc(fmtMoeda(it.valor_liquidado))}</td>
+        <td class="text-end font-black text-slate-900" data-order="${valNum}">${esc(fmtMoeda(valNum))}</td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
 
     if (typeof $ !== 'undefined' && $.fn && $.fn.DataTable) {
       dataTableInst = $('#gastos_tabela_detalhamento').DataTable({
         paging: true,
         pageLength: 15,
+        ordering: true,
         searching: false,
         order: [[8, 'desc']],
         language: { url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json' }
@@ -1297,8 +1495,9 @@
     if (!ultimosItensTabela.length) return;
     const cols = ['chave_convenio', 'ano', 'mes_liquidacao', 'sg_ugc', 'modalidade_despesa_cod', 'gpoacaocad_nm', 'gposubcad_nm', 'fonterecur_cd', 'fonterecur_nm', 'nu_documento_credor', 'pessoa_nm_razao_social', 'uf_credor', 'valor_liquidado'];
     const csvEscape = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const formatValPtBR = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const linhas = [cols.join(';')].concat(
-      ultimosItensTabela.map(r => cols.map(c => csvEscape(r[c])).join(';'))
+      ultimosItensTabela.map(r => cols.map(c => csvEscape(c === 'valor_liquidado' ? formatValPtBR(r[c]) : r[c])).join(';'))
     );
     const blob = new Blob(['\uFEFF' + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -1307,5 +1506,185 @@
     a.download = `gastos_estaduais_${(st.anos || []).join('_') || 'recorte'}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+})();
+
+// ==========================================================================
+// MVP EFEITO ECONÔMICO: RETENÇÃO EM PE VS. VAZAMENTO INTERESTADUAL
+// ==========================================================================
+(function () {
+  const st = window.ESTADO_GASTOS_ESTADUAIS;
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmtInt(n) { return Math.round(Number(n || 0)).toLocaleString('pt-BR'); }
+  function fmtPct(n, dec = 1) { return Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + '%'; }
+  function fmtMoeda(n) { return Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtMoedaCompacta(n) {
+    const v = Number(n || 0), abs = Math.abs(v);
+    if (abs >= 1e9) return 'R$ ' + (v / 1e9).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' bi';
+    if (abs >= 1e6) return 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' mi';
+    if (abs >= 1e3) return 'R$ ' + (v / 1e3).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mil';
+    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+
+  async function apiEfeitoEcon(payload) {
+    const bp = window.basePath || '';
+    for (const u of [
+      `${bp}/api/gastos-estaduais/efeito-economico`.replace(/\/+/g, '/'),
+      `${bp}/gastos-estaduais/efeito-economico`.replace(/\/+/g, '/')
+    ]) {
+      try {
+        const res = await window.fetchSeguro(u, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res && res.ok) return await res.json();
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  window.carregarEfeitoEconomicoGastosEstaduais = async function (payload) {
+    const cardsEl = document.getElementById('gastos_econ_cards');
+    const domMod = document.getElementById('gastos_chart_econ_mod');
+    const domUF = document.getElementById('gastos_chart_econ_uf');
+    const critEl = document.getElementById('gastos_econ_criterio');
+    if (!cardsEl) return;
+
+    const data = await apiEfeitoEcon(payload);
+    if (!data || !data.disponivel) return;
+
+    const resumo = data.resumo_origem || [];
+    const porMod = data.por_modalidade || [];
+    const topUFs = data.top_ufs_fora || [];
+    const topMunPE = data.top_municipios_pe || [];
+    const porCrit = data.por_criterio || [];
+
+    const estiloOrig = {
+      'PE': { tag: '01 · Retenção Estadual (PE)', titulo: 'Estabelecimentos em PE', badge: 'bg-orange-100 text-[#c2410c]', bar: '#ff5a26' },
+      'Fora de PE': { tag: '02 · Vazamento Interestadual', titulo: 'Estabelecimentos Fora de PE', badge: 'bg-indigo-100 text-indigo-800', bar: '#4f46e5' },
+      'Não identificado': { tag: '03 · Sem UF Cadastrada', titulo: 'CPFs / Não Identificados', badge: 'bg-slate-100 text-slate-700', bar: '#94a3b8' }
+    };
+
+    cardsEl.innerHTML = resumo.map(r => {
+      const est = estiloOrig[r.origem] || estiloOrig['Não identificado'];
+      const detHtml = r.origem === 'PE'
+        ? topMunPE.slice(0, 5).map(m => `<div class="d-flex justify-content-between text-xs py-1 border-b border-slate-100"><span class="font-semibold text-slate-700">${esc(m.municipio)}</span><span class="font-black text-slate-900">${esc(fmtMoedaCompacta(m.valor_liquidado))} (${esc(fmtPct(m.pct_valor))})</span></div>`).join('')
+        : (r.origem === 'Fora de PE'
+          ? topUFs.slice(0, 5).map(u => `<div class="d-flex justify-content-between text-xs py-1 border-b border-slate-100"><span class="font-semibold text-slate-700">${esc(u.uf)} (${esc(fmtInt(u.qtd_credores))} cred.)</span><span class="font-black text-slate-900">${esc(fmtMoedaCompacta(u.valor_liquidado))} (${esc(fmtPct(u.pct_valor))})</span></div>`).join('')
+          : '<div class="text-xs text-slate-500">Inclui pessoas físicas ou registros sem UF na base cadastral.</div>');
+
+      return `
+        <div class="aurora-info-card">
+          <div>
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <span class="badge rounded-pill text-[10px] font-black px-2.5 py-1 uppercase ${est.badge}">${esc(est.tag)}</span>
+              <span class="text-sm font-black text-slate-900">${esc(fmtPct(r.pct_valor))}</span>
+            </div>
+            <h4 class="font-black text-slate-900 text-base mb-1">${esc(est.titulo)}</h4>
+            <div class="text-2xl font-black text-slate-900 mb-1" title="${esc(fmtMoeda(r.valor_liquidado))}">${esc(fmtMoedaCompacta(r.valor_liquidado))}</div>
+            <div class="text-xs text-slate-500 mb-3">${esc(fmtInt(r.qtd_credores))} credores &bull; ${esc(fmtInt(r.qtd_subacoes))} subações</div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
+              <div class="h-1.5 rounded-full" style="width: ${Math.min(100, Math.max(0, Number(r.pct_valor || 0)))}%; background: ${est.bar};"></div>
+            </div>
+          </div>
+          <details class="border-t border-slate-100 pt-2">
+            <summary class="text-xs font-black text-[#c2410c] cursor-pointer select-none">Ver principais destaques</summary>
+            <div class="mt-2">${detHtml || '<div class="text-xs text-slate-500">Sem registros.</div>'}</div>
+          </details>
+        </div>
+      `;
+    }).join('');
+
+    if (domMod && typeof echarts !== 'undefined') {
+      if (!st.chartsExtra.econMod || st.chartsExtra.econMod.getDom() !== domMod) {
+        st.chartsExtra.econMod = echarts.init(domMod);
+      }
+      if (!porMod.length) {
+        window.renderizarEstadoVazioAurora(domMod, 'Sem dados por modalidade', 'Nenhum registro encontrado no recorte.');
+      } else {
+        st.chartsExtra.econMod.setOption({
+          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmtMoeda(v) },
+          legend: { top: 0, textStyle: { fontFamily: 'Jost, sans-serif', fontSize: 11 } },
+          grid: { left: 60, right: 16, top: 36, bottom: 28 },
+          xAxis: { type: 'category', data: porMod.map(m => `Mod. ${m.modalidade}`), axisLabel: { fontFamily: 'Jost, sans-serif', fontWeight: 700 } },
+          yAxis: { type: 'value', axisLabel: { formatter: v => fmtMoedaCompacta(v), fontFamily: 'Jost, sans-serif' } },
+          series: [
+            { name: 'Pernambuco (PE)', type: 'bar', stack: 'tot', itemStyle: { color: '#ff5a26' }, data: porMod.map(m => m.valor_pe) },
+            { name: 'Fora de PE', type: 'bar', stack: 'tot', itemStyle: { color: '#4f46e5' }, data: porMod.map(m => m.valor_fora_pe) },
+            { name: 'Não identificado', type: 'bar', stack: 'tot', itemStyle: { color: '#cbd5e1' }, data: porMod.map(m => m.valor_nao_ident) }
+          ]
+        }, true);
+      }
+    }
+
+    if (domUF && typeof echarts !== 'undefined') {
+      if (!st.chartsExtra.econUF || st.chartsExtra.econUF.getDom() !== domUF) {
+        st.chartsExtra.econUF = echarts.init(domUF);
+      }
+      if (!topUFs.length) {
+        window.renderizarEstadoVazioAurora(domUF, 'Sem pagamentos fora de PE', 'Nenhum fornecedor sediado fora de PE neste recorte.');
+      } else {
+        const ord = [...topUFs].reverse();
+        st.chartsExtra.econUF.setOption({
+          tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmtMoeda(v) },
+          grid: { left: 48, right: 24, top: 12, bottom: 28 },
+          xAxis: { type: 'value', axisLabel: { formatter: v => fmtMoedaCompacta(v), fontFamily: 'Jost, sans-serif' } },
+          yAxis: { type: 'category', data: ord.map(u => u.uf), axisLabel: { fontFamily: 'Jost, sans-serif', fontWeight: 700 } },
+          series: [{
+            type: 'bar',
+            data: ord.map(u => ({
+              value: u.valor_liquidado,
+              itemStyle: { color: '#4f46e5', borderRadius: [0, 6, 6, 0] }
+            }))
+          }]
+        }, true);
+      }
+    }
+
+    if (critEl) {
+      critEl.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">Cruzamento: Execução Regionalizada &times; Origem do Fornecedor</h4>
+            <p class="text-xs text-slate-500 mb-0">Como cada critério de alocação territorial se distribui entre estabelecimentos sediados em PE e fora de PE</p>
+          </div>
+          <span class="badge bg-orange-50 text-[#c2410c] rounded-pill px-3 py-1 text-xs font-black">Total: ${esc(fmtMoedaCompacta(data.valor_total))}</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle text-xs mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Critério de Regionalização</th>
+                <th class="text-end">PE (Retenção)</th>
+                <th class="text-end">Fora de PE</th>
+                <th class="text-end">Não Identificado</th>
+                <th class="text-end">Total</th>
+                <th class="text-end">% Retenção PE</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${porCrit.length ? porCrit.map(c => `
+                <tr>
+                  <td class="fw-bold text-slate-800">${esc(c.criterio)}</td>
+                  <td class="text-end fw-semibold text-[#c2410c]" title="${esc(fmtMoeda(c.valor_pe))}">${esc(fmtMoedaCompacta(c.valor_pe))}</td>
+                  <td class="text-end fw-semibold text-indigo-700" title="${esc(fmtMoeda(c.valor_fora_pe))}">${esc(fmtMoedaCompacta(c.valor_fora_pe))}</td>
+                  <td class="text-end text-slate-500" title="${esc(fmtMoeda(c.valor_nao_ident))}">${esc(fmtMoedaCompacta(c.valor_nao_ident))}</td>
+                  <td class="text-end fw-bold text-slate-900" title="${esc(fmtMoeda(c.valor_total))}">${esc(fmtMoedaCompacta(c.valor_total))}</td>
+                  <td class="text-end">
+                    <span class="badge bg-orange-50 text-[#c2410c] rounded-pill px-2 py-0.5 font-black">${esc(fmtPct(c.pct_pe))}</span>
+                  </td>
+                </tr>
+              `).join('') : '<tr><td colspan="6" class="text-center text-slate-500 py-3">Sem dados no recorte atual.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
   };
 })();

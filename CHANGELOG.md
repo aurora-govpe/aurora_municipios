@@ -1,3 +1,66 @@
+## 2026-12-18 11h47
+Integração do handoff de regionalização do ETL (`aurora-etl`) para a aba **Gastos Estaduais** (`templates/gastos_estaduais.html`, `handlers/gastos_estaduais.go`, `README.md`, `AGENTS.md`, `.antigravity/knowledge/`):
+
+- **Knowledge compartilhado (fonte única da verdade):** criado hardlink `.antigravity/knowledge/aurora-etl_contexto_execucao_regionalizada.md` apontando para `aurora-etl/.antigravity/knowledge/aurora-etl_contexto_execucao_regionalizada.md` e atualizado `.antigravity/knowledge/gastos_estaduais_regionalizacao.md` para referenciá-lo sem duplicação.
+- **Nota Metodológica na UI (`templates/gastos_estaduais.html`):** incluídos os novos critérios **De-Para Ação/Credor** (unidades geridas pelo Hospital do Tricentenário alocadas ao município de operação real) e **Chapéu de Palha** (rateio proporcional entre os 82 municípios atendidos).
+- **Backend (`handlers/gastos_estaduais.go`):** adicionado o critério `'Rateio Chapéu de Palha'` (`4094-0348`) no fallback analítico sobre `v_efisco_liquidacao`.
+- **Governança (`README.md` e `AGENTS.md`):** documentada a integração com o knowledge do `aurora-etl` no `README.md` e adicionada regra no `AGENTS.md` para verificar mudanças nesse arquivo em toda conversa, avisar o usuário e atualizar a Nota Técnica na aplicação mesmo quando a demanda for em outra aba.
+- **Validação:** `go vet ./...` executado com sucesso.
+
+## 2026-12-18 11h01
+Consolidação da aba **Gastos Estaduais** com o novo ETL (`etl_execucao_regionalizada.R`), MVP de **Efeito Econômico**, **Nota Metodológica** e destilação de regras/armadilhas (`handlers/gastos_estaduais.go`, `handlers/base.go`, `main.go`, `templates/gastos_estaduais.html`, `www/js/gastos_estaduais.js`, `README.md`, `AGENTS.md`, `.antigravity/knowledge/`, `.agents/skills/`):
+
+- **Filtros & Recorte Temático:** multi-select via `bootstrap-select` (`gastos-multi-select`, sem auto-init duplicado e sem `data-container="body"`), filtro em cascata `fonte_agregada` → `fonte`, divisão das seções *Emendas Parlamentares* (universo total incl. Mod. 90) e *Fontes de Recursos* (todas as modalidades), e inclusão de `SEE`, combo `SES` e `Demais Temas` com barra empilhada e filtro rápido para *Repasses Municipalizados*.
+- **Regionalização & Efeito Econômico:** municipalização via `is_regionalizado = 1` (incluindo parcelas regionalizáveis da Mod. 90: Hospitais, Mães de PE e CTM), seletor *Gasto Total | Gasto per Capita*, e novo endpoint/subseção MVP `/gastos-estaduais/efeito-economico` (*PE* vs. *Fora de PE* vs. *Não identificado* + cruzamento por `criterio_regionalizacao`).
+- **Correção `v_pcp`:** `handlers/base.go` atualizado para extrair `ibge6_clean` de `cod_ibge` em `df_pcp.parquet`.
+- **Documentação & Governança:** *Nota Metodológica* incorporada na UI (linguagem simples), no `README.md`, em `.antigravity/knowledge/gastos_estaduais_regionalizacao.md`, `AGENTS.md` e skills `aurora-backend-go` / `aurora-ui-padrao`.
+- **Validação:** `go vet ./...` e `node --check www/js/gastos_estaduais.js` passaram sem erros.
+
+## 2026-12-17 11h55
+Documentação da regra de link simbólico (Directory Junction) da pasta `data/` (`AGENTS.md`, `.antigravity/knowledge/aurora_municipios_contexto_backend.md`, `.agents/skills/aurora-backend-go/SKILL.md`):
+
+- Explicitado em `AGENTS.md`, na base de conhecimento de backend e na skill `aurora-backend-go` que `data/` é uma **Directory Junction** para `C:/dados/aurora/` (emulando `/app/data` no Docker), não devendo receber cópias manuais de arquivos.
+- **Validação:** alteração exclusivamente documental/configuração de agente (sem mudanças em `.go` ou `.js`).
+
+## 2026-12-17 11h22
+Resiliência nos endpoints de **Programas** (`handlers/cozinhas.go`, `handlers/aguas.go`):
+
+- **`handlers/cozinhas.go` (`GetCozinhasResumo`):** carregamento de `data/json/df_cozinhas.json` tornado não-fatal (fallback para `[]`), evitando HTTP 500 que zerava **Mães de Pernambuco**, **Chapéu de Palha**, **Transporte Escolar** e **Eficiência Energética (Ilumina PE)**.
+- **`handlers/aguas.go` (`GetAguasResumo`):** carregamento de `mapa_compesa_todas_camadas.geojson`, `compesa_projetos_clean.json`, `compesa_desembolso_rel.json` e `compesa_municipios_rel.json` tornado não-fatal (fallback para FeatureCollection/`[]` vazios).
+- **Validação:** revisão direta dos arquivos `.go`; execução de `go vet ./...` bloqueada pelo sandbox local do Windows (`exebox: CreateProcessSecurityEnvironment: The filename or extension is too long`), pendente validação local/Docker.
+
+## 2026-12-17 10h26
+Reativação da aba **Programas** e adequação visual/institucional (`www/js/app.js`, `templates/base.html`, `templates/landing.html`, `templates/tematicas.html`):
+
+- **Habilitação & Navegação:** alterado `window.AURORA_ENABLE_PROGRAMAS = true` em `www/js/app.js` e removida a classe `d-none` nos 3 pontos de entrada `data-feature="programas"` (`templates/base.html` no dropdown da topbar e `templates/landing.html` nos cards de navegação e fluxos recomendados, restaurando `flex` nos cards).
+- **Padronização de UI & Linguagem Institucional (`templates/tematicas.html`):**
+  - Removida a badge `"Fonte: Secretarias Estaduais, STN e Governo de Pernambuco"` do cabeçalho da aba.
+  - Ajustados os 13 grids de KPIs de `md:grid-cols-5` / `md:grid-cols-6` para `lg:grid-cols-4` (respeitando o limite máximo de 4 KPIs por linha).
+  - Substituídos os nomes internos de datasets em badges visíveis ao usuário (`df_habitacao` → `Morar Bem PE` e `df_regularizacoes` → `PERPART / REURB`).
+- **Documentação:** atualizado `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`.
+- **Validação:** revisão direta dos arquivos alterados; execução de comandos no terminal bloqueada pelo sandbox local do Windows (`exebox: CreateProcessSecurityEnvironment: The filename or extension is too long`), pendente `node --check www/js/app.js` e revisão humana.
+
+## 2026-12-17 09h59
+Criação de skills do projeto em `.agents/skills/` e atualização de `AGENTS.md`:
+
+- **Skills criadas:**
+  - `.agents/skills/aurora-ui-padrao/SKILL.md`: padrões de UI/UX (`core.css`), linguagem institucional, DataTables/CSV `pt-BR` e armadilhas de MapLibre/JS.
+  - `.agents/skills/aurora-backend-go/SKILL.md`: padrões de rotas Gin, convenções JSON, env vars e armadilhas de schema DuckDB/Parquet/e-Fisco.
+  - `.agents/skills/aurora-entrega-validacao/SKILL.md`: checklist de validação local no Windows (`go vet`, `node --check`), auditoria de UI e atualização documental.
+- **Documentação (`AGENTS.md`):** adicionada a seção 7 listando as skills do projeto em `.agents/skills/` e referência à skill `aurora-ui-padrao`.
+- **Validação:** alteração exclusivamente documental/configuração de agente (sem mudanças em `.go` ou `.js`).
+
+## 2026-12-16 16h35 (branch `main`)
+Melhorias e correções na aba **Gastos Estaduais** (`handlers/gastos_estaduais.go`, `templates/gastos_estaduais.html`, `www/js/gastos_estaduais.js`):
+
+- **KPIs & Regionalização:** adicionados no backend (`PostGastosEstaduaisResumo`) e nos KPIs iniciais o **Valor Total Liquidado** e o indicador de **Regionalização no Painel** (`%` regionalizado diretamente aos municípios vs. `%` não regionalizável).
+- **Remoção de menções a Subações:** removidas todas as referências e contagens de "subação/subações" do panorama, cards de modalidades, emendas parlamentares, fontes de recursos, série histórica, painel municipal e cabeçalhos da tabela.
+- **Disclaimer de Escopo:** adicionada nota metodológica explícita no topo do painel indicando o escopo das **Modalidades 40, 41, 50, 70 (incl. 71) e 90** e dos **Grupos de Despesa 3, 4 e 5**.
+- **Recorte Temático (SECULT, SETUR, SECTI e SEDUH):** criada a seção `#sec_gastos_tematico` com liquidação por modalidade nas quatro secretarias e ranking dos **Top 10 municípios** beneficiados (reativo aos filtros ativos).
+- **Emendas no Mapa Municipal:** adicionados `valor_emendas` e `pct_emendas` em `PostGastosEstaduaisMapa` e `GetGastosEstaduaisMunicipio`, com destaque no tooltip do mapa, no cabeçalho municipal e nos credores beneficiados.
+- **Tabela Analítica & Excel (CSV):** garantida ordenação por todas as colunas com `data-order` numérico (mês, modalidade e valor liquidado) e ajustado o exportador CSV (`exportarDetalhamentoCSVGastos`) para separadores numéricos em português (pt-BR).
+- **Validação:** `go vet ./...` e `node --check www/js/gastos_estaduais.js`.
+
 ## 2026-12-16 13h45 (branch `feat/pernambuco-em-rede`)
 Correções e evoluções nas abas Regiões, Mapas e UFs:
 

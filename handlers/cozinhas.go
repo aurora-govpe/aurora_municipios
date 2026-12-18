@@ -258,23 +258,16 @@ func GetCozinhasResumo(c *gin.Context) {
 		}
 
 
-		// 1. Carrega cozinhas
+		// 1. Carrega cozinhas (não-fatal para não derrubar Mães de PE, PCP, Transporte e Iluminação)
+		cozinhas := make([]CozinhaItem, 0)
 		rawCozinhas, err := readFileFromPaths(
 			"data/json/df_cozinhas.json",
-		//	"app_aurora_municipios/data/df_cozinhas.json",
-		//	"C:/dados/aurora/df_cozinhas.json",
 		)
 		if err != nil {
-			log.Printf("⚠️ Erro ao carregar df_cozinhas.json: %v", err)
-			cozinhasErr = err
-			return
-		}
-
-		var cozinhas []CozinhaItem
-		if err := json.Unmarshal(rawCozinhas, &cozinhas); err != nil {
-			log.Printf("⚠️ Erro ao decodificar df_cozinhas.json: %v", err)
-			cozinhasErr = err
-			return
+			log.Printf("⚠️ Aviso: df_cozinhas.json não encontrado (seguindo sem cozinhas): %v", err)
+		} else if err := json.Unmarshal(rawCozinhas, &cozinhas); err != nil {
+			log.Printf("⚠️ Aviso: erro ao decodificar df_cozinhas.json (seguindo sem cozinhas): %v", err)
+			cozinhas = make([]CozinhaItem, 0)
 		}
 
 		// Calcula os KPIs de cozinhas

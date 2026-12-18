@@ -93,8 +93,10 @@
                     <button type="button" data-gastos-spy="sec_gastos_panorama" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-[#ff5a26] text-[#c2410c] font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_panorama')">Panorama &amp; Modalidades</button>
                     <button type="button" data-gastos-spy="sec_gastos_emendas" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_emendas')">Emendas Parlamentares</button>
                     <button type="button" data-gastos-spy="sec_gastos_fontes" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_fontes')">Fontes de Recursos</button>
+                    <button type="button" data-gastos-spy="sec_gastos_tematico" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_tematico')">Recorte Temático</button>
                     <button type="button" data-gastos-spy="sec_gastos_serie" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_serie')">Série Histórica</button>
-                    <button type="button" data-gastos-spy="sec_gastos_mapa" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_mapa')">Mapa Municipal</button>
+                    <button type="button" data-gastos-spy="sec_gastos_mapa" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_mapa')">Gastos nos Municípios</button>
+                    <button type="button" data-gastos-spy="sec_gastos_efeito_economico" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_efeito_economico')">Efeito Econômico</button>
                     <button type="button" data-gastos-spy="sec_gastos_tabela" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_tabela')">Detalhamento</button>
                   </nav>
                 </div>
@@ -105,17 +107,43 @@
                 <!-- SEÇÃO 1: PANORAMA & MODALIDADES -->
                 <section id="sec_gastos_panorama" class="mb-5">
                   <div id="gastos_bento_container" class="mb-5"></div>
-                  <div id="gastos_kpis_container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5"></div>
+                  <div id="gastos_kpis_container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4"></div>
+
+                  <!-- Disclaimer de Escopo e Nota Metodológica -->
+                  <div class="alert border border-amber-200 bg-amber-50/70 rounded-xl px-4 py-3 mb-5 d-flex align-items-start gap-3" role="note">
+                    <i class="fas fa-circle-info text-amber-700 mt-1"></i>
+                    <div class="text-xs text-slate-700 leading-relaxed flex-1">
+                      <strong class="text-slate-900">Nota de Escopo do Painel:</strong> Este painel contempla as liquidações do Poder Executivo Estadual nas
+                      <strong>Modalidades de Aplicação 40, 41, 50, 70 (incl. 71) e 90</strong> e nos
+                      <strong>Grupos de Despesa 3 (Outras Despesas Correntes), 4 (Investimentos) e 5 (Inversões Financeiras)</strong>.
+                      Não estão incluídas despesas de Pessoal e Encargos, Juros/Amortização da Dívida e Reserva de Contingência (Grupos 1, 2, 6 e 9), outros Poderes, encargos gerais, fundo previdenciário, diárias/folha e pagamentos da modalidade 90 a entes municipais (ex.: tributos municipais).
+                      <details class="mt-2">
+                        <summary class="fw-bold text-[#c2410c] cursor-pointer select-none">Ver Nota Metodológica completa (cortes e critérios de regionalização)</summary>
+                        <div class="mt-2 pt-2 border-t border-amber-200/80 space-y-1.5 text-slate-700">
+                          <div><strong>Critérios de Regionalização Municipal:</strong></div>
+                          <ul class="mb-1 ps-4 space-y-1">
+                            <li><strong>Transferências (Modalidades 40, 41, 50 e 70):</strong> atribuídas ao município sede do recebedor (prefeituras, fundos municipais, entidades sem fins lucrativos e consórcios).</li>
+                            <li><strong>Hospitais Estaduais (Modalidade 90):</strong> despesas das unidades hospitalares de referência alocadas ao município onde o serviço é prestado (HAM, HBL, HGV, HOF e HR em Recife; HRA em Caruaru).</li>
+                            <li><strong>Unidades Hospitalares — De-Para Ação/Credor (Modalidade 90):</strong> despesas de gestão hospitalar com unidade e município mapeados (como unidades geridas pelo Hospital do Tricentenário) são atribuídas ao município onde o hospital ou UPA efetivamente opera, em vez da sede administrativa da entidade.</li>
+                            <li><strong>Mães de Pernambuco (Modalidade 90):</strong> valor liquidado centralizadamente rateado proporcionalmente entre os municípios segundo os pagamentos anuais às beneficiárias do programa.</li>
+                            <li><strong>Transporte Metropolitano — CTM (Modalidade 90):</strong> gasto metropolitano rateado entre os 15 municípios atendidos (14 da RMR + Paudalho) pela matriz Origem–Destino do VEM, ponderada por tipo de dia (50% na origem e 50% no destino; 100% no município em viagens intramunicipais).</li>
+                            <li><strong>Chapéu de Palha (Modalidade 90):</strong> despesas do programa rateadas proporcionalmente entre os 82 municípios atendidos, segundo a distribuição de pagamentos do programa.</li>
+                          </ul>
+                          <div><strong>Despesas Não Regionalizadas:</strong> Demais contratos centralizados da modalidade 90 sem chave territorial de execução permanecem nos totais estaduais, mas não entram nos mapas e rankings municipais para evitar concentração artificial na sede administrativa dos fornecedores.</div>
+                          <div><strong>Ótica Econômica (Sede do Estabelecimento):</strong> Independentemente da alocação territorial, o painel preserva o município e a UF do CNPJ faturador (matriz ou filial) para medir quanto é contratado com estabelecimentos em Pernambuco versus fora de Pernambuco.</div>
+                        </div>
+                      </details>
+                    </div>
+                  </div>
 
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-2">
                     <div>
                       <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
                         <i class="fas fa-cubes text-[#ff5a26] me-2"></i>
-                        Subações e Liquidações por Modalidade de Aplicação
+                        Liquidações por Modalidade de Aplicação
                       </h3>
                       <p class="text-xs font-bold text-slate-500 mb-0">Modalidades 40, 41, 50, 70 e 90 — clique em um card para filtrar o painel pela modalidade</p>
                     </div>
-                    <span class="text-xs font-bold text-slate-500">Contagem distinta por <code class="text-[#c2410c]">chave_convenio</code> (sem duplicação N:N)</span>
                   </div>
                   <div id="gastos_modalidades_container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-2"></div>
                 </section>
@@ -139,12 +167,24 @@
                       <i class="fas fa-diagram-project text-[#ff5a26] me-2"></i>
                       Fontes de Recursos por Origem Agregada (Todas as Modalidades)
                     </h3>
-                    <p class="text-xs font-bold text-slate-500 mb-0">Composição consolidada por <code class="text-[#c2410c]">fonte_agregada</code> e principais fontes individuais em todo o recorte selecionado</p>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Composição consolidada por origem dos recursos e principais fontes individuais em todo o recorte selecionado</p>
                   </div>
                   <div id="gastos_fontes_container" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
                 </section>
 
-                <!-- SEÇÃO 3: SÉRIE HISTÓRICA POR MODALIDADE -->
+                <!-- SEÇÃO 4: RECORTE TEMÁTICO -->
+                <section id="sec_gastos_tematico" class="subsecao-print-break mb-5">
+                  <div class="border-b-2 border-slate-200 pb-2 mb-4">
+                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
+                      <i class="fas fa-landmark text-[#ff5a26] me-2"></i>
+                      Recorte Temático: Secretarias Estratégicas e Demais Temas
+                    </h3>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Distribuição por modalidade de aplicação em SECULT, SETUR, SECTI, SEDUH, SEE, SES (combo saúde) e demais temas — clique em um tema para filtrar os repasses municipalizados</p>
+                  </div>
+                  <div id="gastos_tematico_container" class="grid grid-cols-1 lg:grid-cols-12 gap-5"></div>
+                </section>
+
+                <!-- SEÇÃO 5: SÉRIE HISTÓRICA POR MODALIDADE -->
                 <section id="sec_gastos_serie" class="subsecao-print-break mb-5">
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-3">
                     <div>
@@ -152,13 +192,9 @@
                         <i class="fas fa-chart-line text-[#ff5a26] me-2"></i>
                         Série Histórica por Modalidade de Despesa
                       </h3>
-                      <p id="gastos_serie_subtitulo" class="text-xs font-bold text-slate-500 mb-0">Evolução anual consolidada de subações e valores liquidados por modalidade</p>
+                      <p id="gastos_serie_subtitulo" class="text-xs font-bold text-slate-500 mb-0">Evolução consolidada dos valores liquidados (R$) por modalidade</p>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap d-print-none">
-                      <div class="btn-group btn-group-sm shadow-2xs" role="group" aria-label="Métrica da Série">
-                        <button type="button" id="gastos_btn_metrica_sub" class="btn btn-primary fw-bold text-xs px-3" onclick="window.trocarMetricaSerieGastos('subacoes')"># Total de Subações</button>
-                        <button type="button" id="gastos_btn_metrica_val" class="btn btn-outline-secondary fw-bold text-xs px-3" onclick="window.trocarMetricaSerieGastos('valor')">R$ Valor Liquidado (R$)</button>
-                      </div>
                       <div class="btn-group btn-group-sm shadow-2xs" role="group" aria-label="Periodicidade da Série">
                         <button type="button" id="gastos_btn_periodo_anual" class="btn btn-primary fw-bold text-xs px-3" onclick="window.trocarPeriodoSerieGastos('anual')">Anual</button>
                         <button type="button" id="gastos_btn_periodo_mensal" class="btn btn-outline-secondary fw-bold text-xs px-3" onclick="window.trocarPeriodoSerieGastos('mensal')">Mensal (Exercício)</button>
@@ -171,17 +207,21 @@
                   </div>
                 </section>
 
-                <!-- SEÇÃO 4: MAPA MUNICIPAL (Fatia 5) -->
+                <!-- SEÇÃO 4: GASTOS ESTADUAIS NOS MUNICÍPIOS -->
                 <section id="sec_gastos_mapa" class="subsecao-print-break mb-5">
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-2">
                     <div>
                       <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
                         <i class="fas fa-map-marked-alt text-[#ff5a26] me-2"></i>
-                        Mapa Municipal de Repasses (Prefeituras, Fundos &amp; Autarquias)
+                        Gastos Estaduais nos Municípios
                       </h3>
-                      <p class="text-xs font-bold text-slate-500 mb-0">Distribuição municipal dos repasses regionalizados diretamente no CNPJ do município, seus fundos ou entidades de direito público municipal — passe o mouse ou clique em um município</p>
+                      <p class="text-xs font-bold text-slate-500 mb-0">Despesas liquidadas regionalizadas nos municípios de Pernambuco (modalidades 40, 41, 50, 70 e parcelas regionalizáveis da modalidade 90, como unidades hospitalares, Mães de Pernambuco, Transporte Metropolitano e Chapéu de Palha)</p>
                     </div>
-                    <div class="d-flex align-items-center gap-2 d-print-none">
+                    <div class="d-flex align-items-center gap-2 flex-wrap d-print-none">
+                      <div class="btn-group btn-group-sm shadow-2xs" role="group" aria-label="Métrica do Mapa Municipal">
+                        <button type="button" id="gastos_btn_mapa_total" class="btn btn-primary fw-bold text-xs px-3" onclick="window.trocarModoMapaGastos('total')">Gasto Total (R$)</button>
+                        <button type="button" id="gastos_btn_mapa_percapita" class="btn btn-outline-secondary fw-bold text-xs px-3" onclick="window.trocarModoMapaGastos('per_capita')">Gasto per Capita</button>
+                      </div>
                       <select id="gastos_mapa_busca_mun" aria-label="Selecionar município no mapa" class="form-select form-select-sm fw-bold text-slate-700 rounded-pill border-slate-300" style="min-width: 210px; font-size: 0.8rem;">
                         <option value="">Selecionar município...</option>
                       </select>
@@ -205,7 +245,32 @@
                   </div>
                 </section>
 
-                <!-- SEÇÃO 5: DETALHAMENTO ANALÍTICO -->
+                <!-- SEÇÃO 5: EFEITO ECONÔMICO (MVP RETENÇÃO VS. VAZAMENTO) -->
+                <section id="sec_gastos_efeito_economico" class="subsecao-print-break mb-5">
+                  <div class="border-b-2 border-slate-200 pb-2 mb-4">
+                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
+                      <i class="fas fa-arrow-trend-up text-[#ff5a26] me-2"></i>
+                      Efeito Econômico: Retenção Estadual vs. Vazamento Interestadual (MVP)
+                    </h3>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Análise da sede do estabelecimento fornecedor em Pernambuco versus fora de Pernambuco, por modalidade e critério de regionalização</p>
+                  </div>
+                  <div id="gastos_econ_cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-5"></div>
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                      <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1">Retenção em PE vs. Vazamento por Modalidade</h4>
+                      <p class="text-xs text-slate-500 mb-3">Composição do gasto com estabelecimentos sediados em PE, fora de PE e não identificados</p>
+                      <div id="gastos_chart_econ_mod" style="width: 100%; height: 320px;"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                      <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1">Principais UFs de Destino (Fora de Pernambuco)</h4>
+                      <p class="text-xs text-slate-500 mb-3">Unidades da Federação que concentram os maiores pagamentos a fornecedores de fora do Estado</p>
+                      <div id="gastos_chart_econ_uf" style="width: 100%; height: 320px;"></div>
+                    </div>
+                  </div>
+                  <div id="gastos_econ_criterio" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4"></div>
+                </section>
+
+                <!-- SEÇÃO 6: DETALHAMENTO ANALÍTICO -->
                 <section id="sec_gastos_tabela" class="subsecao-print-break mb-5">
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-3">
                     <div>
@@ -218,10 +283,10 @@
                     <div class="d-flex align-items-center gap-2 flex-wrap d-print-none">
                       <div class="input-group input-group-sm" style="width: 260px;">
                         <span class="input-group-text bg-white border-slate-300"><i class="fas fa-search text-slate-400"></i></span>
-                        <input id="gastos_tabela_busca" type="text" class="form-control border-slate-300" placeholder="Buscar subação, UG ou credor..." onkeydown="if(event.key==='Enter') window.buscarDetalhamentoGastos()"/>
+                        <input id="gastos_tabela_busca" type="text" class="form-control border-slate-300" placeholder="Buscar chave, UG, ação ou credor..." onkeydown="if(event.key==='Enter') window.buscarDetalhamentoGastos()"/>
                       </div>
                       <button type="button" class="btn btn-sm btn-primary fw-bold rounded-pill px-3" onclick="window.buscarDetalhamentoGastos()">Filtrar</button>
-                      <button type="button" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3" onclick="window.exportarDetalhamentoCSVGastos()"><i class="fas fa-download me-1"></i>CSV</button>
+                      <button type="button" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3" onclick="window.exportarDetalhamentoCSVGastos()"><i class="fas fa-file-excel me-1"></i>Excel (CSV)</button>
                     </div>
                   </div>
                   <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3">
@@ -229,11 +294,11 @@
                       <table id="gastos_tabela_detalhamento" class="table table-sm table-hover align-middle w-100 text-xs mb-0">
                         <thead class="table-light">
                           <tr>
-                            <th>Convênio / Subação</th>
+                            <th>Chave / Processo</th>
                             <th>Mês</th>
                             <th>UG</th>
                             <th>Mod.</th>
-                            <th>Ação / Subação</th>
+                            <th>Ação / Programa</th>
                             <th>Fonte</th>
                             <th>Credor</th>
                             <th>UF</th>

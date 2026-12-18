@@ -115,7 +115,7 @@ func InitData() error {
 		{"v_metadados_mun", "data/parquet/metadados_indicadores_mun.parquet", ""},
 		{"v_iniciativas", "data/parquet/df_iniciativas.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},
 		{"v_emendas", caminhoEmendas, cleanEmendas},
-		{"v_pcp", "data/parquet/df_pcp.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},
+		{"v_pcp", "data/parquet/df_pcp.parquet", "SUBSTR(CAST(cod_ibge AS VARCHAR), 1, 6)"},
 		{"v_fiscais", "data/parquet/dados_fiscais.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},
 		{"v_vocacoes", "data/parquet/df_rais_vocacoes.parquet", "SUBSTR(CAST(id_municipio AS VARCHAR), 1, 6)"},
 		{"v_demografia", "data/parquet/df_demografia_pe.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},

@@ -32,8 +32,14 @@ func setupEfiscoTestDB(t *testing.T) func() {
 			id_credor INTEGER,
 			nu_documento_credor VARCHAR,
 			is_credor_municipal BOOLEAN,
+			ibge6_credor VARCHAR,
+			municipio_credor VARCHAR,
+			uf_credor_clean VARCHAR,
+			origem_estabelecimento VARCHAR,
 			ibge6_repasse VARCHAR,
 			municipio_repasse VARCHAR,
+			is_regionalizado INTEGER,
+			criterio_regionalizacao VARCHAR,
 			val_clean DOUBLE
 		)`,
 		`CREATE TABLE v_efisco_dim_credor (
@@ -75,9 +81,9 @@ func setupEfiscoTestDB(t *testing.T) func() {
 			(2, '22222222000102', 'FUNDO MUNICIPAL DE SAUDE DE CARUARU', '260410', 'CARUARU', 'PE', '1031', 'Órgão Público do Poder Executivo Municipal', TRUE, '260410', 'CARUARU', 'PE'),
 			(3, '33333333000103', 'INSTITUTO SOCIAL EXEMPLO SP', '355030', 'SAO PAULO', 'SP', '3999', 'Associação Privada', FALSE, NULL, NULL, NULL)`,
 		`INSERT INTO v_efisco_bridge VALUES
-			('100-1', 2025, '100', '1', '40', 1, '11111111000101', TRUE, '260410', 'CARUARU', 1000.0),
-			('100-1', 2025, '100', '1', '41', 2, '22222222000102', TRUE, '260410', 'CARUARU', 500.0),
-			('200-2', 2026, '200', '2', '50', 3, '33333333000103', FALSE, NULL, NULL, 2500.0)`,
+			('100-1', 2025, '100', '1', '40', 1, '11111111000101', TRUE, '260410', 'CARUARU', 'PE', 'PE', '260410', 'CARUARU', 1, 'Transferência', 1000.0),
+			('100-1', 2025, '100', '1', '41', 2, '22222222000102', TRUE, '260410', 'CARUARU', 'PE', 'PE', '260410', 'CARUARU', 1, 'Transferência', 500.0),
+			('200-2', 2026, '200', '2', '50', 3, '33333333000103', FALSE, '355030', 'SAO PAULO', 'SP', 'Fora de PE', NULL, NULL, 0, 'Sede CNPJ (não regionalizado)', 2500.0)`,
 		`INSERT INTO v_efisco_liquidacao VALUES
 			(2025, 'SES', '100', 'Apoio à Saúde', '1', 'Subação Emenda Parlamentar', 'N', '0500000000', 'Recursos não vinculados de Impostos', '11111111000101', 'PREFEITURA MUNICIPAL DE CARUARU', '03', '3', '40', '334041', 1000.0, '100-1', 'Recursos Próprios'),
 			(2025, 'SES', '100', 'Apoio à Saúde', '1', 'Subação Emenda Parlamentar', 'N', '0600000000', 'Transferências Fundo a Fundo SUS', '22222222000102', 'FUNDO MUNICIPAL DE SAUDE DE CARUARU', '04', '3', '41', '334141', 500.0, '100-1', 'Recursos Vinculados'),

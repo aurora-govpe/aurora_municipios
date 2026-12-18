@@ -217,7 +217,7 @@ window.normalizarAba = window.normalizarAba || function (str) {
   return String(str || '').trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 };
 
-window.AURORA_ENABLE_PROGRAMAS = false;
+window.AURORA_ENABLE_PROGRAMAS = true;
 
 window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
   let norm = normalizarAba(nomeAba);

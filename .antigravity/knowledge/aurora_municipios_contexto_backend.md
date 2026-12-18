@@ -13,14 +13,14 @@
   - **Economia Regional (`handlers/economia_regional.go`)**: `/economia_regional/{filtros,resumo,mapa,serie}`.
   - **UFs & Dados Estáticos**: `/ufs/{filtros,data,fiscal,ranking,metadados}`, `/data/json/:arquivo`, `/data/geojson/:arquivo`.
   - **NTs & Sobre (`handlers/conteudo.go`)**: `/nts/catalogo`, `/nts/:arquivo`, `/sobre/equipe` (lidos dinamicamente de `AURORA_DATA_DIR/{NTs,sobre}` ou `data/{NTs,sobre}`, com planilhas `nts_catalogo.csv` e `sobre_equipe.csv`).
-  - **Gastos Estaduais (e-Fisco)**: `/gastos-estaduais/{filtros,resumo,mapa,municipio/:ibge6,detalhamento}` (`handlers/gastos_estaduais.go` sobre `v_efisco_bridge`, `v_efisco_dim_credor` e `v_efisco_liquidacao` via `AURORA_PARQUET_DIR` ou `data/parquet/`).
+  - **Gastos Estaduais (e-Fisco)**: `/gastos-estaduais/{filtros,resumo,mapa,municipio/:ibge6,efeito-economico,detalhamento}` (`handlers/gastos_estaduais.go` sobre `v_efisco_bridge`, `v_efisco_dim_credor` e `v_efisco_liquidacao` via `AURORA_PARQUET_DIR` ou `data/parquet/`). Ver contrato completo de regionalização (`is_regionalizado`, `criterio_regionalizacao`, `origem_estabelecimento`) em `gastos_estaduais_regionalizacao.md`. Escopo da base: Modalidades `40`, `41`, `50`, `70` (incl. `71`) e `90` e Grupos de Despesa `3`, `4` e `5`. `PostGastosEstaduaisResumo` também retorna `valor_regionalizado` / `pct_regionalizado` / `pct_nao_regionalizado` e `tematico_secretarias` (`SECULT`, `SETUR`, `SECTI`, `SEDUH` por modalidade + Top 10 municípios); `PostGastosEstaduaisMapa` e `GetGastosEstaduaisMunicipio` retornam `valor_emendas` e `pct_emendas`.
   - **IA & Saúde**: `/aurora/perguntar`, `/health`.
 - **Convenções de Payload JSON**:
   - Chaves principais em `snake_case` (`demografia_rd`, `indicadores_rd`, `fiscais_rd`, `regic_rd`, `fluxos_pe`, `geojson_pe`, `geojson_rd`, `iniciativas_rd`).
   - Identificador municipal canônico: `ibge6` (6 dígitos) com fallback por nome normalizado.
 
 ## 2. Decisões e Armadilhas Resolvidas
-- **ETL vs. Backend (`AGENTS.md`)**: ETLs rodam exclusivamente em R no repositório `aurora-etl` (Camada Gold em `C:/dados/aurora`, montada em `/app/data` no Docker).
+- **ETL vs. Backend (`AGENTS.md`)**: ETLs rodam exclusivamente em R no repositório `aurora-etl` (Camada Gold em `C:/dados/aurora`, montada em `/app/data` no Docker). Localmente no Windows, `data/` é um link simbólico (**Directory Junction**) para `C:/dados/aurora` — nunca copiar/duplicar arquivos manualmente para `data/`; qualquer arquivo ausente deve ser gerado pelo ETL em `C:/dados/aurora/`.
 - **Schema enxuto da Camada Gold**:
   - `df_indicadores.parquet` (`146.129 × 14`) não contém mais `grupo` nem textos longos de metadados; esses campos foram isolados em `metadados_indicadores_mun.parquet` (`v_metadados_mun`) e `metadados_indicadores_mun.json`. Queries que precisem de `grupo` (ex.: `handlers/aurora.go`) devem fazer `LEFT JOIN v_metadados_mun` por `LOWER(sigla_indicador)`.
   - `df_demografia_pe.parquet` (`185 × 21`) não possui mais `geojson_feature`; nunca consultar `geojson_feature` em `v_demografia` (`base.go`, `ficha.go`, `regioes.go` já usam o índice em memória por `ibge6`).
@@ -28,6 +28,8 @@
 - **Regionalizações em `regioes.go`**: todas as 13 regionalizações (`rd`, `consorcio`, `regiao_de_saude`, `gerencia_regional_de_educacao`, `rede_imediata`, `rede_regional`, `regiao_fiscal`, `macrorregiao`, `mesorregiao`, `microrregiao`, `bioma`, `aridez`, `hierarquia_regic`) são servidas dinamicamente a partir de `v_demografia`, `data/consorcios_pe.json` e bases do estudo Pernambuco em Rede.
 - **Parsing pt-BR e tipos no JS (`regioes.js` / `ficha.js`)**: valores vindos do DuckDB podem ser strings com vírgula decimal ou `'NaN'` (ex.: `indice_acessibilidade_from` em `regic_pe_main.parquet` é `NaN` para os 185 municípios; `regioes.js` filtra apenas indicadores REGIC válidos e usa `d.ibge6 || d.ibge6_clean`).
 - **Camadas GeoJSON no MapLibre (`regioes.js`)**: `mananciais_pernambuco.geojson` é `Point` (exige layer `circle`, não `fill`/`line`); `toggleCamadaTerritorialRegioes` deve aguardar `mapa.once('idle', ...)` quando `!mapa.isStyleLoaded()`.
+- **Coluna IBGE em `v_pcp` (`df_pcp.parquet`)**: o arquivo usa `cod_ibge` (não `ibge6`); `handlers/base.go` deve extrair `ibge6_clean` via `SUBSTR(CAST(cod_ibge AS VARCHAR), 1, 6)`.
+- **e-Fisco (`handlers/gastos_estaduais.go`)**: `v_efisco_bridge` não contém `sg_ugc`, `fonte_agregada`, `fonterecur_cd` nem `gposubcad_nm` (emendas). Consultas que precisem desses campos (filtros de UG/Fonte, recorte temático `SECULT/SETUR/SECTI/SEDUH` ou emendas municipais via `LOWER(CAST(gposubcad_nm AS VARCHAR)) LIKE '%emenda%'`) devem consultar `v_efisco_liquidacao` e, ao cruzar com `v_efisco_dim_credor`, usar CTE `dim_doc` deduplicada por `nu_documento_credor` para evitar multiplicação N:N de valores.
 
 ## 3. Pendências Atuais
 - **REGIC Acessibilidade no ETL (`regic_pe_main.parquet`)**: colunas `acessibilidade_from`, `acessibilidade_to`, `indice_acessibilidade_from` e `indice_acessibilidade_to` estão zeradas/`NaN` para todos os 185 municípios; caso precisem ser exibidas no Mapa 1, requer ajuste no pipeline R em `aurora-etl`.

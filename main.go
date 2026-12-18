@@ -126,6 +126,7 @@ func main() {
 		rg.Any("/gastos-estaduais/resumo", handlers.PostGastosEstaduaisResumo)
 		rg.Any("/gastos-estaduais/mapa", handlers.PostGastosEstaduaisMapa)
 		rg.Any("/gastos-estaduais/municipio/:ibge6", handlers.GetGastosEstaduaisMunicipio)
+		rg.Any("/gastos-estaduais/efeito-economico", handlers.PostGastosEstaduaisEfeitoEconomico)
 		rg.Any("/gastos-estaduais/detalhamento", handlers.PostGastosEstaduaisDetalhamento)
 
 		// Módulo UFs (Benchmarking Nacional & Fiscal)

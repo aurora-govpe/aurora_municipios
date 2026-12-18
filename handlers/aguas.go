@@ -36,9 +36,8 @@ func GetAguasResumo(c *gin.Context) {
 			"data/geojson/mapa_compesa_todas_camadas.geojson",
 		)
 		if err != nil {
-			log.Printf("⚠️ Erro ao carregar mapa_compesa_todas_camadas.geojson: %v", err)
-			aguasErr = err
-			return
+			log.Printf("⚠️ Aviso: mapa_compesa_todas_camadas.geojson não encontrado: %v", err)
+			rawGeo = []byte(`{"type":"FeatureCollection","features":[]}`)
 		}
 
 		// 1.1 Plano de Investimentos Consolidado (Tabelas tipadas do COMPESA)
@@ -57,9 +56,8 @@ func GetAguasResumo(c *gin.Context) {
 			"data/json/compesa_projetos_clean.json",
 		)
 		if err != nil {
-			log.Printf("⚠️ Erro ao carregar compesa_projetos_clean.json: %v", err)
-			aguasErr = err
-			return
+			log.Printf("⚠️ Aviso: compesa_projetos_clean.json não encontrado: %v", err)
+			rawProjetos = []byte(`[]`)
 		}
 
 		// 3. Desembolso plurianual
@@ -67,9 +65,8 @@ func GetAguasResumo(c *gin.Context) {
 			"data/json/compesa_desembolso_rel.json",
 		)
 		if err != nil {
-			log.Printf("⚠️ Erro ao carregar compesa_desembolso_rel.json: %v", err)
-			aguasErr = err
-			return
+			log.Printf("⚠️ Aviso: compesa_desembolso_rel.json não encontrado: %v", err)
+			rawDesembolso = []byte(`[]`)
 		}
 
 		// 4. Rateio por município
@@ -77,9 +74,8 @@ func GetAguasResumo(c *gin.Context) {
 			"data/json/compesa_municipios_rel.json",
 		)
 		if err != nil {
-			log.Printf("⚠️ Erro ao carregar compesa_municipios_rel.json: %v", err)
-			aguasErr = err
-			return
+			log.Printf("⚠️ Aviso: compesa_municipios_rel.json não encontrado: %v", err)
+			rawMuns = []byte(`[]`)
 		}
 
 		// 5. Adutoras de Pernambuco (Infraestrutura Hídrica Linear)
