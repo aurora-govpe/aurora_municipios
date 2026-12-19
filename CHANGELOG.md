@@ -1,3 +1,17 @@
+## 2026-12-18 21h27
+Adicionado botão **Tela Cheia** no visualizador de Notas Técnicas e Relatórios (`templates/nts.html`, `www/js/app.js`):
+
+- **Tela cheia nativa com fallback CSS:** botão `Tela Cheia` na barra superior do visualizador e botão `Sair da Tela Cheia` na barra interna do container (`#nts_viewer_container`), com suporte à tecla `Esc` via `fullscreenchange` e fallback em `position: fixed` caso o navegador bloqueie a API nativa.
+- **Validação:** `node --check www/js/app.js` executado com sucesso.
+
+## 2026-12-18 21h17
+Suporte a **Relatórios Estratégicos (`REL*.html`)** e inclusão do **REL 01/2026** no catálogo de publicações (`handlers/conteudo.go`, `templates/nts.html`, `www/js/app.js`, `data/NTs/nts_catalogo.csv`):
+
+- **Descoberta automática (`handlers/conteudo.go`):** `GetNTsCatalogo` ampliado para descobrir automaticamente arquivos `REL*.html` (além de `NT*.html`), atribuindo categoria padrão `"Relatórios Estratégicos"`.
+- **UI (`templates/nts.html`, `www/js/app.js`):** cabeçalho, placeholder de busca e badge de contagem atualizados para contemplar Notas Técnicas e Relatórios (`Publicações`).
+- **Dados (`C:\dados\aurora\NTs\`):** copiado `REL-01-2026_Investimentos_Estruturantes_Desenvolvimento_Regional_PE.html` e adicionada entrada `REL 01/2026` no `nts_catalogo.csv`.
+- **Validação:** `go vet ./...` e `node --check www/js/app.js` executados com sucesso.
+
 ## 2026-12-18 11h47
 Integração do handoff de regionalização do ETL (`aurora-etl`) para a aba **Gastos Estaduais** (`templates/gastos_estaduais.html`, `handlers/gastos_estaduais.go`, `README.md`, `AGENTS.md`, `.antigravity/knowledge/`):
 

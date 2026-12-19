@@ -16,8 +16,8 @@
             Carregando...
           </span>
         </div>
-        <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Notas Técnicas (NTs)</h2>
-        <p class="text-sm font-medium text-slate-500 mb-0">Estudos setoriais, análises empíricas e subsídios para formulação de políticas públicas em Pernambuco</p>
+        <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Notas Técnicas (NTs) e Relatórios</h2>
+        <p class="text-sm font-medium text-slate-500 mb-0">Estudos setoriais, relatórios estratégicos e subsídios empíricos para formulação de políticas públicas em Pernambuco</p>
       </div>
     </div>
 
@@ -28,7 +28,7 @@
           <div class="col-lg-5">
             <div class="position-relative d-flex align-items-center">
               <i class="fas fa-search position-absolute text-slate-400 text-sm" style="left: 14px; pointer-events: none;"></i>
-              <input id="nts_busca_input" type="text" class="form-control rounded-2xl border-slate-300 ps-5 py-2 text-sm font-medium" placeholder="Buscar por título, código (NT 01), tema ou palavra-chave..." oninput="window.filtrarCatalogoNTs()" />
+              <input id="nts_busca_input" type="text" class="form-control rounded-2xl border-slate-300 ps-5 py-2 text-sm font-medium" placeholder="Buscar por título, código (NT 01, REL 01), tema ou palavra-chave..." oninput="window.filtrarCatalogoNTs()" />
             </div>
           </div>
           <div class="col-lg-7">
@@ -61,6 +61,11 @@
             <select id="select_nt_ativa" class="form-select form-select-sm border-0 font-bold text-xs text-slate-800 bg-transparent cursor-pointer pe-4" style="min-width: 240px; max-width: 440px; outline: none; box-shadow: none;" onchange="window.trocarNT(this.value)"></select>
           </div>
 
+          <button type="button" id="btn_tela_cheia_nt" class="btn btn-sm btn-primary rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5 shadow-2xs" onclick="window.alternarTelaCheiaNT()" title="Ler publicação em tela cheia" aria-label="Ler publicação em tela cheia">
+            <i class="fas fa-expand" aria-hidden="true"></i>
+            <span>Tela Cheia</span>
+          </button>
+
           <a id="btn_abrir_nt_nova_aba" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5 shadow-2xs" title="Abrir Nota Técnica em nova aba">
             <i class="fas fa-arrow-up-right-from-square"></i>
             <span>Nova Aba</span>
@@ -72,14 +77,20 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden d-flex flex-column" style="height: calc(100vh - 220px); min-height: 480px;">
-        <div class="px-4 py-2 bg-slate-100/90 border-b border-slate-200 d-flex align-items-center justify-content-between text-xs">
-          <div class="d-flex align-items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <span id="nt_status_indicador" class="font-bold text-slate-700">Visualizando Nota Técnica</span>
+      <div id="nts_viewer_container" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden d-flex flex-column" style="height: calc(100vh - 220px); min-height: 480px;">
+        <div class="px-4 py-2 bg-slate-100/90 border-b border-slate-200 d-flex align-items-center justify-content-between text-xs gap-2">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
+            <span id="nt_status_indicador" class="font-bold text-slate-700 text-truncate">Visualizando Nota Técnica</span>
           </div>
-          <div class="text-slate-600 font-medium text-[11px] d-none d-md-block">
-            Use a rolagem interna do documento para leitura completa
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <span class="text-slate-600 font-medium text-[11px] d-none d-md-inline">
+              Use a rolagem interna do documento para leitura completa
+            </span>
+            <button type="button" id="btn_sair_tela_cheia_nt" class="d-none btn btn-xs btn-dark rounded-lg font-bold text-[11px] px-2.5 py-1 d-inline-flex align-items-center gap-1.5" onclick="window.alternarTelaCheiaNT()" title="Sair da tela cheia (Esc)">
+              <i class="fas fa-compress" aria-hidden="true"></i>
+              <span>Sair da Tela Cheia</span>
+            </button>
           </div>
         </div>
 

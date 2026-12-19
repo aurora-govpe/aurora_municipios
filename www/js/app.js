@@ -943,7 +943,7 @@ window.carregarCatalogoNTs = async function() {
   });
 
   const badgeTotal = document.getElementById('nts_total_badge');
-  if (badgeTotal) badgeTotal.textContent = `${window.NT_CATALOGO.length} Notas Técnicas`;
+  if (badgeTotal) badgeTotal.textContent = `${window.NT_CATALOGO.length} Publicações`;
 
   const sel = document.getElementById('select_nt_ativa');
   if (sel) {
@@ -1041,10 +1041,86 @@ window.filtrarCatalogoNTs = function() {
 };
 
 window.voltarCatalogoNTs = function() {
+  if (document.fullscreenElement || document.getElementById('nts_viewer_container')?.dataset.fullscreenFallback === '1') {
+    window.alternarTelaCheiaNT(false);
+  }
   const catView = document.getElementById('nts_catalogo_view');
   const viewerView = document.getElementById('nts_viewer_view');
   if (viewerView) viewerView.classList.add('d-none');
   if (catView) catView.classList.remove('d-none');
+};
+
+function atualizarEstadoTelaCheiaNT(ativo) {
+  const container = document.getElementById('nts_viewer_container');
+  const btnToolbar = document.getElementById('btn_tela_cheia_nt');
+  const btnSair = document.getElementById('btn_sair_tela_cheia_nt');
+  if (container) {
+    container.style.height = ativo ? '100vh' : 'calc(100vh - 220px)';
+    if (ativo && container.dataset.fullscreenFallback === '1') {
+      container.style.position = 'fixed';
+      container.style.inset = '0';
+      container.style.width = '100vw';
+      container.style.zIndex = '9999';
+      container.classList.remove('rounded-3xl');
+    } else {
+      container.style.position = '';
+      container.style.inset = '';
+      container.style.width = '';
+      container.style.zIndex = '';
+      container.classList.add('rounded-3xl');
+    }
+  }
+  if (btnSair) btnSair.classList.toggle('d-none', !ativo);
+  if (btnToolbar) {
+    btnToolbar.innerHTML = ativo
+      ? '<i class="fas fa-compress" aria-hidden="true"></i><span>Sair da Tela Cheia</span>'
+      : '<i class="fas fa-expand" aria-hidden="true"></i><span>Tela Cheia</span>';
+  }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const container = document.getElementById('nts_viewer_container');
+  if (!container) return;
+  const ativo = document.fullscreenElement === container;
+  if (!ativo) delete container.dataset.fullscreenFallback;
+  atualizarEstadoTelaCheiaNT(ativo);
+});
+
+window.alternarTelaCheiaNT = function(forcarEstado) {
+  const container = document.getElementById('nts_viewer_container');
+  if (!container) return;
+
+  const emTelaCheia = document.fullscreenElement === container || container.dataset.fullscreenFallback === '1';
+  const ativar = typeof forcarEstado === 'boolean' ? forcarEstado : !emTelaCheia;
+
+  if (ativar) {
+    const reqFs = container.requestFullscreen || container.webkitRequestFullscreen || container.msRequestFullscreen;
+    if (typeof reqFs === 'function') {
+      try {
+        const res = reqFs.call(container);
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {
+            container.dataset.fullscreenFallback = '1';
+            atualizarEstadoTelaCheiaNT(true);
+          });
+        }
+        return;
+      } catch (_) {
+        // fallback CSS abaixo
+      }
+    }
+    container.dataset.fullscreenFallback = '1';
+    atualizarEstadoTelaCheiaNT(true);
+  } else {
+    delete container.dataset.fullscreenFallback;
+    if (document.fullscreenElement) {
+      const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (typeof exitFs === 'function') {
+        try { exitFs.call(document); } catch (_) {}
+      }
+    }
+    atualizarEstadoTelaCheiaNT(false);
+  }
 };
 
 window.trocarNT = function(nomeArquivo) {

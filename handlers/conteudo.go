@@ -155,14 +155,17 @@ func GetNTsCatalogo(c *gin.Context) {
 		}
 	}
 
-	// Descoberta automática de novos arquivos NT*.html ainda não cadastrados no CSV
+	// Descoberta automática de novos arquivos NT*.html ou REL*.html ainda não cadastrados no CSV
 	if entries, err := os.ReadDir(dir); err == nil {
 		for _, ent := range entries {
 			if ent.IsDir() {
 				continue
 			}
 			name := ent.Name()
-			if !strings.HasPrefix(strings.ToUpper(name), "NT") || !strings.HasSuffix(strings.ToLower(name), ".html") {
+			upperName := strings.ToUpper(name)
+			isNT := strings.HasPrefix(upperName, "NT")
+			isREL := strings.HasPrefix(upperName, "REL")
+			if (!isNT && !isREL) || !strings.HasSuffix(strings.ToLower(name), ".html") {
 				continue
 			}
 			if vistos[name] {
@@ -170,13 +173,21 @@ func GetNTsCatalogo(c *gin.Context) {
 			}
 			titulo := strings.TrimSuffix(name, filepath.Ext(name))
 			titulo = strings.ReplaceAll(titulo, "_", " ")
+			categoria := "Publicações Técnicas"
+			kws := []string{"Nota Técnica", "Pernambuco"}
+			preview := "Nota Técnica oficial disponibilizada no repositório Aurora."
+			if isREL {
+				categoria = "Relatórios Estratégicos"
+				kws = []string{"Relatório", "Pernambuco"}
+				preview = "Relatório estratégico oficial disponibilizado no repositório Aurora."
+			}
 			itens = append(itens, NTCatalogoItem{
 				Arquivo:       name,
 				Codigo:        strings.Split(name, "_")[0],
 				Titulo:        titulo,
-				Categoria:     "Publicações Técnicas",
-				PalavrasChave: []string{"Nota Técnica", "Pernambuco"},
-				Preview:       "Nota Técnica oficial disponibilizada no repositório Aurora.",
+				Categoria:     categoria,
+				PalavrasChave: kws,
+				Preview:       preview,
 				Icone:         "fa-file-lines",
 				Cor:           "slate",
 				Ordem:         len(itens) + 100,
