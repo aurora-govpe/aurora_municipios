@@ -10,6 +10,7 @@ Backend moderno de alta performance em **Go** para a plataforma **Aurora Municí
 ## 1. Arquitetura
 
 - **Servidor HTTP**: Go com framework `gin` e compressão GZIP nativa.
+- **Habitação em Programas e Mapas** usa `GET /api/habitacao/h3?parte=resumo` para indicadores e pontos. A partir do zoom 10, o painel solicita `?parte=hexagonos` e a malha de renda. A chamada sem parâmetros continua disponível para obter os dados tabulares completos.
 - **Motor Analítico**: `DuckDB` integrado lendo diretamente os arquivos Parquet de `data/parquet/`.
 - **Persistência de Sistema**: `aurora_system.sqlite` para cache de IA e auditoria.
 - **Frontend**: Servido estaticamente pelo Go a partir do diretório `www/`.

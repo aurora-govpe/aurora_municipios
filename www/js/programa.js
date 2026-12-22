@@ -4438,6 +4438,8 @@ window.renderizarResumoHabitacao = function () {
             // 4. MAPLIBRE GL
             // =========================================================================
             if (mapHabitacao) {
+                habH3ProgRequisicao++;
+                window.AuroraHabitacaoH3?.atualizarCamadasMapLibre(mapHabitacao, null, { visivel: false });
                 try { mapHabitacao.remove(); } catch(e) {}
             }
 
@@ -4531,6 +4533,20 @@ window.renderizarResumoHabitacao = function () {
                     }
                 });
 
+                // A base raster não oferece glifos. Gerar só os números solicitados pelo mapa.
+                mapHabitacao.on('styleimagemissing', ({ id, target }) => {
+                    if (!/^hab-contagem-\d+$/.test(id) || target.hasImage(id)) return;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 64;
+                    canvas.height = 36;
+                    const ctx = canvas.getContext('2d');
+                    ctx.font = 'bold 24px sans-serif';
+                    ctx.fillStyle = '#fff';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(id.slice('hab-contagem-'.length), 32, 18, 62);
+                    target.addImage(id, ctx.getImageData(0, 0, 64, 36), { pixelRatio: 2 });
+                });
                 mapHabitacao.addLayer({
                     id: 'hab_cluster_count',
                     type: 'symbol',
@@ -4538,10 +4554,9 @@ window.renderizarResumoHabitacao = function () {
                     filter: ['has', 'point_count'],
                     layout: {
                         'visibility': window.visaoHabitacaoAtiva === 'todos' ? 'visible' : 'none',
-                        'text-field': '{point_count_abbreviated}',
-                        'text-size': 12
-                    },
-                    paint: { 'text-color': '#ffffff' }
+                        'icon-image': ['concat', 'hab-contagem-', ['to-string', ['get', 'point_count']]],
+                        'icon-allow-overlap': true
+                    }
                 });
 
                 mapHabitacao.addLayer({
@@ -4583,6 +4598,7 @@ window.renderizarResumoHabitacao = function () {
 
                 // Hover sobre os Municípios
                 mapHabitacao.on('mousemove', 'hab_muns_fill', (e) => {
+                    if (window.visaoHabitacaoAtiva === 'renda_proximidade') return;
                     if (!e.features.length) return;
                     mapHabitacao.getCanvas().style.cursor = 'pointer';
                     const props = e.features[0].properties;
@@ -4674,6 +4690,7 @@ window.renderizarResumoHabitacao = function () {
 
                     // Clique no município: filtra a tabela pelo município clicado
                     mapHabitacao.on('click', 'hab_muns_fill', (e) => {
+                        if (window.AuroraHabitacaoH3?.alvoMapa(mapHabitacao, e.point)) return;
                         if (!e.features.length) return;
                         const props = e.features[0].properties;
                         const nomeMun = props.name || props.NM_MUN || props.municipio;
@@ -4698,7 +4715,8 @@ window.renderizarResumoHabitacao = function () {
                     mapHabitacao.on('mouseleave', layer, () => { mapHabitacao.getCanvas().style.cursor = ''; });
                 });
 
-                window.alternarVisaoHabitacao(window.visaoHabitacaoAtiva || 'todos', document.getElementById('btn_visao_hab_todos'));
+                const visao = window.visaoHabitacaoAtiva || 'todos';
+                window.alternarVisaoHabitacao(visao, document.getElementById('btn_visao_hab_' + (visao === 'renda_proximidade' ? 'renda' : visao)));
             });
 
             // =========================================================================
@@ -4717,16 +4735,25 @@ window.renderizarResumoHabitacao = function () {
 // 5. ALTERNÂNCIA DE VISÕES DA ABA HABITAÇÃO
 // =========================================================================
 window.alternarVisaoHabitacao = function (visao, btn) {
+    habH3ProgRequisicao++;
     window.visaoHabitacaoAtiva = visao;
 
-    $('#btn_visao_hab_todos, #btn_visao_hab_morarbem, #btn_visao_hab_reurb, #btn_visao_hab_pontos')
+    $('#btn_visao_hab_todos, #btn_visao_hab_morarbem, #btn_visao_hab_reurb, #btn_visao_hab_pontos, #btn_visao_hab_renda')
         .removeClass('btn-primary shadow-sm')
         .addClass('btn-light text-slate-600');
     if (btn) $(btn).removeClass('btn-light text-slate-600').addClass('btn-primary shadow-sm');
 
-    $('#legenda_hab_cluster, #legenda_hab_uh, #legenda_hab_reurb, #legenda_hab_empreendimentos').addClass('d-none');
+    $('#legenda_hab_cluster, #legenda_hab_uh, #legenda_hab_reurb, #legenda_hab_empreendimentos, #legenda_hab_renda').addClass('d-none');
+    $('#habitacao_box_content_h3').addClass('d-none');
+    if (visao !== 'renda_proximidade') {
+        $('#habitacao_box_content_default').removeClass('d-none');
+    }
 
     if (!mapHabitacao || !mapHabitacao.getLayer('hab_muns_fill')) return;
+
+    if (visao !== 'renda_proximidade' && window.AuroraHabitacaoH3) {
+        window.AuroraHabitacaoH3.atualizarCamadasMapLibre(mapHabitacao, null, { visivel: false });
+    }
 
     if (visao === 'todos') {
         // VISÃO GERAL: Clusters e Pontos Visíveis, Fundo Municipal Transparente/Neutro
@@ -4793,6 +4820,120 @@ window.alternarVisaoHabitacao = function (visao, btn) {
             6, '#c2410c'  // > 5
         ]);
         $('#habitacao_camada_label').text("Exibindo: Quantidade de Empreendimentos por Município");
+    } else if (visao === 'renda_proximidade') {
+        $('#legenda_hab_renda').removeClass('d-none').addClass('d-flex');
+        mapHabitacao.setLayoutProperty('hab_clusters', 'visibility', 'none');
+        mapHabitacao.setLayoutProperty('hab_cluster_count', 'visibility', 'none');
+        mapHabitacao.setLayoutProperty('hab_points', 'visibility', 'none');
+
+        mapHabitacao.setPaintProperty('hab_muns_fill', 'fill-color', '#f8fafc');
+        mapHabitacao.setPaintProperty('hab_muns_fill', 'fill-opacity', 0.03);
+
+        $('#habitacao_camada_label').text("Exibindo: Renda do Entorno (Censo 2022) e Proximidade de Habitação");
+        window.atualizarCamadaHabitacaoH3Programa();
+    }
+};
+
+let habH3ProgRequisicao = 0;
+
+window.focarMunicipioHabitacaoH3Programa = function (ibge7, nomeMun) {
+    if (!mapHabitacao || !cacheHabitacaoData) return;
+    let geoMun = cacheHabitacaoData.geojson || cacheHabitacaoData.geojson_municipios;
+    if (typeof geoMun === 'string') {
+        try { geoMun = JSON.parse(geoMun); } catch (e) { geoMun = null; }
+    }
+    const feats = (geoMun && geoMun.features) || [];
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const ibge6Alvo = ibge7 ? String(ibge7).substring(0, 6) : '';
+    const nomeAlvo = norm(nomeMun);
+    const bounds = new maplibregl.LngLatBounds();
+    let achou = false;
+
+    feats.forEach((f) => {
+        const p = f.properties || {};
+        const pIbge6 = String(p.ibge6 || p.cod_ibge || '').substring(0, 6);
+        const pNome = norm(p.name || p.NM_MUN || p.municipio);
+        if ((ibge6Alvo && pIbge6 === ibge6Alvo) || (nomeAlvo && pNome === nomeAlvo)) {
+            const expand = (c) => {
+                if (typeof c[0] === 'number') { bounds.extend(c); achou = true; }
+                else if (Array.isArray(c)) c.forEach(expand);
+            };
+            if (f.geometry && f.geometry.coordinates) expand(f.geometry.coordinates);
+        }
+    });
+    if (achou && !bounds.isEmpty()) {
+        window.AuroraHabitacaoH3.focarMunicipio(mapHabitacao, bounds);
+    }
+};
+
+window.atualizarCamadaHabitacaoH3Programa = async function () {
+    const mapa = mapHabitacao;
+    const h3 = window.AuroraHabitacaoH3;
+    if (!mapa || !h3 || window.visaoHabitacaoAtiva !== 'renda_proximidade') return;
+    const requisicao = ++habH3ProgRequisicao;
+    const atual = () => mapa === mapHabitacao && requisicao === habH3ProgRequisicao &&
+        window.visaoHabitacaoAtiva === 'renda_proximidade';
+    const cenEl = document.getElementById('hab_h3_prog_cenario');
+    const recEl = document.getElementById('hab_h3_prog_recorte');
+    const lacEl = document.getElementById('hab_h3_prog_lacunas');
+    const cenario = cenEl ? cenEl.value : 'ativo';
+    const recorte = recEl ? recEl.value : 'PE';
+    const apenasLacunasQ1 = lacEl ? lacEl.checked : false;
+
+    const legBadges = document.getElementById('legenda_hab_renda_badges');
+    if (legBadges) {
+        legBadges.innerHTML = window.AuroraHabitacaoH3.montarLegendaHtml(apenasLacunasQ1, mapHabitacao.getZoom());
+    }
+
+    const boxH3 = document.getElementById('habitacao_box_content_h3');
+    $('#habitacao_box_content_default, #habitacao_box_content_active').addClass('d-none');
+    $(boxH3).removeClass('d-none').addClass('d-flex').text('Carregando dados de habitação…');
+    h3.mostrarEstado(mapa, 'Carregando dados de habitação…');
+    try {
+        const dados = await h3.carregarDados();
+        if (!atual()) return;
+        h3.mostrarEstado(mapa);
+        if (legBadges) legBadges.innerHTML = h3.montarLegendaHtml(apenasLacunasQ1, mapa.getZoom());
+        h3.garantirCamadasMapLibre(mapa, dados, {
+            cenario,
+            beforeId: 'hab_muns_line'
+        });
+        window.AuroraHabitacaoH3.atualizarCamadasMapLibre(mapHabitacao, dados, {
+            visivel: true,
+            cenario,
+            apenasLacunasQ1,
+            mostrarPontos: true
+        });
+
+        if (boxH3) {
+            boxH3.innerHTML = window.AuroraHabitacaoH3.montarResumoHtml(dados, {
+                comLocal: boxH3.dataset.comLocal === 'true',
+                cenario,
+                recorte,
+                temaEscuro: false,
+                onMunClick: 'window.focarMunicipioHabitacaoH3Programa'
+            });
+            boxH3.querySelector('.hab-ranking input').onchange = e => { boxH3.dataset.comLocal = e.target.checked; };
+        }
+
+        if (!mapa._habLegendaRegistrada) {
+            mapa._habLegendaRegistrada = true;
+
+            mapHabitacao.on('zoomend', () => {
+                if (window.visaoHabitacaoAtiva !== 'renda_proximidade') return;
+                const lb = document.getElementById('legenda_hab_renda_badges');
+                const lac = (document.getElementById('hab_h3_prog_lacunas') || {}).checked;
+                if (lb && window.AuroraHabitacaoH3) {
+                    lb.innerHTML = window.AuroraHabitacaoH3.montarLegendaHtml(lac, mapHabitacao.getZoom());
+                }
+            });
+
+        }
+    } catch (err) {
+        if (!atual()) return;
+        h3.atualizarCamadasMapLibre(mapa, null, { visivel: false });
+        h3.mostrarEstado(mapa, 'Dados de habitação indisponíveis.', window.atualizarCamadaHabitacaoH3Programa, boxH3);
+        console.error('[Habitação H3] Erro ao carregar camada:', err);
     }
 };
 
@@ -5200,7 +5341,10 @@ window.renderizarResumoObras = function () {
 
             mapObras = new maplibregl.Map({
                 container: 'resumo_obras_map',
-                style: window.obterEstiloBaseMapa(),
+                style: {
+                    ...window.obterEstiloBaseMapa(),
+                    glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf'
+                },
                 center: [-37.8, -8.3],
                 zoom: 7,
                 preserveDrawingBuffer: true
@@ -5296,6 +5440,7 @@ window.renderizarResumoObras = function () {
                     layout: {
                         'visibility': window.visaoObrasAtiva === 'todos' ? 'visible' : 'none',
                         'text-field': '{point_count_abbreviated}',
+                        'text-font': ['Noto Sans Regular'],
                         'text-size': 12
                     },
                     paint: { 'text-color': '#ffffff' }
@@ -5485,11 +5630,13 @@ window.alternarVisaoObras = function (visao, btn) {
     $('#legenda_obras_cluster, #legenda_obras_andamento, #legenda_obras_investimento, #legenda_obras_pontos').addClass('d-none');
 
     if (!mapObras || !mapObras.getLayer('obras_muns_fill')) return;
+    if (mapObras.getLayer('obras_cluster_count')) {
+        mapObras.setLayoutProperty('obras_cluster_count', 'visibility', visao === 'todos' ? 'visible' : 'none');
+    }
 
     if (visao === 'todos') {
         $('#legenda_obras_cluster').removeClass('d-none');
         mapObras.setLayoutProperty('obras_clusters', 'visibility', 'visible');
-        mapObras.setLayoutProperty('obras_cluster_count', 'visibility', 'visible');
         mapObras.setLayoutProperty('obras_points', 'visibility', 'visible');
 
         mapObras.setPaintProperty('obras_muns_fill', 'fill-color', '#f8fafc');
@@ -5499,7 +5646,6 @@ window.alternarVisaoObras = function (visao, btn) {
     } else if (visao === 'andamento') {
         $('#legenda_obras_andamento').removeClass('d-none');
         mapObras.setLayoutProperty('obras_clusters', 'visibility', 'none');
-        mapObras.setLayoutProperty('obras_cluster_count', 'visibility', 'none');
         mapObras.setLayoutProperty('obras_points', 'visibility', 'none');
 
         mapObras.setPaintProperty('obras_muns_fill', 'fill-opacity', 0.82);
@@ -5516,7 +5662,6 @@ window.alternarVisaoObras = function (visao, btn) {
     } else if (visao === 'investimento') {
         $('#legenda_obras_investimento').removeClass('d-none');
         mapObras.setLayoutProperty('obras_clusters', 'visibility', 'none');
-        mapObras.setLayoutProperty('obras_cluster_count', 'visibility', 'none');
         mapObras.setLayoutProperty('obras_points', 'visibility', 'none');
 
         mapObras.setPaintProperty('obras_muns_fill', 'fill-opacity', 0.82);
@@ -5533,7 +5678,6 @@ window.alternarVisaoObras = function (visao, btn) {
     } else if (visao === 'pontos') {
         $('#legenda_obras_pontos').removeClass('d-none');
         mapObras.setLayoutProperty('obras_clusters', 'visibility', 'none');
-        mapObras.setLayoutProperty('obras_cluster_count', 'visibility', 'none');
         mapObras.setLayoutProperty('obras_points', 'visibility', 'none');
 
         mapObras.setPaintProperty('obras_muns_fill', 'fill-opacity', 0.82);

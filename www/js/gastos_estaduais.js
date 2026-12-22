@@ -18,6 +18,7 @@
     chartsExtra: {},
     mapaGastos: null,
     scrollspyAtivo: false,
+    atualizacaoPendente: false,
     carregando: false
   };
 
@@ -93,28 +94,18 @@
     const btnLimpar = document.getElementById('gastos_btn_limpar');
 
     const anosTxt = labelAnosAtivos();
-    const partes = [`EXERCÍCIO ${anosTxt}`];
-    if (ESTADO_GASTOS.modalidades.length) {
-      partes.push(`MOD. ${ESTADO_GASTOS.modalidades.join(', ')}`);
-    } else {
-      partes.push('TODAS AS MODALIDADES');
-    }
-    if (ESTADO_GASTOS.sg_ugcs.length) partes.push(`UGs: ${ESTADO_GASTOS.sg_ugcs.length}`);
-    if (ESTADO_GASTOS.fontes_agregadas.length) partes.push(`ORIGEM: ${ESTADO_GASTOS.fontes_agregadas.length}`);
-    if (ESTADO_GASTOS.fontes.length) partes.push(`FONTES: ${ESTADO_GASTOS.fontes.length}`);
-
-    if (el) el.innerHTML = partes.map(esc).join(' &middot; ');
+    const { modalidades, sg_ugcs, fontes_agregadas, fontes } = ESTADO_GASTOS;
+    const quantidade = modalidades.length + sg_ugcs.length + fontes_agregadas.length + fontes.length;
+    const contagem = document.getElementById('gastos_contagem');
+    if (contagem) contagem.textContent = quantidade ? ` (${quantidade})` : '';
+    const partes = [`Exercício ${anosTxt}`, modalidades.length ? `Mod. ${modalidades.join(', ')}` : 'Todas as modalidades'];
+    if (sg_ugcs.length) partes.push(`UGs: ${sg_ugcs.length}`);
+    if (fontes_agregadas.length) partes.push(`Origens: ${fontes_agregadas.length}`);
+    if (fontes.length) partes.push(`Fontes: ${fontes.length}`);
+    if (el) el.textContent = partes.join(' / ');
     if (capaEl) capaEl.textContent = `EXERCÍCIO ${anosTxt}`;
 
-    if (btnLimpar) {
-      const temFiltroSecundario = Boolean(
-        ESTADO_GASTOS.modalidades.length ||
-        ESTADO_GASTOS.sg_ugcs.length ||
-        ESTADO_GASTOS.fontes_agregadas.length ||
-        ESTADO_GASTOS.fontes.length
-      );
-      btnLimpar.classList.toggle('d-none', !temFiltroSecundario);
-    }
+    if (btnLimpar) btnLimpar.classList.toggle('d-none', !quantidade);
   }
 
   function iniciarScrollspyGastos() {
@@ -123,15 +114,19 @@
     const container = document.querySelector('.aurora-content-area');
     if (!container) return;
 
-    const ids = [
-      'sec_gastos_panorama',
-      'sec_gastos_emendas',
-      'sec_gastos_fontes',
-      'sec_gastos_serie',
-      'sec_gastos_mapa',
-      'sec_gastos_efeito_economico',
-      'sec_gastos_tabela'
-    ];
+    const abrir = document.getElementById('gastos_abrir_filtros');
+    abrir.addEventListener('click', () => {
+      abrir.setAttribute('aria-expanded', String(abrir.getAttribute('aria-expanded') !== 'true'));
+    });
+    const atalhos = document.querySelectorAll('#gastos_scrollspy_nav [data-gastos-spy]');
+    const ids = Array.from(atalhos, btn => btn.dataset.gastosSpy);
+    const seletor = document.getElementById('gastos_ir_secao');
+    atalhos.forEach(btn => seletor.add(new Option(btn.textContent.trim(), btn.dataset.gastosSpy)));
+    seletor.addEventListener('change', () => {
+      if (seletor.value) window.rolarParaSecaoGastos(seletor.value);
+      seletor.value = '';
+    });
+    observarTabelaGastos(document.getElementById('gastos_tabela_detalhamento'));
 
     container.addEventListener('scroll', function () {
       const pane = document.getElementById('aba_gastos_estaduais');
@@ -144,10 +139,11 @@
           ativa = id;
         }
       }
-      document.querySelectorAll('.gastos-spy-btn').forEach(btn => {
+      atalhos.forEach(btn => {
         const isOn = btn.getAttribute('data-gastos-spy') === ativa;
-        btn.classList.toggle('border-[#ff5a26]', isOn);
-        btn.classList.toggle('text-[#c2410c]', isOn);
+        btn.classList.toggle('gastos-ativa', isOn);
+        if (isOn) btn.setAttribute('aria-current', 'location');
+        else btn.removeAttribute('aria-current');
         btn.classList.toggle('border-transparent', !isOn);
         btn.classList.toggle('text-slate-600', !isOn);
       });
@@ -158,8 +154,8 @@
     const container = document.querySelector('.aurora-content-area');
     const el = document.getElementById(id);
     if (!container || !el) return;
-    const offset = el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop - 64;
-    container.scrollTo({ top: Math.max(0, offset), behavior: 'smooth' });
+    const offset = el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop - document.querySelector('#aba_gastos_estaduais .gastos-guia').offsetHeight - 12;
+    container.scrollTo({ top: Math.max(0, offset), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   };
 
   function syncSelectPickerVal(id, vals) {
@@ -291,7 +287,7 @@
 
     const formatVar = (pct) => {
       const v = Number(pct || 0);
-      if (v > 0) return { txt: `+${fmtPct(v, 1)}`, cor: '#16a34a', badge: '↑ Crescimento' };
+      if (v > 0) return { txt: `+${fmtPct(v, 1)}`, cor: '#137440', badge: '↑ Crescimento' };
       if (v < 0) return { txt: `${fmtPct(v, 1)}`, cor: '#dc2626', badge: '↓ Redução' };
       return { txt: '0,0%', cor: '#64748b', badge: '↔ Estável' };
     };
@@ -378,7 +374,7 @@
         </div>
         <div class="aurora-kpi-footer">
           <div class="d-flex align-items-baseline gap-1.5 flex-wrap" style="min-width: 0; flex: 1;">
-            <span class="text-slate-400" style="font-size: 0.68rem;">${esc(c.antLabel)}</span>
+            <span class="text-slate-600" style="font-size: 0.75rem;">${esc(c.antLabel)}</span>
             <span class="fw-bold text-slate-700" style="font-size: 0.78rem;">${esc(c.antVal)}</span>
             ${c.varTxt ? `<span class="fw-bold" style="font-size: 0.74rem; color: ${c.varCor};">${esc(c.varTxt)}</span>` : ''}
           </div>
@@ -407,15 +403,16 @@
     const cardsHtml = mods.map(m => {
       const meta = MOD_META[m.codigo] || { label: m.nome, badge: `MOD ${m.codigo}`, icon: 'fas fa-circle', cor: '#ff5a26', bg: '#fff7ed' };
       const ativo = ESTADO_GASTOS.modalidades.includes(m.codigo);
+      const corTexto = ({ '41': '#0f766e', '50': '#92400e', '90': '#9a3412' })[m.codigo] || meta.cor;
       const borderStyle = ativo ? 'border-color: #ff5a26 !important; box-shadow: 0 0 0 2px rgba(255,90,38,0.2) !important;' : '';
 
       return `
         <div class="aurora-combo-card cursor-pointer" style="${borderStyle}" onclick="window.filtrarPorModalidadeGastos('${esc(m.codigo)}')" title="Clique para filtrar pela Modalidade ${esc(m.codigo)}">
           <div>
             <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-              <span class="badge rounded-pill text-[10px] font-black px-2.5 py-1 uppercase" style="background: ${meta.bg}; color: ${meta.cor};">${esc(meta.badge)}</span>
+              <span class="badge rounded-pill text-[10px] font-black px-2.5 py-1 uppercase" style="background: ${meta.bg}; color: ${corTexto};">${esc(meta.badge)}</span>
               <div class="d-flex align-items-center gap-1.5">
-                <span class="text-xs font-black" style="color: ${meta.cor};">${esc(fmtPct(m.pct_valor))}</span>
+                <span class="text-xs font-black" style="color: ${corTexto};">${esc(fmtPct(m.pct_valor))}</span>
                 <div class="w-7 h-7 rounded-lg d-flex align-items-center justify-content-center" style="background: ${meta.bg}; color: ${meta.cor};">
                   <i class="${meta.icon} text-xs" aria-hidden="true"></i>
                 </div>
@@ -423,7 +420,7 @@
             </div>
             <h4 class="font-black text-slate-900 text-sm mb-2">${esc(meta.label)}</h4>
             <div class="w-full bg-slate-100 rounded-full h-1.5 mb-3 overflow-hidden">
-              <div class="h-1.5 rounded-full transition-all" style="width: ${Math.min(100, Math.max(0, Number(m.pct_valor || 0)))}%; background-color: ${meta.cor};"></div>
+              <div class="h-1.5 rounded-full transition-colors" style="width: ${Math.min(100, Math.max(0, Number(m.pct_valor || 0)))}%; background-color: ${meta.cor};"></div>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -647,6 +644,19 @@
     }
   };
 
+  function observarTabelaGastos(tabela) {
+    const area = tabela?.closest('.gastos-rolagem');
+    if (!area) return;
+    const dica = area.previousElementSibling;
+    const observador = new ResizeObserver(() => {
+      dica.hidden = area.scrollWidth <= area.clientWidth;
+    });
+    observador.observe(area);
+    observador.observe(tabela);
+    return observador;
+  }
+
+  let observadorTematico;
   function renderizarTematicoSecretarias(data) {
     const cont = document.getElementById('gastos_tematico_container');
     if (!cont) return;
@@ -673,7 +683,8 @@
           </div>
           <span class="badge bg-orange-50 text-[#c2410c] rounded-pill px-3 py-1 text-xs font-black">TOTAL: ${esc(fmtMoedaCompacta(totalTem))}</span>
         </div>
-        <div class="table-responsive">
+        <p class="gastos-dica text-xs text-slate-600 d-print-none mb-2" hidden>Deslize para consultar as demais colunas.</p>
+        <div class="table-responsive gastos-rolagem" tabindex="0" role="region" aria-label="Temas por modalidade">
           <table class="table table-sm table-hover align-middle text-xs mb-0">
             <thead class="table-light">
               <tr>
@@ -693,7 +704,7 @@
                 }).join('');
 
                 return `
-                  <tr class="cursor-pointer transition-colors" style="${rowStyle}" onclick="window.selecionarTemaRepassesGastos('${esc(s.chave)}')" title="Clique para filtrar Repasses Municipalizados por ${esc(s.sg_ugc)}">
+                  <tr class="cursor-pointer transition-colors" aria-selected="${isSel}" style="${rowStyle}" onclick="window.selecionarTemaRepassesGastos('${esc(s.chave)}')" title="Clique para filtrar Repasses Municipalizados por ${esc(s.sg_ugc)}">
                     <td>
                       <div class="d-flex align-items-center gap-1.5">
                         <span class="fw-bold text-slate-900">${esc(s.sg_ugc)}</span>
@@ -772,6 +783,8 @@
     `;
 
     cont.innerHTML = cardSecretarias + cardTopMuns;
+    observadorTematico?.disconnect();
+    observadorTematico = observarTabelaGastos(cont.querySelector('.gastos-rolagem table'));
   }
 
   function renderizarSerieHistorica() {
@@ -880,9 +893,12 @@
   }
 
   window.carregarDadosGastosEstaduais = async function () {
-    if (ESTADO_GASTOS.carregando) return;
-    ESTADO_GASTOS.carregando = true;
     atualizarRecorteSticky();
+    if (ESTADO_GASTOS.carregando) {
+      ESTADO_GASTOS.atualizacaoPendente = true;
+      return;
+    }
+    ESTADO_GASTOS.carregando = true;
     window.limparAlertaAurora('#gastos_alert_container');
 
     try {
@@ -893,6 +909,7 @@
         body: JSON.stringify(payload)
       });
 
+      if (ESTADO_GASTOS.atualizacaoPendente) return;
       if (!resumo || !resumo.disponivel) {
         window.mostrarAlertaAurora('#gastos_alert_container', 'Base e-Fisco indisponível', resumo?.erro || 'Os dados de Gastos Estaduais não foram encontrados no ambiente.', window.carregarDadosGastosEstaduais);
         return;
@@ -914,6 +931,10 @@
       window.mostrarAlertaAurora('#gastos_alert_container', 'Erro ao carregar Gastos Estaduais', e.message || 'Falha de comunicação com o backend.', window.carregarDadosGastosEstaduais);
     } finally {
       ESTADO_GASTOS.carregando = false;
+      if (ESTADO_GASTOS.atualizacaoPendente) {
+        ESTADO_GASTOS.atualizacaoPendente = false;
+        window.carregarDadosGastosEstaduais();
+      }
     }
   };
 
@@ -1155,7 +1176,7 @@
             ${popTxt ? `<div class="text-[11px] font-bold text-slate-500 mt-0.5">${esc(popTxt)}</div>` : ''}
           </div>
           <div class="text-end">
-            <div class="text-base font-black text-[#ff5a26]" title="${esc(fmtMoeda(det.valor_total))}">${esc(fmtMoedaCompacta(det.valor_total))}</div>
+            <div class="text-base font-black text-orange-800" title="${esc(fmtMoeda(det.valor_total))}">${esc(fmtMoedaCompacta(det.valor_total))}</div>
             <div class="text-[11px] font-bold text-slate-500">${esc(fmtInt(credores.length))} recebedor(es)</div>
           </div>
         </div>

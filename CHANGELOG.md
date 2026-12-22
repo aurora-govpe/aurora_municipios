@@ -1,3 +1,148 @@
+# Changelog
+
+## 2026-12-22 | Paleta dos botões do Aurora
+- Restabelecidos o laranja #FF5A26 e o branco nos textos e ícones de botões primários e seleções ativas. Removidas exceções de cores em `www/css/` (core, mapas, metadados, nts e ufs) e `templates/gastos_estaduais.html`.
+- Conferência de cores computadas via Playwright em 1280 × 800 e 390 × 844 e `git diff --check`. A combinação institucional tem contraste de 3,11∶1 para texto branco.
+
+## 2026-12-22 | Filtros e modais
+- Em `www/css/core.css` e `www/js/` (app, ficha, kpi_estetica_modal, programa, gastos_estaduais e mapas), corrigidos alternância de diálogos, foco, contraste, toque, sugestões e controles de Obras. O mapa de Obras usa glifos Noto Sans Regular do MapLibre.
+- Validação com `node --check`, `git diff --check`, sloplint e Playwright nas dez abas com APIs reais. Resultados em `docs/audit/hallmark_ui_filtros_modais_20261222.md`.
+
+## 2026-12-22 | Validação integrada do Aurora
+- Em `www/js/app.js`, preservados os links diretos, ajustado o banner móvel de Programas e registrado o símbolo da Aurora como ícone. Corrigidos contraste e áreas de toque nos dados carregados em `www/js/ufs.js`, `www/js/gastos_estaduais.js` e `www/css/{core,regioes,mapas}.css`.
+- Validados os três scripts com `node --check`, além de `git diff --check`, sloplint estático e Playwright contra APIs reais em 1280 × 800 e 390 × 844. Resultados em `docs/audit/hallmark_ui_integrada_20261221.md`.
+
+## 2026-12-21 | Consistência visual entre abas
+- Em `www/css/` (core, mapas, regioes, nts e metadados) e `templates/` (landing, ficha, mapas, tematicas, nts, metadados e sobre), ampliados alvos móveis, ajustado o contraste e uniformizados títulos e recuos. Em Mapas, a assistente tem espaço reservado com as camadas abertas.
+- Validação com `git diff --check`, sloplint estático e Hallmark Lite via Playwright nas dez abas em 1280 × 800 e 390 × 844. Métricas dos templates iniciais e limites em `docs/audit/hallmark_ui_consistencia_20261221.md`.
+
+## 2026-12-21 | Cabeçalho e menu | Navegação acessível
+- Centralizados contraste e alvos móveis em `www/css/core.css`, removendo duplicações em `nts.css`, `metadados.css` e `sobre.css`. Em `templates/base.html` e `www/js/app.js`, o menu indica a página atual e devolve o foco ao seletor após a escolha.
+- Validação com `node --check www/js/app.js`, `git diff --check`, sloplint estático e Hallmark Lite em 1280 × 800 e 390 × 844. Resultados em `docs/audit/hallmark_ui_cabecalho_menu_20261221.md`.
+
+## 2026-12-21 | Assistente Aurora | Navegação e leitura da conversa
+- Ajustados foco, menu móvel, áreas de toque, contraste, anúncios de respostas, rolagem de tabelas e código e preferência por movimento reduzido em `templates/base.html`, `www/js/app.js` e `www/css/core.css`.
+- Validação com `node --check www/js/app.js`, `git diff --check`, sloplint e Hallmark Lite via Playwright com respostas simuladas em 1280 × 800 e 390 × 844. Resultados em `docs/audit/hallmark_ui_assistente_20261221.md`.
+
+## 2026-12-21 | Sobre | Acessibilidade da equipe e do cabeçalho
+- Em `www/css/sobre.css`, ampliados os alvos de toque no celular, ajustado o contraste do seletor e removido o deslocamento dos cartões quando há preferência por movimento reduzido.
+- Validação com `git diff --check`, sloplint estático e Hallmark Lite via Playwright em 1280 × 800 e 390 × 844 com a resposta da equipe simulada. Métricas em `docs/audit/hallmark_ui_sobre_20261221.md`.
+
+## 2026-12-21 | Metadados | Consulta móvel e navegação por teclado
+- Em `templates/metadados.html`, `www/js/app.js`, `www/css/metadados.css` e `www/style.css`, a busca e a paginação ficam fora da rolagem horizontal. O indicador é a primeira coluna fixa e abre o modal por teclado com retorno do foco. Ajustados contraste, cabeçalho, espaçamento e áreas de toque.
+- Validados `node --check www/js/app.js`, `git diff --check` e Hallmark Lite com análise estática e Playwright em 1280 × 800 e 390 × 844, com API simulada. Resultados e ressalvas em `docs/audit/hallmark_ui_metadados_20261221.md`.
+
+## 2026-12-21 | NTs | Catálogo e leitura em telas estreitas
+- Ajustados cabeçalho, foco, contraste, categorias e títulos em `templates/nts.html`, `www/js/app.js`, `www/css/nts.css` e `www/style.css`. Em `handlers/conteudo.go`, a resposta das notas antigas corrige quebras literais em strings de compartilhamento sem alterar a fonte em disco. Corrigidos também os escapes no compilador do projeto vizinho `aurora_apresentacoes_nts`.
+- Passaram `node --check www/js/app.js` e `go vet ./...`. Hallmark Lite com análise estática sem renderização e Playwright no Edge com API simulada em 1280 × 800 e 390 × 844. Resultados e limites em `docs/audit/hallmark_ui_nts_20261221.md`.
+
+## 2026-12-21 | Gastos Estaduais | Filtros, indicadores e navegação móvel
+- Ajustados o empilhamento dos seletores, o agrupamento dos filtros, o contraste, a navegação pelas oito seções e as colunas fixas em `templates/gastos_estaduais.html` e `www/js/gastos_estaduais.js`. Mantidas as regras de regionalização.
+- Passaram `node --check www/js/gastos_estaduais.js` e `git diff --check`. Hallmark em escopo de aplicativo com `--render` registrou zero falhas e dois avisos estáticos. Sem Puppeteer, a checagem intermediária usou Playwright no Edge com API simulada. A repetição final e os novos JPEGs ficaram pendentes por limite da revisão automática. Ver `docs/audit/hallmark_ui_20261221.md`.
+
+## 2026-12-21 | UFs | Painel e comparativo em desktop e celular
+- Reorganizados os destaques, a síntese, os controles e a navegação por teclado. A tabela mantém os indicadores visíveis durante a rolagem horizontal e a assistente tem espaço reservado.
+- O comparativo usa o IDEB da rede total, separa as escalas de educação e desocupação e informa os períodos. Valores ausentes ficam distintos de zero. Removidas as notas presumidas de CAPAG e a substituição de investimentos liquidados por despesas de capital empenhadas.
+- Arquivos envolvidos incluem `templates/ufs.html`, `www/js/ufs.js`, `www/css/ufs.css`, `www/style.css` e a memória de UI/UX.
+- Validação com `node --check www/js/ufs.js` e `sloplint.mjs --genre modern-minimal --scope app --render` com HTML e CSS agrupados. Sem Puppeteer no Hallmark, a renderização foi feita via Playwright no Edge, com respostas simuladas a partir dos dados locais. A API em execução e a paginação final do PDF permanecem fora dessa verificação.
+
+## 2026-12-21 14:10 | Encerramento da sessão | Auditoria visual — $hallmark
+- Início, Fichas Municipais e Regiões passaram por auditoria em desktop e mobile. Programas e Mapas tiveram revisão separada apenas de Habitação.
+- A sessão incluiu correções de código e interface de P0 a P3. O encerramento alterou somente a documentação.
+- Atualizados `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md` e `CHANGELOG.md` com a cobertura, as decisões e as validações pendentes.
+
+## aurora_municipios | 2026-12-21 14:03 | branch: codex/aurora-inicio-p0
+- P2 e P3 de Habitação em `handlers/habitacao_h3.go`, `www/js/habitacao_h3.js`, `www/js/programa.js`, `www/js/mapas.js` e `www/css/habitacao_h3.css`. Resumo e atributos dos hexágonos sob demanda, cache por versão dos arquivos, índice espacial em memória e reaproveitamento de área. Detalhes por clique ou toque, indicadores de Q1, barras de participação e ranking com filtro próprio e foco no mapa. Atualizados `README.md` e os contextos de backend e UI em `.antigravity/knowledge/`.
+- Validação com `go vet ./...`, `node --check` nos três scripts, `git diff --check` e Chrome via Playwright em 1366 e 390 px. Conferidas as células por comparação com varredura integral, troca de cenário, recorte, ranking e toque nas duas abas. O servidor ativo usa a resposta completa. A separação foi simulada no navegador com os dados locais. Cache e invalidação aguardam validação em execução com o novo binário.
+
+## aurora_municipios | 2026-12-21 13:49 | branch: codex/aurora-inicio-p0
+- P0 e P1 da Habitação em `www/js/mapas.js`, `www/js/programa.js`, `www/js/habitacao_h3.js` e `www/css/habitacao_h3.css`. Corrigidos escopo da legenda, ordem das camadas, contagem dos agrupamentos sem fonte de glifos, troca de recorte e retorno de consultas atrasadas. Limite de Q1 e cobertura por fonte vêm da API. Células sem população e renda indisponível têm identificações distintas. Adicionados avisos e nova tentativa para os dados e a malha.
+- Atualizada a memória de UI em `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`. Validação com `node --check` nos três scripts e `git diff --check`. Chrome via Playwright em desktop e emulação móvel, com APIs locais, falhas 503 simuladas e troca de visão durante a consulta. Conferidos 119 e 166 locais, 114.211 células e transição PE/UFs.
+
+## aurora_municipios | 2026-12-21 08:45 | branch: codex/aurora-inicio-p0
+- Corrigidos os erros de compilação em `handlers/habitacao_h3.go` (`errors.New` e `fmt.Errorf` na função `indisponivel`) para o endpoint `GET /habitacao/h3` registrado em `main.go`.
+- Concluída a integração da camada territorial de Habitação (malha H3 de renda do entorno e locais georreferenciados) em `www/js/habitacao_h3.js`, na aba **Programas** (`templates/tematicas.html`, `www/js/programa.js` — visão **Renda e proximidade**) e na aba **Mapas** (`templates/mapas.html`, `www/js/mapas.js` — modo **Habitação**), com alternância entre `Concluídas ou em execução` e `Carteira completa`, recorte de quintis (`PE` vs. `Municípios com local`), destaque de lacunas em Q1, ranking municipal clicável e nota metodológica explícita.
+- Otimizada a renderização em `www/js/habitacao_h3.js`, `www/js/programa.js` e `www/js/mapas.js`: os pontos de projetos recebem diretamente a cor do quintil (`Q1`–`Q5`) via `hexagonos[id_hex]`, e a malha GeoJSON de 114.211 hexágonos só é carregada e filtrada para a viewport quando `zoom >= 10` (ou ao clicar em um município para aproximar).
+- Validação executada: `go vet ./...` e `node --check` em `www/js/habitacao_h3.js`, `www/js/programa.js` e `www/js/mapas.js` (todos aprovados sem erros).
+
+## aurora_municipios | 2026-12-21 08:00 | branch: codex/aurora-inicio-p0
+- P3 de Regiões em `www/js/regioes.js`, `www/js/redes_subaba.js`, `www/js/economia_regional.js`, `www/css/regioes.css` e `templates/regioes.html`. Unificada a referência estadual por ano, ampliados controles, revisados foco, movimento reduzido, ordenação e leitura de Redes no celular. Adaptados gráficos, legendas, estados sem dados e espaçamentos. Documentação em `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`.
+- Validação com `node --check` nos três scripts e `git diff --check`. Chrome via Playwright com o template atualizado em memória, APIs locais e nove larguras entre 320 e 1920 px. Verificados teclado, troca de referência, ordenação, redimensionamento e cenários simulados de ausência de dados ou falha.
+
+## aurora_municipios | 2026-12-21 07:52 | branch: codex/aurora-inicio-p0
+- P2 de Regiões em `templates/regioes.html`, `www/css/regioes.css` e `www/js/regioes.js`. Compactados os quatro indicadores, revisados os títulos e simplificado o resumo executivo com destaques complementares. Padronizada a exibição numérica em pt-BR e eliminada a repetição de fibra óptica quando faltam dados de Redes.
+- Documentação em `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`. Validação com `node --check`, `git diff --check` e Chrome via Playwright em 11 larguras de 320 a 1366 px, com o template atualizado em memória, APIs locais e simulação de resposta vazia de Redes.
+
+## aurora_municipios | 2026-12-21 07:44 | branch: codex/aurora-inicio-p0
+- P1 de Regiões em `templates/regioes.html`, `www/css/regioes.css` e `www/js/regioes.js`. Cabeçalho territorial, filtros rotulados, busca na barra fixa, navegação por seções, seis painéis recolhíveis e relatórios por contexto. Preservados os gradientes e a ordem das marcas.
+- Corrigida a leitura dos dados atuais nas tabelas de especialização e competitividade em `www/js/economia_regional.js`. Documentado o comportamento em `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`.
+- Validação com `node --check` nos dois scripts, `git diff --check` e Chrome via Playwright entre 320 e 1366 px. Usados o template atualizado em memória e as APIs reais do servidor local. Conferidos troca de território, painéis, gráficos e conteúdo dos PDFs do diagnóstico, comparativo e redes.
+
+## aurora_municipios | 2026-12-21 07:26 | branch: codex/aurora-inicio-p0
+- P0 de Regiões em `templates/regioes.html`, `www/css/core.css` e `www/css/regioes.css`. Ajustados abas, filtros e selos para telas estreitas. Assistente e retorno ao topo ocupam áreas reservadas, sem alterar os gradientes.
+- Em `www/js/regioes.js`, `www/js/economia_regional.js`, `www/js/redes.js` e `www/js/redes_subaba.js`, consultas por painel com estados de carregamento, ausência e erro, nova tentativa, proteção contra respostas atrasadas e bloqueio do PDF sem dados essenciais. Atualizada a memória de UI.
+- Chrome em oito larguras de 320 a 1920 px. As rotas locais de resumo, economia e redes retornaram 404. Para testar a apresentação, usamos a resposta local de `/api/regioes/data` no diagnóstico somente em memória e simulamos a recuperação das demais subabas. Verificados nomes longos, zero e ausência, troca rápida de seleção e acionamento da impressão. Validação com `node --check` nos quatro scripts e `git diff --check`. Pendente a conferência dos dados com o backend atualizado.
+
+## aurora_municipios | 2026-12-20 18:03 | branch: codex/aurora-inicio-p0
+- P3 das Fichas Municipais em `templates/ficha.html`, `www/css/ficha.css`, `www/js/ficha.js` e `www/js/kpi_estetica_modal.js`. Unidades de saúde e segurança conforme metadados, cobertura pré-natal em percentual, variação zero neutra, ações identificadas por indicador e filtros associados aos rótulos.
+- Tabela comparativa com municípios identificados por valor em telas pequenas, tratamento de empates e distinção entre ausência e zero na cobertura de fibra. Gradiente e ordem institucional preservados. Atualizados `HANDOFF.md` e a memória de UI.
+- Chrome com API local, templates da branch em memória e larguras de 320, 390, 1366 e 1440 px. Comparação com dois e três municípios, PDF da vista atual e eventos de impressão com DataTable temporária de 25 linhas. Executados `node --check` nos dois scripts e `git diff --check`. O executável local sinalizou erro de pré-cálculo do REGIC, fora dos fluxos testados.
+
+## aurora_municipios | 2026-12-20 17:52 | branch: codex/aurora-inicio-p0
+- Consolidadas as decisões do Início (P0–P3) e das Fichas Municipais (P0–P2) em `AGENTS.md` e `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`, com o gradiente original e a ordem das marcas.
+- Registrado o fluxo de revisão visual em `.agents/skills/aurora-entrega-validacao/SKILL.md` e criado `HANDOFF.md` com a cobertura dos testes e as validações pendentes.
+- Conferidos a branch, os registros anteriores e a estrutura da documentação. Nenhum código da aplicação alterado nesta destilação.
+
+## 2026-12-20
+P2 das Fichas Municipais (`templates/ficha.html`, `www/css/ficha.css`, `www/js/ficha.js` e `.antigravity/knowledge/aurora_municipios_contexto_ui_ux.md`).
+
+- Cards de cinco linhas com menos espaçamento, ações maiores e títulos sem caixa alta forçada. Formatação pt-BR no resumo, mapa, indicadores e comparativo.
+- Comparação com títulos mais curtos, quatro destaques que mostram empates e radar adaptado à largura disponível. Gradiente original preservado.
+- Validação com `node --check www/js/ficha.js`, `git diff --check` e Chrome com API local e templates da branch em memória. Grade verificada em sete larguras de 320 a 1440 px, radar em 320, 390 e 1440 px, comparação com dois e três municípios e simulação de dados insuficientes.
+
+## 2026-12-20
+P1 das Fichas Municipais e marcas institucionais (`templates/base.html`, `templates/ficha.html`, `www/css/core.css`, `www/css/ficha.css`, `www/js/ficha.js` e memória de UI).
+
+- Cabeçalho com a marca da CONDEPE à esquerda da SEPLAG, seguida do Governo de Pernambuco. Preservado o gradiente do comparativo.
+- Identificação e resumo antes dos mapas, perfil inicialmente aberto, 13 painéis com controles individuais e coletivos, navegação agrupada com abertura automática e seletor de município na barra fixa.
+- Menu Relatórios e PDF reúne resumo, relatório completo e visualização atual. Removidos eventos obsoletos do botão de topo e um redimensionamento duplicado da aba Programas.
+- Validação no Chrome com templates da branch em memória e API local, 15 larguras de 320 a 1920 px, 18 atalhos internos, troca de município, mapas e três PDFs em memória. A ficha consultada não apresentou tabelas paginadas para verificar a restauração da página. Executados `node --check www/js/ficha.js` e `git diff --check`.
+
+## 2026-12-20
+Correções P0 em Fichas Municipais e Comparativo Municipal (`templates/ficha.html`, `www/css/ficha.css`, `www/css/core.css`, `www/js/ficha.js` e memória de UI).
+
+- Ajustados cabeçalhos, selos, nomes longos e seletores. Assistente e retorno ao topo compartilham o posicionamento do Início. Gradiente do comparativo preservado.
+- Mapa Geral e Mapa Multidimensional com tela cheia, legendas recolhíveis e controles maiores em telas pequenas. Painel de camadas recolhível no Mapa Geral. No mapa multidimensional, o toque permite consultar antes de abrir outra ficha.
+- Chrome com template da branch em memória e dados do servidor local. Conferidas larguras de 320 a 1920 px, seleção de Santa Cruz do Capibaribe, comparativo, legendas, painel de camadas, entrada e saída da tela cheia e consulta por toque de Caruaru para Betânia. Executados `node --check www/js/ficha.js` e `git diff --check`.
+
+## 2026-12-19
+P3 no Início (`templates/landing.html`, `www/css/core.css`, `www/js/landing.js`, `www/js/ficha.js` e memória de UI).
+
+- Cada indicador apresenta o próprio ano de referência. Removidos a data estimada e os valores estáticos de reserva. Estados de carregamento, falha e disponibilidade parcial com nova tentativa.
+- Busca com seleção por teclado e indicação de foco, botões de módulos padronizados, guia expansível e controles no cabeçalho do desktop. Gradiente original preservado.
+- Chrome com template da branch em memória e API local, 13 larguras de 320 a 1920 px. Testados busca, guia, assistente, respostas simuladas de erro, ausência e disponibilidade parcial e recuperação com a API real. Validação de sintaxe com `node --check` nos dois scripts.
+
+## 2026-12-19
+Acabamento P2 no Início (`templates/landing.html`, `www/css/core.css` e memória de UI).
+
+- Restaurado o gradiente original do Aurora a 135°. Texto de apoio maior, atalhos com fundo próprio e largura máxima de 1440 px no Início.
+- Indicadores alinhados, cards de navegação compactos, descrições curtas e remoção de selos redundantes, setas e transições genéricas.
+- Chrome com template da branch em memória e dados do servidor local. Verificadas 11 larguras de 320 a 1920 px sem excesso horizontal, oito módulos, sugestão de Caruaru, foco em Ver módulos e abertura do assistente.
+
+## 2026-12-19
+Melhorias P1 no Início (`templates/landing.html`, `www/css/core.css` e memória de UI).
+
+- Banner mais curto e com maior contraste. Acesso institucional pelo cabeçalho ou menu e atalho “Ver módulos” com transferência de foco.
+- Cabeçalho dos indicadores adaptado ao celular e grade compacta com duas colunas a partir de 375 px e quatro a partir de 1024 px.
+- Chrome com templates e estilos locais em memória, sem servidor ou dados ao vivo. Conferidas 11 larguras de 320 a 1920 px, sem excesso horizontal em `main`, e navegação do atalho em 390 e 1280 px.
+
+## 2026-12-19
+Correções P0 na página inicial (`templates/landing.html`, `www/css/core.css` e memória de UI).
+
+- Selos e informações de atualização passam a quebrar linha. A busca usa “Município ou região” e separa campo, sugestões e botão abaixo de 375 px.
+- Assistente e retorno ao topo ficam fora do conteúdo rolável do Início.
+- Validação no Chrome com o template da branch aplicado em memória sobre localhost e CSS servido localmente. Conferidas larguras de 320, 375, 390, 768, 1024, 1280 e 1920 px, sugestões municipais e regionais, retorno ao topo e abertura do assistente.
+
 ## 2026-12-18 21h27
 Adicionado botão **Tela Cheia** no visualizador de Notas Técnicas e Relatórios (`templates/nts.html`, `www/js/app.js`):
 

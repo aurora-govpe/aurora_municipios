@@ -76,6 +76,7 @@ func main() {
 		rg.Any("/municipios/resumo/cozinhas", handlers.GetCozinhasResumo)
 		rg.Any("/municipios/resumo/estradas", handlers.GetEstradasResumo)
 		rg.Any("/municipios/resumo/habitacao", handlers.GetHabitacaoResumo)
+		rg.GET("/habitacao/h3", handlers.GetHabitacaoH3)
 		rg.Any("/municipios/resumo/obras", handlers.GetObrasResumo)
 		rg.Any("/municipios/resumo/creches", handlers.GetCrechesResumo)
 		rg.Any("/municipios/mapa_indicador", handlers.GetMapaIndicador)

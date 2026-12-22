@@ -77,11 +77,18 @@
   // CONTROLE DE VISÕES
   // =========================================================================
   window.iniciarSubabaRedesRegioes = async function () {
-    if (!window.AuroraRedes) return;
     if (!ST.iniciado) {
-      ST.iniciado = true;
-      await carregarPanorama();
-      popularSelectsFichaEComparador();
+      await window.consultarPainelRD('subaba_rd_redes', 'as redes urbanas', async () => {
+        const dados = await window.AuroraRedes.carregarResumoRedes();
+        if (!Array.isArray(dados?.redes) || dados.error) return null;
+        return dados.redes.length ? dados : [];
+      }, dados => {
+        ST.resumoData = dados;
+        renderizarTabelaPanorama();
+        renderizarAlcancePolos();
+        popularSelectsFichaEComparador();
+        ST.iniciado = true;
+      }, window.iniciarSubabaRedesRegioes);
     }
     if (ST.visao === 'ficha') {
       setTimeout(() => ST.fichaMapa && ST.fichaMapa.resize(), 80);
@@ -103,9 +110,12 @@
     const idleCls = 'btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0';
     ['panorama', 'ficha', 'comparador'].forEach(v => {
       const b = document.getElementById(`btn_rd_redes_visao_${v}`);
-      if (b) b.className = v === ST.visao ? activeCls : idleCls;
+      if (b) {
+        b.className = v === ST.visao ? activeCls : idleCls;
+        b.setAttribute('aria-pressed', String(v === ST.visao));
+      }
     });
-
+    window.atualizarPdfRegioes();
     if (ST.visao === 'ficha') {
       await window.rdRedesCarregarFicha(ST.fichaRedeAtual);
       setTimeout(() => ST.fichaMapa && ST.fichaMapa.resize(), 80);
@@ -118,12 +128,6 @@
   // =========================================================================
   // VISÃO 1: PANORAMA DAS 25 REDES + ALCANCE DOS POLOS
   // =========================================================================
-  async function carregarPanorama() {
-    ST.resumoData = await window.AuroraRedes.carregarResumoRedes();
-    renderizarTabelaPanorama();
-    renderizarAlcancePolos();
-  }
-
   window.rdRedesFiltrarPanorama = function (txt) {
     ST.panBusca = String(txt || '').trim().toLowerCase();
     renderizarTabelaPanorama();
@@ -147,25 +151,52 @@
     }
     const col = ST.panSortCol;
     const asc = ST.panSortAsc ? 1 : -1;
+    const campos = [...tbody.closest('table').querySelectorAll('th[data-coluna]')];
+    const seletor = document.getElementById('rd_pan_coluna');
+    const ordem = document.getElementById('rd_pan_ordem');
+    if (seletor && !seletor.options.length) {
+      campos.forEach(th => {
+        seletor.add(new Option(th.dataset.rotulo, th.dataset.coluna));
+        th.querySelector('button').onclick = () => window.rdRedesOrdenarPanorama(th.dataset.coluna);
+      });
+      seletor.onchange = () => window.rdRedesOrdenarPanorama(seletor.value);
+      ordem.onclick = () => window.rdRedesOrdenarPanorama(ST.panSortCol);
+    }
+    if (seletor) {
+      seletor.value = col;
+      ordem.textContent = ST.panSortAsc ? '↑ Crescente' : '↓ Decrescente';
+      campos.forEach(th => {
+        if (th.dataset.coluna === col) th.setAttribute('aria-sort', ST.panSortAsc ? 'ascending' : 'descending');
+        else th.removeAttribute('aria-sort');
+      });
+    }
+    const valor = r => col === 'n_municipios' && r.rede_id != null && r.rede_id !== ''
+      ? r.n_membros_2018 ?? r.n_municipios : r[col];
     lista.sort((a, b) => {
-      const va = a[col], vb = b[col];
-      if (typeof va === 'string' || typeof vb === 'string') {
-        return String(va || '').localeCompare(String(vb || ''), 'pt-BR') * asc;
+      const va = valor(a), vb = valor(b);
+      if (va == null || vb == null) return Number(va == null) - Number(vb == null);
+      if (col === 'rede_imediata' || col === 'hierarquia_2018') {
+        return String(va).localeCompare(String(vb), 'pt-BR', { numeric: true }) * asc;
       }
-      return (Number(va || 0) - Number(vb || 0)) * asc;
+      return (Number(va) - Number(vb)) * asc;
     });
+    tbody.closest('.table-responsive').scrollTop = 0;
+    if (!lista.length) {
+      tbody.innerHTML = '<tr><td colspan="9" role="status">Nenhuma rede encontrada.</td></tr>';
+      return;
+    }
 
     tbody.innerHTML = lista.map(r => {
       const isPE = r.rede_id != null && r.rede_id !== '';
       const m11 = r.n_membros_2011 != null ? r.n_membros_2011 : '-';
       const m18 = r.n_membros_2018 != null ? r.n_membros_2018 : r.n_municipios;
       const badgeExt = isPE ? '' : '<span class="badge bg-slate-100 text-slate-600 border border-slate-200 rounded-pill text-[9px] ms-1">Polo externo</span>';
-      const clickAttr = isPE ? `onclick="window.rdRedesAbrirFicha('${esc(r.rede_imediata)}')" style="cursor:pointer;" title="Abrir Ficha da Rede ${esc(r.rede_imediata)}"` : '';
+      const nome = esc(r.rede_imediata);
       return `
-        <tr ${clickAttr}>
-          <td class="fw-bold ${isPE ? 'text-[#0c2854]' : 'text-slate-600'}">${esc(r.rede_imediata)}${badgeExt}</td>
+        <tr>
+          <th scope="row" class="fw-bold">${isPE ? `<button type="button" class="rd-abrir-rede" aria-label="Abrir ficha da rede ${nome}">${nome}</button>` : nome + badgeExt}</th>
           <td class="text-center"><span class="badge bg-orange-50 text-[#c2410c] border border-orange-200 rounded-pill text-[10px]">${esc(r.hierarquia_2018 || '-')}</span></td>
-          <td class="text-end">${isPE ? `${fmt(m11)} → <strong>${fmt(m18)}</strong>` : fmt(r.n_municipios)}</td>
+          <td class="text-end"><span>${isPE ? `${fmt(m11)} → <strong>${fmt(m18)}</strong>` : fmt(r.n_municipios)}</span></td>
           <td class="text-end fw-semibold">${fmt(r.pop_2022)}</td>
           <td class="text-end">${fmt(r.leitos_sus_mil_rede, 2)}</td>
           <td class="text-end">${fmt(r.taxa_icsap_10k_rede, 1)}</td>
@@ -174,6 +205,14 @@
           <td class="text-end">${Number(r.n_mun_isolados_60km || 0) > 0 ? `<span class="badge bg-amber-50 text-amber-800 border border-amber-200 rounded-pill text-[10px]">${fmt(r.n_mun_isolados_60km)}</span>` : '0'}</td>
         </tr>`;
     }).join('');
+    Array.from(tbody.rows).forEach((linha, i) => {
+      Array.from(linha.cells).forEach((celula, j) => {
+        if (campos[j]) celula.dataset.rotulo = campos[j].dataset.rotulo;
+      });
+      if (linha.querySelector('.rd-abrir-rede')) {
+        linha.onclick = () => window.rdRedesAbrirFicha(lista[i].rede_imediata);
+      }
+    });
   }
 
   function renderizarAlcancePolos() {
@@ -215,6 +254,7 @@
     const sel = document.getElementById('rd_redes_ficha_sel');
     if (sel) sel.value = rede;
     await window.rdRedesTrocarVisao('ficha');
+    document.getElementById('rd_redes_ficha_sel')?.focus();
   };
 
   // =========================================================================
@@ -234,13 +274,16 @@
 
   window.rdRedesCarregarFicha = async function (rede) {
     if (rede) ST.fichaRedeAtual = rede;
-    const data = await window.AuroraRedes.carregarFichaRede(ST.fichaRedeAtual);
-    if (!data) return;
-    ST.fichaData = data;
-    renderizarFichaKpis(data);
-    renderizarFichaTemasEExtra(data);
-    renderizarFichaTabelaMuns(data);
-    await renderizarMapaFichaRede();
+    await window.consultarPainelRD('rd_redes_visao_ficha', 'a ficha da rede', async () => {
+      const dados = await window.AuroraRedes.carregarFichaRede(ST.fichaRedeAtual);
+      return dados?.resumo ? dados : null;
+    }, async dados => {
+      ST.fichaData = dados;
+      renderizarFichaKpis(dados);
+      renderizarFichaTemasEExtra(dados);
+      renderizarFichaTabelaMuns(dados);
+      await renderizarMapaFichaRede();
+    }, () => window.rdRedesCarregarFicha(ST.fichaRedeAtual));
   };
 
   function renderizarFichaKpis(data) {
@@ -425,8 +468,13 @@
   window.rdRedesAtualizarComparador = async function () {
     const a = document.getElementById('rd_redes_comp_a')?.value || 'rd';
     const b = document.getElementById('rd_redes_comp_b')?.value || 'r18i';
-    const data = await window.AuroraRedes.carregarComparadorDivisoes(a, b);
-    if (!data || !data.kpis) return;
+    await window.consultarPainelRD('rd_redes_visao_comparador', 'a comparação das divisões', async () => {
+      const dados = await window.AuroraRedes.carregarComparadorDivisoes(a, b);
+      return dados?.kpis ? dados : null;
+    }, renderizarComparador, window.rdRedesAtualizarComparador);
+  };
+
+  async function renderizarComparador(data) {
     ST.compData = data;
     ST.compUnidadeDestaque = '';
     const btnLimpar = document.getElementById('rd_redes_comp_limpar_dest');

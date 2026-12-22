@@ -1,9 +1,488 @@
 @charset "UTF-8";
 
-/* ==========================================================================
-   TABELA FICHA MUNICIPAL
-========================================================================== */
+/* Os painéis recolhidos mantêm a largura de desenho dos mapas e gráficos. */
+@media screen {
+  #ficha_municipio_rapido {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  #topbar_mun_badge:focus-within {
+    outline: 2px solid var(--aurora-navy);
+    outline-offset: 2px;
+  }
+  #aba_ficha #topbar_mun_badge {
+    min-height: 40px;
+    max-width: 17rem;
+  }
+  #aba_ficha .ficha-acoes {
+    margin-top: 1rem;
+  }
+  .ficha-painel[inert] {
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+  }
+  .ficha-painel {
+    display: flow-root;
+  }
+  .ficha-abrir-painel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 52px;
+    padding: .75rem 1rem;
+    margin-bottom: .625rem;
+    border-radius: 14px;
+    border: 1px solid var(--bs-border-color);
+    background: var(--bs-white);
+    color: var(--aurora-navy);
+    font-weight: 700;
+    text-align: left;
+  }
+  .ficha-abrir-painel::after {
+    content: '+';
+    color: var(--aurora-orange-dark);
+    font-size: 1.25rem;
+  }
+  .ficha-abrir-painel[aria-expanded="true"]::after {
+    content: '−';
+  }
+  .ficha-abrir-painel:hover, .ficha-abrir-painel[aria-expanded="true"] {
+    border-color: var(--aurora-orange);
+  }
+  .ficha-abrir-painel:focus-visible {
+    outline: 2px solid var(--aurora-navy);
+    outline-offset: 2px;
+  }
+  #aba_ficha .ficha-painel > :first-child {
+    margin-top: 0 !important;
+  }
+  .ficha-sticky-nav-wrap [aria-current="location"] {
+    color: var(--aurora-orange-dark);
+    background: var(--aurora-creme);
+    font-weight: 700;
+  }
+  #aba_ficha:has(#subaba_ficha_municipal.d-none) .ficha-impressao-individual {
+    display: none;
+  }
+  .ficha-identidade h1 {
+    font-size: clamp(1.65rem, 3vw, 2.5rem);
+  }
+  #aba_ficha .ficha-relatorios {
+    width: auto;
+  }
+  #aba_ficha .ficha-relatorios .dropdown-menu {
+    z-index: 1030;
+  }
+}
 
+@media screen and (max-width: 991.98px) {
+  .ficha-acoes h2 {
+    flex-basis: 100%;
+  }
+  .ficha-acoes .btn {
+    flex: 1;
+  }
+  #aba_ficha .ficha-acoes .btn {
+    padding-inline: .5rem;
+  }
+  #aba_ficha .ficha-identidade h1 {
+    text-wrap: balance;
+  }
+  #ficha_container_resumo_executivo .aurora-bento-highlights {
+    order: -1;
+  }
+  #aba_ficha .ficha-sticky-nav-wrap {
+    flex-wrap: wrap;
+    padding-inline: .625rem !important;
+  }
+  #ficha_secao_atual {
+    order: 3;
+    flex-basis: 100%;
+  }
+  #aba_ficha #topbar_mun_badge {
+    max-width: calc(100% - 116px);
+    font-size: .8125rem;
+  }
+  .ficha-sticky-nav-wrap .dropdown-item {
+    min-height: 44px;
+  }
+  #aba_ficha .ficha-relatorios .dropdown-menu {
+    --bs-position: start;
+  }
+  .ficha-acoes .btn, .ficha-identidade .btn, .ficha-relatorios > button {
+    min-height: 44px;
+    font-size: .875rem;
+  }
+}
+
+@media print {
+  body.print-ficha-atual .ficha-painel[inert],
+  body.print-resumo-executivo #painel_sec_mapa_geral {
+    display: none !important;
+  }
+}
+
+/* Ficha e comparativo: controles adaptados à largura e ao tipo de ponteiro. */
+.ficha-map-toggle.btn, .ficha-touch-hint {
+  display: none;
+}
+
+body:has(#aba_ficha.active) :is(#btn-back-to-top, #aurora-chat-toggle-btn) {
+  transition-property: transform, opacity, visibility, background-color, color, box-shadow;
+}
+
+@media screen and (any-pointer: coarse) {
+  .ficha-touch-hint {
+    display: block;
+  }
+}
+
+@media screen and (max-width: 991.98px) {
+  body:has(#aba_ficha.active) .aurora-topbar > .w-100 {
+    padding-inline: .625rem !important;
+  }
+
+  #aba_ficha > .container-fluid {
+    padding-inline: 1rem !important;
+    overflow-wrap: anywhere;
+  }
+
+  #aba_ficha :is(.d-flex, .grid) > :not(i, .dropdown-menu, .maplibregl-map) {
+    min-width: 0;
+  }
+
+  #aba_ficha .badge {
+    white-space: normal;
+    max-width: 100%;
+    line-height: 1.3;
+  }
+
+  #aba_ficha :is(.ficha-toolbar, .ficha-toolbar > div, #box_filtro_municipio_individual, .bootstrap-select) {
+    max-width: 100%;
+  }
+
+  #aba_ficha #topbar_mun_badge {
+    flex-shrink: 1 !important;
+  }
+
+  #aba_ficha #topbar_nome_municipio {
+    line-height: 1.2;
+  }
+
+  #aba_ficha .d-flex:has(> .badge #ficha_aniversario_subtitle) {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  #aba_ficha :is(#sec_agricultura_estiagem, #sec_industria, #sec_mapa_multidimensional, #ficha_container_vocacoes_servicos) .d-flex.gap-2 {
+    flex-wrap: wrap;
+  }
+
+  #aba_ficha :is(#sec_mapa_geral, #sec_mapa_multidimensional, #subaba_comparacao_municipal > .p-4) {
+    padding: 1rem !important;
+  }
+
+  #aba_ficha :is(.ficha-map-toggle, #ficha_map_camadas label, #ficha_map_camadas button, #sec_mapa_multidimensional .btn, .ficha-compare-actions button, #btn_navegacao_ficha_dropdown) {
+    min-height: 44px;
+  }
+
+  #aba_ficha .ficha-map-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .875rem;
+  }
+
+  .ficha-map-toggle::after {
+    content: "+";
+  }
+
+  .ficha-map-toggle[aria-expanded="true"]::after {
+    content: "−";
+  }
+
+  #aba_ficha .ficha-map-toggle[aria-expanded="false"] + #ficha_map_camadas,
+  #sec_mapa_geral:has([aria-controls="ficha_map_legenda"][aria-expanded="false"]) #ficha_map_legenda,
+  #sec_mapa_multidimensional:has([aria-controls="mapa_multi_legenda_box"][aria-expanded="false"]) #mapa_multi_legenda_box,
+  #ficha_map_camadas .vr {
+    display: none !important;
+  }
+
+  #aba_ficha #ficha_map_camadas {
+    flex-basis: 100%;
+  }
+
+  #aba_ficha #ficha_map_legenda {
+    position: static !important;
+    margin-top: .5rem;
+    min-width: 0 !important;
+  }
+
+  #aba_ficha #mapa_multi_legenda_box {
+    max-width: calc(100% - 1.5rem) !important;
+  }
+
+  #aba_ficha :is(#ficha_map_container, #ficha_mapa_multidimensional_container) .maplibregl-ctrl-group button {
+    width: 44px;
+    height: 44px;
+  }
+
+  #ficha_mapa_multidimensional_container .maplibregl-popup-close-button {
+    width: 36px;
+    height: 36px;
+    font-size: 1.25rem;
+  }
+
+  #ficha_mapa_multidimensional_container .maplibregl-popup-content {
+    padding-right: 1.875rem;
+  }
+
+  #aba_ficha .ficha-compare-actions, #aba_ficha .ficha-compare-selectors .d-flex {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  #aba_ficha .ficha-compare-actions > button {
+    flex: 1 0 auto;
+  }
+
+}
+
+@media screen and (min-width: 768px) and (max-width: 991.98px) {
+  body:has(#aba_ficha.active) .aurora-topbar .aurora-navbar-logo {
+    height: 26px !important;
+  }
+
+  body:has(#aba_ficha.active) .aurora-topbar .aurora-brand-title {
+    font-size: .95rem !important;
+  }
+
+  body:has(#aba_ficha.active) .aurora-topbar .aurora-brand-sol + div > span {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 399.98px) {
+  body:has(#aba_ficha.active) .aurora-topbar .aurora-brand-title:first-child {
+    display: none;
+  }
+
+  body:has(#aba_ficha.active) .aurora-topbar > .w-100 > div:first-child {
+    gap: .25rem !important;
+  }
+
+  body:has(#aba_ficha.active) .aurora-topbar .dropdown-toggle {
+    padding-inline: .5rem !important;
+  }
+}
+
+@media screen and (max-width: 575.98px) {
+  #aba_ficha .ficha-toolbar > div, #box_filtro_municipio_individual {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  #aba_ficha #box_filtro_municipio_individual .bootstrap-select {
+    flex: 1;
+  }
+
+  #aba_ficha .ficha-compare-actions {
+    width: 100%;
+  }
+
+  #aba_ficha .ficha-compare-selectors [id^="comp_meta_"] {
+    align-items: flex-start !important;
+  }
+}
+
+/* Hierarquia e densidade específicas da ficha, sem interferir na impressão. */
+@media screen {
+  #aba_ficha :is(.ficha-painel, #subaba_comparacao_municipal) :is(h3, h4, h5, h6, .badge, .aurora-kpi-header) {
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    font-weight: 700 !important;
+  }
+
+  #aba_ficha :is(.ficha-painel, #subaba_comparacao_municipal) .badge {
+    font-weight: 600 !important;
+    box-shadow: none !important;
+  }
+
+  #subaba_comparacao_municipal .bg-white .rounded-2xl.border {
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  #aba_ficha .grid:has(> .aurora-kpi-card) {
+    gap: .875rem !important;
+  }
+
+  #aba_ficha .aurora-kpi-card.kpi-compact {
+    min-width: 0;
+    padding: .75rem .875rem !important;
+    gap: .375rem !important;
+    justify-content: flex-start !important;
+    box-shadow: none !important;
+  }
+
+  #aba_ficha .aurora-kpi-header {
+    font-size: .875rem !important;
+  }
+
+  #aba_ficha .aurora-kpi-header > span {
+    display: block !important;
+    min-height: 0 !important;
+    overflow-wrap: anywhere;
+  }
+
+  #aba_ficha .aurora-kpi-body {
+    margin: 0 !important;
+    gap: .125rem !important;
+  }
+
+  #aba_ficha .aurora-kpi-number {
+    font-size: 1.625rem !important;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  #aba_ficha .aurora-kpi-subtitle {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  #aba_ficha .aurora-kpi-actions {
+    padding-top: 0 !important;
+  }
+
+  #aba_ficha .aurora-kpi-action-btn {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: .875rem !important;
+  }
+
+  #aba_ficha .aurora-kpi-action-btn:focus-visible {
+    outline: 2px solid var(--aurora-navy);
+    outline-offset: 2px;
+  }
+
+  #aba_ficha .resumo-exec-banner h4 {
+    color: inherit;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .ficha-destaques {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .ficha-destaques dt {
+    font-size: .875rem;
+    font-weight: 600;
+  }
+
+  .ficha-destaques dd {
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  .ficha-destaques strong {
+    display: block;
+    font-size: 1.375rem;
+  }
+}
+
+@media screen and (max-width: 991px), screen and (pointer: coarse) {
+  #aba_ficha .aurora-kpi-action-btn {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+@media screen and (min-width: 576px) and (max-width: 1099px) {
+  #aba_ficha .grid.grid-cols-1:has(> .aurora-kpi-card:nth-child(2)),
+  .ficha-destaques {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media screen and (max-width: 575px) {
+  .ficha-destaques {
+    grid-template-columns: 1fr;
+    gap: .625rem;
+  }
+
+  .ficha-destaques dd {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 .5rem;
+  }
+}
+
+.ficha-rotulo-celula {
+  display: none;
+}
+
+#comp_tabela_confronto .badge {
+  white-space: normal;
+  line-height: 1.3;
+}
+
+@media screen and (max-width: 767px) {
+  /* Mantém os cabeçalhos acessíveis e repete o município ao lado de cada valor. */
+  #comp_tabela_confronto thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  #comp_tabela_confronto,
+  #comp_tabela_confronto :is(tbody, tr, th[scope="row"], td[colspan]) {
+    display: block;
+    width: 100%;
+  }
+
+  #comp_tabela_confronto .ficha-comparacao-linha {
+    padding: .625rem 0;
+    border-bottom: 1px solid var(--bs-border-color);
+  }
+
+  #comp_tabela_confronto .ficha-comparacao-linha > * {
+    border: 0;
+    padding: .25rem 0;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+  }
+
+  #comp_tabela_confronto .ficha-comparacao-linha td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    text-align: right !important;
+  }
+
+  .ficha-rotulo-celula {
+    display: block;
+    text-align: left;
+    font-weight: 500;
+    color: #475569;
+  }
+}
+
+/* Tabela da ficha municipal */
 #tabela_ficha_indicadores {
   border-collapse: collapse !important;
   width: 100% !important;

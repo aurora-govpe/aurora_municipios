@@ -123,7 +123,6 @@ function garantirBenchmarksRegionais(rankingArr, config) {
     return rankingArr;
 }
 
-
 // Helper de Normalização de String para Busca de Metadados
 function normKeyUFs(str) {
     return String(str || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -410,14 +409,14 @@ window.toggleIPCAUFs = function() {
 
     if (window.usarValoresReaisUFs) {
         if (btn) {
-            btn.classList.remove('btn-outline-primary');
+            btn.classList.remove('btn-outline-dark');
             btn.classList.add('btn-primary');
         }
         if (lbl) lbl.innerText = "Valores Reais (IPCA)";
     } else {
         if (btn) {
             btn.classList.remove('btn-primary');
-            btn.classList.add('btn-outline-primary');
+            btn.classList.add('btn-outline-dark');
         }
         if (lbl) lbl.innerText = "Valores Nominais";
     }
@@ -438,30 +437,26 @@ function aplicarIPCAUFs(valor, exercicio, isPct) {
     return valor;
 }
 
-// Filtra e renderiza os dados da UF selecionada
+function atualizarCabecalhoUFs() {
+    const comparar = window.subabaUFsAtiva === 'comparacao';
+    const uf = $('#ufs_f_uf').val() || 'PE';
+    const nome = NOMES_UFS_COMPLETOS[uf] || uf;
+    const flag = document.getElementById('ufs_img_bandeira');
+    flag.hidden = comparar;
+    flag.src = `images/bandeiras/${uf}.png`;
+    flag.alt = `Bandeira de ${nome}`;
+    const titulo = comparar ? 'Comparativo entre UFs' : `${nome} (${uf})`;
+    if (!comparar) document.getElementById('capa_nome_uf').textContent = titulo;
+    document.getElementById('ufs_header_titulo').textContent = titulo;
+    document.getElementById('ufs_header_subtitulo').textContent = window.usarValoresReaisUFs
+        ? 'Benchmarking das UFs com valores corrigidos pelo IPCA' : 'Benchmarking das UFs';
+    document.getElementById('ufs_sticky_nome_atual').textContent = titulo;
+    document.getElementById('ufs_btn_ipca').setAttribute('aria-pressed', String(!!window.usarValoresReaisUFs));
+}
+
 window.filtrarUFsLocal = function() {
     const uf = $('#ufs_f_uf').val() || 'PE';
-
-    // Atualiza cabeçalho visual e bandeira oficial do estado selecionado
-    const flagEl = document.getElementById('ufs_img_bandeira') || document.getElementById('ufs_header_flag');
-    if (flagEl) {
-        flagEl.src = `images/bandeiras/${uf.toUpperCase()}.png`;
-        flagEl.alt = `Bandeira ${uf.toUpperCase()} (${NOMES_UFS_COMPLETOS[uf.toUpperCase()] || uf})`;
-        flagEl.style.display = 'inline-block';
-    }
-
-    const nomeExtenso = NOMES_UFS_COMPLETOS[uf.toUpperCase()] ? `${NOMES_UFS_COMPLETOS[uf.toUpperCase()]} (${uf.toUpperCase()})` : uf;
-    const titleEl = document.getElementById('ufs_header_titulo');
-    if (titleEl) {
-        let textoIPCA = window.usarValoresReaisUFs ? " (Valores Reais / IPCA)" : "";
-        titleEl.innerText = `BENCHMARKING DAS UFs — ${nomeExtenso}${textoIPCA}`;
-    }
-
-    const stickyUfEl = document.getElementById('ufs_sticky_nome_atual');
-    if (stickyUfEl) stickyUfEl.innerText = nomeExtenso.toUpperCase();
-
-    const capaUfEl = document.getElementById('capa_nome_uf');
-    if (capaUfEl) capaUfEl.innerText = uf;
+    atualizarCabecalhoUFs();
 
     // Dados socioambientais da UF
     const baseSocio = dadosSocioAmbientaisUFs[uf] || [];
@@ -482,7 +477,7 @@ window.filtrarUFsLocal = function() {
 
 // Formatação padrão de valores
 function formatarValorUFs(v, config) {
-    if (v === null || v === undefined || isNaN(v) || v === 0) return '-';
+    if (v === null || v === undefined || !Number.isFinite(Number(v))) return 'Sem dados';
     
     // Percentuais e Índices
     if (config.isPct) return v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 2}) + '%';
@@ -514,10 +509,10 @@ function formatarValorUFs(v, config) {
     }
 
     // Despesas e receitas orçamentárias gerais (Bilhões / Milhões)
-    if (v >= 1e9) {
+    if (Math.abs(v) >= 1e9) {
         return 'R$ ' + (v / 1e9).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' bi';
     }
-    if (v >= 1e6) {
+    if (Math.abs(v) >= 1e6) {
         return 'R$ ' + (v / 1e6).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' mi';
     }
     return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -532,11 +527,11 @@ function gerarHTMLCardUFs(titulo, valAtual, valAnt, varPct, config, siglaOrKey, 
     let isLowerBetter = (polaridadeDb === 'negativa') || (config && config.isLowerBetter) || false;
     let isPositivo = varPct >= 0;
     
-    let corVar = isPositivo ? '#27AE60' : '#E74C3C';
+    let corVar = isPositivo ? '#137440' : '#b42318';
     let iconeVar = isPositivo ? 'fa-arrow-up' : 'fa-arrow-down';
 
     if (isLowerBetter) {
-        corVar = isPositivo ? '#E74C3C' : '#27AE60';
+        corVar = isPositivo ? '#b42318' : '#137440';
     }
 
     let strVar = (valAnt && valAnt !== 0) 
@@ -587,7 +582,7 @@ function gerarHTMLCardUFs(titulo, valAtual, valAnt, varPct, config, siglaOrKey, 
             <!-- Linha 4: Período Anterior + Variação % (separada por linha cinza) -->
             <div class="aurora-kpi-footer">
                 <div class="d-flex align-items-baseline gap-1.5 flex-wrap" style="min-width: 0; flex: 1;">
-                    <span class="text-slate-400" style="font-size: 0.68rem;">Ant.:</span>
+                    <span class="text-slate-600 text-xs">Anterior</span>
                     <span class="fw-bold text-slate-700" style="font-size: 0.78rem;">${strAnt}</span>
                     <span class="fw-bold" style="font-size: 0.74rem; color: ${corVar};" title="Variação em relação ao período anterior">${strVar}</span>
                 </div>
@@ -744,8 +739,8 @@ function obterConfigUFs(nomeOuSigla) {
 }
 
 function extrairSocio(baseSocio, sigla) {
-    const rows = baseSocio.filter(d => (d.sigla_indicador === sigla || d.nm_indicador === sigla) && d.valor !== null && !isNaN(d.valor));
-    if (rows.length === 0) return { valAtual: 0, valAnt: 0, varPct: 0, ano: '-', mes: 0, rank: 0, polaridade: '' };
+    const rows = baseSocio.filter(d => (d.sigla_indicador === sigla || d.nm_indicador === sigla) && d.valor != null && String(d.valor).trim() !== '' && Number.isFinite(Number(d.valor)));
+    if (rows.length === 0) return { valAtual: null, valAnt: null, varPct: 0, ano: '-', mes: 0, rank: 0, polaridade: '' };
 
     // Ordenação temporal completa (considera ano e mês, se houver)
     rows.sort((a, b) => extrairInfoTemporalSocio(b).sortKey - extrairInfoTemporalSocio(a).sortKey);
@@ -755,9 +750,9 @@ function extrairSocio(baseSocio, sigla) {
     // Se for mensal, compara com o mês imediatamente anterior (ou mesmo mês do ano anterior se desejar)
     const anterior = rows[1];
 
-    let valAtual = Number(atual.valor) || 0;
-    let valAnt = anterior ? Number(anterior.valor) || 0 : 0;
-    let varPct = valAnt !== 0 ? ((valAtual - valAnt) / Math.abs(valAnt)) * 100 : 0;
+    const valAtual = Number(atual.valor);
+    const valAnt = anterior ? Number(anterior.valor) : null;
+    let varPct = valAnt ? ((valAtual - valAnt) / Math.abs(valAnt)) * 100 : 0;
 
     return { 
         valAtual, 
@@ -774,8 +769,8 @@ function extrairSocio(baseSocio, sigla) {
 // Extrai o valor mais recente, o anterior e o ranking nacional de um indicador fiscal
 function extrairFiscal(uf, nomeInd) {
     const config = obterConfigUFs(nomeInd);
-    const rows = dadosMasterFiscalUFs.filter(d => d.uf === uf && String(d.indicador).trim() === nomeInd && d.valor !== null && !isNaN(d.valor));
-    if (rows.length === 0) return { valAtual: 0, valAnt: 0, varPct: 0, exercicio: '-', periodo: '-', rank: 0 };
+    const rows = dadosMasterFiscalUFs.filter(d => d.uf === uf && String(d.indicador).trim() === nomeInd && d.valor != null && String(d.valor).trim() !== '' && Number.isFinite(Number(d.valor)));
+    if (rows.length === 0) return { valAtual: null, valAnt: null, varPct: 0, exercicio: '-', periodo: '-', rank: 0 };
 
     // Ordena do mais recente para o mais antigo: exercicio desc, periodo desc
     rows.sort((a, b) => {
@@ -797,12 +792,12 @@ function extrairFiscal(uf, nomeInd) {
 
     let valAtual = Number(recAtual.valor) || 0;
     let anoAnt = recAnt ? Number(recAnt.exercicio) : (anoAtual - 1);
-    let valAnt = recAnt ? Number(recAnt.valor) || 0 : 0;
+    let valAnt = recAnt ? Number(recAnt.valor) || 0 : null;
 
     valAtual = aplicarIPCAUFs(valAtual, anoAtual, config.isPct);
-    valAnt = aplicarIPCAUFs(valAnt, anoAnt, config.isPct);
+    valAnt = valAnt == null ? null : aplicarIPCAUFs(valAnt, anoAnt, config.isPct);
 
-    let varPct = valAnt !== 0 ? ((valAtual - valAnt) / Math.abs(valAnt)) * 100 : 0;
+    let varPct = valAnt ? ((valAtual - valAnt) / Math.abs(valAnt)) * 100 : 0;
 
     // Cálculo do ranking nacional da UF no período mais recente
     let rank = 0;
@@ -1576,13 +1571,11 @@ function renderGraficoBarrasRanking(rankingArr, ufAlvo, indicador, config, perio
     });
 }
 
-
 // Redimensionamento de Gráficos no ciclo de vida das abas
 window.redimensionarGraficosUFs = function() {
     if (chartModalUFsSerie) chartModalUFsSerie.resize();
     if (chartModalUFsRanking) chartModalUFsRanking.resize();
 };
-
 
 /* ==========================================================================
    RESUMO EXECUTIVO DE BENCHMARKING DAS UFs (5 EIXOS ESTRATÉGICOS)
@@ -1593,15 +1586,7 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
         if (!$container.length) return;
         $container.empty();
 
-        const mapaNomesUFs = {
-            "AC": "Acre", "AL": "Alagoas", "AM": "Amazonas", "AP": "Amapá", "BA": "Bahia",
-            "CE": "Ceará", "DF": "Distrito Federal", "ES": "Espírito Santo", "GO": "Goiás",
-            "MA": "Maranhão", "MG": "Minas Gerais", "MS": "Mato Grosso do Sul", "MT": "Mato Grosso",
-            "PA": "Pará", "PB": "Paraíba", "PE": "Pernambuco", "PI": "Piauí", "PR": "Paraná",
-            "RJ": "Rio de Janeiro", "RN": "Rio Grande do Norte", "RO": "Rondônia", "RR": "Roraima",
-            "RS": "Rio Grande do Sul", "SC": "Santa Catarina", "SE": "Sergipe", "SP": "São Paulo", "TO": "Tocantins"
-        };
-        const nomeUF = mapaNomesUFs[String(uf || '').toUpperCase()] || uf || 'PE';
+        const nomeUF = NOMES_UFS_COMPLETOS[uf] || uf;
 
         const safeNum = (v, fallback = 0) => {
             if (v === null || v === undefined) return fallback;
@@ -1611,17 +1596,18 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
 
         const safeFmt = (v, dec = 1, suffix = '') => {
             const n = safeNum(v, null);
-            return (n !== null && n > 0) ? (n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix) : '-';
+            return (n !== null) ? (n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix) : 'Sem dados';
         };
 
         // Helper formatador de contagem inteira
         const safeFmtInt = (v) => {
             const n = safeNum(v, null);
-            return (n !== null && n > 0) ? Math.round(n).toLocaleString('pt-BR') : '-';
+            return (n !== null) ? Math.round(n).toLocaleString('pt-BR') : 'Sem dados';
         };
 
         // Helper formatador de moeda compacta
         const formataMoedaCompacta = (v) => {
+            if (v == null) return 'Sem dados';
             const num = safeNum(v, 0);
             if (num === 0) return 'R$ 0';
             const abs = Math.abs(num);
@@ -1635,14 +1621,9 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
         const socioArray = Array.isArray(baseSocio) ? baseSocio : [];
 
         // Eixo 1: Conhecimento e Inovação
-        const ideb3Item = (typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'ideb_3ano_total') || {}) : {};
-        const ideb3 = (ideb3Item.valAtual > 0) ? ideb3Item : ((typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'ideb_3ano_estadual') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 });
-
-        const ideb5Item = (typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'ideb_5ano_total') || {}) : {};
-        const ideb5 = (ideb5Item.valAtual > 0) ? ideb5Item : ((typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'ideb_5ano_publica') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 });
-
-        const abaEMItem = (typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'aba_em_total') || {}) : {};
-        const abaEM = (abaEMItem.valAtual > 0) ? abaEMItem : ((typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'aba_em_estadual') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 });
+        const ideb3 = extrairSocio(socioArray, 'ideb_3ano_total');
+        const ideb5 = extrairSocio(socioArray, 'ideb_5ano_total');
+        const abaEM = extrairSocio(socioArray, 'aba_em_total');
 
         const despEdu = (typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'Educação') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 };
 
@@ -1668,35 +1649,26 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
         const despHab = (typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'Habitação') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 };
         const despUrb = (typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'Urbanismo') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 };
         
-        const aguaItem = (typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'pct_agua_rede') || {}) : {};
-        const agua = (aguaItem.valAtual > 0) ? aguaItem : ((typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'atendimento_agua') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 });
+        const agua = extrairSocio(socioArray, 'abastecimento_pop_agua_pct');
 
-        let textoEixo3 = `O setor de saúde pública e qualidade de vida conta com execução orçamentária de <strong>${formataMoedaCompacta(despSaude.valAtual)}</strong> (${despSaude.rank > 0 ? despSaude.rank + 'º no Brasil' : '-'}), com foco no custeio e investimentos da rede assistencial do SUS. Na infraestrutura de bem-estar urbano, foram alocados <strong>${formataMoedaCompacta(despUrb.valAtual)}</strong> em urbanismo e <strong>${formataMoedaCompacta(despHab.valAtual)}</strong> em habitação social, com atendimento de água tratada em <strong>${safeFmt(agua.valAtual, 1, '%')}</strong>.`;
+        let textoEixo3 = `O setor de saúde pública e qualidade de vida conta com execução orçamentária de <strong>${formataMoedaCompacta(despSaude.valAtual)}</strong> (${despSaude.rank > 0 ? despSaude.rank + 'º no Brasil' : '-'}), com foco no custeio e investimentos da rede assistencial do SUS. Na infraestrutura de bem-estar urbano, foram alocados <strong>${formataMoedaCompacta(despUrb.valAtual)}</strong> em urbanismo e <strong>${formataMoedaCompacta(despHab.valAtual)}</strong> em habitação social, com atendimento de água em <strong>${safeFmt(agua.valAtual, 1, '%')}</strong>.`;
 
         // Eixo 4: Desenvolvimento Sustentável
-        const pibpcItem = (typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'pib_per_capita') || {}) : {};
-        const pibpc = (pibpcItem.valAtual > 0) ? pibpcItem : ((typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'PIB per Capita') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 });
-
-        const desempItem = (typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'taxa_desocupacao_media') || {}) : {};
-        const desemp = (desempItem.valAtual > 0) ? desempItem : ((typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'taxa_desocupacao') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 });
+        const pibpc = extrairSocio(socioArray, 'pib_per_capita');
+        const desemp = extrairSocio(socioArray, 'taxa_desocupacao_media');
 
         const despAmb = (typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'Gestão Ambiental') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 };
         const despAgro = (typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'Agricultura') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 };
 
-        let textoEixo4 = `A dinâmica econômica e ambiental da UF apresenta PIB per capita de <strong>${pibpc.valAtual > 0 ? 'R$ ' + Number(pibpc.valAtual).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-'}</strong> (${pibpc.rank > 0 ? pibpc.rank + 'º no ranking nacional' : '-'}), com taxa de desocupação do trabalho em <strong>${safeFmt(desemp.valAtual, 1, '%')}</strong> (${desemp.rank > 0 ? desemp.rank + 'º menor desemprego' : '-'}). Na sustentabilidade produtiva e ambiental, executou <strong>${formataMoedaCompacta(despAgro.valAtual)}</strong> na agricultura e <strong>${formataMoedaCompacta(despAmb.valAtual)}</strong> em gestão e proteção ambiental.`;
+        let textoEixo4 = `A dinâmica econômica e ambiental da UF apresenta PIB per capita de <strong>${pibpc.valAtual != null ? 'R$ ' + Number(pibpc.valAtual).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-'}</strong> (${pibpc.rank > 0 ? pibpc.rank + 'º no ranking nacional' : '-'}), com taxa de desocupação do trabalho em <strong>${safeFmt(desemp.valAtual, 1, '%')}</strong> (${desemp.rank > 0 ? desemp.rank + 'º BR' : '-'}). Na sustentabilidade produtiva e ambiental, executou <strong>${formataMoedaCompacta(despAgro.valAtual)}</strong> na agricultura e <strong>${formataMoedaCompacta(despAmb.valAtual)}</strong> em gestão e proteção ambiental.`;
 
         // Eixo 5: Gestão, Transparência & Fiscal
         const rcl = (typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'Receita Corrente Líquida') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 };
-        const dtp = (typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'DTP/RCL') || {}) : {};
-        const dtpVal = (dtp.valAtual > 0) ? dtp : ((typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'Despesa Total com Pessoal - DTP (% da RCL)') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 });
-        
-        const invLiq = (typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'Investimentos - Liq.') || {}) : {};
-        const invest = (invLiq.valAtual > 0) ? invLiq : ((typeof extrairFiscal === 'function') ? (extrairFiscal(uf, 'Despesas de Capital - Emp.') || { valAtual: 0, rank: 0 }) : { valAtual: 0, rank: 0 });
-
-        const capagItem = (typeof extrairSocio === 'function') ? (extrairSocio(socioArray, 'capag') || {}) : {};
-        let capagNota = capagItem.valAtual ? String(capagItem.valAtual).toUpperCase() : (uf === 'PE' ? 'B' : 'A');
-
-        let textoEixo5 = `No pilar de gestão fiscal e responsabilidade governamental, a UF registra Receita Corrente Líquida (RCL) de <strong>${formataMoedaCompacta(rcl.valAtual)}</strong> e investimentos de <strong>${formataMoedaCompacta(invest.valAtual)}</strong> (${invest.rank > 0 ? invest.rank + 'º maior volume de investimentos do país' : '-'}). O comprometimento com despesa de pessoal situa-se em <strong>${safeFmt(dtpVal.valAtual, 1, '%')} da RCL</strong>, assegurando equilíbrio perante a LRF e classificação de solvência fiscal STN.`;
+        const dtpVal = extrairFiscal(uf, 'DTP/RCL');
+        const capital = extrairFiscal(uf, 'Despesas de Capital - Emp.');
+        const invest = extrairFiscal(uf, 'Investimentos - Liq.');
+        const capagNota = socioArray.filter(d => d.sigla_indicador === 'capag' && /^[A-D][+-]?$/i.test(d.valor))
+            .sort((a, b) => extrairInfoTemporalSocio(b).sortKey - extrairInfoTemporalSocio(a).sortKey)[0]?.valor || 'Sem dados';
 
         const renderInfoCardUF = (num, titulo, icone, iconeCorClass, secaoId, valorAncora, subAncora, linhas, sinteseCompleta) => {
             const rowsHtml = linhas.map(([lbl, val]) => `
@@ -1708,19 +1680,19 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                 <details class="mt-3 pt-2.5 border-t border-slate-100 rd-card-details" onclick="event.stopPropagation()">
                     <summary class="text-xs font-bold text-[#c2410c] cursor-pointer select-none list-none d-flex align-items-center justify-content-between">
                         <span>Ver diagnóstico completo</span>
-                        <i class="fas fa-chevron-down text-[10px]" aria-hidden="true"></i>
+                        <i class="fas fa-chevron-down text-xs" aria-hidden="true"></i>
                     </summary>
                     <div class="mt-2.5 text-xs text-slate-600 leading-relaxed text-start">${sinteseCompleta}</div>
                 </details>` : '';
             return `
                 <div class="aurora-info-card">
                     <div>
-                        <div class="d-flex align-items-center justify-content-between mb-3 cursor-pointer" onclick="window.scrollToSection('${secaoId}')" title="Ir para os indicadores de ${titulo}">
-                            <span class="text-[11px] font-black uppercase tracking-wider text-slate-500 hover:text-[#c2410c] transition-colors">${num} &middot; ${titulo}</span>
-                            <div class="w-8 h-8 rounded-xl ${iconeCorClass} flex items-center justify-center text-xs">
+                        <button type="button" class="w-100 text-start d-flex align-items-center justify-content-between mb-3 cursor-pointer" onclick="window.scrollToSection('${secaoId}')" title="Ir para os indicadores de ${titulo}">
+                            <span class="text-xs font-black text-slate-500 hover:text-[#c2410c] transition-colors">${num}. ${titulo}</span>
+                            <span class="w-8 h-8 rounded-xl ${iconeCorClass} flex items-center justify-center text-xs">
                                 <i class="${icone}" aria-hidden="true"></i>
-                            </div>
-                        </div>
+                            </span>
+                        </button>
                         <div class="mb-3 pb-3 border-b border-slate-100">
                             <div class="text-2xl font-black text-slate-900 tracking-tight leading-none">${valorAncora}</div>
                             <div class="text-xs font-semibold text-slate-500 mt-1">${subAncora}</div>
@@ -1731,37 +1703,29 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                 </div>`;
         };
 
+        const destaque = (label, item, valor) => `
+            <div><div class="text-xs font-semibold text-slate-600">${label}</div>
+                <strong class="text-lg text-slate-900">${valor}</strong>
+                <small class="d-block text-slate-600">${periodoUFs(item)}${item.rank ? ` (${item.rank}º BR)` : ''}</small>
+            </div>`;
+        const fiscalPessoal = dtpVal.valAtual == null
+            ? 'Sem dados sobre o comprometimento da receita com pessoal.'
+            : `No ${periodoUFs(dtpVal)}, a despesa com pessoal em ${nomeUF} correspondeu a <strong>${safeFmt(dtpVal.valAtual, 1, '%')}</strong> da receita corrente líquida (RCL).`;
+        const fiscalCapital = capital.valAtual == null ? ''
+            : `As despesas de capital empenhadas somaram <strong>${formataMoedaCompacta(capital.valAtual)}</strong> no ${periodoUFs(capital)}.`;
         const htmlResumo = `
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
-                <div class="lg:col-span-8 aurora-bento-narrative d-flex flex-column justify-content-center">
-                    <div class="d-flex align-items-center gap-2 mb-2.5">
-                        <span class="w-2 h-2 rounded-full bg-[#ff5a26]"></span>
-                        <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Síntese Estratégica &middot; ${nomeUF} (${uf})</span>
-                    </div>
-                    <p class="text-sm md:text-base text-slate-700 leading-relaxed mb-0 max-w-3xl text-start">
-                        A Unidade Federativa <strong>${nomeUF} (${uf})</strong> posiciona-se no benchmarking nacional com Taxa de MVI de <strong>${safeFmt(txMviItem.valAtual, 1)}</strong> por 100k hab. (${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : 'referência'}), IDEB do Ensino Médio em <strong>${safeFmt(ideb3.valAtual, 1)}</strong> e taxa de desocupação de <strong>${safeFmt(desemp.valAtual, 1, '%')}</strong>. No campo fiscal, mobiliza RCL de <strong>${formataMoedaCompacta(rcl.valAtual)}</strong>, executando <strong>${formataMoedaCompacta(despSeg.valAtual)}</strong> em Segurança e <strong>${formataMoedaCompacta(invest.valAtual)}</strong> em investimentos, com folha em <strong>${safeFmt(dtpVal.valAtual, 1, '%')}</strong> da RCL.
+            <div class="ufs-resumo grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
+                <div class="lg:col-span-7 aurora-bento-narrative d-flex flex-column justify-content-center">
+                    <h3 class="text-lg font-bold mb-2">Síntese executiva</h3>
+                    <p class="text-base text-slate-700 leading-relaxed mb-0">
+                        ${fiscalPessoal} ${fiscalCapital}
                     </p>
                 </div>
-                <div class="lg:col-span-4 aurora-bento-highlights d-flex flex-column justify-content-center">
-                    <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-3">Destaques da UF</div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <div class="text-[11px] font-semibold text-slate-600">IDEB Médio</div>
-                            <div class="text-sm font-black text-slate-900 mt-0.5">${safeFmt(ideb3.valAtual, 1)} (${ideb3.rank > 0 ? ideb3.rank + 'º BR' : '-'})</div>
-                        </div>
-                        <div>
-                            <div class="text-[11px] font-semibold text-slate-600">Taxa MVI (/100k)</div>
-                            <div class="text-sm font-black text-slate-900 mt-0.5">${safeFmt(txMviItem.valAtual, 1)} (${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : '-'})</div>
-                        </div>
-                        <div>
-                            <div class="text-[11px] font-semibold text-slate-600">Desocupação</div>
-                            <div class="text-sm font-black text-slate-900 mt-0.5">${safeFmt(desemp.valAtual, 1, '%')}</div>
-                        </div>
-                        <div>
-                            <div class="text-[11px] font-semibold text-slate-600">RCL / Solvência</div>
-                            <div class="text-sm font-black text-slate-900 mt-0.5">${formataMoedaCompacta(rcl.valAtual)} &bull; CAPAG ${capagNota}</div>
-                        </div>
-                    </div>
+                <div class="lg:col-span-5 aurora-bento-highlights grid grid-cols-2 gap-3">
+                    ${destaque('IDEB do ensino médio', ideb3, safeFmt(ideb3.valAtual))}
+                    ${destaque('MVI por 100 mil hab.', txMviItem, safeFmt(txMviItem.valAtual))}
+                    ${destaque('Desocupação', desemp, safeFmt(desemp.valAtual, 1, '%'))}
+                    ${destaque('RCL', rcl, formataMoedaCompacta(rcl.valAtual))}
                 </div>
             </div>
 
@@ -1780,7 +1744,7 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                 ${renderInfoCardUF(
                     '02', 'Segurança', 'fas fa-shield-halved', 'bg-rose-50 text-rose-600', 'sec_ufs_seguranca',
                     safeFmt(txMviItem.valAtual, 1),
-                    `Taxa MVI / 100k hab. (${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : '-'})`,
+                    `Taxa MVI / 100k hab. (${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : txMviItem.ano})`,
                     [
                         ['Crimes Patrimoniais (CVP)', `${safeFmt(txCvpItem.valAtual, 1)}${txCvpItem.rank > 0 ? ' (' + txCvpItem.rank + 'º BR)' : ''}`],
                         ['Furto/Roubo Celulares', safeFmt(txCelItem.valAtual, 1)],
@@ -1796,13 +1760,13 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                     [
                         ['Despesa Urbanismo', formataMoedaCompacta(despUrb.valAtual)],
                         ['Despesa Habitação', formataMoedaCompacta(despHab.valAtual)],
-                        ['Água Tratada', safeFmt(agua.valAtual, 1, '%')]
+                        ['Atendimento com água', safeFmt(agua.valAtual, 1, '%')]
                     ],
                     textoEixo3
                 )}
                 ${renderInfoCardUF(
                     '04', 'Sustentabilidade', 'fas fa-tree', 'bg-emerald-50 text-emerald-600', 'sec_ufs_sustentabilidade',
-                    pibpc.valAtual > 0 ? 'R$ ' + Number(pibpc.valAtual).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-',
+                    pibpc.valAtual != null ? 'R$ ' + Number(pibpc.valAtual).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-',
                     `PIB per Capita (${pibpc.rank > 0 ? pibpc.rank + 'º no Brasil' : '-'})`,
                     [
                         ['Taxa de Desocupação', `${safeFmt(desemp.valAtual, 1, '%')}${desemp.rank > 0 ? ' (' + desemp.rank + 'º BR)' : ''}`],
@@ -1813,13 +1777,14 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                 )}
                 ${renderInfoCardUF(
                     '05', 'Gestão Fiscal', 'fas fa-scale-balanced', 'bg-purple-50 text-purple-600', 'sec_ufs_gestao',
-                    `CAPAG ${capagNota}`,
-                    `RCL: ${formataMoedaCompacta(rcl.valAtual)} (${rcl.rank > 0 ? rcl.rank + 'º BR' : '-'})`,
+                    formataMoedaCompacta(rcl.valAtual),
+                    `Receita corrente líquida (${periodoUFs(rcl)})`,
                     [
                         ['DTP (% da RCL)', safeFmt(dtpVal.valAtual, 1, '%')],
-                        ['Investimentos', `${formataMoedaCompacta(invest.valAtual)}${invest.rank > 0 ? ' (' + invest.rank + 'º BR)' : ''}`]
+                        ['CAPAG', capagNota],
+                        ['Investimentos liquidados', formataMoedaCompacta(invest.valAtual)]
                     ],
-                    textoEixo5
+                    `A receita corrente líquida (RCL) é a base de cálculo do comprometimento com pessoal. ${fiscalPessoal} ${fiscalCapital}`
                 )}
             </div>
         `;
@@ -1837,9 +1802,9 @@ window.scrollToSection = function(sectionId) {
     if (contentArea) {
         const elRect = el.getBoundingClientRect();
         const parentRect = contentArea.getBoundingClientRect();
-        contentArea.scrollTo({ top: Math.max(0, contentArea.scrollTop + (elRect.top - parentRect.top) - 64), behavior: 'smooth' });
+        contentArea.scrollTo({ top: Math.max(0, contentArea.scrollTop + (elRect.top - parentRect.top) - 64), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     } else {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     }
 };
 
@@ -1870,8 +1835,9 @@ window.inicializarScrollspyUFs = function() {
         }
         nav.querySelectorAll('.ufs-spy-btn').forEach(btn => {
             const isAtivo = btn.getAttribute('data-ufs-spy') === ativo;
-            btn.classList.toggle('border-[#ff5a26]', isAtivo);
-            btn.classList.toggle('text-[#c2410c]', isAtivo);
+            btn.classList.toggle('ufs-spy-active', isAtivo);
+            if (isAtivo) btn.setAttribute('aria-current', 'location');
+            else btn.removeAttribute('aria-current');
             btn.classList.toggle('border-transparent', !isAtivo);
             btn.classList.toggle('text-slate-600', !isAtivo);
         });
@@ -1890,17 +1856,16 @@ if (document.readyState === 'loading') {
 
 window.subirAoTopoUFs = function() {
     // Rola a janela principal
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     
     // Caso a rolagem esteja acontecendo dentro de um container com scroll próprio:
     const mainContainer = document.querySelector('main') || document.querySelector('.content-wrapper') || document.getElementById('aba_ufs');
     if (mainContainer) {
-        mainContainer.scrollTo({ top: 0, behavior: 'smooth' });
+        mainContainer.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
-    document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
-    document.body.scrollTo({ top: 0, behavior: 'smooth' });
+    document.documentElement.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    document.body.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 };
-
 
 // =========================================================================
 // RENDERIZADOR HIERÁRQUICO AUTOMÁTICO DE KPIS (POR SUBDIMENSÃO)
@@ -1957,8 +1922,8 @@ function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
         html += `
             <div class="col-12 mb-3 d-print-none">
                 <div class="d-flex align-items-center gap-1.5 flex-wrap p-2 bg-slate-100 rounded-2xl border border-slate-200">
-                    <span class="text-xs font-black text-slate-500 uppercase px-2 me-1">
-                        <i class="fas fa-filter text-[#ff5a26] me-1"></i> Sub-eixos:
+                    <span class="text-xs font-black text-slate-500 px-2 me-1">
+                        <i class="fas fa-filter ufs-accent me-1"></i> Subeixos
                     </span>
         `;
         nomesGrupos.forEach((subNome, idx) => {
@@ -1967,7 +1932,7 @@ function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
             html += `
                 <button type="button" 
                         class="btn btn-sm btn-white bg-white border border-slate-200 rounded-pill text-xs fw-bold text-slate-700 shadow-2xs d-flex align-items-center gap-1.5 px-3 py-1 hover:border-slate-400"
-                        onclick="document.getElementById('${subId}').scrollIntoView({ behavior: 'smooth', block: 'center' })">
+                        onclick="document.getElementById('${subId}').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })">
                     <i class="${icone}" style="font-size: 0.75rem;"></i>
                     ${subNome}
                     <span class="badge bg-slate-100 text-slate-600 rounded-pill ms-1" style="font-size: 0.65rem;">${grupos[subNome].length}</span>
@@ -1993,7 +1958,7 @@ function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
                         <div class="rounded-lg bg-slate-100 p-2 border border-slate-200 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
                             <i class="${icone}"></i>
                         </div>
-                        <h6 class="text-sm font-black text-slate-800 uppercase tracking-wider mb-0">${subNome}</h6>
+                        <h6 class="text-sm font-black text-slate-800 mb-0">${subNome}</h6>
                     </div>
                     <span class="badge bg-slate-100 text-slate-600 border border-slate-200 rounded-pill text-xs px-2.5 py-1 font-bold">
                         ${cards.length} ${cards.length === 1 ? 'indicador' : 'indicadores'}
@@ -2015,12 +1980,75 @@ function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
 // SUBABA COMPARATIVO ESTADUAL (ATÉ 3 UFs LADO A LADO)
 // =========================================================================
 window.subabaUFsAtiva = 'painel';
-var _chartUFsCompSocial = null;
-var _chartUFsCompFiscal = null;
+function periodoUFs(d) {
+    if (d.valAtual == null) return '';
+    if (d.ano) return String(d.ano);
+    const unidade = { Bimestral: 'bimestre', Quadrimestral: 'quadrimestre', Semestral: 'semestre' }[d.periodicidade];
+    return unidade && d.periodo ? `${d.periodo}º ${unidade} de ${d.exercicio}` : String(d.exercicio);
+}
+
+let versaoComparacaoUFs = 0;
+const redimensionarComparacaoUFs = new ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+        if (!contentRect.width) continue;
+        if (target.id === 'ufs_comp_tabela') {
+            document.getElementById('ufs_tabela_dica').hidden = target.scrollWidth <= target.clientWidth;
+        } else {
+            echarts.getInstanceByDom(target)?.resize();
+        }
+    }
+});
+
+function graficoComparativoUFs(id, grupos, ufs, cores, obter) {
+    const el = document.getElementById(id);
+    if (!el || !window.echarts) return;
+    const chart = echarts.getInstanceByDom(el) || echarts.init(el);
+    const series = [];
+    grupos.forEach(({ chaves, divisor = 1 }, eixo) => {
+        ufs.forEach((uf, i) => {
+            series.push({
+                name: uf, type: 'bar', xAxisIndex: eixo, yAxisIndex: eixo,
+                itemStyle: { color: cores[i], borderRadius: [0, 3, 3, 0] },
+                data: chaves.map(key => {
+                    const d = obter(uf, key);
+                    return { value: d.valAtual == null ? null : d.valAtual / divisor, periodo: periodoUFs(d) };
+                })
+            });
+        });
+    });
+    chart.setOption({
+        animation: false, aria: { enabled: true },
+        textStyle: { fontFamily: getComputedStyle(el).fontFamily },
+        tooltip: {
+            trigger: 'axis', confine: true,
+            formatter: itens => [itens[0]?.axisValueLabel, ...itens.map(item => {
+                const { value, periodo } = item.data;
+                const unidade = grupos[series[item.seriesIndex].xAxisIndex].unidade;
+                const valor = value == null ? 'Sem dados' :
+                    `${value.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}${unidade} (${periodo})`;
+                return `${item.marker}${item.seriesName}: ${valor}`;
+            })].join('<br>')
+        },
+        legend: { bottom: 0, data: ufs, textStyle: { fontWeight: 700 } },
+        grid: grupos.map((g, i) => ({ left: 89, right: 22, top: i ? 245 : 10, bottom: i || grupos.length === 1 ? 54 : 159 })),
+        xAxis: grupos.map((g, i) => ({ gridIndex: i, type: 'value', max: g.max, splitNumber: 3, interval: g.max === 10 ? 2.5 : undefined,
+            axisLabel: { formatter: v => v.toLocaleString('pt-BR') + (g.unidade === '%' ? '%' : '') } })),
+        yAxis: grupos.map((g, i) => ({ gridIndex: i, type: 'category', inverse: true,
+            axisLabel: { interval: 0 }, data: g.rotulos })),
+        series
+    }, true);
+    redimensionarComparacaoUFs.observe(el);
+    const ausentes = grupos.flatMap(g => g.chaves.map((key, i) => {
+        const faltam = ufs.filter(uf => obter(uf, key).valAtual == null);
+        return faltam.length ? `${g.rotulos[i]} (${faltam.join(', ')})` : '';
+    })).filter(Boolean);
+    el.nextElementSibling.textContent = ausentes.length ? `Sem dados para ${ausentes.join(', ')}.` : '';
+}
 
 window.trocarSubabaUFs = function (subaba) {
     const modo = subaba === 'comparacao' ? 'comparacao' : 'painel';
     window.subabaUFsAtiva = modo;
+    atualizarCabecalhoUFs();
 
     const pPainel = document.getElementById('subaba_ufs_painel');
     const pComp = document.getElementById('subaba_ufs_comparacao');
@@ -2034,6 +2062,7 @@ window.trocarSubabaUFs = function (subaba) {
 
     const ativarBtn = (btn, ativo) => {
         if (!btn) return;
+        btn.setAttribute('aria-pressed', String(ativo));
         btn.classList.toggle('btn-primary', ativo);
         btn.classList.toggle('text-white', ativo);
         btn.classList.toggle('shadow-xs', ativo);
@@ -2061,6 +2090,7 @@ window.ufsCompInverter1e2 = function () {
 };
 
 window.atualizarComparacaoUFs = async function () {
+    const versao = ++versaoComparacaoUFs;
     const u1 = document.getElementById('ufs_comp_sel_1')?.value || 'PE';
     const u2 = document.getElementById('ufs_comp_sel_2')?.value || 'BA';
     const u3 = document.getElementById('ufs_comp_sel_3')?.value || '';
@@ -2081,130 +2111,64 @@ window.atualizarComparacaoUFs = async function () {
     setFlag('ufs_comp_flag_3', u3);
 
     const ufsSel = [u1, u2, u3].filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+    document.getElementById('capa_nome_uf').textContent = ufsSel.join(' / ');
     const spinner = document.getElementById('ufs_comp_spinner');
     if (spinner) spinner.classList.remove('d-none');
 
     try {
         await Promise.all(ufsSel.map(u => carregarDadosUF(u)));
     } finally {
-        if (spinner) spinner.classList.add('d-none');
+        if (spinner && versao === versaoComparacaoUFs) spinner.classList.add('d-none');
     }
 
-    const coresUFs = ['#ff5a26', '#059669', '#7c3aed'];
+    if (versao !== versaoComparacaoUFs || window.subabaUFsAtiva !== 'comparacao') return;
+    const tema = getComputedStyle(document.getElementById('aba_ufs'));
+    const coresUFs = ufsSel.map(uf => tema.getPropertyValue(`--ufs-cor-${[u1, u2, u3].indexOf(uf) + 1}`).trim());
+    const cache = new Map();
+    function obter(uf, key, fiscal = false) {
+        const id = `${uf}/${key}/${fiscal}`;
+        if (!cache.has(id)) cache.set(id, fiscal ? extrairFiscal(uf, key) : extrairSocio(dadosSocioAmbientaisUFs[uf] || [], key));
+        return cache.get(id);
+    }
     const cardsEl = document.getElementById('ufs_comp_cards_resumo');
-    if (cardsEl) {
-        cardsEl.innerHTML = ufsSel.map((uf, idx) => {
-            const base = dadosSocioAmbientaisUFs[uf] || [];
-            const pop = extrairSocio(base, 'populacao_total');
-            const pibpc = extrairSocio(base, 'pib_per_capita');
-            const ideb9 = extrairSocio(base, 'ideb_9ano');
-            const desemp = extrairSocio(base, 'taxa_desocupacao_media');
-            const rcl = extrairFiscal(uf, 'Receita Corrente Líquida');
-            const dtp = extrairFiscal(uf, 'DTP/RCL');
-            const cor = coresUFs[idx % coresUFs.length];
-            const nome = NOMES_UFS_COMPLETOS[uf] || uf;
+    cardsEl.classList.toggle('ufs-dupla', ufsSel.length === 2);
+    const destaques = [
+        ['População', 'populacao_total'], ['PIB per capita', 'pib_per_capita'],
+        ['IDEB (9º ano)', 'ideb_9ano_total'], ['Desocupação', 'taxa_desocupacao_media'],
+        ['RCL', 'Receita Corrente Líquida', true], ['DTP / RCL', 'DTP/RCL', true]
+    ];
+    cardsEl.innerHTML = ufsSel.map(uf => `
+        <section class="bg-white rounded-3xl border border-slate-200 p-3">
+            <h4 class="d-flex align-items-center gap-2 text-base font-bold mb-3">
+                <img src="images/bandeiras/${uf}.png" alt="" width="32" height="22" class="rounded border"/>
+                ${NOMES_UFS_COMPLETOS[uf]}
+            </h4>
+            <dl class="grid grid-cols-2 gap-3 mb-0">
+                ${destaques.map(([nome, key, fiscal]) => {
+                    const d = obter(uf, key, fiscal);
+                    return `<div><dt class="text-xs text-slate-600">${nome}</dt>
+                        <dd class="mb-0 font-bold">${formatarValorUFs(d.valAtual, obterConfigUFs(key))}
+                        <small class="d-block text-slate-600 font-normal">${periodoUFs(d)}</small></dd></div>`;
+                }).join('')}
+            </dl>
+        </section>`).join('');
 
-            return `
-              <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4" style="border-top: 4px solid ${cor};">
-                <div class="d-flex align-items-center justify-content-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
-                  <div class="d-flex align-items-center gap-2.5">
-                    <img src="images/bandeiras/${uf}.png" alt="${uf}" class="rounded border border-slate-200 object-cover" style="width: 38px; height: 26px;"/>
-                    <div>
-                      <h5 class="font-black text-slate-900 text-base mb-0">${nome}</h5>
-                      <span class="text-[11px] font-bold text-slate-500 uppercase">${uf} • Benchmarking Nacional</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5 text-xs">
-                  <div class="p-2 rounded-xl bg-slate-50">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase">População</div>
-                    <div class="font-black text-slate-900 mt-0.5">${pop.valAtual ? formatarValorUFs(pop.valAtual, obterConfigUFs('populacao_total')) : '-'}</div>
-                  </div>
-                  <div class="p-2 rounded-xl bg-slate-50">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase">PIB per Capita</div>
-                    <div class="font-black text-slate-900 mt-0.5">${pibpc.valAtual ? formatarValorUFs(pibpc.valAtual, obterConfigUFs('pib_per_capita')) : '-'}</div>
-                  </div>
-                  <div class="p-2 rounded-xl bg-slate-50">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase">IDEB (9º ano)</div>
-                    <div class="font-black text-slate-900 mt-0.5">${ideb9.valAtual ? formatarValorUFs(ideb9.valAtual, obterConfigUFs('ideb_9ano')) : '-'}</div>
-                  </div>
-                  <div class="p-2 rounded-xl bg-slate-50">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase">Desocupação</div>
-                    <div class="font-black text-slate-900 mt-0.5">${desemp.valAtual ? formatarValorUFs(desemp.valAtual, obterConfigUFs('taxa_desocupacao_media')) : '-'}</div>
-                  </div>
-                  <div class="p-2 rounded-xl bg-slate-50">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase">RCL</div>
-                    <div class="font-black text-slate-900 mt-0.5">${rcl.valAtual ? formatarValorUFs(rcl.valAtual, obterConfigUFs('Receita Corrente Líquida')) : '-'}</div>
-                  </div>
-                  <div class="p-2 rounded-xl bg-slate-50">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase">DTP / RCL</div>
-                    <div class="font-black text-slate-900 mt-0.5">${dtp.valAtual ? formatarValorUFs(dtp.valAtual, obterConfigUFs('DTP/RCL')) : '-'}</div>
-                  </div>
-                </div>
-              </div>
-            `;
-        }).join('');
-    }
-
-    // Gráficos comparativos
-    if (typeof echarts !== 'undefined') {
-        const domSoc = document.getElementById('ufs_comp_chart_social');
-        if (domSoc) {
-            if (_chartUFsCompSocial) _chartUFsCompSocial.dispose();
-            _chartUFsCompSocial = echarts.init(domSoc);
-            _chartUFsCompSocial.setOption({
-                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-                legend: { bottom: 0, textStyle: { fontSize: 11, fontWeight: 700 } },
-                grid: { top: 20, left: 40, right: 16, bottom: 40 },
-                xAxis: { type: 'category', data: ['IDEB 5º ano', 'IDEB 9º ano', 'IDEB EM', 'Desocupação (%)'] },
-                yAxis: { type: 'value' },
-                series: ufsSel.map((uf, idx) => {
-                    const base = dadosSocioAmbientaisUFs[uf] || [];
-                    return {
-                        name: uf,
-                        type: 'bar',
-                        itemStyle: { color: coresUFs[idx % coresUFs.length], borderRadius: [4, 4, 0, 0] },
-                        data: [
-                            Number(extrairSocio(base, 'ideb_5ano').valAtual || 0).toFixed(2),
-                            Number(extrairSocio(base, 'ideb_9ano').valAtual || 0).toFixed(2),
-                            Number(extrairSocio(base, 'ideb_em').valAtual || 0).toFixed(2),
-                            Number(extrairSocio(base, 'taxa_desocupacao_media').valAtual || 0).toFixed(1)
-                        ]
-                    };
-                })
-            });
-        }
-
-        const domFisc = document.getElementById('ufs_comp_chart_fiscal');
-        if (domFisc) {
-            if (_chartUFsCompFiscal) _chartUFsCompFiscal.dispose();
-            _chartUFsCompFiscal = echarts.init(domFisc);
-            _chartUFsCompFiscal.setOption({
-                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} Bi` },
-                legend: { bottom: 0, textStyle: { fontSize: 11, fontWeight: 700 } },
-                grid: { top: 20, left: 48, right: 16, bottom: 40 },
-                xAxis: { type: 'category', data: ['RCL', 'Receitas Totais', 'Investimentos'] },
-                yAxis: { type: 'value', name: 'R$ Bi' },
-                series: ufsSel.map((uf, idx) => ({
-                    name: uf,
-                    type: 'bar',
-                    itemStyle: { color: coresUFs[idx % coresUFs.length], borderRadius: [4, 4, 0, 0] },
-                    data: [
-                        Number((extrairFiscal(uf, 'Receita Corrente Líquida').valAtual || 0) / 1e9).toFixed(2),
-                        Number((extrairFiscal(uf, 'Receitas Realizadas').valAtual || 0) / 1e9).toFixed(2),
-                        Number((extrairFiscal(uf, 'Investimentos').valAtual || 0) / 1e9).toFixed(2)
-                    ]
-                }))
-            });
-        }
-    }
+    graficoComparativoUFs('ufs_comp_chart_social', [
+        { rotulos: ['IDEB 5º ano', 'IDEB 9º ano', 'IDEB médio'], max: 10, unidade: '',
+            chaves: ['ideb_5ano_total', 'ideb_9ano_total', 'ideb_3ano_total'] },
+        { rotulos: ['Desocupação'], unidade: '%', chaves: ['taxa_desocupacao_media'] }
+    ], ufsSel, coresUFs, obter);
+    graficoComparativoUFs('ufs_comp_chart_fiscal', [
+        { rotulos: ['RCL', 'Receitas', 'Investimentos'], divisor: 1e9, unidade: ' bi',
+            chaves: ['Receita Corrente Líquida', 'Receitas Realizadas', 'Investimentos - Liq.'] }
+    ], ufsSel, coresUFs, (uf, key) => obter(uf, key, true));
 
     // Tabela comparativa pelos 5 eixos
     const metricas = [
-        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_5ano', label: 'IDEB — Anos Iniciais (5º)', menorMelhor: false },
-        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_9ano', label: 'IDEB — Anos Finais (9º)', menorMelhor: false },
-        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_em', label: 'IDEB — Ensino Médio', menorMelhor: false },
-        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'aba_em', label: 'Abandono Escolar EM (%)', menorMelhor: true },
+        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_5ano_total', label: 'IDEB — Anos Iniciais (5º)', menorMelhor: false },
+        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_9ano_total', label: 'IDEB — Anos Finais (9º)', menorMelhor: false },
+        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_3ano_total', label: 'IDEB — Ensino Médio', menorMelhor: false },
+        { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'aba_em_total', label: 'Abandono Escolar EM (%)', menorMelhor: true },
         { eixo: '1. Conhecimento e Inovação', tipo: 'fiscal', key: 'Educação', label: 'Despesa com Educação', menorMelhor: false },
         { eixo: '2. Segurança e Cidadania', tipo: 'socio', key: 'tx_mvi', label: 'Taxa de Mortes Violentas (MVI)', menorMelhor: true },
         { eixo: '2. Segurança e Cidadania', tipo: 'socio', key: 'tx_cvp', label: 'Taxa de Crimes Patrimoniais (CVP)', menorMelhor: true },
@@ -2216,7 +2180,7 @@ window.atualizarComparacaoUFs = async function () {
         { eixo: '4. Desenvolvimento Sustentável', tipo: 'socio', key: 'pib_per_capita', label: 'PIB per Capita', menorMelhor: false },
         { eixo: '4. Desenvolvimento Sustentável', tipo: 'socio', key: 'taxa_desocupacao_media', label: 'Taxa de Desocupação (%)', menorMelhor: true },
         { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Receita Corrente Líquida', label: 'Receita Corrente Líquida (RCL)', menorMelhor: false },
-        { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Investimentos', label: 'Investimentos Liquidados', menorMelhor: false },
+        { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Investimentos - Liq.', label: 'Investimentos Liquidados', menorMelhor: false },
         { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'DTP/RCL', label: 'Despesa com Pessoal (% RCL)', menorMelhor: true },
         { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Resultado Primário', label: 'Resultado Primário', menorMelhor: false }
     ];
@@ -2228,24 +2192,25 @@ window.atualizarComparacaoUFs = async function () {
         metricas.forEach(m => {
             if (m.eixo !== eixoAtual) {
                 eixoAtual = m.eixo;
-                tbodyHtml += `<tr class="table-light"><td colspan="${ufsSel.length + 1}" class="font-black text-xs text-[#c2410c] uppercase tracking-wider py-2">${eixoAtual}</td></tr>`;
+                tbodyHtml += `<tr class="table-light"><td colspan="${ufsSel.length + 1}" class="font-black text-xs text-[#c2410c] py-2">${eixoAtual}</td></tr>`;
             }
             const cfg = obterConfigUFs(m.key);
             const vals = ufsSel.map(uf => {
-                const d = m.tipo === 'socio' ? extrairSocio(dadosSocioAmbientaisUFs[uf] || [], m.key) : extrairFiscal(uf, m.key);
-                return { uf, val: d.valAtual, rank: d.rank, fmt: d.valAtual ? formatarValorUFs(d.valAtual, cfg) : '-' };
+                const d = obter(uf, m.key, m.tipo === 'fiscal');
+                return { val: d.valAtual, rank: d.rank, periodo: periodoUFs(d), fmt: formatarValorUFs(d.valAtual, cfg) };
             });
-            const validos = vals.filter(v => v.val !== null && v.val !== undefined && v.val !== 0 && !isNaN(v.val));
+            const validos = vals.filter(v => Number.isFinite(v.val));
             let melhorVal = null;
-            if (validos.length > 1) {
+            if (validos.length > 1 && validos.every(v => v.periodo && v.periodo === validos[0].periodo)) {
                 melhorVal = m.menorMelhor ? Math.min(...validos.map(v => v.val)) : Math.max(...validos.map(v => v.val));
             }
             tbodyHtml += `<tr>
-                <td class="fw-bold text-slate-700">${m.label}</td>
+                <th scope="row" class="fw-bold text-slate-700">${m.label}</th>
                 ${vals.map(v => {
                     const isBest = melhorVal !== null && v.val === melhorVal;
-                    const rankTag = v.rank > 0 ? `<span class="badge bg-slate-100 text-slate-600 ms-1 text-[10px]">${v.rank}º BR</span>` : '';
-                    return `<td class="text-end ${isBest ? 'bg-emerald-50/70 font-black text-emerald-800' : 'text-slate-800 font-semibold'}">${v.fmt}${rankTag}</td>`;
+                    const estrela = isBest ? '<span class="fas fa-star" role="img" aria-label="Destaque da comparação"></span> ' : '';
+                    return `<td class="text-end ${isBest ? 'ufs-melhor' : ''}">${estrela}${v.fmt}
+                        <small class="d-block">${v.periodo.replace('º quadrimestre de ', 'º quad. ').replace('º bimestre de ', 'º bim. ')}${v.rank > 0 ? `<br>${v.rank}º BR` : ''}</small></td>`;
                 }).join('')}
             </tr>`;
         });
@@ -2255,11 +2220,13 @@ window.atualizarComparacaoUFs = async function () {
             <thead class="table-light">
               <tr>
                 <th>Indicador</th>
-                ${ufsSel.map((uf, idx) => `<th class="text-end" style="color:${coresUFs[idx % coresUFs.length]};">${uf} — ${NOMES_UFS_COMPLETOS[uf] || uf}</th>`).join('')}
+                ${ufsSel.map(uf => `<th scope="col" class="text-end" title="${NOMES_UFS_COMPLETOS[uf]}">${uf}<span class="d-none d-md-inline"> (${NOMES_UFS_COMPLETOS[uf]})</span></th>`).join('')}
               </tr>
             </thead>
             <tbody>${tbodyHtml}</tbody>
           </table>
         `;
+        document.getElementById('ufs_tabela_dica').hidden = tabEl.scrollWidth <= tabEl.clientWidth;
+        redimensionarComparacaoUFs.observe(tabEl);
     }
 };

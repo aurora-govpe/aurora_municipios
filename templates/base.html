@@ -29,6 +29,7 @@
   <script src="js/ufs.js"></script>
   <script src="js/kpi_estetica_modal.js"></script>
   <script src="js/ficha.js"></script>
+  <script src="js/habitacao_h3.js"></script>
   <script src="js/programa.js"></script>
   <script src="js/economia_regional.js"></script>
   <script src="js/regioes.js"></script>
@@ -71,15 +72,14 @@
               <div class="dropdown aurora-topbar-tabs d-print-none">
                 <button id="btn_aurora_nav_dropdown" type="button"
                         class="btn btn-sm btn-primary rounded-3 px-2.5 px-md-3 py-1.5 font-bold text-xs shadow-sm d-inline-flex align-items-center gap-1.5 dropdown-toggle"
-                        data-bs-toggle="dropdown" aria-expanded="false"
-                        style="background-color: #ff5a26; border-color: #ff5a26; color: #ffffff;">
+                        data-bs-toggle="dropdown" aria-expanded="false">
                   <i id="aurora_nav_ativa_icon" class="fas fa-house"></i>
                   <span id="aurora_nav_ativa_label">Início</span>
                 </button>
                 <ul class="dropdown-menu shadow-lg border border-slate-200 rounded-2xl p-2 mt-1" aria-labelledby="btn_aurora_nav_dropdown" style="min-width: 215px; z-index: 99999;">
                   <li><h6 class="dropdown-header text-[11px] font-black uppercase tracking-wider text-slate-600 px-2 py-1">Navegação</h6></li>
                   <li>
-                    <button type="button" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-primary shadow-sm aurora-default-tab" onclick="mudarAbaAurora('Início', this)">
+                    <button type="button" aria-current="page" class="dropdown-item rounded-xl px-2.5 py-2 font-bold text-xs d-flex align-items-center gap-2 btn-primary shadow-sm aurora-default-tab" onclick="mudarAbaAurora('Início', this)">
                       <i class="fas fa-house w-4 text-center"></i>Início
                     </button>
                   </li>
@@ -148,9 +148,11 @@
 
             </div>
 
-            <!-- Logos Institucionais na ordem: SEPLAG < GOVERNO -->
-            <div class="d-flex align-items-center gap-2 gap-sm-3 gap-lg-4 flex-shrink-0">
-              <img src="logos/seplag-nome-positivo.svg" alt="SEPLAG Pernambuco" class="aurora-navbar-logo d-none d-md-block" style="height: 42px; width: auto; object-fit: contain;"/>
+            <!-- Marcas institucionais -->
+            <div class="aurora-marcas d-flex align-items-center flex-shrink-0">
+              <img src="logos/logo_condepe_colorida.svg" alt="CONDEPE" class="aurora-navbar-logo"/>
+              <span class="vr bg-slate-300"></span>
+              <img src="logos/seplag-nome-positivo.svg" alt="SEPLAG Pernambuco" class="aurora-navbar-logo"/>
               <div class="d-none d-md-block vr bg-slate-300" style="width: 1px; height: 28px; opacity: 0.45;"></div>
               <img src="logos/governo-pe-colorido-cmyk.svg" alt="Governo de Pernambuco" class="aurora-navbar-logo" style="height: 42px; width: auto; object-fit: contain;"/>
             </div>
@@ -175,7 +177,7 @@
         </main>
       </div>
     </div>
-    <div id="aurora-chat-container" class="d-print-none fixed bottom-24 right-4 sm:right-6 w-[460px] lg:w-[540px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden transition-all duration-300 transform scale-0 origin-bottom-right z-[9999]" style="height: 500px; max-height: 80vh;" role="dialog" aria-label="Assistente de Dados Aurora">
+    <div id="aurora-chat-container" inert class="d-print-none fixed bottom-24 right-4 sm:right-6 w-[460px] lg:w-[540px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden transition-all duration-300 transform scale-0 origin-bottom-right z-[9999]" style="height: 500px; max-height: 80vh;" role="dialog" aria-label="Assistente de Dados Aurora">
       <div class="text-white p-3 px-4 flex justify-between items-center flex-shrink-0" style="background: linear-gradient(135deg, #1c1917 0%, #292524 60%, #431407 100%); border-bottom: 2px solid #ff5a26;">
         <div class="flex items-center gap-3">
           <img src="images/aurora_simbolo.svg" alt="Símbolo da Assistente Aurora" class="w-10 h-10 rounded-full border-2 border-white object-cover"/>
@@ -193,7 +195,7 @@
           </button>
         </div>
       </div>
-      <div id="aurora-chat-messages" class="flex-1 p-4 overflow-y-auto bg-slate-50 flex flex-col gap-3 text-sm">
+      <div id="aurora-chat-messages" role="log" aria-label="Conversa com a Aurora" aria-live="polite" aria-relevant="additions" class="flex-1 p-4 overflow-y-auto bg-slate-50 flex flex-col gap-3 text-sm">
         <div class="self-start bg-white border border-slate-200 text-slate-700 p-3 rounded-2xl rounded-tl-none max-w-[90%] shadow-sm">
           <p class="font-bold text-slate-900 mb-1">Olá! Eu sou a Aurora.</p>
           <p class="text-xs text-slate-600 mb-0 leading-relaxed">Pergunte sobre indicadores municipais, Regiões de Desenvolvimento, rankings ou comparações em Pernambuco — ou escolha uma sugestão abaixo.</p>

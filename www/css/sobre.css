@@ -4,6 +4,20 @@
    MÓDULO SOBRE / EQUIPE AURORA
 ========================================================================== */
 
+@media screen and (max-width: 767px) {
+  #sobre_equipe_grid a[href^="mailto:"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sobre_equipe_grid > div {
+    transition: none;
+    transform: none;
+  }
+}
+
 .team-card {
   box-shadow: 0 4px 6px rgba(0,0,0,0.04);
   transition: transform 0.2s ease, box-shadow 0.2s ease;

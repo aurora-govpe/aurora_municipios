@@ -44,6 +44,9 @@
           <button type="button" id="mapas_tab_redes" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('redes')">
             <i class="fas fa-diagram-project me-1"></i>Redes
           </button>
+          <button type="button" id="mapas_tab_habitacao" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('habitacao')">
+            <i class="fas fa-house-chimney me-1"></i>Habitação
+          </button>
         </div>
       </div>
 
@@ -98,7 +101,7 @@
               </span>
               <div class="d-flex align-items-center gap-2">
                 <button type="button" class="aurora-mapas-link-btn" onclick="window.ativarTodasCamadasMapas(true)" title="Ativar todas as camadas">Todas</button>
-                <span class="text-slate-600 text-[10px]">|</span>
+                <span aria-hidden="true" class="text-slate-300 text-[10px]">|</span>
                 <button type="button" class="aurora-mapas-link-btn" onclick="window.ativarTodasCamadasMapas(false)" title="Desativar todas as camadas">Limpar</button>
               </div>
             </div>
@@ -420,6 +423,44 @@
 
             <!-- Caixa Didática Dinâmica -->
             <div id="mapas_redes_meta_box" class="mt-3 p-2.5 rounded-xl bg-white/10 border border-white/15 text-[11px] text-slate-200 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- MODO 5: HABITAÇÃO (RENDA DO ENTORNO E PROXIMIDADE H3) -->
+        <div id="mapas_painel_habitacao" class="d-none">
+          <div class="aurora-mapas-section mb-2">
+            <span class="aurora-mapas-section-title d-block mb-2">
+              <i class="fas fa-house-chimney me-1.5 text-[#ff5a26]"></i>Habitação — Renda e Proximidade
+            </span>
+            <div class="mb-2.5">
+              <label for="mapas_hab_cenario" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Cenário das intervenções</label>
+              <select id="mapas_hab_cenario" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasHabAtualizar()">
+                <option value="ativo" selected>Concluídas ou em execução</option>
+                <option value="carteira">Carteira completa</option>
+              </select>
+            </div>
+            <div class="mb-2.5">
+              <label for="mapas_hab_recorte" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Recorte dos quintis</label>
+              <select id="mapas_hab_recorte" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasHabAtualizar()">
+                <option value="PE" selected>Todo o estado (PE)</option>
+                <option value="municipios_com_local">Municípios com local</option>
+              </select>
+            </div>
+            <label class="aurora-mapas-layer-row mb-2" for="mapas_hab_lacunas">
+              <span class="d-flex align-items-center gap-2">
+                <span class="aurora-mapas-dot" style="background-color: #be123c; border-color: #fda4af;"></span>
+                <span class="text-xs text-white font-bold">Destacar lacunas em Q1</span>
+              </span>
+              <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_hab_lacunas" onchange="window.mapasHabAtualizar()">
+            </label>
+            <label class="aurora-mapas-layer-row mb-2.5" for="mapas_hab_pontos">
+              <span class="d-flex align-items-center gap-2">
+                <span class="aurora-mapas-dot" style="background-color: #0f172a; border-color: #ffffff;"></span>
+                <span class="text-xs text-white font-bold">Locais georreferenciados</span>
+              </span>
+              <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_hab_pontos" checked onchange="window.mapasHabAtualizar()">
+            </label>
+            <div id="mapas_hab_resumo"></div>
           </div>
         </div>
         </div>

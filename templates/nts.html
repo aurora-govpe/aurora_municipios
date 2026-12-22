@@ -3,20 +3,20 @@
   <div class="container-fluid mt-3 px-4 pb-5">
 
     <!-- Cabeçalho -->
-    <div class="d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
+    <div class="nts-header d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
       <div>
-        <div class="d-flex align-items-center gap-2 mb-1">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
           <span class="badge rounded-pill bg-orange-100 text-orange-950 font-bold px-3 py-1 text-xs">
-            <i class="fas fa-file-lines text-[#ff5a26] me-1"></i> Publicações Oficiais
+            <i class="fas fa-file-lines nts-accent me-1" aria-hidden="true"></i> Publicações Oficiais
           </span>
           <span class="badge rounded-pill bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 text-xs">
             SEPLAG / Aurora
           </span>
           <span id="nts_total_badge" class="badge rounded-pill bg-blue-50 text-blue-800 border border-blue-200 font-bold px-2.5 py-1 text-xs">
-            Carregando...
+            Carregando…
           </span>
         </div>
-        <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Notas Técnicas (NTs) e Relatórios</h2>
+        <h2 class="aurora-titulo-consulta text-slate-800 uppercase tracking-tight mb-0">Notas Técnicas (NTs) e Relatórios</h2>
         <p class="text-sm font-medium text-slate-500 mb-0">Estudos setoriais, relatórios estratégicos e subsídios empíricos para formulação de políticas públicas em Pernambuco</p>
       </div>
     </div>
@@ -28,18 +28,19 @@
           <div class="col-lg-5">
             <div class="position-relative d-flex align-items-center">
               <i class="fas fa-search position-absolute text-slate-400 text-sm" style="left: 14px; pointer-events: none;"></i>
-              <input id="nts_busca_input" type="text" class="form-control rounded-2xl border-slate-300 ps-5 py-2 text-sm font-medium" placeholder="Buscar por título, código (NT 01, REL 01), tema ou palavra-chave..." oninput="window.filtrarCatalogoNTs()" />
+              <input id="nts_busca_input" type="search" aria-label="Buscar notas e relatórios" class="form-control rounded-2xl border-slate-300 ps-5 py-2 text-sm font-medium" placeholder="Título, código ou palavra-chave" oninput="window.filtrarCatalogoNTs()" />
             </div>
           </div>
           <div class="col-lg-7">
-            <div id="nts_categorias_pills" class="d-flex align-items-center gap-1.5 flex-wrap"></div>
+            <div id="nts_categorias_pills" class="d-none d-md-flex align-items-center gap-1.5 flex-wrap"></div>
+            <select id="nts_categoria_mobile" class="form-select d-md-none rounded-2xl" aria-label="Categoria da publicação" onchange="window.selecionarCategoriaNT(this.value)"></select>
           </div>
         </div>
       </div>
 
       <div id="nts_cards_grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">
         <div class="col-span-full text-center py-5 text-slate-500 text-sm font-semibold">
-          <div class="spinner-border spinner-border-sm text-[#ff5a26] me-2" role="status"></div>
+          <div class="spinner-border spinner-border-sm nts-accent me-2" role="status"></div>
           Carregando catálogo de Notas Técnicas...
         </div>
       </div>
@@ -47,18 +48,18 @@
 
     <!-- VISÃO 2: VISUALIZADOR INTEGRADO DA NT SELECIONADA -->
     <div id="nts_viewer_view" class="d-none">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none">
+      <div class="nts-toolbar d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none">
         <button type="button" class="btn btn-sm btn-outline-dark rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5" onclick="window.voltarCatalogoNTs()">
           <i class="fas fa-arrow-left"></i>
           <span>Voltar ao Catálogo</span>
         </button>
 
-        <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="nts-reader-actions d-flex align-items-center gap-2 flex-wrap">
           <div class="d-flex align-items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-1 shadow-2xs">
-            <label for="select_nt_ativa" class="text-xs font-black uppercase text-slate-500 mb-0 text-nowrap">
+            <label for="select_nt_ativa" class="text-xs font-black text-slate-500 mb-0 text-nowrap">
               <i class="fas fa-bookmark text-orange-600 me-1"></i> NT:
             </label>
-            <select id="select_nt_ativa" class="form-select form-select-sm border-0 font-bold text-xs text-slate-800 bg-transparent cursor-pointer pe-4" style="min-width: 240px; max-width: 440px; outline: none; box-shadow: none;" onchange="window.trocarNT(this.value)"></select>
+            <select id="select_nt_ativa" class="form-select form-select-sm border-0 font-bold text-xs text-slate-800 bg-transparent cursor-pointer pe-4" style="min-width: 0; max-width: 440px;" onchange="window.trocarNT(this.value)"></select>
           </div>
 
           <button type="button" id="btn_tela_cheia_nt" class="btn btn-sm btn-primary rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5 shadow-2xs" onclick="window.alternarTelaCheiaNT()" title="Ler publicação em tela cheia" aria-label="Ler publicação em tela cheia">
@@ -78,10 +79,10 @@
       </div>
 
       <div id="nts_viewer_container" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden d-flex flex-column" style="height: calc(100vh - 220px); min-height: 480px;">
-        <div class="px-4 py-2 bg-slate-100/90 border-b border-slate-200 d-flex align-items-center justify-content-between text-xs gap-2">
+        <div class="nts-status px-4 py-2 bg-slate-100/90 border-b border-slate-200 d-flex align-items-center justify-content-between text-xs gap-2">
           <div class="d-flex align-items-center gap-2 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
-            <span id="nt_status_indicador" class="font-bold text-slate-700 text-truncate">Visualizando Nota Técnica</span>
+            <span id="nt_status_indicador" aria-live="polite" class="font-bold text-slate-700">Visualizando Nota Técnica</span>
           </div>
           <div class="d-flex align-items-center gap-2 flex-shrink-0">
             <span class="text-slate-600 font-medium text-[11px] d-none d-md-inline">
@@ -94,7 +95,7 @@
           </div>
         </div>
 
-        <div class="flex-grow-1 position-relative w-100 h-100">
+        <div class="flex-grow-1 position-relative w-100 nts-document">
           <div id="nt_iframe_spinner" class="d-none position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center bg-white/80 backdrop-blur-xs z-20">
             <div class="spinner-border text-primary mb-2" role="status"></div>
             <span class="text-xs font-bold text-slate-600">Carregando Nota Técnica...</span>

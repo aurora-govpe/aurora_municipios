@@ -1,0 +1,52 @@
+/* Catálogo e leitor de notas técnicas */
+#aba_nts .nts-header > div,
+#aba_nts .nts-reader-actions,
+#aba_nts .nts-reader-actions > div,
+#aba_nts .nts-status > div {
+  min-width: 0;
+  max-width: 100%;
+}
+#aba_nts .nts-header .badge,
+#nt_status_indicador {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#nt_status_indicador { line-height: 1.4; }
+#aba_nts .nts-document { min-height: 0; }
+#iframe_nt_viewer { display: block; }
+#aba_nts .btn-outline-secondary:not(:hover, :active) { color: var(--aurora-navy); }
+#aba_nts :is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--aurora-orange-dark) !important;
+  outline-offset: 2px;
+  transition: none !important;
+}
+#aba_nts .btn:disabled { opacity: .65; cursor: not-allowed; }
+#aba_nts .nts-accent { color: var(--aurora-orange); }
+@media screen and (max-width: 767px) {
+  #aba_nts .nts-header {
+    margin-bottom: .75rem !important;
+    padding-bottom: .75rem !important;
+  }
+  #aba_nts .nts-header p { font-size: .875rem; }
+  #nts_catalogo_view > div:first-child {
+    padding: .75rem !important;
+    margin-bottom: .875rem !important;
+  }
+  #nts_catalogo_view .row { --bs-gutter-y: .5rem; }
+  #aba_nts :is(a, button, input, select) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #aba_nts :is(input, select) { font-size: 1rem; }
+  #aba_nts .nts-reader-actions,
+  #aba_nts .nts-reader-actions > div { width: 100%; }
+  #aba_nts .nts-reader-actions > :is(button, a) {
+    flex: 1;
+    justify-content: center;
+  }
+  #aba_nts .nts-status { padding-inline: .75rem !important; }
+  #aba_nts .nts-status:has(#btn_sair_tela_cheia_nt:not(.d-none)) { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #aba_nts * { transition: none !important; animation: none !important; }
+}

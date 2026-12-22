@@ -403,8 +403,8 @@
   async function carregarResumoRedes() {
     if (CACHE.resumo) return CACHE.resumo;
     const json = await fetchRedesJSON('/redes/resumo');
-    if (json) CACHE.resumo = json;
-    return CACHE.resumo;
+    if (json?.redes?.length && !json.error) CACHE.resumo = json;
+    return json;
   }
 
   async function carregarGeoJSONCamada(cacheKey, filename) {
@@ -448,7 +448,7 @@
     if (CACHE.comparadores[key]) return CACHE.comparadores[key];
     const qs = new URLSearchParams({ a: a || 'rd', b: b || 'r18i' });
     const json = await fetchRedesJSON(`/redes/comparar-divisoes?${qs.toString()}`);
-    if (json) CACHE.comparadores[key] = json;
+    if (json?.kpis && !json.error) CACHE.comparadores[key] = json;
     return json;
   }
 
@@ -456,7 +456,7 @@
     if (CACHE.fichasRede[rede]) return CACHE.fichasRede[rede];
     const qs = new URLSearchParams({ rede: rede || 'Caruaru' });
     const json = await fetchRedesJSON(`/redes/ficha-rede?${qs.toString()}`);
-    if (json) CACHE.fichasRede[rede] = json;
+    if (json?.resumo && !json.error) CACHE.fichasRede[rede] = json;
     return json;
   }
 

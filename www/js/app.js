@@ -73,20 +73,19 @@ function escapeHtmlAurora(str) {
     .replace(/'/g, '&#39;');
 }
 
-window.toggleAuroraChat = function() {
+window.toggleAuroraChat = function(devolverFoco = true) {
   const container = document.getElementById("aurora-chat-container");
   const toggleBtn = document.getElementById("aurora-chat-toggle-btn");
   if (!container) return;
-  if (container.classList.contains("scale-0")) {
-    container.classList.remove("scale-0");
-    container.classList.add("scale-100");
-    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "true");
-    setTimeout(() => document.getElementById("aurora-chat-input")?.focus(), 120);
-  } else {
-    container.classList.remove("scale-100");
-    container.classList.add("scale-0");
-    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
-  }
+  const abrir = container.inert;
+  if (abrir && document.querySelector('.modal.show')) return;
+  container.inert = !abrir;
+  container.classList.toggle("scale-0", !abrir);
+  container.classList.toggle("scale-100", abrir);
+  toggleBtn?.setAttribute("aria-expanded", String(abrir));
+  toggleBtn?.setAttribute("aria-label", (abrir ? "Fechar" : "Abrir") + " Assistente de Dados Aurora");
+  if (abrir) document.getElementById("aurora-chat-input")?.focus({ preventScroll: true });
+  else if (devolverFoco) toggleBtn?.focus({ preventScroll: true });
 };
 
 window.enviarMensagemAurora = async function() {
@@ -100,7 +99,7 @@ window.enviarMensagemAurora = async function() {
   if (sugestoesEl) sugestoesEl.classList.add("d-none");
 
   msgArea.insertAdjacentHTML('beforeend', `
-    <div class="self-end bg-[#ff5a26] text-white p-3 rounded-2xl rounded-tr-none shadow-sm max-w-[85%]">
+    <div class="self-end bg-[#ff5a26] text-stone-900 p-3 rounded-2xl rounded-tr-none shadow-sm max-w-[85%]">
       ${escapeHtmlAurora(mensagem)}
     </div>
   `);
@@ -133,11 +132,23 @@ window.enviarMensagemAurora = async function() {
       ? marked.parse(data.resposta || "")
       : (data.resposta || "").replace(/\n/g, '<br>');
 
-    msgArea.insertAdjacentHTML('beforeend', `
+    const resposta = document.createElement('template');
+    resposta.innerHTML = `
       <div class="aurora-markdown self-start bg-white border border-slate-200 text-slate-800 p-3 rounded-2xl rounded-tl-none max-w-[85%] shadow-sm" style="font-size: 0.9rem;">
         ${htmlResposta}
       </div>
-    `);
+    `;
+    resposta.content.querySelectorAll('pre').forEach(bloco => { bloco.tabIndex = 0; });
+    resposta.content.querySelectorAll('table').forEach(tabela => {
+      const area = document.createElement('div');
+      area.className = 'aurora-chat-tabela';
+      area.tabIndex = 0;
+      area.setAttribute('role', 'region');
+      area.setAttribute('aria-label', 'Tabela da resposta');
+      tabela.replaceWith(area);
+      area.append(tabela);
+    });
+    msgArea.append(resposta.content);
     msgArea.scrollTop = msgArea.scrollHeight;
     
   } catch (e) {
@@ -154,6 +165,25 @@ window.enviarMensagemAurora = async function() {
 };
 
 document.addEventListener("DOMContentLoaded", function() {
+  document.addEventListener('show.bs.modal', event => {
+    const modal = event.target;
+    const origem = event.relatedTarget || document.activeElement;
+    if (document.querySelector('#aurora-chat-container:not([inert])')) {
+      window.toggleAuroraChat(false);
+    }
+    if (!modal.matches('#modalMetadado, #modal_ufs_kpi_serie, #modal_ficha_kpi_serie')) return;
+    modal.addEventListener('hidden.bs.modal', () => {
+      const destino = origem && origem !== document.body && origem.isConnected && origem.getClientRects().length
+        ? origem : document.getElementById('btn_aurora_nav_dropdown');
+      destino?.focus({ preventScroll: true });
+    }, { once: true });
+  });
+  document.getElementById("btn_aurora_nav_dropdown")?.addEventListener("show.bs.dropdown", () => {
+    const painel = document.getElementById("aurora-chat-container");
+    if (painel && !painel.inert && window.matchMedia("(max-width: 991.98px)").matches) {
+      window.toggleAuroraChat(false);
+    }
+  });
   document.getElementById("aurora-chat-input")?.addEventListener("keypress", function(e) {
     if (e.key === "Enter") window.enviarMensagemAurora();
   });
@@ -187,6 +217,7 @@ window.usarPerguntaPronta = function(texto) {
     }
     
     inputEl.value = texto;
+    inputEl.focus({ preventScroll: true });
     window.enviarMensagemAurora();
 };
 
@@ -292,26 +323,23 @@ window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
   if (mainContent) mainContent.scrollTo({ top: 0, behavior: 'smooth' });
 
   // 4. Sincroniza estilo ativo no botão/dropdown do Topbar
-  let botaoAtivar = (elemento && elemento.closest('.aurora-topbar-tabs')) ? elemento : null;
-  if (!botaoAtivar) {
-    document.querySelectorAll('.aurora-topbar-tabs .dropdown-menu button').forEach(function(btn) {
-      const btnNorm = normalizarAba(btn.textContent);
-      if (btnNorm === slugHash || btnNorm.includes(norm) || (norm && norm.includes(btnNorm))) {
-        botaoAtivar = btn;
-      }
-    });
-  }
+  const itensMenu = document.querySelectorAll('.aurora-topbar-tabs .dropdown-menu button');
+  const origemMenu = elemento?.closest('.aurora-topbar-tabs .dropdown-item');
+  const botaoAtivar = origemMenu || Array.from(itensMenu).find(btn =>
+    normalizarAba(btn.textContent).replace(/\s+/g, '-') === slugHash
+  );
 
   if (botaoAtivar) {
-    const parentContainer = botaoAtivar.closest('.aurora-topbar-tabs') || botaoAtivar.parentElement;
-    if (parentContainer) {
-      parentContainer.querySelectorAll('.dropdown-menu button').forEach(function(btn) {
-        btn.classList.remove('btn-primary', 'shadow-sm');
-        btn.classList.add('btn-light', 'text-slate-700');
-      });
-      botaoAtivar.classList.remove('btn-light', 'text-slate-700');
-      botaoAtivar.classList.add('btn-primary', 'shadow-sm');
-    }
+    itensMenu.forEach(btn => {
+      const atual = btn === botaoAtivar;
+      btn.classList.toggle('btn-primary', atual);
+      btn.classList.toggle('shadow-sm', atual);
+      btn.classList.toggle('btn-light', !atual);
+      btn.classList.toggle('text-slate-700', !atual);
+      if (atual) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+    if (origemMenu) document.getElementById('btn_aurora_nav_dropdown')?.focus({ preventScroll: true });
 
     const labelEl = document.getElementById('aurora_nav_ativa_label');
     if (labelEl) {
@@ -487,10 +515,12 @@ window.toggleSidebar = function() {
   else sidebar.classList.toggle('mobile-open');
 };
 
-window.addEventListener('DOMContentLoaded', function() {
-  const primeiraAba = document.querySelector('.aurora-default-tab');
-  if(primeiraAba) primeiraAba.click();
-});
+// A rota inicial é aplicada apenas por iniciarApp, preservando o hash e seus parâmetros.
+const iconeAurora = document.createElement('link');
+iconeAurora.rel = 'icon';
+iconeAurora.type = 'image/svg+xml';
+iconeAurora.href = 'images/aurora_simbolo.svg';
+document.head.append(iconeAurora);
 
 
 /* ==========================================================================
@@ -677,8 +707,8 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
         const htmlResumo = `
             <div class="resumo-exec-banner mb-4">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-white text-orange-950 font-black px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs shadow-xs">
+                    <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+                        <span class="badge text-wrap bg-white text-orange-950 font-black px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs shadow-xs">
                             <i class="fas fa-layer-group me-1 text-[#ff5a26]"></i> Painel Integrado de Programas
                         </span>
                         <span class="text-orange-100 font-semibold text-xs">Governo de Pernambuco &bull; Visão Transversal das Entregas Estruturadoras</span>
@@ -955,10 +985,15 @@ window.carregarCatalogoNTs = async function() {
   const pillsEl = document.getElementById('nts_categorias_pills');
   if (pillsEl) {
     const cats = ['todas', ...Array.from(new Set(window.NT_CATALOGO.map(nt => nt.categoria).filter(Boolean)))];
+    const seletor = document.getElementById('nts_categoria_mobile');
+    if (seletor) {
+      seletor.replaceChildren(...cats.map(c => new Option(c === 'todas' ? 'Todas as categorias' : c, c)));
+      seletor.value = window.NT_CATEGORIA_ATIVA;
+    }
     pillsEl.innerHTML = cats.map(c => {
       const ativo = c === window.NT_CATEGORIA_ATIVA;
       const lbl = c === 'todas' ? 'Todas' : c;
-      return `<button type="button" data-nt-cat="${escapeHtmlAurora(c)}" onclick="window.selecionarCategoriaNT('${escapeHtmlAurora(c).replace(/'/g, "\\'")}')" class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs ${ativo ? 'btn-primary text-white shadow-xs' : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'}">${escapeHtmlAurora(lbl)}</button>`;
+      return `<button type="button" data-nt-cat="${escapeHtmlAurora(c)}" aria-pressed="${ativo}" onclick="window.selecionarCategoriaNT(this.dataset.ntCat)" class="btn btn-xs rounded-pill px-3 py-1 font-bold text-xs ${ativo ? 'btn-primary text-white shadow-xs' : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'}">${escapeHtmlAurora(lbl)}</button>`;
     }).join('');
   }
 
@@ -967,8 +1002,11 @@ window.carregarCatalogoNTs = async function() {
 
 window.selecionarCategoriaNT = function(cat) {
   window.NT_CATEGORIA_ATIVA = cat || 'todas';
+  const seletor = document.getElementById('nts_categoria_mobile');
+  if (seletor) seletor.value = window.NT_CATEGORIA_ATIVA;
   document.querySelectorAll('[data-nt-cat]').forEach(btn => {
     const ativo = btn.getAttribute('data-nt-cat') === window.NT_CATEGORIA_ATIVA;
+    btn.setAttribute('aria-pressed', String(ativo));
     btn.className = `btn btn-xs rounded-pill px-3 py-1 font-bold text-xs ${ativo ? 'btn-primary text-white shadow-xs' : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'}`;
   });
   window.filtrarCatalogoNTs();
@@ -1032,7 +1070,7 @@ window.filtrarCatalogoNTs = function() {
             <i class="fas fa-book-open"></i>
             <span>Ler Nota Técnica</span>
           </button>
-          <a href="${hrefUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary rounded-xl font-bold text-xs py-2 px-3 d-inline-flex align-items-center justify-content-center" title="Abrir em nova aba">
+          <a href="${hrefUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary rounded-xl font-bold text-xs py-2 px-3 d-inline-flex align-items-center justify-content-center" aria-label="Abrir ${escapeHtmlAurora(nt.titulo)} em nova aba" title="Abrir em nova aba">
             <i class="fas fa-arrow-up-right-from-square"></i>
           </a>
         </div>
@@ -1153,7 +1191,8 @@ window.trocarNT = function(nomeArquivo) {
   }
   if (statusIndicador) {
     const titulo = window.NT_TITULOS[nomeArquivo] || nomeArquivo;
-    statusIndicador.textContent = `Visualizando: ${titulo}`;
+    statusIndicador.textContent = titulo;
+    if (iframe) iframe.title = titulo;
   }
 };
 
@@ -1244,29 +1283,65 @@ window.renderizarAbaMetadados = async function () {
   if ($.fn.DataTable.isDataTable('#tabela_metadados') && dtMetadados) {
     dtMetadados.clear().rows.add(window.dadosMetadados).draw(false);
   } else {
-    dtMetadados = $('#tabela_metadados').DataTable({
+    const tabela = document.getElementById('tabela_metadados');
+    tabela.addEventListener('click', event => {
+      const botao = event.target.closest('button[data-indicador]');
+      if (!botao) return;
+      botao.focus({ preventScroll: true });
+      window.abrirModalMetadado(botao.dataset.indicador);
+    });
+
+    dtMetadados = $(tabela).DataTable({
       data: window.dadosMetadados,
       language: { url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json" },
       pageLength: 15,
-      order: [[0, 'asc'], [1, 'asc']],
+      lengthMenu: [10, 15, 25, 50, 100],
+      dom: "<'metadados-filtros'lf><'table-responsive metadados-scroll't><'metadados-rodape'ip>",
+      autoWidth: false,
+      order: [[1, 'asc'], [0, 'asc']],
+      initComplete: function () {
+        const area = tabela.closest('.metadados-scroll');
+        const dica = document.getElementById('metadados_dica');
+        const filtros = tabela.closest('.dataTables_wrapper').querySelector('.metadados-filtros');
+        const busca = filtros.querySelector('input[type="search"]');
+        busca.placeholder = 'Buscar indicador';
+        busca.setAttribute('aria-label', 'Buscar no dicionário de indicadores');
+        filtros.querySelector('select').setAttribute('aria-label', 'Indicadores por página');
+        area.setAttribute('role', 'region');
+        area.setAttribute('aria-label', 'Indicadores e referências');
+        area.setAttribute('aria-describedby', dica.id);
+        area.before(dica);
+        const ajustarRolagem = () => {
+          const rolavel = area.scrollWidth > area.clientWidth + 1;
+          dica.hidden = !rolavel;
+          area.tabIndex = rolavel ? 0 : -1;
+        };
+        const observer = new ResizeObserver(ajustarRolagem);
+        observer.observe(area);
+        observer.observe(tabela);
+        ajustarRolagem();
+        $(tabela).one('destroy.dt', () => observer.disconnect());
+      },
       columns: [
-        {
-          title: "Subdimensão",
-          data: "subdimensao",
-          className: "align-middle",
-          defaultContent: "-",
-          render: d => `<span class="badge rounded-pill bg-slate-100 text-slate-700 font-bold px-2.5 py-1 text-xs uppercase tracking-wide border border-slate-200">${d || '-'}</span>`
-        },
         {
           title: "Indicador",
           data: "nm_indicador",
           className: "align-middle",
           defaultContent: "-",
-          render: (d, t, r) => `
-            <div class="fw-bold cursor-pointer d-flex align-items-center gap-2 group" onclick="window.abrirModalMetadado('${r.cd_indicador}')">
-              <span class="text-slate-900 group-hover:text-[#ff5a26] transition-colors font-bold">${d || '-'}</span>
-              <i class="fas fa-arrow-up-right-from-square text-[11px] text-slate-400 group-hover:text-[#ff5a26] transition-colors"></i>
-            </div>`
+          render: (nome, tipo, item) => {
+            if (tipo !== 'display') return nome || '';
+            const codigo = item.cd_indicador || nome || '';
+            return `<button type="button" data-indicador="${escapeHtmlAurora(codigo)}" aria-haspopup="dialog" aria-controls="modalMetadado" class="metadados-indicador">
+              ${escapeHtmlAurora(nome || codigo)} <i class="fas fa-circle-info" aria-hidden="true"></i>
+            </button>`;
+          }
+        },
+        {
+          title: "Subdimensão",
+          data: "subdimensao",
+          className: "align-middle",
+          defaultContent: "-",
+          render: d => `<span class="badge rounded-pill bg-slate-100 text-slate-700 font-bold px-2.5 py-1 text-xs border border-slate-200">${escapeHtmlAurora(d || '-')}</span>`
         },
         {
           title: "Sigla",
@@ -1308,7 +1383,7 @@ window.renderizarAbaMetadados = async function () {
           data: "referencia_analise.limiar_corte",
           className: "align-middle text-sm",
           defaultContent: "-",
-          render: d => `<span class="text-xs text-slate-600 font-medium">${d || '<span class="text-slate-400 italic">Não especificado</span>'}</span>`
+          render: d => `<span class="text-xs text-slate-600 font-medium">${d == null || String(d).trim() === '' ? '<em>Não especificado</em>' : escapeHtmlAurora(String(d))}</span>`
         }
       ]
     });
