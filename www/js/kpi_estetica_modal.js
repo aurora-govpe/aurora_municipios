@@ -341,7 +341,7 @@
         const kpiEl = document.getElementById(`ficha_kpi_${elemBase}`);
         if (!kpiEl) return;
 
-const cardEl = kpiEl.closest('.kpi-card-aurora') || kpiEl.closest('.card') || kpiEl.closest('.kpi-modern-card') || kpiEl.closest('[class*="rounded"]') || kpiEl.parentElement?.parentElement;
+const cardEl = kpiEl.closest('.aurora-kpi-card') || kpiEl.closest('.kpi-card-aurora') || kpiEl.closest('.card') || kpiEl.closest('.kpi-modern-card') || kpiEl.closest('[class*="rounded"]') || kpiEl.parentElement?.parentElement;
 
 if (!cardEl) return;
 
@@ -362,10 +362,22 @@ if (!cardEl) return;
 
         if (novoCard) {
             if (tituloOriginal) novoCard.setAttribute('data-orig-title', tituloOriginal);
-            const hiddenRefs = document.createElement('div');
-            hiddenRefs.style.display = 'none';
-            hiddenRefs.innerHTML = `<span id="ficha_kpi_${elemBase}">${dadosSerie.strAtualFmt || dadosSerie.strAtual || '-'}</span><span id="ficha_ano_${elemBase}"></span>`;
-            novoCard.appendChild(hiddenRefs);
+            novoCard.setAttribute('data-elem-base', elemBase);
+            // Mantém o ID #ficha_kpi_* no elemento visível para que trocas de município atualizem a tela
+            const visNumEl = novoCard.querySelector('.aurora-kpi-number');
+            if (visNumEl) {
+                visNumEl.id = `ficha_kpi_${elemBase}`;
+            } else {
+                const hiddenNum = document.createElement('span');
+                hiddenNum.id = `ficha_kpi_${elemBase}`;
+                hiddenNum.style.display = 'none';
+                hiddenNum.textContent = dadosSerie.strAtualFmt || dadosSerie.strAtual || '-';
+                novoCard.appendChild(hiddenNum);
+            }
+            const hiddenAno = document.createElement('span');
+            hiddenAno.id = `ficha_ano_${elemBase}`;
+            hiddenAno.style.display = 'none';
+            novoCard.appendChild(hiddenAno);
 
             cardEl.replaceWith(novoCard);
         }

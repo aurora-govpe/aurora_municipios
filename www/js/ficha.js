@@ -2913,6 +2913,8 @@ window.carregarDadosFicha = async function (munParam) {
     if (typeof window.limparAlertaAurora === 'function') window.limparAlertaAurora('#subaba_ficha_municipal');
     if (typeof window.mostrarCarregamento === 'function') window.mostrarCarregamento("CARREGANDO ANÁLISE...");
 
+    const reqSeq = (window._fichaReqSeq = (window._fichaReqSeq || 0) + 1);
+
     try {
         const res = await window.fetchSeguro(`${window.basePath || ''}/api/ficha/data`.replace(/\/+/g, '/'), {
             method: 'POST',
@@ -2923,6 +2925,13 @@ window.carregarDadosFicha = async function (munParam) {
         const json = await res.json();
         if (json.error) throw new Error(json.details || json.error);
 
+        // Descarta respostas atrasadas de requisições anteriores (ex.: Recife após selecionar outro município)
+        if (reqSeq !== window._fichaReqSeq) {
+            return;
+        }
+
+        const munRender = json.municipio || (json.demografia && json.demografia.municipio && json.demografia.municipio[0]) || municipio;
+
         // Atualiza a badge com a data retornada pela rota
         if (json.data_atualizacao) {
             window.renderizarBadgeDataAtualizacao(json.data_atualizacao);
@@ -2930,7 +2939,7 @@ window.carregarDadosFicha = async function (munParam) {
 
         dadosBrutosFicha = json.indicadores || [];
         window.dadosBrutosFicha = dadosBrutosFicha;
-        window.municipioAtualFicha = municipio;
+        window.municipioAtualFicha = munRender;
         
         if (json.geojson_pe && !geoJSONEstadualPE) {
             geoJSONEstadualPE = typeof json.geojson_pe === 'string' ? JSON.parse(json.geojson_pe) : json.geojson_pe;
@@ -2944,13 +2953,13 @@ window.carregarDadosFicha = async function (munParam) {
             indicadoresRD: json.indicadores_rd || [],
             iniciativasRD: json.iniciativas_rd || [],
             pcpRD: json.pcp_rd || [],
-            nomeMun: municipio
+            nomeMun: munRender
         };
         
         window.cacheSociaisRD = cacheSociaisRD;
 
         renderizarFicha(
-            municipio, 
+            munRender, 
             json.demografia, 
             json.indicadores, 
             json.geojson, 
@@ -6362,11 +6371,13 @@ function renderizarIniciativasFicha(dados, demo) {
 
 /* --- 6.8 EMENDAS PARLAMENTARES --- */
 function renderizarEmendasFicha(dados) {
-    dados = dados || [];
+    dados = Array.isArray(dados) ? dados : [];
     let vTotal = 0, vPago = 0;
-    if (dados.length > 0) {
-        let anosEmendas = dados.map(d => parseFloat(d.ano)).filter(a => !isNaN(a));
-        $('#sec_emendas_parlamentares h4').text(anosEmendas.length > 0 ? `Emendas Parlamentares (${Math.max(...anosEmendas)})` : 'Emendas Parlamentares');
+    const anosEmendas = dados.map(d => parseInt(String(d.ano || ''), 10)).filter(a => !isNaN(a));
+    if (anosEmendas.length > 0) {
+        const maxAno = Math.max(...anosEmendas);
+        dados = dados.filter(d => parseInt(String(d.ano || ''), 10) === maxAno);
+        $('#sec_emendas_parlamentares h4').text(`Emendas Parlamentares (${maxAno})`);
     } else {
         $('#sec_emendas_parlamentares h4').text('Emendas Parlamentares');
     }

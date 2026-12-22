@@ -371,7 +371,8 @@ func PostFichaData(c *gin.Context) {
 	if err := c.ShouldBindJSON(&req); err != nil {
 		req.Municipio = "Recife"
 	}
-	if strings.TrimSpace(req.Municipio) == "" {
+	req.Municipio = strings.TrimSpace(req.Municipio)
+	if req.Municipio == "" {
 		req.Municipio = "Recife"
 	}
 
@@ -382,7 +383,7 @@ func PostFichaData(c *gin.Context) {
 	row := DuckDB.QueryRow(`
 		SELECT municipio, ibge6_clean, COALESCE(regiao_de_desenvolvimento, '')
 		FROM v_demografia 
-		WHERE LOWER(municipio) = LOWER(?)
+		WHERE LOWER(TRIM(municipio)) = LOWER(TRIM(?))
 		LIMIT 1
 	`, req.Municipio)
 
@@ -501,11 +502,20 @@ func PostFichaData(c *gin.Context) {
 		dfIniRD, _ = QueryToMaps(DuckDB, queryIniRD, makeArgs(munsRDIbge6)...)
 	}
 
-	// 4. Emendas Parlamentares
+	// 4. Emendas Parlamentares (apenas o ano mais recente disponível na base)
 	dfEme, _ := QueryToMaps(DuckDB, `
 		SELECT * EXCLUDE (ibge6_clean) FROM v_emendas
 		WHERE ibge6_clean = ?
+		  AND TRY_CAST(ano AS INTEGER) = (SELECT MAX(TRY_CAST(ano AS INTEGER)) FROM v_emendas)
 	`, ibge6)
+	if len(dfEme) == 0 {
+		// Caso não haja coluna/valor de ano preenchido, mantém comportamento anterior sem misturar anos
+		dfEme, _ = QueryToMaps(DuckDB, `
+			SELECT * EXCLUDE (ibge6_clean) FROM v_emendas
+			WHERE ibge6_clean = ?
+			  AND (SELECT MAX(TRY_CAST(ano AS INTEGER)) FROM v_emendas) IS NULL
+		`, ibge6)
+	}
 
 	// 5. Dados Fiscais
 	dfFisc, _ := QueryToMaps(DuckDB, `
@@ -705,6 +715,7 @@ func PostFichaData(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
+		"municipio":             munReal,
 		"data_atualizacao":      txtAtualizacao,
 		"demografia":            demoMap,
 		"indicadores":           dfInd,

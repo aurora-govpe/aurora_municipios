@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 | Fichas Municipais — Emendas Parlamentares (ano atual e isolamento por município)
+- Corrigida a causa raiz do congelamento de valores antigos (ex.: Recife) nos cards de **Iniciativas**, **Convênios** e **Emendas Parlamentares** ao trocar de município: em `www/js/kpi_estetica_modal.js`, `aplicarEsteticaUFsNoCardStatico` movia `#ficha_kpi_*` para um `<div>` oculto (`display: none`), impedindo que atualizações subsequentes chegassem ao número visível; o ID agora permanece diretamente no `<span class="aurora-kpi-number">` visível e `.aurora-kpi-card` foi incluído no `closest(...)`.
+- Corrigido também o tratamento de concorrência em `www/js/ficha.js` (`window._fichaReqSeq`) e sincronização com `json.municipio`, além do filtro explícito por `MAX(ano)` em `handlers/ficha.go` (`PostFichaData`) e `renderizarEmendasFicha`.
+- Removidos os gráficos das seções **Iniciativas de Desenvolvimento Regional** e **Emendas Parlamentares** em `templates/ficha.html`, mantendo apenas os cards de KPIs.
+- Validação executada: `go vet ./...`, `node --check www/js/kpi_estetica_modal.js`, `node --check www/js/ficha.js` e sondagem direta em `/api/ficha/data` (Pesqueira `261090`: 30 iniciativas/convênios e 6 emendas, R$ 2,03 Mi, R$ 0 pago).
+
 ## 2026-12-22 | Paleta dos botões do Aurora
 - Restabelecidos o laranja #FF5A26 e o branco nos textos e ícones de botões primários e seleções ativas. Removidas exceções de cores em `www/css/` (core, mapas, metadados, nts e ufs) e `templates/gastos_estaduais.html`.
 - Conferência de cores computadas via Playwright em 1280 × 800 e 390 × 844 e `git diff --check`. A combinação institucional tem contraste de 3,11∶1 para texto branco.
