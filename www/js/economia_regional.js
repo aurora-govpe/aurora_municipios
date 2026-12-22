@@ -40,7 +40,7 @@
         const u2 = `api${path}`.replace(/\/+/g, '/');
         try {
             let res = await (window.fetchSeguro ? window.fetchSeguro(u1) : fetch(u1));
-            if (!res || !res.ok) {
+        if ((!res || !res.ok) && new URL(u1, document.baseURI).href !== new URL(u2, document.baseURI).href) {
                 res = await (window.fetchSeguro ? window.fetchSeguro(u2) : fetch(u2));
             }
             if (res && res.ok) return await res.json();
@@ -95,15 +95,18 @@
         return `${sinal}R$ ${abs.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}`;
     }
 
-    function truncar(str, max) {
-        const s = String(str || '');
-        return s.length > max ? s.slice(0, max - 1) + '…' : s;
+    function rotuloCurto(texto) {
+        const nome = texto.replace(/^(\d+) · /, '$1 ');
+        if (nome.length <= 14) return nome;
+        const corte = nome.lastIndexOf(' ', 14);
+        return corte > 0 ? nome.slice(0, corte) + '\n' + nome.slice(corte + 1) : nome;
     }
 
     async function garantirFiltros() {
         if (STATE.filtros) return STATE.filtros;
         const data = await fetchJsonResiliente('/economia-regional/filtros');
-        if (data && !data.error) {
+        if (!data?.error && Array.isArray(data?.anos) && data.anos.length &&
+            Array.isArray(data.janelas) && data.janelas.some(j => j.periodos?.length)) {
             STATE.filtros = data;
             popularSelectsFiltros();
         }
@@ -141,15 +144,12 @@
         const btnBR = document.getElementById('eco_btn_ref_br');
         if (!btnPE || !btnBR) return;
         const isPE = STATE.referencia === 'PE';
+        btnPE.setAttribute('aria-pressed', String(isPE));
+        btnBR.setAttribute('aria-pressed', String(!isPE));
         btnPE.style.background = isPE ? '#ff5a26' : 'transparent';
         btnPE.className = `btn btn-sm rounded-lg font-bold text-xs px-2.5 py-1 ${isPE ? 'text-white' : 'text-slate-700'}`;
         btnBR.style.background = !isPE ? '#ff5a26' : 'transparent';
         btnBR.className = `btn btn-sm rounded-lg font-bold text-xs px-2.5 py-1 ${!isPE ? 'text-white' : 'text-slate-700'}`;
-    }
-
-    function toggleSpinnerEco(show) {
-        const el = document.getElementById('eco_rd_spinner');
-        if (el) el.classList.toggle('d-none', !show);
     }
 
     // Ponto de entrada chamado por regioes.js (somente quando a seção entra na viewport ou é solicitada)
@@ -168,22 +168,14 @@
         if (conteudo) conteudo.classList.remove('d-none');
 
         const chave = `${STATE.rd}|${STATE.ano}|${STATE.referencia}|${STATE.janela}|${STATE.anoFim}|${STATE.massaCritica}`;
-        if (!forcar && STATE.carregadoParaChave === chave && STATE.dadosAtual) {
+        if (!forcar && STATE.carregadoParaChave === chave && STATE.dadosAtual && !conteudo.dataset.estado) {
             redimensionarChartsEco();
             return;
         }
 
-        await garantirFiltros();
-
-        if (STATE.cacheRD[chave]) {
-            STATE.dadosAtual = STATE.cacheRD[chave];
-            STATE.carregadoParaChave = chave;
-            renderizarTudoEco(STATE.dadosAtual);
-            return;
-        }
-
-        toggleSpinnerEco(true);
-        try {
+        await window.consultarPainelRD('eco_rd_conteudo', 'os indicadores econômicos', async () => {
+            if (!await garantirFiltros()) return null;
+            if (STATE.cacheRD[chave]) return STATE.cacheRD[chave];
             const qs = new URLSearchParams({
                 rd: STATE.rd,
                 ano: String(STATE.ano),
@@ -194,15 +186,14 @@
             }).toString();
 
             const data = await fetchJsonResiliente(`/economia-regional/rd?${qs}`);
-            if (data && !data.error) {
-                STATE.cacheRD[chave] = data;
-                STATE.dadosAtual = data;
-                STATE.carregadoParaChave = chave;
-                renderizarTudoEco(data);
-            }
-        } finally {
-            toggleSpinnerEco(false);
-        }
+            if (!data || data.error) return null;
+            return data.ql?.length || data.hhi_serie?.length || data.shift_share?.length ? data : [];
+        }, data => {
+            STATE.dadosAtual = data;
+            renderizarTudoEco(data);
+            STATE.cacheRD[chave] = data;
+            STATE.carregadoParaChave = chave;
+        }, () => window.carregarDesenvolvimentoRegionalRD(STATE.rd, STATE.tipoRecorte, true));
     };
 
     window.ecoSetReferencia = function (ref) {
@@ -281,26 +272,71 @@
         return STATE.charts[key];
     }
 
+    function graficoVazio(chart, texto) {
+        chart.setOption({
+            title: { text: texto, left: 'center', top: 'middle', textStyle: { color: '#475569', fontSize: 12 } }
+        }, true);
+    }
+
+    function exibirGraficoRegional(chart, opcoes) {
+        const id = chart.getDom().id;
+        const serie = id === 'eco_chart_hhi_serie';
+        const saldo = id === 'eco_chart_ss';
+        const estreito = {};
+        opcoes.animation = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        opcoes.tooltip.confine = true;
+        opcoes.tooltip.extraCssText = 'max-width: min(90%, 310px); white-space: normal; overflow-wrap: anywhere;';
+        if (serie) {
+            opcoes.grid.top = 36;
+            opcoes.grid.bottom = 62;
+            opcoes.legend.orient = 'horizontal';
+            opcoes.xAxis.axisLabel.hideOverlap = true;
+            estreito.legend = { orient: 'vertical', left: 'center', bottom: 0 };
+        } else {
+            const largura = opcoes.grid.left - 12;
+            Object.assign(opcoes.yAxis.axisLabel, {
+                width: largura, overflow: 'truncate', interval: 0, formatter: valor => valor
+            });
+            opcoes.xAxis.axisLabel.hideOverlap = true;
+            opcoes.grid.bottom = 44;
+            estreito.grid = { left: '36%' };
+            estreito.yAxis = { axisLabel: { width: 84, fontSize: 10, lineHeight: 12, formatter: rotuloCurto } };
+            estreito.xAxis = { splitNumber: 3 };
+            if (saldo) {
+                Object.assign(opcoes.legend, { width: 'auto', formatter: nome => nome });
+                opcoes.grid.top = 66;
+                opcoes.grid.right = 40;
+                Object.assign(opcoes.xAxis, { name: 'Vínculos formais', nameLocation: 'middle', nameGap: 26 });
+                estreito.legend = {
+                    itemWidth: 12, itemHeight: 9, left: 'center', width: 230,
+                    formatter: nome => nome.replace('Efeito ', '').replace('Estrutural (Mix)', 'Estrutural').replace('Δ Total (Líquido)', 'Saldo')
+                };
+                estreito.grid.top = 60;
+            }
+        }
+        chart.setOption({
+            baseOption: opcoes,
+            media: [
+                { query: { maxWidth: 510 }, option: estreito },
+                { option: { grid: opcoes.grid, legend: opcoes.legend, yAxis: opcoes.yAxis, xAxis: opcoes.xAxis } }
+            ]
+        }, true);
+    }
+
     function renderizarChartQL(data) {
         const chart = garantirChart('ql', 'eco_chart_ql');
         if (!chart) return;
         const rows = (data.ql || []).slice(0, 15).reverse();
-        if (!rows.length) {
-            chart.clear();
-            chart.setOption({
-                title: { text: 'Nenhum setor atende ao filtro atual', left: 'center', top: 'middle', textStyle: { color: '#64748b', fontSize: 13 } }
-            });
-            return;
-        }
+        if (!rows.length) return graficoVazio(chart, 'Sem setores para este filtro');
 
-        const labels = rows.map(r => `${r.setor} · ${truncar(r.nm_setor, 34)}`);
+        const labels = rows.map(r => `${r.setor} · ${r.nm_setor}`);
         const vals = rows.map(r => ({
             value: Number(r.ql),
             raw: r,
-            itemStyle: { color: Number(r.ql) >= 1 ? '#ff5a26' : '#94a3b8' }
+            itemStyle: { color: Number(r.ql) >= 1 ? '#ff5a26' : '#64748b' }
         }));
 
-        chart.setOption({
+        exibirGraficoRegional(chart, {
             tooltip: {
                 trigger: 'axis',
                 axisPointer: { type: 'shadow' },
@@ -318,12 +354,12 @@
                         </div>`;
                 }
             },
-            grid: { left: 195, right: 32, top: 18, bottom: 32 },
+            grid: { left: 195, right: 48, top: 18, bottom: 32 },
             xAxis: {
                 type: 'value',
                 name: `QL (${data.referencia})`,
                 nameLocation: 'middle',
-                nameGap: 20,
+                nameGap: 26,
                 axisLabel: { fontSize: 11, formatter: (v) => fmtDec(v, 1) },
                 splitLine: { lineStyle: { color: '#f1f5f9' } }
             },
@@ -361,7 +397,7 @@
                     }
                 }
             ]
-        }, true);
+        });
     }
 
     function renderizarTabelaQL() {
@@ -428,7 +464,8 @@
         const chart = garantirChart('hhiComp', 'eco_chart_hhi_comp');
         if (!chart) return;
         const rows = (data.hhi_comparativo || []).slice().reverse();
-        chart.setOption({
+        if (!rows.length) return graficoVazio(chart, 'Sem dados para comparar');
+        exibirGraficoRegional(chart, {
             tooltip: {
                 trigger: 'axis',
                 axisPointer: { type: 'shadow' },
@@ -445,8 +482,9 @@
                         </div>`;
                 }
             },
-            grid: { left: 150, right: 48, top: 10, bottom: 28 },
+            grid: { left: 150, right: 48, top: 12, bottom: 28 },
             xAxis: {
+                name: 'HHI normalizado (0 a 1)', nameLocation: 'middle', nameGap: 26,
                 type: 'value',
                 axisLabel: { fontSize: 10.5, formatter: (v) => fmtDec(v, 2) },
                 splitLine: { lineStyle: { color: '#f1f5f9' } }
@@ -476,14 +514,15 @@
                     formatter: (p) => fmtDec(p.value, 3)
                 }
             }]
-        }, true);
+        });
     }
 
     function renderizarChartHHISerie(data) {
         const chart = garantirChart('hhiSerie', 'eco_chart_hhi_serie');
         if (!chart) return;
         const serie = data.hhi_serie || [];
-        chart.setOption({
+        if (!serie.length) return graficoVazio(chart, 'Sem série histórica');
+        exibirGraficoRegional(chart, {
             tooltip: {
                 trigger: 'axis',
                 formatter: (params) => {
@@ -530,7 +569,7 @@
                     type: 'line',
                     smooth: true,
                     symbolSize: 7,
-                    itemStyle: { color: '#ff5a26' },
+                    itemStyle: { color: '#c2410c' },
                     areaStyle: { color: 'rgba(255, 90, 38, 0.12)' },
                     data: serie.map(r => Number(r.hhi_norm))
                 },
@@ -545,7 +584,7 @@
                     data: serie.map(r => Number(r.n_setores))
                 }
             ]
-        }, true);
+        });
     }
 
     function renderizarChartShiftShare(data) {
@@ -570,17 +609,14 @@
         const selecionados = [...ganhos, ...perdas.reverse()].reverse();
 
         if (!selecionados.length) {
-            chart.clear();
-            chart.setOption({
-                title: { text: 'Sem variações registradas na janela selecionada', left: 'center', top: 'middle', textStyle: { color: '#64748b', fontSize: 13 } }
-            });
-            return;
+            if (!all.length && pillsEl) pillsEl.replaceChildren();
+            return graficoVazio(chart, all.length ? 'Sem variação no período' : 'Sem dados para o período');
         }
 
-        const labels = selecionados.map(r => `${r.setor} · ${truncar(r.nm_setor, 36)}`);
+        const labels = selecionados.map(r => `${r.setor} · ${r.nm_setor}`);
         const refLabel = data.referencia === 'BR' ? 'Efeito Nacional (BR)' : 'Efeito Estadual (PE)';
 
-        chart.setOption({
+        exibirGraficoRegional(chart, {
             tooltip: {
                 trigger: 'axis',
                 axisPointer: { type: 'shadow' },
@@ -627,7 +663,7 @@
                     name: 'Efeito Estrutural (Mix)',
                     type: 'bar',
                     stack: 'ss',
-                    itemStyle: { color: '#f59e0b' },
+                    itemStyle: { color: '#0f766e' },
                     data: selecionados.map(r => Math.round(Number(r.ef_estrutural)))
                 },
                 {
@@ -646,7 +682,7 @@
                     data: selecionados.map(r => Math.round(Number(r.delta_total)))
                 }
             ]
-        }, true);
+        });
     }
 
     function renderizarTabelaSS() {
@@ -901,12 +937,15 @@
 
         const activeCls = 'btn btn-sm rounded-pill px-3 py-1 font-bold text-xs shadow-xs btn-primary text-white';
         const idleCls = 'btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0';
-        if (btnDiag) btnDiag.className = modo === 'diagnostico' ? activeCls : idleCls;
-        if (btnComp) btnComp.className = modo === 'comparacao' ? activeCls : idleCls;
-        if (btnRedes) btnRedes.className = modo === 'redes' ? activeCls : idleCls;
-
+        [btnDiag, btnComp, btnRedes].forEach(btn => {
+            if (!btn) return;
+            const ativo = btn.id === 'btn_subaba_rd_' + modo;
+            btn.className = ativo ? activeCls : idleCls;
+            btn.setAttribute('aria-pressed', String(ativo));
+        });
+        window.atualizarPdfRegioes();
         if (modo === 'comparacao') {
-            inicializarSelectsCompRegional().then(() => window.atualizarComparacaoRegional());
+            window.atualizarComparacaoRegional();
         } else if (modo === 'redes') {
             if (typeof window.iniciarSubabaRedesRegioes === 'function') window.iniciarSubabaRedesRegioes();
         } else {
@@ -917,8 +956,7 @@
         }
     };
 
-    async function inicializarSelectsCompRegional() {
-        await garantirFiltros();
+    function inicializarSelectsCompRegional() {
         const s1 = document.getElementById('rd_comp_sel_1');
         const s2 = document.getElementById('rd_comp_sel_2');
         const s3 = document.getElementById('rd_comp_sel_3');
@@ -942,7 +980,8 @@
         const selAno = document.getElementById('rd_comp_ano');
         if (selAno && STATE.filtros && Array.isArray(STATE.filtros.anos)) {
             selAno.innerHTML = STATE.filtros.anos.map(a => `<option value="${a}">${a}</option>`).join('');
-            selAno.value = String((STATE.filtros.defaults && STATE.filtros.defaults.ano) || 2025);
+            selAno.value = String(STATE.filtros.defaults?.ano || STATE.filtros.anos[0]);
+            if (!selAno.value) selAno.selectedIndex = 0;
         }
         atualizarSelectAnoFimComp(document.getElementById('rd_comp_janela')?.value || '5a');
     }
@@ -951,7 +990,10 @@
         const selFim = document.getElementById('rd_comp_ano_fim');
         if (!selFim || !STATE.filtros || !Array.isArray(STATE.filtros.janelas)) return;
         const jObj = STATE.filtros.janelas.find(j => j.key === janela) || STATE.filtros.janelas[STATE.filtros.janelas.length - 1];
-        if (!jObj || !Array.isArray(jObj.periodos)) return;
+        if (!jObj?.periodos?.length) {
+            selFim.replaceChildren();
+            return;
+        }
         selFim.innerHTML = jObj.periodos.map(p => `<option value="${p.ano_fim}">${esc(p.label)}</option>`).join('');
         selFim.value = String(jObj.periodos[0].ano_fim);
     }
@@ -972,35 +1014,28 @@
     };
 
     window.atualizarComparacaoRegional = async function () {
-        const r1 = document.getElementById('rd_comp_sel_1')?.value || '';
-        const r2 = document.getElementById('rd_comp_sel_2')?.value || '';
-        const r3 = document.getElementById('rd_comp_sel_3')?.value || '';
-        const rds = [r1, r2, r3].filter(Boolean);
-        if (!rds.length) return;
-
-        const ano = document.getElementById('rd_comp_ano')?.value || '2025';
-        const ref = document.getElementById('rd_comp_ref')?.value || 'PE';
-        const janela = document.getElementById('rd_comp_janela')?.value || '5a';
-        const anoFim = document.getElementById('rd_comp_ano_fim')?.value || '2025';
-
-        const sp = document.getElementById('rd_comp_spinner');
-        if (sp) sp.classList.remove('d-none');
-
-        try {
+        const painel = document.getElementById('subaba_rd_comparacao');
+        painel.querySelectorAll('[id^="rd_comp_badge_muns"]').forEach(el => el.textContent = '—');
+        painel.toggleAttribute('data-filtros-indisponiveis', !STATE.filtros);
+        await window.consultarPainelRD(painel.id, 'a comparação regional', async () => {
+            if (!await garantirFiltros()) return null;
+            inicializarSelectsCompRegional();
+            painel.removeAttribute('data-filtros-indisponiveis');
+            const rds = [1, 2, 3].map(i => document.getElementById('rd_comp_sel_' + i).value).filter(Boolean);
+            const ano = document.getElementById('rd_comp_ano').value;
+            const anoFim = document.getElementById('rd_comp_ano_fim').value;
+            if (rds.length < 2 || !ano || !anoFim) return [];
             const qs = new URLSearchParams({
                 rds: rds.join(','),
                 ano,
-                referencia: ref,
-                janela,
+                referencia: document.getElementById('rd_comp_ref').value,
+                janela: document.getElementById('rd_comp_janela').value,
                 ano_fim: anoFim
-            }).toString();
+            });
             const data = await fetchJsonResiliente(`/economia-regional/comparar?${qs}`);
-            if (data && Array.isArray(data.regioes)) {
-                renderizarComparacaoRegional(data);
-            }
-        } finally {
-            if (sp) sp.classList.add('d-none');
-        }
+            if (data?.error || !Array.isArray(data?.regioes)) return null;
+            return data.regioes.length >= 2 ? data : [];
+        }, renderizarComparacaoRegional, window.atualizarComparacaoRegional);
     };
 
     function renderizarComparacaoRegional(data) {
@@ -1048,11 +1083,13 @@
         // 2. Gráfico HHI Série Histórica Comparada
         const chHHI = garantirChart('compHHI', 'rd_comp_chart_hhi');
         if (chHHI && regs.length) {
-            const anos = (regs[0].hhi_serie || []).map(p => String(p.ano));
-            chHHI.setOption({
-                tooltip: { trigger: 'axis' },
-                legend: { bottom: 0, textStyle: { fontSize: 11 } },
-                grid: { left: 48, right: 20, top: 18, bottom: 42 },
+            const anos = [...new Set(regs.flatMap(r => (r.hhi_serie || []).map(p => String(p.ano))))].sort();
+            if (!anos.length) graficoVazio(chHHI, 'Sem série histórica');
+            else chHHI.setOption({
+                animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+                tooltip: { trigger: 'axis', confine: true, valueFormatter: v => fmtDec(v, 3) },
+                legend: { bottom: 0, type: 'scroll', textStyle: { fontSize: 11 } },
+                grid: { left: 48, right: 20, top: 18, bottom: 52 },
                 xAxis: { type: 'category', data: anos, axisLabel: { fontSize: 10.5 } },
                 yAxis: { type: 'value', axisLabel: { fontSize: 10.5, formatter: v => fmtDec(v, 2) }, splitLine: { lineStyle: { color: '#f1f5f9' } } },
                 series: regs.map((r, i) => ({
@@ -1061,7 +1098,7 @@
                     smooth: true,
                     symbolSize: 7,
                     itemStyle: { color: COMP_CORES[i % COMP_CORES.length].line },
-                    data: (r.hhi_serie || []).map(p => Number(p.hhi_norm))
+                    data: anos.map(ano => (r.hhi_serie || []).find(p => String(p.ano) === ano)?.hhi_norm ?? null)
                 }))
             }, true);
         }
@@ -1069,12 +1106,13 @@
         // 3. Gráfico Shift-Share Comparado
         const chSS = garantirChart('compSS', 'rd_comp_chart_ss');
         if (chSS && regs.length) {
-            const cats = ['Efeito Ref.', 'Efeito Mix', 'Efeito Competitivo', 'Δ Total'];
+            const cats = ['Referência', 'Estrutural', 'Competitivo', 'Saldo'];
             chSS.setOption({
-                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-                legend: { bottom: 0, textStyle: { fontSize: 11 } },
-                grid: { left: 62, right: 16, top: 20, bottom: 42 },
-                xAxis: { type: 'category', data: cats, axisLabel: { fontSize: 10.5 } },
+                animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+                tooltip: { trigger: 'axis', confine: true, axisPointer: { type: 'shadow' }, valueFormatter: v => fmtInt(v) + ' vínculos' },
+                legend: { bottom: 0, type: 'scroll', textStyle: { fontSize: 11 } },
+                grid: { left: 62, right: 16, top: 20, bottom: 88 },
+                xAxis: { type: 'category', data: cats, axisLabel: { fontSize: 10.5, interval: 0, rotate: 40 } },
                 yAxis: { type: 'value', axisLabel: { fontSize: 10.5, formatter: v => fmtInt(v) }, splitLine: { lineStyle: { color: '#f1f5f9' } } },
                 series: regs.map((r, i) => {
                     const ss = r.shift_share || {};

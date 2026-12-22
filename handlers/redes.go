@@ -27,7 +27,7 @@ func ResetRedesCache() {
 	cacheRedesData = make(map[string]gin.H)
 }
 
-func resolveRedesParquetPath(filename string) (string, bool) {
+func resolveParquetPath(filename string) (string, bool) {
 	if dir := strings.TrimSpace(os.Getenv("AURORA_PARQUET_DIR")); dir != "" {
 		cand := filepath.Join(dir, filename)
 		if _, err := os.Stat(cand); err == nil {
@@ -179,7 +179,7 @@ func InitRedesData(db *sql.DB) {
 
 	loaded := 0
 	for _, sp := range specs {
-		p, ok := resolveRedesParquetPath(sp.file)
+		p, ok := resolveParquetPath(sp.file)
 		if !ok {
 			log.Printf("⚠️ [Redes] Arquivo %s não encontrado (%s).", sp.file, p)
 			continue

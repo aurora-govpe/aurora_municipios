@@ -1,5 +1,17 @@
 // www/js/ficha.js
 
+function numeroFichaBR(valor, casas = 0) {
+    return valor.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+}
+
+// Preserva a escala, as casas decimais e os rótulos categóricos recebidos do mapa.
+function valorMapaFichaBR(item, sigla) {
+    if (sigla === 'pre_natal') return window.formatarValorKPIMun(item.valor, '', sigla);
+    return String(item.valor_fmt || '-').replace(/^(R\$ )?(-?\d+)(\.\d+)?(%| M| mil)?$/,
+        (_, moeda = '', inteiro, decimal = '', unidade = '') =>
+            moeda + numeroFichaBR(Number(inteiro + decimal), decimal ? decimal.length - 1 : 0) + unidade);
+}
+
 /* ==========================================================================
    ESTILO BASE DE MAPAS (Livre de Marca d'água e API Key)
    ========================================================================== */
@@ -815,6 +827,18 @@ window.formatarTitleCaseKPI = function (texto) {
         .join(' ');
 };
 
+function tituloTaxaSaudeFicha(sigla) {
+    const saude = window.CATALOGO_MAPA_MULTIDIMENSIONAL.sociais.subdimensoes.saude;
+    return saude.indicadores.find(ind => ind.sigla === sigla && ind.tipo === 'taxa')?.nome;
+}
+
+function rotuloMapaFicha(sigla, nome) {
+    const titulo = tituloTaxaSaudeFicha(sigla);
+    if (!titulo) return (nome || '').replace(/100k hab\./gi, '100 mil habitantes');
+    const unidade = window.unidadeIndicadorMun(window.buscarMetadadoMun(sigla));
+    return unidade ? titulo + ' · ' + unidade : titulo;
+}
+
 window.configurarBotoesKPI = function (elemBase, sigla, tituloCustom = null, tipoDado = 'socio', extraHtml = '') {
     // Normaliza o título original do DOM antes da estética Aurora clonar o header
     const cardEl = document.getElementById(`ficha_kpi_${elemBase}`)?.closest('.kpi-modern-card');
@@ -854,7 +878,8 @@ window.configurarBotoesKPI = function (elemBase, sigla, tituloCustom = null, tip
     const siglaParaModal = serie.siglaReal || sigla || elemBase;
 
     if (typeof window.aplicarEsteticaUFsNoCardStatico === 'function') {
-        window.aplicarEsteticaUFsNoCardStatico(elemBase, siglaParaModal, serie, {}, tipoDado, extraHtml);
+        const tituloFicha = tituloTaxaSaudeFicha(siglaParaModal);
+        window.aplicarEsteticaUFsNoCardStatico(elemBase, siglaParaModal, serie, { tituloFicha }, tipoDado, extraHtml);
     }
 };
 // Injeta ajustes de CSS para que os grids originais da Ficha acomodem perfeitamente o .kpi-card-aurora
@@ -944,7 +969,6 @@ window.renderizarBadgeDataAtualizacao = function (txtAtualizacao) {
 
     // Atualiza apenas o texto mantendo o card sempre visível na tela
     $('#ficha_data_atualizacao_txt').text(texto);
-    $('#landing_data_atualizacao_txt').text(texto);
 };
 
 /* ==========================================================================
@@ -972,6 +996,72 @@ function iniciarDraggableNav() {
     return;
 }
 
+function definirPainelFicha(painel, aberto) {
+    painel.inert = !aberto;
+    painel.previousElementSibling.setAttribute('aria-expanded', String(aberto));
+}
+
+function prepararPaineisFicha() {
+    const ficha = document.getElementById('subaba_ficha_municipal');
+    const bloco = document.getElementById('ficha_bloco_secoes_detalhadas');
+    if (!ficha?.querySelector('.ficha-acoes') || !bloco || ficha.querySelector('.ficha-painel')) return;
+
+    const rapido = document.getElementById('ficha_municipio_rapido');
+    const principal = document.getElementById('ficha_f_municipio');
+    const copiarOpcoes = () => {
+        rapido.replaceChildren(...Array.from(principal.options, opt => opt.cloneNode(true)));
+        rapido.value = principal.value;
+    };
+    copiarOpcoes();
+    new MutationObserver(copiarOpcoes).observe(principal, { childList: true });
+    rapido.addEventListener('change', () => {
+        principal.value = rapido.value;
+        principal.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    // Manter os nós originais e sua largura para os mapas e gráficos inicializados recolhidos.
+    function agrupar(inicio, titulo, fim, aberto = false) {
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'ficha-abrir-painel d-print-none';
+        botao.textContent = titulo;
+        const painel = document.createElement('div');
+        painel.className = 'ficha-painel';
+        painel.id = 'painel_' + inicio.id;
+        botao.setAttribute('aria-controls', painel.id);
+        inicio.before(botao, painel);
+        let atual = inicio;
+        while (atual && atual !== fim) {
+            const proximo = atual.nextElementSibling;
+            painel.append(atual);
+            atual = proximo;
+        }
+        definirPainelFicha(painel, aberto);
+        botao.addEventListener('click', () => {
+            definirPainelFicha(painel, painel.inert);
+            if (!painel.inert) window.redimensionarMapasFicha();
+        });
+    }
+
+    const mapa = document.getElementById('sec_mapa_geral');
+    agrupar(document.getElementById('ficha_perfil'), 'Perfil territorial e institucional', mapa, true);
+    agrupar(mapa, 'Mapas', bloco);
+    const secoes = [...bloco.querySelectorAll(':scope > [id^="sec_"]')];
+    secoes.forEach((secao, i) => {
+        const item = ficha.querySelector('[data-destino="' + secao.id + '"]');
+        const titulo = item?.textContent.trim() || secao.querySelector('h2, h3, h4').textContent.trim();
+        agrupar(secao, titulo, secoes[i + 1]);
+    });
+    const paineis = ficha.querySelectorAll('.ficha-painel');
+    ficha.querySelector('[data-ficha-expandir]').onclick = () => {
+        paineis.forEach(p => definirPainelFicha(p, true));
+        window.redimensionarMapasFicha();
+    };
+    ficha.querySelector('[data-ficha-recolher]').onclick = () => {
+        paineis.forEach(p => definirPainelFicha(p, false));
+    };
+}
+
 window.rolarParaSecaoFicha = function (secaoId) {
     try {
         // Mapa de segurança para IDs legados ou alternativos
@@ -992,6 +1082,13 @@ window.rolarParaSecaoFicha = function (secaoId) {
             $detalhadas.removeClass('d-none').show();
         }
 
+        const painel = el.closest('.ficha-painel');
+        if (painel?.inert) {
+            definirPainelFicha(painel, true);
+            window.redimensionarMapasFicha();
+        }
+        const destino = painel?.firstElementChild === el ? painel.previousElementSibling : el;
+        const margem = (document.querySelector('.ficha-sticky-nav-wrap')?.offsetHeight || 60) + 12;
         // Identifica o container que possui scroll ativo
         const contentArea = document.querySelector('.aurora-content-area');
         const abaFicha = document.getElementById('aba_ficha');
@@ -1001,21 +1098,18 @@ window.rolarParaSecaoFicha = function (secaoId) {
             : ((abaFicha && abaFicha.scrollHeight > abaFicha.clientHeight) ? abaFicha : null);
 
         if (scrollContainer) {
-            const elRect = el.getBoundingClientRect();
+            const elRect = destino.getBoundingClientRect();
             const parentRect = scrollContainer.getBoundingClientRect();
-            const targetScrollTop = scrollContainer.scrollTop + (elRect.top - parentRect.top) - 72;
-            scrollContainer.scrollTo({ top: Math.max(0, targetScrollTop), behavior: 'smooth' });
+            const targetScrollTop = scrollContainer.scrollTop + (elRect.top - parentRect.top) - margem;
+            scrollContainer.scrollTo({ top: Math.max(0, targetScrollTop), behavior: 'instant' });
         } else {
             const yOffset = -72;
             const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
             window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
         }
 
-        // Destaque visual suave na seção de destino
-        $(el).addClass('ring-2 ring-orange-400 ring-offset-2 rounded-lg transition-all');
-        setTimeout(() => {
-            $(el).removeClass('ring-2 ring-orange-400 ring-offset-2 rounded-lg');
-        }, 1600);
+        if (!destino.matches('button')) destino.tabIndex = -1;
+        destino.focus({ preventScroll: true });
     } catch (e) {
         console.error("[Atalhos] Erro ao rolar para seção:", e);
     }
@@ -1026,13 +1120,16 @@ window.inicializarScrollspyFicha = function () {
     const nav = document.getElementById('ficha_scrollspy_nav');
     if (!contentArea || !nav || nav.dataset.spyBound) return;
     nav.dataset.spyBound = '1';
+    prepararPaineisFicha();
 
     const secoesGrupo = [
         { id: 'sec_caracterizacao', grupo: 'caracterizacao' },
+        { id: 'sec_resumo_executivo', grupo: 'resumo' },
+        { id: 'ficha_perfil', grupo: 'caracterizacao' },
         { id: 'sec_mapa_geral', grupo: 'mapas' },
         { id: 'sec_mapa_multidimensional', grupo: 'mapas' },
-        { id: 'sec_resumo_executivo', grupo: 'resumo' },
         { id: 'sec_demografia', grupo: 'social' },
+        { id: 'sec_indicadores_sociais', grupo: 'social' },
         { id: 'subsecao_seguranca', grupo: 'social' },
         { id: 'subsecao_educacao', grupo: 'social' },
         { id: 'subsecao_saude', grupo: 'social' },
@@ -1048,19 +1145,39 @@ window.inicializarScrollspyFicha = function () {
         { id: 'sec_emendas_parlamentares', grupo: 'fiscal' }
     ];
 
+    const rotulo = document.getElementById('ficha_secao_atual');
+    const atalhos = [...document.querySelectorAll('#aba_ficha [data-destino]')];
+    let anterior;
     const atualizarSpy = () => {
         const abaFicha = document.getElementById('aba_ficha');
-        if (!abaFicha || !abaFicha.classList.contains('active')) return;
+        if (!abaFicha || !abaFicha.classList.contains('active') || !nav.closest('#subaba_ficha_municipal').offsetWidth) return;
         const parentTop = contentArea.getBoundingClientRect().top;
         let grupoAtivo = 'caracterizacao';
+        let atual = 'sec_caracterizacao';
         for (let i = 0; i < secoesGrupo.length; i++) {
             const el = document.getElementById(secoesGrupo[i].id);
-            if (!el || el.offsetParent === null) continue;
-            const rect = el.getBoundingClientRect();
+            if (!el || el.offsetParent === null || el.closest('[inert]')) continue;
+            const painel = el.closest('.ficha-painel');
+            const rect = (painel?.firstElementChild === el ? painel.previousElementSibling : el).getBoundingClientRect();
             if (rect.top - parentTop <= 140) {
                 grupoAtivo = secoesGrupo[i].grupo;
+                atual = el.id;
             }
         }
+        const detalhes = abaFicha.querySelector('.ficha-acoes');
+        if (atual === 'sec_resumo_executivo' && detalhes && detalhes.getBoundingClientRect().top - parentTop <= 140) {
+            atual = 'detalhes';
+            grupoAtivo = '';
+        }
+        if (anterior === atual) return;
+        anterior = atual;
+        const escolhido = atalhos.find(btn => btn.dataset.destino === atual);
+        atalhos.forEach(btn => {
+            if (btn === escolhido) btn.setAttribute('aria-current', 'location');
+            else btn.removeAttribute('aria-current');
+        });
+        if (rotulo) rotulo.textContent = escolhido?.textContent.trim() ||
+            (atual === 'ficha_perfil' ? 'Perfil' : atual === 'detalhes' ? 'Detalhes' : 'Social');
         nav.querySelectorAll('.ficha-spy-btn').forEach(btn => {
             const ativo = btn.getAttribute('data-spy-group') === grupoAtivo;
             btn.classList.toggle('btn-primary', ativo);
@@ -1071,6 +1188,8 @@ window.inicializarScrollspyFicha = function () {
     };
 
     contentArea.addEventListener('scroll', atualizarSpy, { passive: true });
+    nav.closest('#subaba_ficha_municipal').addEventListener('click', () => requestAnimationFrame(atualizarSpy));
+    new MutationObserver(atualizarSpy).observe(document.getElementById('aba_ficha'), { attributes: true, attributeFilter: ['class'] });
 };
 
 if (document.readyState === 'loading') {
@@ -1094,99 +1213,6 @@ window.rolarParaInicioFicha = function () {
         console.warn("[Ficha] Erro ao rolar para o início:", e);
     }
 };
-
-// Controla aparição do botão laranja flutuante ao lado do chatbot
-(function inicializarBotaoTopoFlutuante() {
-    const atualizarVisibilidadeBtnTopo = () => {
-        let btn = document.getElementById('btn_voltar_topo_aurora');
-        if (!btn) return;
-
-        // Move para o body caso ainda esteja dentro de um container com transform/overflow
-        if (btn.parentElement !== document.body) {
-            document.body.appendChild(btn);
-        }
-
-        const abaFicha = document.getElementById('aba_ficha');
-        const abaVisivel = !abaFicha || (!abaFicha.classList.contains('d-none') && abaFicha.offsetParent !== null);
-
-        const contentArea = document.querySelector('.aurora-content-area');
-        const scrollAtual = Math.max(
-            window.scrollY || 0,
-            document.documentElement ? document.documentElement.scrollTop : 0,
-            contentArea ? contentArea.scrollTop : 0,
-            abaFicha ? abaFicha.scrollTop : 0
-        );
-
-        if (abaVisivel && scrollAtual > 260) {
-            btn.style.opacity = '1';
-            btn.style.pointerEvents = 'auto';
-            btn.style.transform = 'translateY(0)';
-        } else {
-            btn.style.opacity = '0';
-            btn.style.pointerEvents = 'none';
-            btn.style.transform = 'translateY(12px)';
-        }
-    };
-
-    window.addEventListener('scroll', atualizarVisibilidadeBtnTopo, { passive: true });
-    document.addEventListener('scroll', atualizarVisibilidadeBtnTopo, { passive: true, capture: true });
-    document.addEventListener('DOMContentLoaded', atualizarVisibilidadeBtnTopo);
-    setTimeout(atualizarVisibilidadeBtnTopo, 500);
-})();
-
-/* ==========================================================================
-   BOTÃO FLUTUANTE DE VOLTAR AO TOPO (UNIFICADO EM #btn-back-to-top NO base.html)
-   ========================================================================== */
-(function configurarBotaoTopoAurora() {
-    function criarOuObterBotaoTopo() {
-        document.querySelectorAll('#btn_voltar_topo_aurora').forEach(el => el.remove());
-        return null;
-    }
-
-    function verificarScrollEVisibilidade() {
-        const btn = criarOuObterBotaoTopo();
-        const abaFicha = document.getElementById('aba_ficha');
-
-        // Verifica se a aba Municípios está visível na tela
-        const isAbaAtiva = !abaFicha || (
-            abaFicha.classList.contains('active') ||
-            abaFicha.offsetParent !== null ||
-            window.getComputedStyle(abaFicha).display !== 'none'
-        );
-
-        // Verifica o scroll máximo entre window e qualquer container interno rolável
-        let maxScroll = Math.max(
-            window.scrollY || 0,
-            document.documentElement ? document.documentElement.scrollTop : 0,
-            document.body ? document.body.scrollTop : 0
-        );
-
-        document.querySelectorAll('.aurora-content-area, #aba_ficha, main, .tab-content').forEach(el => {
-            if (el.scrollTop > maxScroll) maxScroll = el.scrollTop;
-        });
-
-        if (isAbaAtiva && maxScroll > 200) {
-            btn.style.opacity = '1';
-            btn.style.pointerEvents = 'auto';
-            btn.style.transform = 'translateY(0) scale(1)';
-        } else {
-            btn.style.opacity = '0';
-            btn.style.pointerEvents = 'none';
-            btn.style.transform = 'translateY(14px) scale(0.92)';
-        }
-    }
-
-    // Escuta scroll em captura (pega scroll tanto do window quanto de divs internas)
-    window.addEventListener('scroll', verificarScrollEVisibilidade, { passive: true });
-    document.addEventListener('scroll', verificarScrollEVisibilidade, { passive: true, capture: true });
-    document.addEventListener('click', () => setTimeout(verificarScrollEVisibilidade, 120), { passive: true });
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', verificarScrollEVisibilidade);
-    } else {
-        verificarScrollEVisibilidade();
-    }
-})();
 
 /* ==========================================================================
    NOVO: CATÁLOGO MULTIDIMENSIONAL (DIMENSÕES -> SUBDIMENSÕES -> INDICADORES)
@@ -1229,13 +1255,13 @@ window.CATALOGO_MAPA_MULTIDIMENSIONAL = {
             "seguranca": {
                 nome: "Segurança Pública",
                 indicadores: [
-                    { sigla: "mvi_taxa", nome: "Taxa de MVI (por 100k hab.)", tipo: "taxa", pol: "negativa" },
+                    { sigla: "mvi_taxa", nome: "Taxa de MVI (por 100 mil habitantes)", tipo: "taxa", pol: "negativa" },
                     { sigla: "mvi", nome: "Mortes Violentas Intencionais (Absoluto)", tipo: "absoluto", pol: "negativa" },
-                    { sigla: "cvp_taxa", nome: "Taxa de CVP (por 100k hab.)", tipo: "taxa", pol: "negativa" },
+                    { sigla: "cvp_taxa", nome: "Taxa de CVP (por 100 mil habitantes)", tipo: "taxa", pol: "negativa" },
                     { sigla: "cvp", nome: "Crimes Violentos contra o Patrimônio (Abs.)", tipo: "absoluto", pol: "negativa" },
                     { sigla: "feminicidio", nome: "Feminicídios", tipo: "absoluto", pol: "negativa" },
                     { sigla: "tent_mvi", nome: "Tentativas de MVI", tipo: "absoluto", pol: "negativa" },
-                    { sigla: "rfv", nome: "Resolução Funcional Violenta (RFV)", tipo: "absoluto", pol: "negativa" },
+                    { sigla: "rfv", nome: "Roubos e furtos de veículos (RFV)", tipo: "absoluto", pol: "negativa" },
                     { sigla: "vcm_ameaca", nome: "Violência contra Mulher - Ameaças", tipo: "absoluto", pol: "negativa" },
                     { sigla: "vcm_lesao", nome: "Violência contra Mulher - Lesões", tipo: "absoluto", pol: "negativa" },
                     { sigla: "vcm_vs", nome: "Violência contra Mulher - Sexual", tipo: "absoluto", pol: "negativa" }
@@ -1265,12 +1291,12 @@ window.CATALOGO_MAPA_MULTIDIMENSIONAL = {
                 nome: "Saúde Pública",
                 indicadores: [
                     { sigla: "pre_natal", nome: "Cobertura de Pré-Natal (%)", tipo: "percentual", pol: "positiva" },
-                    { sigla: "razao_mm", nome: "Razão de Mortalidade Materna", tipo: "taxa", pol: "negativa" },
-                    { sigla: "tx_att", nome: "Taxa de Acidentes de Trânsito (ATT)", tipo: "taxa", pol: "negativa" },
-                    { sigla: "tx_dcnt", nome: "Mortalidade DCNT", tipo: "taxa", pol: "negativa" },
-                    { sigla: "tx_evitaveis", nome: "Mortalidade Causas Evitáveis", tipo: "taxa", pol: "negativa" },
-                    { sigla: "tx_infancia", nome: "Mortalidade na Infância", tipo: "taxa", pol: "negativa" },
-                    { sigla: "tx_infantil", nome: "Mortalidade Infantil", tipo: "taxa", pol: "negativa" }
+                    { sigla: "razao_mm", nome: "Razão de mortalidade materna", rotulo: "Mortalidade materna", tipo: "taxa", pol: "negativa" },
+                    { sigla: "tx_att", nome: "Mortalidade por acidentes de transporte terrestre", rotulo: "Mortes no trânsito", tipo: "taxa", pol: "negativa" },
+                    { sigla: "tx_dcnt", nome: "Mortalidade por doenças crônicas não transmissíveis (30 a 69 anos)", rotulo: "Mortalidade por DCNT", tipo: "taxa", pol: "negativa" },
+                    { sigla: "tx_evitaveis", nome: "Mortalidade por causas evitáveis (5 a 74 anos)", rotulo: "Mortes evitáveis", tipo: "taxa", pol: "negativa" },
+                    { sigla: "tx_infancia", nome: "Mortalidade na infância (menores de 5 anos)", rotulo: "Mortalidade na infância", tipo: "taxa", pol: "negativa" },
+                    { sigla: "tx_infantil", nome: "Mortalidade infantil (menores de 1 ano)", rotulo: "Mortalidade infantil", tipo: "taxa", pol: "negativa" }
                 ]
             }
         }
@@ -1417,6 +1443,51 @@ window.CATALOGO_MAPA_MULTIDIMENSIONAL = {
    ========================================================================== */
 let mapaMultiInstance = null;
 let popupMultiInstance = null;
+let consultaToqueMulti = null;
+
+document.addEventListener('click', event => {
+    const botao = event.target.closest('#aba_ficha .ficha-map-toggle');
+    if (botao) {
+        botao.setAttribute('aria-expanded', String(botao.getAttribute('aria-expanded') !== 'true'));
+    }
+});
+
+function adicionarControlesMapaFicha(mapa) {
+    mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    mapa.addControl(new maplibregl.FullscreenControl(), 'top-right');
+}
+
+function abrirFichaNoMapa(nome) {
+    if (typeof window.selecionarMunicipio === 'function') window.selecionarMunicipio(nome);
+    else $('#ficha_f_municipio').val(nome).trigger('change');
+}
+
+function consultarMunicipioPorToque(evento, props, nome) {
+    consultaToqueMulti?.remove();
+    popupMultiInstance?.remove();
+    atualizarHoverPainelMulti(props);
+    const conteudo = document.createElement('div');
+    conteudo.className = 'd-flex flex-column gap-1 px-2';
+    const titulo = document.createElement('strong');
+    titulo.textContent = nome;
+    const valor = document.createElement('span');
+    valor.textContent = props.sem_dado || !props.val_fmt ? 'Sem dado' : props.val_fmt;
+    const abrir = document.createElement('button');
+    abrir.type = 'button';
+    abrir.className = 'btn btn-sm btn-outline-primary';
+    abrir.textContent = 'Abrir ficha';
+    abrir.addEventListener('click', () => {
+        consultaToqueMulti?.remove();
+        abrirFichaNoMapa(nome);
+    });
+    conteudo.append(titulo, valor, abrir);
+    consultaToqueMulti = new maplibregl.Popup({ offset: 8, focusAfterOpen: false })
+        .setLngLat(evento.lngLat).setDOMContent(conteudo).addTo(mapaMultiInstance);
+    consultaToqueMulti.on('close', () => {
+        consultaToqueMulti = null;
+        resetarHoverPainelMulti();
+    });
+}
 let mapaMultiDimensaoAtiva = "demografia";
 let mapaMultiSubdimensaoAtiva = "estrutura_etaria";
 let mapaMultiIndicadorAtivo = "rd_pop";
@@ -1478,7 +1549,7 @@ window.mapaMultiMudarSubdimensao = function(kSub, dispararCarregamento = true) {
     $selInd.empty();
 
     (subObj.indicadores || []).forEach(ind => {
-        $selInd.append(`<option value="${ind.sigla}">${ind.nome}</option>`);
+        $selInd.append(new Option(ind.rotulo || ind.nome, ind.sigla));
     });
 
     if (subObj.indicadores && subObj.indicadores.length > 0) {
@@ -1525,7 +1596,7 @@ window.selecionarIndicadorNoMapa = function(sigla) {
                 const $selInd = $('#mapa_multi_f_indicador');
                 $selInd.empty();
                 (subObj.indicadores || []).forEach(ind => {
-                    $selInd.append(`<option value="${ind.sigla}">${ind.nome}</option>`);
+                    $selInd.append(new Option(ind.rotulo || ind.nome, ind.sigla));
                 });
                 mapaMultiIndicadorAtivo = found.sigla;
                 $selInd.val(found.sigla);
@@ -1585,16 +1656,17 @@ function renderizarMapaMultiComDados(data) {
     }
 
     // 2. Atualizar Legenda Coroplética
-    $('#mapa_multi_legenda_titulo').text(data.nm_indicador || data.sigla);
+    $('#mapa_multi_legenda_titulo').text(rotuloMapaFicha(data.sigla, data.nm_indicador || data.sigla));
     const fmtDec = (val) => {
         if (val === null || val === undefined || isNaN(val)) return '-';
-        if (String(data.tipo).includes('percent')) return val.toFixed(1) + '%';
+        if (data.sigla === 'pre_natal') return window.formatarValorKPIMun(val, data.tipo, data.sigla);
+        if (String(data.tipo).includes('percent')) return numeroFichaBR(val, 1) + '%';
         if (String(data.tipo).includes('moeda')) {
-            if (val >= 1000000) return 'R$ ' + (val/1000000).toFixed(1) + 'M';
-            if (val >= 1000) return 'R$ ' + (val/1000).toFixed(0) + 'k';
-            return 'R$ ' + val.toFixed(0);
+            if (val >= 1000000) return 'R$ ' + numeroFichaBR(val/1000000, 1) + ' M';
+            if (val >= 1000) return 'R$ ' + numeroFichaBR(val/1000, 0) + ' mil';
+            return 'R$ ' + numeroFichaBR(val, 0);
         }
-        return val.toFixed(1);
+        return numeroFichaBR(val, 1);
     };
 
     $('#mapa_multi_legenda_min').text(`Mín: ${fmtDec(data.min_pe)}`);
@@ -1626,7 +1698,7 @@ function renderizarMapaMultiComDados(data) {
                           itemMun.valor_fmt === "-" || itemMun.valor_fmt === "n.d.";
         props.sem_dado = isSemDado;
         props.val_num = (!isSemDado && itemMun.valor !== null && !isNaN(itemMun.valor)) ? Number(itemMun.valor) : null;
-        props.val_fmt = isSemDado ? "Sem dado" : (itemMun.valor_fmt || '-');
+        props.val_fmt = isSemDado ? "Sem dado" : valorMapaFichaBR(itemMun, data.sigla);
         props.rank_pe = itemMun.rank_pe || 0;
         props.total_pe = itemMun.total_pe || data.total_validos || 184;
         props.rank_rd = itemMun.rank_rd || 0;
@@ -1648,7 +1720,7 @@ function renderizarMapaMultiComDados(data) {
             preserveDrawingBuffer: true
         });
 
-        mapaMultiInstance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+        adicionarControlesMapaFicha(mapaMultiInstance);
 
         mapaMultiInstance.on('load', () => {
             aplicarCamadasMapLibreMulti(data);
@@ -1744,6 +1816,7 @@ function aplicarCamadasMapLibreMulti(data) {
     }
 
     mapaMultiInstance.on('mousemove', 'pe_mun_fill', (e) => {
+        if (consultaToqueMulti) return;
         if (!e.features || !e.features.length) return;
         mapaMultiInstance.getCanvas().style.cursor = 'pointer';
         const props = e.features[0].properties || {};
@@ -1764,6 +1837,7 @@ function aplicarCamadasMapLibreMulti(data) {
     });
 
     mapaMultiInstance.on('mouseleave', 'pe_mun_fill', () => {
+        if (consultaToqueMulti) return;
         mapaMultiInstance.getCanvas().style.cursor = '';
         if (popupMultiInstance) {
             popupMultiInstance.remove();
@@ -1775,11 +1849,11 @@ function aplicarCamadasMapLibreMulti(data) {
         if (!e.features || !e.features.length) return;
         const props = e.features[0].properties || {};
         const munNome = props.municipio || props.name || props.nome;
-        if (munNome && typeof window.selecionarMunicipio === 'function') {
-            window.selecionarMunicipio(munNome);
-        } else if (munNome && $('#ficha_f_municipio').length) {
-            $('#ficha_f_municipio').val(munNome).trigger('change');
+        if (munNome && (e.originalEvent?.sourceCapabilities?.firesTouchEvents || window.matchMedia('(pointer: coarse)').matches)) {
+            consultarMunicipioPorToque(e, props, munNome);
+            return;
         }
+        if (munNome) abrirFichaNoMapa(munNome);
     });
 
     atualizarCoresCamadaMulti(data);
@@ -1850,6 +1924,7 @@ function calcularExpressaoCorMulti(data) {
 }
 
 function atualizarCoresCamadaMulti(data) {
+    consultaToqueMulti?.remove();
     if (!mapaMultiInstance) return;
     try {
         if (mapaMultiInstance.getLayer('pe_mun_fill')) {
@@ -1876,8 +1951,8 @@ function atualizarCardMunicipioEmTelaMulti(data) {
     const munNorm = norm(municipioEmTelaAtual);
     const item = (data.municipios && (data.municipios[munNorm] || data.municipios[municipioEmTelaAtual] || data.municipios[window.codIbgeMunAtual])) || {};
 
-    $('#mapa_multi_card_mun_valor').text(item.valor_fmt || '-');
-    $('#mapa_multi_card_mun_tipo').text(data.nm_indicador || '');
+    $('#mapa_multi_card_mun_valor').text(valorMapaFichaBR(item, data.sigla));
+    $('#mapa_multi_card_mun_tipo').text(rotuloMapaFicha(data.sigla, data.nm_indicador));
 
     if (item.rank_pe && item.rank_pe > 0) {
         $('#mapa_multi_card_mun_rank_pe').html(`<span class="text-orange-600 font-black">${item.rank_pe}º</span> de ${item.total_pe || 184}`);
@@ -1924,7 +1999,7 @@ function atualizarHoverPainelMulti(props) {
         const pctDiff = media !== 0 ? (diff / media) * 100 : 0;
         const sinal = diff >= 0 ? '+' : '';
         const cor = diff >= 0 ? 'text-emerald-600' : 'text-rose-600';
-        $('#mapa_multi_hover_comp_media').html(`<span class="${cor} font-black">${sinal}${pctDiff.toFixed(1)}%</span> vs. média PE`);
+        $('#mapa_multi_hover_comp_media').html(`<span class="${cor} font-black">${sinal}${numeroFichaBR(pctDiff, 1)}%</span> vs. média PE`);
     } else {
         $('#mapa_multi_hover_comp_media').text('-');
     }
@@ -1932,7 +2007,7 @@ function atualizarHoverPainelMulti(props) {
 
 function resetarHoverPainelMulti() {
     $('#mapa_multi_hover_mun_nome').text('Selecione no mapa');
-    $('#mapa_multi_hover_rd').text('Passe o cursor');
+    $('#mapa_multi_hover_rd').text('Consulte o mapa');
     $('#mapa_multi_hover_valor').text('-');
     $('#mapa_multi_hover_tipo').text('');
     $('#mapa_multi_hover_rank_pe').text('-');
@@ -2115,7 +2190,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
             if (v === null || v === undefined || v === '') return fallback;
             const n = parseFloat(String(v).replace(',', '.'));
             if (isNaN(n)) return fallback;
-            return n.toFixed(dec);
+            return numeroFichaBR(n, dec);
         };
 
         const extrairValor = (obj, key, fallback) => (obj && obj[key] && obj[key][0] !== undefined) ? obj[key][0] : fallback;
@@ -2146,7 +2221,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
         // 1. DIMENSÃO DEMOGRAFIA
         const popVal = safeNum(extrairValor(demo, 'pop_2026', 0), 0);
         const areaVal = safeNum(extrairValor(demo, 'area_km2', 0), 0);
-        const densidade = (areaVal > 0 && popVal > 0) ? (popVal / areaVal).toFixed(1) : '-';
+        const densidade = (areaVal > 0 && popVal > 0) ? numeroFichaBR(popVal / areaVal, 1) : '-';
         const pctUrb = extrairNumInd('perc_pop_urb', 0);
         const pctPia = extrairNumInd('pct_pia', 0);
         const indEnvelhecimento = extrairNumInd('ind_envelhecimento', 0);
@@ -2160,7 +2235,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
         if (indEnvelhecimento > 70) estagioDemografico = 'transição demográfica acelerada com envelhecimento populacional';
         else if (pctPia > 65) estagioDemografico = 'janela de oportunidade demográfica favorável (alta PIA)';
 
-        const textoDemografia = `Com população estimada em <strong>${popVal.toLocaleString('pt-BR')} habitantes</strong> (${rankPop || '-'}º maior contingente de Pernambuco) e densidade de <strong>${densidade} hab/km²</strong>, o município apresenta perfil <em>${perfilUrbano}</em> (${safeFmt(pctUrb, 1, '0.0')}% urbana). Sua estrutura etária revela <strong>${safeFmt(pctPia, 1, '0.0')}%</strong> da população em idade produtiva (PIA) e índice de envelhecimento de <strong>${safeFmt(indEnvelhecimento, 1, '0.0')}</strong>, caracterizando ${estagioDemografico}.`;
+        const textoDemografia = `Com população estimada em <strong>${popVal.toLocaleString('pt-BR')} habitantes</strong> (${rankPop || '-'}º maior contingente de Pernambuco) e densidade de <strong>${densidade} hab/km²</strong>, o município apresenta perfil <em>${perfilUrbano}</em> (${safeFmt(pctUrb, 1, '0,0')}% urbana). Sua estrutura etária revela <strong>${safeFmt(pctPia, 1, '0,0')}%</strong> da população em idade produtiva (PIA) e índice de envelhecimento de <strong>${safeFmt(indEnvelhecimento, 1, '0,0')}</strong>, caracterizando ${estagioDemografico}.`;
 
         // 2. DIMENSÃO ECONOMIA
         const pibpcVal = extrairNumInd('pibpc', 0);
@@ -2172,10 +2247,10 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
         const vabServ = extrairNumInd('vab_serv', 0);
         const vabAdm = extrairNumInd('vab_adm', 0);
         const totalVab = (vabAgro + vabInd + vabServ + vabAdm) || 1;
-        const pctVabAgro = safeFmt((vabAgro / totalVab) * 100, 1, '0.0');
-        const pctVabInd = safeFmt((vabInd / totalVab) * 100, 1, '0.0');
-        const pctVabServ = safeFmt((vabServ / totalVab) * 100, 1, '0.0');
-        const pctVabAdm = safeFmt((vabAdm / totalVab) * 100, 1, '0.0');
+        const pctVabAgro = safeFmt((vabAgro / totalVab) * 100, 1, '0,0');
+        const pctVabInd = safeFmt((vabInd / totalVab) * 100, 1, '0,0');
+        const pctVabServ = safeFmt((vabServ / totalVab) * 100, 1, '0,0');
+        const pctVabAdm = safeFmt((vabAdm / totalVab) * 100, 1, '0,0');
 
         let setorLider = 'Serviços';
         let maxVab = vabServ;
@@ -2189,7 +2264,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
 
         // Quociente Locacional da Indústria (QL Ind padrão - média PE = 10.672%)
         const qlIndVal = (safeNum(pctVabInd, 0) / 10.672);
-        const qlIndFmt = isNaN(qlIndVal) ? '-' : qlIndVal.toFixed(2);
+        const qlIndFmt = isNaN(qlIndVal) ? '-' : numeroFichaBR(qlIndVal, 2);
         const isQLEspecializado = !isNaN(qlIndVal) && qlIndVal >= 1.0;
 
         // Qualificação do tipo de serviços (Infocom / alto valor vs Varejo / consumo vs Adm Pública)
@@ -2210,7 +2285,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
             perfilServico = `comércio varejista tradicional e serviços locais voltados ao abastecimento imediato e consumo das famílias`;
         }
 
-        const textoEconomia = `A economia municipal movimenta um PIB de <strong>${pibFormatado || '-'}</strong> (${rankPib || '-'}º no ranking estadual), correspondendo a <strong>${safeFmt(pibPctVal, 2, '0.00')}%</strong> da riqueza de Pernambuco, com PIB per capita de <strong>R$ ${pibpcVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> (${rankPibpc}º em PE). O Valor Adicionado Bruto tem liderança de <strong>${setorLider}</strong> (Serviços: ${pctVabServ}%, Adm. Pública: ${pctVabAdm}%, Indústria: ${pctVabInd}%, Agropecuária: ${pctVabAgro}%). Na indústria, apresenta Quociente Locacional de <strong>QL Ind. = ${qlIndFmt}</strong> (${isQLEspecializado ? 'especialização acima da média do Estado' : 'sem especialização industrial relativa'}). No setor terciário, diferencia-se por <em>${perfilServico}</em>, com vocações locais em: <em>${vocacoesTexto}</em>.`;
+        const textoEconomia = `A economia municipal movimenta um PIB de <strong>${pibFormatado || '-'}</strong> (${rankPib || '-'}º no ranking estadual), correspondendo a <strong>${safeFmt(pibPctVal, 2, '0,00')}%</strong> da riqueza de Pernambuco, com PIB per capita de <strong>R$ ${pibpcVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> (${rankPibpc}º em PE). O Valor Adicionado Bruto tem liderança de <strong>${setorLider}</strong> (Serviços: ${pctVabServ}%, Adm. Pública: ${pctVabAdm}%, Indústria: ${pctVabInd}%, Agropecuária: ${pctVabAgro}%). Na indústria, apresenta Quociente Locacional de <strong>QL Ind. = ${qlIndFmt}</strong> (${isQLEspecializado ? 'especialização acima da média do Estado' : 'sem especialização industrial relativa'}). No setor terciário, diferencia-se por <em>${perfilServico}</em>, com vocações locais em: <em>${vocacoesTexto}</em>.`;
 
         // 3. DIMENSÃO SOCIAL
         const idhmVal = extrairNumInd('idhm', 0);
@@ -2325,7 +2400,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
             empresasTi = diagMun.empresas_ti_infocom;
         }
 
-        let textoTech = `No eixo de inovação, as atividades de Informação e Comunicação (InfoCom) representam <strong>${safeFmt(pctVabInfocomServ, 2, '0.00')}% do VAB de Serviços</strong> (${rankVabInfocom}º em PE), concentrando <strong>${safeFmt(pctEstabInfocomServ, 2, '0.00')}% dos estabelecimentos</strong> (${empresasTi} empresas) e <strong>${safeFmt(pctEmpInfocomServ, 2, '0.00')}% dos empregados formais</strong> (${empInfocomTot} vínculos) do setor terciário, com Quociente Locacional de <strong>QL = ${safeFmt(qlInfocomServ, 2, '0.00')}</strong> (${isQlInfocomEspec ? 'especialização acima da média estadual' : 'sem especialização relativa em PE'}). Cobertura por fibra óptica em <strong>${fibraPct}%</strong>.`;
+        let textoTech = `No eixo de inovação, as atividades de Informação e Comunicação (InfoCom) representam <strong>${safeFmt(pctVabInfocomServ, 2, '0,00')}% do VAB de Serviços</strong> (${rankVabInfocom}º em PE), concentrando <strong>${safeFmt(pctEstabInfocomServ, 2, '0,00')}% dos estabelecimentos</strong> (${empresasTi} empresas) e <strong>${safeFmt(pctEmpInfocomServ, 2, '0,00')}% dos empregados formais</strong> (${empInfocomTot} vínculos) do setor terciário, com Quociente Locacional de <strong>QL = ${safeFmt(qlInfocomServ, 2, '0,00')}</strong> (${isQlInfocomEspec ? 'especialização acima da média estadual' : 'sem especialização relativa em PE'}). Cobertura por fibra óptica em <strong>${fibraPct}%</strong>.`;
 
         // Extração de dados de PIB per capita e IVCAD para a Síntese Executiva
         const ivcadVal = extrairNumInd('ivcad', 0);
@@ -2414,8 +2489,8 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
                     `População Estimada 2026 (${rankPop || '-'}º em PE)`,
                     [
                         ['Densidade Demográfica', `${densidade} hab/km²`],
-                        ['Taxa de Urbanização', `${safeFmt(pctUrb, 1, '0.0')}%`],
-                        ['PIA (15–64 anos)', `${safeFmt(pctPia, 1, '0.0')}%`]
+                        ['Taxa de Urbanização', `${safeFmt(pctUrb, 1, '0,0')}%`],
+                        ['PIA (15–64 anos)', `${safeFmt(pctPia, 1, '0,0')}%`]
                     ],
                     textoDemografia
                 )}
@@ -2454,12 +2529,12 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
                 )}
                 ${renderInfoCardMun(
                     '05', 'Inovação & TI', 'fas fa-microchip', 'bg-cyan-50 text-cyan-600',
-                    safeFmt(qlInfocomServ, 2, '0.00'),
+                    safeFmt(qlInfocomServ, 2, '0,00'),
                     `QL InfoCom / Serviços (${isQlInfocomEspec ? 'Espec. ≥1' : '< 1'})`,
                     [
-                        ['% InfoCom / Serv (VAB)', `${safeFmt(pctVabInfocomServ, 2, '0.00')}%`],
-                        ['% InfoCom / Serv (Estab.)', `${safeFmt(pctEstabInfocomServ, 2, '0.00')}% (${empresasTi})`],
-                        ['% InfoCom / Serv (Empreg.)', `${safeFmt(pctEmpInfocomServ, 2, '0.00')}% (${empInfocomTot})`]
+                        ['% InfoCom / Serv (VAB)', `${safeFmt(pctVabInfocomServ, 2, '0,00')}%`],
+                        ['% InfoCom / Serv (Estab.)', `${safeFmt(pctEstabInfocomServ, 2, '0,00')}% (${empresasTi})`],
+                        ['% InfoCom / Serv (Empreg.)', `${safeFmt(pctEmpInfocomServ, 2, '0,00')}% (${empInfocomTot})`]
                     ],
                     textoTech
                 )}
@@ -2599,7 +2674,33 @@ window.abrirModalFonteReferencia = function (sigla) {
         const modalEl = document.getElementById('modalFonteReferencia');
         if (modalEl && window.bootstrap) {
             const bsModal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-            bsModal.show();
+            const diagnostico = document.querySelector('#modalDiagnosticoRegional.show');
+            if (!diagnostico) {
+                bsModal.show();
+                return;
+            }
+            const painel = bootstrap.Modal.getInstance(diagnostico);
+            const origem = document.activeElement;
+            const corpo = diagnostico.querySelector('.modal-body');
+            const posicao = [diagnostico.scrollTop, corpo.scrollTop];
+            diagnostico.addEventListener('hidden.bs.modal', () => {
+                modalEl.addEventListener('hidden.bs.modal', () => {
+                    // A restauração automática do Bootstrap vale apenas para a primeira abertura.
+                    diagnostico.addEventListener('hidden.bs.modal', () => {
+                        const botao = document.querySelector('[data-bs-target="#modalDiagnosticoRegional"]');
+                        const destino = botao?.getClientRects().length ? botao : document.getElementById('btn_navegacao_ficha_dropdown');
+                        destino?.focus({ preventScroll: true });
+                    }, { once: true });
+                    diagnostico.addEventListener('shown.bs.modal', () => {
+                        diagnostico.scrollTop = posicao[0];
+                        corpo.scrollTop = posicao[1];
+                        if (diagnostico.contains(origem)) origem.focus({ preventScroll: true });
+                    }, { once: true });
+                    painel.show();
+                }, { once: true });
+                bsModal.show();
+            }, { once: true });
+            painel.hide();
         } else {
             $('#modalFonteReferencia').modal('show');
         }
@@ -2785,6 +2886,7 @@ window.sincronizarBotaoFiltroMunicipio = function(nomeMun) {
     $('#controles_ficha_municipal .bootstrap-select button.dropdown-toggle').attr('title', nomeMun);
 
     // Sincroniza também no badge fixo da barra de atalhos e no topbar global
+    $('#ficha_municipio_rapido').val(nomeMun);
     $('#ficha_sticky_nome_municipio').text(nomeMun);
     $('#topbar_nome_municipio').text(nomeMun);
     $('#topbar_mun_badge').removeClass('d-none').addClass('d-flex');
@@ -3078,7 +3180,7 @@ $('#ficha_nome_municipio').text(nomeMun);
     if ($badgeCont.find('.icon-metadado-fibra').length === 0) {
         const metaFibra = window.dadosMetadados.find(m => String(m.cd_indicador || '').trim().toLowerCase() === 'cob_fibra');
         if (metaFibra) {
-            $badgeCont.append(` <i class="fas fa-info-circle icon-metadado-fibra text-slate-300 hover:text-blue-500 cursor-pointer ms-1 transition-colors" onclick="event.stopPropagation(); window.abrirModalMetadado('cob_fibra')" title="Ver Metadados"></i>`);
+            $badgeCont.append(` <button type="button" class="icon-metadado-fibra ms-1" onclick="event.stopPropagation(); window.abrirModalMetadado('cob_fibra', this)" aria-label="Ver metadados de cobertura de fibra óptica" title="Ver Metadados"><i class="fas fa-info-circle" aria-hidden="true"></i></button>`);
         }
     }
 
@@ -3156,7 +3258,7 @@ const aplicarKPIVab = () => {
                     <div class="d-flex align-items-center justify-content-between w-100 px-2 py-1 mt-1 rounded bg-slate-50 border border-slate-100">
                         <span class="text-slate-500 fw-semibold" style="font-size: 0.68rem;">QL Setorial:</span>
                         <div class="d-flex align-items-center gap-1">
-                            <strong class="text-slate-800" style="font-size: 0.72rem;">${qlVal.toFixed(2)}</strong>
+                            <strong class="text-slate-800" style="font-size: 0.72rem;">${numeroFichaBR(qlVal, 2)}</strong>
                             ${badgeHtml}
                         </div>
                     </div>
@@ -3177,10 +3279,10 @@ const aplicarKPIVab = () => {
             const pInd = (valInd / totalVab) * 100;
             const pServ = (valServ / totalVab) * 100;
             const pAdm = (valAdm / totalVab) * 100;
-            $('#vab_bar_agro').css('width', `${pAgro}%`).attr('title', `Agropecuária: ${pAgro.toFixed(1)}%`);
-            $('#vab_bar_ind').css('width', `${pInd}%`).attr('title', `Indústria: ${pInd.toFixed(1)}%`);
-            $('#vab_bar_serv').css('width', `${pServ}%`).attr('title', `Serviços: ${pServ.toFixed(1)}%`);
-            $('#vab_bar_adm').css('width', `${pAdm}%`).attr('title', `Administração Pública: ${pAdm.toFixed(1)}%`);
+            $('#vab_bar_agro').css('width', `${pAgro}%`).attr('title', `Agropecuária: ${numeroFichaBR(pAgro, 1)}%`);
+            $('#vab_bar_ind').css('width', `${pInd}%`).attr('title', `Indústria: ${numeroFichaBR(pInd, 1)}%`);
+            $('#vab_bar_serv').css('width', `${pServ}%`).attr('title', `Serviços: ${numeroFichaBR(pServ, 1)}%`);
+            $('#vab_bar_adm').css('width', `${pAdm}%`).attr('title', `Administração Pública: ${numeroFichaBR(pAdm, 1)}%`);
         }
     };
     aplicarKPI("pibpc", "pibpc", "R$");
@@ -4023,7 +4125,7 @@ const aplicarKPIVab = () => {
                 zoom: 8,
                 preserveDrawingBuffer: true
             });
-            mapFicha.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+            adicionarControlesMapaFicha(mapFicha);
             mapFicha.on('load', () => {
                 mapFicha.resize();
                 setupLayers(mapFicha);
@@ -4459,9 +4561,9 @@ function renderizarMapaSociaisRD() {
             const p = e.features[0].properties;
             const labels = { 
                 'mvi_abs': 'MVI (Casos)', 
-                'mvi_taxa': 'Taxa MVI (/100k)', 
+                'mvi_taxa': 'Taxa MVI (por 100 mil hab.)',
                 'cvp_abs': 'CVP (Ocorrências)', 
-                'cvp_taxa': 'Taxa CVP (/100k)',
+                'cvp_taxa': 'Taxa CVP (por 100 mil hab.)',
                 'feminicidio': 'Feminicídio (Casos)',
                 'tent_mvi': 'Tentativa de MVI (Casos)',
                 'rfv': 'RFV (Ocorrências)',
@@ -4644,14 +4746,14 @@ function renderizarMapaSaudeRD() {
             mapSaudeFicha.getCanvas().style.cursor = 'pointer';
             if (!e.features.length) return;
             const p = e.features[0].properties;
-            const labels = { 'pre_natal': 'Pré-Natal Cobertura (%)', 'razao_mm': 'Razão Mort. Materna (/100k)', 'tx_att': 'Taxa ATT', 'tx_dcnt': 'Mort. DCNT', 'tx_evitaveis': 'Causas Evitáveis', 'tx_infancia': 'Mort. Infância (/1k)', 'tx_infantil': 'Mort. Infantil (/1k)' };
+            const label = rotuloMapaFicha(metricaSaudeAtiva, 'Cobertura de pré-natal');
             const tipo = p[`${metricaSaudeAtiva}_tipo`];
-            let valFmt = (tipo === 'percentual') ? Number(p.val_ativa || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : Number(p.val_ativa || 0).toLocaleString('pt-BR');
+            const valFmt = window.formatarValorKPIMun(p.val_ativa, tipo, metricaSaudeAtiva);
 
             popup.setLngLat(e.lngLat).setHTML(`
                 <div style="font-family: Jost, sans-serif; padding: 4px;">
                   <div style="font-weight: 800; color: #0C2856; border-bottom: 1px solid #eee; padding-bottom: 2px;">${p.municipio || p.name}</div>
-                  <div style="font-size: 11px; margin-top: 4px;"><b>${labels[metricaSaudeAtiva]}:</b> <span style="color:#00695C; font-weight:800;">${valFmt}</span></div>
+                  <div style="font-size: 11px; margin-top: 4px;"><b>${label}:</b> <span style="color:#00695C; font-weight:800;">${valFmt}</span></div>
                 </div>
             `).addTo(mapSaudeFicha);
         });
@@ -5818,7 +5920,7 @@ function renderizarServicos(vocServ, ind, demo) {
             textoValor = item.indicador || "-";
         }
         const meta = (window.dadosMetadados || []).find(m => String(m.cd_indicador || '').trim().toLowerCase() === siglaLow);
-        const iconInfo = meta ? ` <i class="fas fa-info-circle icon-metadado text-slate-300 hover:text-cyan-600 cursor-pointer ms-1 transition-colors" onclick="window.abrirModalMetadado('${sigla}')" title="Ver Metadados"></i>` : '';
+        const iconInfo = meta ? ` <button type="button" class="icon-metadado ms-1" onclick="event.stopPropagation(); window.abrirModalMetadado('${sigla}', this)" aria-label="Ver metadados de ${sigla}" title="Ver Metadados"><i class="fas fa-info-circle" aria-hidden="true"></i></button>` : '';
         const unidadeTexto = siglaLow.startsWith('pct_') ? '%' : (siglaLow.startsWith('sal_') ? 'R$' : 'Vínculos');
 
         $containerInfocom.append(`
@@ -6317,7 +6419,7 @@ function renderizarEmendasFicha(dados) {
     $('#ficha_kpi_eme_val_pag').text(formataBi(vPago));
 
     Object.values(tipoDespesaGroup).forEach(info => {
-        let pct = vTotal > 0 ? ((info.val / vTotal) * 100).toFixed(1) : "0,0";
+        let pct = vTotal > 0 ? numeroFichaBR((info.val / vTotal) * 100, 1) : "0,0";
         $(`#ficha_kpi_eme_td_${info.domSuffix}_qtd`).text(info.count.toLocaleString('pt-BR'));
         $(`#ficha_kpi_eme_td_${info.domSuffix}_sub`).text(`${formataBi(info.val)} (${pct}%)`);
     });
@@ -6338,7 +6440,7 @@ function renderizarEmendasFicha(dados) {
                 type: 'value', 
                 max: maxVal > 0 ? maxVal * 1.3 : 'dataMax', 
                 axisLabel: { 
-                    formatter: (val) => (val >= 1e6) ? (val / 1e6).toFixed(1) + ' Mi' : ((val >= 1e3) ? (val / 1e3).toFixed(0) + ' mil' : val), 
+                    formatter: (val) => (val >= 1e6) ? numeroFichaBR(val / 1e6, 1) + ' Mi' : ((val >= 1e3) ? numeroFichaBR(val / 1e3, 0) + ' mil' : val),
                     fontSize: 9 
                 }, 
                 splitLine: { lineStyle: { type: 'dashed', color: '#f1f5f9' } } 
@@ -6515,13 +6617,13 @@ function renderizarDinamicaEmpresas(resumo, saldo, setor, faixa, bairros, peResu
 
     // Card 1
     $('#ficha_kpi_emp_total_ativas').text(totalAtivas > 0 ? totalAtivas.toLocaleString('pt-BR') : '-');
-    $('#ficha_kpi_emp_densidade').text(densidade > 0 ? densidade.toFixed(1) + ' / 1k hab.' : '-');
-    $('#ficha_kpi_emp_densidade_pe').text(densidadePe.toFixed(1) + ' / 1k hab.');
+    $('#ficha_kpi_emp_densidade').text(densidade > 0 ? numeroFichaBR(densidade, 1) + ' / mil hab.' : '-');
+    $('#ficha_kpi_emp_densidade_pe').text(numeroFichaBR(densidadePe, 1) + ' / mil hab.');
 
     // Card 2
-    $('#ficha_kpi_emp_taxa_meizacao').text(taxaMei > 0 ? taxaMei.toFixed(1) + '%' : '-');
+    $('#ficha_kpi_emp_taxa_meizacao').text(taxaMei > 0 ? numeroFichaBR(taxaMei, 1) + '%' : '-');
     $('#ficha_kpi_emp_total_mei').text(totalMei > 0 ? totalMei.toLocaleString('pt-BR') + ' MEIs' : '-');
-    $('#ficha_kpi_emp_idade_media').text(idadeMedia > 0 ? idadeMedia.toFixed(1) + ' anos' : '-');
+    $('#ficha_kpi_emp_idade_media').text(idadeMedia > 0 ? numeroFichaBR(idadeMedia, 1) + ' anos' : '-');
 
     // Card 3
     const sinalSaldo = saldo12m > 0 ? '+' : '';
@@ -6818,7 +6920,7 @@ function renderizarGraficoBairrosRecife(bairrosArr) {
                 return `<div class="font-bold text-xs">${b.bairro_norm}</div>
                         <div class="text-xs">Ativas: <strong>${(parseInt(b.total_ativas)||0).toLocaleString('pt-BR')}</strong></div>
                         <div class="text-xs">MEIs: <strong>${(parseInt(b.total_mei)||0).toLocaleString('pt-BR')}</strong></div>
-                        <div class="text-xs">Taxa MEI: <strong>${parseFloat(b.taxa_meizacao||0).toFixed(1)}%</strong></div>`;
+                        <div class="text-xs">Taxa MEI: <strong>${numeroFichaBR(parseFloat(b.taxa_meizacao||0), 1)}%</strong></div>`;
             }
         },
         grid: { top: 10, left: '3%', right: '10%', bottom: '5%', containLabel: true },
@@ -6930,7 +7032,7 @@ function renderizarCardsCnaeSetor(containerId, listaVocacoes, indLista, tipo) {
                 let corClasse = ehPositivo ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200';
                 let icone = ehPositivo ? '<i class="fas fa-arrow-trend-up me-1"></i>' : '<i class="fas fa-arrow-trend-down me-1"></i>';
                 if (pctVal !== null) {
-                    badgeSobedesce = `<span class="badge border rounded-pill px-2.5 py-1 text-xs font-bold ${corClasse}">${icone}${pctVal >= 0 ? '+' : ''}${pctVal.toFixed(1)}% no triênio</span>`;
+                    badgeSobedesce = `<span class="badge border rounded-pill px-2.5 py-1 text-xs font-bold ${corClasse}">${icone}${pctVal >= 0 ? '+' : ''}${numeroFichaBR(pctVal, 1)}% no triênio</span>`;
                 }
             }
 
@@ -7206,7 +7308,7 @@ function renderizarAgropecuariaCompleta(pamArr, lspaArr, pamAgri, ppmPecuaria, p
         $('#ficha_kpi_aqui_valor').text(totalAquiValor > 0 ? fmtMoeda(totalAquiValor) : 'R$ 0');
         $('#ficha_kpi_aqui_qtd').text(totalAquiKg > 0 ? `Produção: ${Math.round(totalAquiKg).toLocaleString('pt-BR')} kg` : 'Sem cativeiro');
         const precoMedioGeral = (totalAquiKg > 0 && totalAquiValor > 0) ? (totalAquiValor / totalAquiKg) : 0;
-        $('#ficha_kpi_aqui_preco').text(precoMedioGeral > 0 ? `Preço: R$ ${precoMedioGeral.toFixed(2)}/kg` : 'R$/kg: -');
+        $('#ficha_kpi_aqui_preco').text(precoMedioGeral > 0 ? `Preço: R$ ${numeroFichaBR(precoMedioGeral, 2)}/kg` : 'R$/kg: -');
     } else {
         $('#ficha_kpi_aqui_valor').text('R$ 0');
         $('#ficha_kpi_aqui_qtd').text('Sem cativeiro');
@@ -7323,7 +7425,7 @@ function renderizarAgropecuariaCompleta(pamArr, lspaArr, pamAgri, ppmPecuaria, p
         const taxaPerda = parseFloat(lspaUltimo.taxa_perda_pct) || 0;
         const areaPerdida = parseFloat(lspaUltimo.area_perdida_ha) || 0;
 
-        taxaPerdaStr = `${taxaPerda.toFixed(1)}%`;
+        taxaPerdaStr = `${numeroFichaBR(taxaPerda, 1)}%`;
         areaPerdidaStr = `Perda Estadual: ${Math.round(areaPerdida).toLocaleString('pt-BR')} ha`;
 
         const fmtMesAnoLspa = (item) => {
@@ -7334,7 +7436,7 @@ function renderizarAgropecuariaCompleta(pamArr, lspaArr, pamAgri, ppmPecuaria, p
         periodoAtualStr = fmtMesAnoLspa(lspaUltimo);
         if (lspaPenultimo) {
             const taxaAnt = parseFloat(lspaPenultimo.taxa_perda_pct) || 0;
-            periodoAnteriorStr = `${taxaAnt.toFixed(1)}% (${fmtMesAnoLspa(lspaPenultimo)})`;
+            periodoAnteriorStr = `${numeroFichaBR(taxaAnt, 1)}% (${fmtMesAnoLspa(lspaPenultimo)})`;
         }
 
         $('#ficha_kpi_agri_taxa_perda').text(taxaPerdaStr);
@@ -7683,20 +7785,20 @@ async function renderizarIndustriaCompleta(pimArr, vocInd, ind, nomeMun, demo) {
         const fmtPct = (val) => {
             if (val === null || val === undefined || isNaN(val)) return '-';
             const sinal = val >= 0 ? '+' : '';
-            return `${sinal}${val.toFixed(1)}%`;
+            return `${sinal}${numeroFichaBR(val, 1)}%`;
         };
 
         const indVal = peRecente.indice_com_ajuste !== null ? peRecente.indice_com_ajuste : peRecente.indice_sem_ajuste;
         const mesRefStr = peRecente.mes || (peRecente.mes_num && peRecente.ano ? `${String(peRecente.mes_num).padStart(2, '0')}/${peRecente.ano}` : '-');
 
-        $('#ficha_kpi_pim_indice_pe').text(indVal !== null ? indVal.toFixed(1) : '-');
+        $('#ficha_kpi_pim_indice_pe').text(indVal !== null ? numeroFichaBR(indVal, 1) : '-');
         $('#ficha_kpi_pim_mes_ref').text(`Mês Ref: ${mesRefStr}`);
         $('#ficha_kpi_pim_var_interanual_pe').text(`Var. Interanual: ${fmtPct(peRecente.var_interanual)}`);
         $('#ficha_kpi_pim_var_ano_pe').text(fmtPct(peRecente.var_acumulada_ano));
         $('#ficha_kpi_pim_var_12m_pe').text(fmtPct(peRecente.var_acumulada_12m));
 
         const indBrVal = brRecente ? (brRecente.indice_com_ajuste !== null ? brRecente.indice_com_ajuste : brRecente.indice_sem_ajuste) : null;
-        $('#ficha_kpi_pim_indice_br').text(indBrVal !== null ? `Brasil: ${indBrVal.toFixed(1)}` : 'Brasil: -');
+        $('#ficha_kpi_pim_indice_br').text(indBrVal !== null ? `Brasil: ${numeroFichaBR(indBrVal, 1)}` : 'Brasil: -');
     } else {
         $('#ficha_kpi_pim_indice_pe').text('-');
         $('#ficha_kpi_pim_mes_ref').text('Mês Ref: -');
@@ -7778,8 +7880,8 @@ function renderizarGraficoPimIndustrial(pimDados) {
                 const sufixo = modoGraficoPimAtivo === 'indice' ? '' : '%';
                 return `
                     <div class="font-bold text-xs mb-1">${d.mes || datas[idx]}</div>
-                    <div class="text-xs text-indigo-700">Pernambuco: <strong>${vPE !== null ? (vPE >= 0 && sufixo ? '+' : '') + vPE.toFixed(1) + sufixo : '-'}</strong></div>
-                    <div class="text-xs text-slate-500">Brasil: <strong>${vBR !== null ? (vBR >= 0 && sufixo ? '+' : '') + vBR.toFixed(1) + sufixo : '-'}</strong></div>
+                    <div class="text-xs text-indigo-700">Pernambuco: <strong>${vPE !== null ? (vPE >= 0 && sufixo ? '+' : '') + numeroFichaBR(vPE, 1) + sufixo : '-'}</strong></div>
+                    <div class="text-xs text-slate-500">Brasil: <strong>${vBR !== null ? (vBR >= 0 && sufixo ? '+' : '') + numeroFichaBR(vBR, 1) + sufixo : '-'}</strong></div>
                 `;
             }
         },
@@ -7882,7 +7984,7 @@ function renderizarGraficoLspaMensal(lspaArr) {
                     <div class="text-xs text-emerald-600">Área Colhida: <strong>${Math.round(areaColhida[idx]).toLocaleString('pt-BR')} ha</strong></div>
                     <div class="text-xs text-rose-500">Área Perdida: <strong>${Math.round(areaPerdida[idx]).toLocaleString('pt-BR')} ha</strong></div>
                     <div class="text-xs text-slate-700">Área Plantada: <strong>${Math.round(parseFloat(d.area_plantada)||0).toLocaleString('pt-BR')} ha</strong></div>
-                    <div class="text-xs font-bold text-amber-600 mt-1">Taxa de Quebra: ${taxaPerda[idx].toFixed(1)}%</div>
+                    <div class="text-xs font-bold text-amber-600 mt-1">Taxa de Quebra: ${numeroFichaBR(taxaPerda[idx], 1)}%</div>
                 `;
             }
         },
@@ -7989,7 +8091,7 @@ function renderizarGraficoPamHistorico(pamDados) {
                 const a = areasColhidas[idx];
                 const vReais = vMil * 1000;
                 let vStr = `R$ ${vReais.toLocaleString('pt-BR')}`;
-                if (vReais >= 1e6) vStr = `R$ ${(vReais/1e6).toFixed(2)} Mi`;
+                if (vReais >= 1e6) vStr = `R$ ${numeroFichaBR(vReais/1e6, 2)} Mi`;
                 return `
                     <div class="font-bold text-xs mb-1">Ano: ${anos[idx]}</div>
                     <div class="text-xs text-emerald-600">Valor da Produção: <strong>${vStr}</strong></div>
@@ -8057,7 +8159,7 @@ function renderizarGraficoPamHistorico(pamDados) {
 /* ==========================================================================
    7. METADADOS (MODAL E TABELA)
    ========================================================================== */
-window.abrirModalMetadado = function (sigla) {
+window.abrirModalMetadado = function (sigla, origem = document.activeElement) {
     if (!sigla) return;
     const normKey = (str) => String(str || '').trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const siglaNorm = normKey(sigla);
@@ -8083,7 +8185,7 @@ window.abrirModalMetadado = function (sigla) {
     $('#modalMetadadoTitle').text(meta.nm_indicador || meta.nm_fantasia || sigla);
     $('#modalMetadadoBadge').text(meta.natureza || 'Indicador Municipal');
 
-    const unidadeStr = meta.unidade || meta.natureza || '';
+    const unidadeStr = window.unidadeIndicadorMun(meta);
     const txtUnidade = unidadeStr
         ? `<div class="mt-1 text-xs text-slate-500 font-semibold"><i class="fas fa-ruler-combined text-blue-500 me-1"></i>Natureza / Unidade: ${unidadeStr}</div>`
         : '';
@@ -8138,8 +8240,8 @@ window.abrirModalMetadado = function (sigla) {
         `;
     }
 
-    const modal = new bootstrap.Modal(document.getElementById('modalMetadado'));
-    modal.show();
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMetadado'));
+    modal.show(origem);
 };
 
 
@@ -8254,6 +8356,11 @@ window.baixarDadosCompletosFicha = function () {
     link.click();
 };
 
+window.imprimirVistaFicha = function () {
+    document.body.classList.add('print-ficha-atual');
+    window.print();
+};
+
 window.imprimirResumoExecutivo = function () {
     $('body').addClass('print-resumo-executivo');
     $('#capa_tipo_relatorio').text('RESUMO EXECUTIVO INTEGRADO & DIAGNÓSTICO REGIONAL');
@@ -8262,7 +8369,11 @@ window.imprimirResumoExecutivo = function () {
     }, 150);
 };
 
-window.imprimirRelatorioCompleto = function () {
+window.imprimirRelatorioCompleto = async function () {
+    // A seção de economia normalmente carrega ao entrar na área visível.
+    if (window.carregarBlocoEconomiaRDFicha) {
+        await window.carregarBlocoEconomiaRDFicha($('#ficha_rd_subtitle').text());
+    }
     $('body').removeClass('print-resumo-executivo');
     $('#capa_tipo_relatorio').text('RELATÓRIO EXECUTIVO COMPLETO');
     setTimeout(() => {
@@ -8270,19 +8381,21 @@ window.imprimirRelatorioCompleto = function () {
     }, 150);
 };
 
+let paginacaoAntesDaImpressao = [];
 window.addEventListener('beforeprint', function () {
+    if (!document.querySelector('#aba_ficha.active') || document.body.classList.contains('print-ficha-atual')) return;
     ['ficha_chart_iniciativas_sec', 'ficha_chart_valor_sec', 'ficha_chart_eme_parlamentares', 'ficha_chart_eme_partidos', 'ficha_chart_eme_temas'].forEach(id => {
         const dom = document.getElementById(id);
         if (dom) { const chart = echarts.getInstanceByDom(dom); if (chart) chart.resize(); }
     });
 
-    if (dtFichaIniciativas) dtFichaIniciativas.page.len(-1).draw(false);
-    if (dtFichaConvenios) dtFichaConvenios.page.len(-1).draw(false);
-    if (dtFichaEmendas) dtFichaEmendas.page.len(-1).draw(false);
+    paginacaoAntesDaImpressao = [dtFichaIniciativas, dtFichaConvenios, dtFichaEmendas]
+        .filter(Boolean).map(tabela => ({ tabela, pagina: tabela.page(), tamanho: tabela.page.len() }));
+    for (const { tabela } of paginacaoAntesDaImpressao) tabela.page.len(-1).draw(false);
 });
 
 window.addEventListener('afterprint', function () {
-    $('body').removeClass('print-resumo-executivo');
+    $('body').removeClass('print-resumo-executivo print-ficha-atual');
     $('#capa_tipo_relatorio').text('RELATÓRIO EXECUTIVO');
 
     ['ficha_chart_iniciativas_sec', 'ficha_chart_valor_sec', 'ficha_chart_eme_parlamentares', 'ficha_chart_eme_partidos', 'ficha_chart_eme_temas'].forEach(id => {
@@ -8290,9 +8403,10 @@ window.addEventListener('afterprint', function () {
         if (dom) { const chart = echarts.getInstanceByDom(dom); if (chart) chart.resize(); }
     });
 
-    if (dtFichaIniciativas) dtFichaIniciativas.page.len(5).draw(false);
-    if (dtFichaConvenios) dtFichaConvenios.page.len(5).draw(false);
-    if (dtFichaEmendas) dtFichaEmendas.page.len(5).draw(false);
+    for (const { tabela, pagina, tamanho } of paginacaoAntesDaImpressao) {
+        tabela.page.len(tamanho).page(pagina).draw(false);
+    }
+    paginacaoAntesDaImpressao = [];
 });
 
 window.redimensionarMapasFicha = function () {
@@ -9661,7 +9775,7 @@ function renderizarNovosGraficosCompesa(plano, geoData) {
                 axisLabel: {
                     color: '#64748b',
                     fontSize: 10,
-                    formatter: v => v === 0 ? '0' : `R$ ${(v / 1e9).toFixed(1)} Bi`
+                    formatter: v => v === 0 ? '0' : `R$ ${numeroFichaBR(v / 1e9, 1)} Bi`
                 }
             },
             yAxis: {
@@ -9973,7 +10087,7 @@ function renderizarGraficosApac(apacResumo, reservatoriosLista) {
                     const bacia = params[0].name;
                     const c = params[0].value;
                     const v = params[1] ? params[1].value : 0;
-                    const pct = c > 0 ? ((v / c) * 100).toFixed(1) : '0';
+                    const pct = c > 0 ? numeroFichaBR((v / c) * 100, 1) : '0';
                     return `<b>Bacia: ${bacia}</b><br/>` +
                            `${params[0].marker} Capacidade Máxima: <b>${c.toLocaleString('pt-BR')} Mi m³</b><br/>` +
                            `${params[1].marker} Volume Armazenado: <b>${v.toLocaleString('pt-BR')} Mi m³</b><br/>` +
@@ -10155,7 +10269,7 @@ function renderizarTabelaMananciaisApac(reservatorios) {
                             <div class="progress flex-grow-1" style="height: 6px; background-color: #e2e8f0;">
                                 <div class="progress-bar" style="width: ${Math.min(num, 100)}%; background-color: ${cor};"></div>
                             </div>
-                            <span class="text-xs fw-bold font-mono" style="color: ${cor};">${num.toFixed(1)}%</span>
+                            <span class="text-xs fw-bold font-mono" style="color: ${cor};">${numeroFichaBR(num, 1)}%</span>
                         </div>
                     `;
                 }
@@ -10778,7 +10892,7 @@ window.atualizarKpisProgramasMunicipais = async function (nomeMun, codIbge) {
 
                 if (apacBaciaAcumulacao) {
                     if (baciaInfo && baciaInfo.percentual_armazenado !== null && !isNaN(baciaInfo.percentual_armazenado)) {
-                        apacBaciaAcumulacao.innerText = `${baciaInfo.percentual_armazenado.toFixed(1)}%`;
+                        apacBaciaAcumulacao.innerText = `${numeroFichaBR(baciaInfo.percentual_armazenado, 1)}%`;
                         apacBaciaAcumulacao.style.color = baciaInfo.cor_bacia || '#0284c7';
                     } else {
                         apacBaciaAcumulacao.innerText = '27,8%';
@@ -10810,7 +10924,7 @@ window.atualizarKpisProgramasMunicipais = async function (nomeMun, codIbge) {
                             htmlDesc += `• <b>${r.nome_reservatorio}</b>: Armazenando <b>${r.per_volume}%</b> (${r.volumeatual_m.toLocaleString('pt-BR')} de ${r.capacidade_m.toLocaleString('pt-BR')} Mi m³) — <span style="color:${r.faixa_cor};font-weight:bold;">${r.faixa_rotulo}</span>. Finalidade: ${r.usoprincipal}.<br/>`;
                         });
                     } else if (baciaInfo) {
-                        htmlDesc = `<b>Abastecimento e Recursos Hídricos Regionais:</b><br/>O município integra a <b>Bacia Hidrográfica do ${baciaNome}</b>, que opera com <b>${baciaInfo.percentual_armazenado !== null ? baciaInfo.percentual_armazenado.toFixed(1) + '%' : 'dados regionais'}</b> de sua capacidade acumulada (${baciaInfo.volume_total_m.toFixed(1)} de ${baciaInfo.capacidade_total_m.toFixed(1)} Mi m³).`;
+                        htmlDesc = `<b>Abastecimento e Recursos Hídricos Regionais:</b><br/>O município integra a <b>Bacia Hidrográfica do ${baciaNome}</b>, que opera com <b>${baciaInfo.percentual_armazenado !== null ? numeroFichaBR(baciaInfo.percentual_armazenado, 1) + '%' : 'dados regionais'}</b> de sua capacidade acumulada (${numeroFichaBR(baciaInfo.volume_total_m, 1)} de ${numeroFichaBR(baciaInfo.capacidade_total_m, 1)} Mi m³).`;
                     } else {
                         htmlDesc = `<b>Monitoramento Hídrico Geral (APAC):</b><br/>Pernambuco acumula atualmente cerca de <b>27,8%</b> de sua capacidade máxima nos 99 reservatórios estratégicos monitorados pela APAC (911,7 Mi m³ outorgados).`;
                     }
@@ -11583,7 +11697,7 @@ function atualizarGraficoSemFome(visao) {
                     const p = params[0];
                     const rawItem = cofinList.find(m => m.municipio === p.name);
                     const valVal = rawItem ? `R$ ${(rawItem.valor_validado || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-';
-                    const pct = rawItem ? `${rawItem.percentual_pago.toFixed(1)}%` : '-';
+                    const pct = rawItem ? `${numeroFichaBR(rawItem.percentual_pago, 1)}%` : '-';
                     return `<strong>${p.name}</strong><br/>Valor Pago: <b>R$ ${Number(p.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</b><br/>Validado: <b>${valVal}</b> (${pct} pago)`;
                 }
             },
@@ -11940,7 +12054,7 @@ function renderizarGraficosCofinanciamento(data) {
                     const p = params[0];
                     const rawItem = muns.find(m => m.municipio === p.name);
                     const valVal = rawItem ? `R$ ${(rawItem.valor_validado || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : '-';
-                    const pct = rawItem ? `${rawItem.percentual_pago.toFixed(1)}%` : '-';
+                    const pct = rawItem ? `${numeroFichaBR(rawItem.percentual_pago, 1)}%` : '-';
                     return `<strong>${p.name}</strong><br/>Total Pago: <b>R$ ${Number(p.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</b><br/>Validado: <b>${valVal}</b> (${pct} executado)`;
                 }
             },
@@ -12110,7 +12224,7 @@ window.renderizarResumoCozinhas = function () {
 
             if (elCofinPago) elCofinPago.textContent = fmtBiMi(kpisCofin.total_pago || 0);
             if (elCofinVal) elCofinVal.textContent = fmtBiMi(kpisCofin.total_validado || 0);
-            if (elCofinPct) elCofinPct.textContent = `${(kpisCofin.percentual_pago || 0).toFixed(1)}%`;
+            if (elCofinPct) elCofinPct.textContent = `${numeroFichaBR(kpisCofin.percentual_pago || 0, 1)}%`;
             if (elCofinAPagar) elCofinAPagar.textContent = fmtBiMi(kpisCofin.total_a_pagar || 0);
             if (elCofinMun) elCofinMun.textContent = (kpisCofin.total_municipios || 185).toLocaleString('pt-BR');
 
@@ -13210,7 +13324,8 @@ function extrairMetricasComparacao(nomeMun, rawData) {
     const recCapital = getFisc('Receitas de Capital');
 
     // 5. Inovação & Fibra
-    const fibraVal = extrairInd('cob_fibra', 0);
+    const fibraInformada = extrairInd('cob_fibra', null);
+    const fibraVal = fibraInformada ?? 0;
     const fibraPct = fibraVal <= 1 && fibraVal > 0 ? (fibraVal * 100) : fibraVal;
     const pctVabInfocom = extrairInd('pct_vab_infocom_serv', 0);
     const qlInfocom = extrairInd('ql_infocom_serv', 0);
@@ -13274,6 +13389,7 @@ function extrairMetricasComparacao(nomeMun, rawData) {
         servicoDivida,
         recCapital,
         fibraPct,
+        temFibra: fibraInformada !== null,
         pctVabInfocom,
         qlInfocom,
         estabInfocom,
@@ -13359,50 +13475,32 @@ function renderizarPainelComparativo(m1Nome, d1Raw, m2Nome, d2Raw, m3Nome, d3Raw
 }
 
 function renderizarResumoExecutivoComparativo(m1, m2, m3) {
-    const $container = $('#comp_container_resumo_executivo');
-    if (!$container.length) return;
+    const municipios = [m1, m2, m3].filter(Boolean);
+    const banner = $('<div class="resumo-exec-banner mb-2">');
+    banner.append('<h4>Destaques da comparação</h4>');
+    const lista = $('<dl class="ficha-destaques">').appendTo(banner);
 
-    const lista = [m1, m2, m3].filter(Boolean);
-    const liderPibpc = [...lista].sort((a, b) => b.pibpc - a.pibpc)[0];
-    const liderIdhm = [...lista].sort((a, b) => b.idhm - a.idhm)[0];
-    const liderPop = [...lista].sort((a, b) => b.pop - a.pop)[0];
-    const liderFibra = [...lista].sort((a, b) => b.fibraPct - a.fibraPct)[0];
+    function destaque(titulo, obterValor, formatar) {
+        const valores = municipios.map(obterValor);
+        const validos = valores.filter(Number.isFinite);
+        const bloco = $('<div>').appendTo(lista);
+        $('<dt>').text(titulo).appendTo(bloco);
+        const resultado = $('<dd>').appendTo(bloco);
+        if (validos.length < 2) {
+            resultado.text('Dados insuficientes');
+            return;
+        }
+        const maior = Math.max(...validos);
+        const nomes = municipios.filter((_, i) => valores[i] === maior).map(m => m.nome);
+        $('<strong>').text(formatar(maior)).appendTo(resultado);
+        $('<span>').text(nomes.join(' · ')).appendTo(resultado);
+    }
 
-    const badgesHtml = lista.map((m, idx) => {
-        const cores = ['#ff5a26', '#059669', '#7c3aed'];
-        const cor = cores[idx % cores.length];
-        return `
-            <span class="badge rounded-pill px-3 py-1.5 text-xs font-bold text-white shadow-2xs" style="background-color: ${cor};">
-                <i class="fas fa-city me-1"></i> ${m.nome} (Pop: ${m.pop.toLocaleString('pt-BR')} &bull; PIB pc: R$ ${m.pibpc.toLocaleString('pt-BR', { maximumFractionDigits: 0 })})
-            </span>
-        `;
-    }).join('');
-
-    const html = `
-        <div class="resumo-exec-banner mb-2">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-white text-orange-950 font-black px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs shadow-xs">
-                        <i class="fas fa-balance-scale me-1 text-[#ff5a26]"></i> Síntese Estratégica Comparativa
-                    </span>
-                    <span class="text-orange-100 font-semibold text-xs">Confronto Multidimensional de Indicadores Oficiais</span>
-                </div>
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                    ${badgesHtml}
-                </div>
-            </div>
-            <p class="text-sm text-white leading-relaxed mb-0 font-medium" style="text-align: justify;">
-                No confronto direto entre <strong>${lista.map(m => m.nome).join(', ')}</strong>, 
-                o município de <strong>${liderPibpc.nome}</strong> destaca-se com o maior PIB per capita (<strong>R$ ${liderPibpc.pibpc.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}</strong>), 
-                enquanto <strong>${liderIdhm.nome}</strong> lidera o Índice de Desenvolvimento Humano (<strong>IDHM ${liderIdhm.idhm.toFixed(3)}</strong>). 
-                Em escala demográfica, <strong>${liderPop.nome}</strong> concentra o maior contingente populacional (<strong>${liderPop.pop.toLocaleString('pt-BR')} habitantes</strong>). 
-                Na infraestrutura digital, <strong>${liderFibra.nome}</strong> atinge a maior cobertura de fibra óptica (<strong>${liderFibra.fibraPct.toFixed(1)}%</strong>). 
-                A análise das 5 dimensões evidencia perfis complementares em estrutura produtiva, capacidade fiscal e bem-estar social.
-            </p>
-        </div>
-    `;
-
-    $container.html(html);
+    destaque('Maior população', m => m.pop || null, n => numeroFichaBR(n));
+    destaque('Maior PIB per capita', m => m.pibpc || null, n => 'R$ ' + numeroFichaBR(n));
+    destaque('Maior IDHM', m => m.idhm || null, n => numeroFichaBR(n, 3));
+    destaque('Maior cobertura de fibra óptica', m => m.temFibra ? m.fibraPct : null, n => numeroFichaBR(n, 1) + '%');
+    $('#comp_container_resumo_executivo').empty().append(banner);
 }
 
 function calcularScoreDimensao(m, dim) {
@@ -13506,7 +13604,19 @@ function renderizarRadarComparativo(m1, m2, m3) {
         }]
     };
 
-    chart.setOption(option);
+    // Dimensiona pelo espaço do gráfico, inclusive quando a coluna muda de largura.
+    const eixoCompacto = {
+        nameGap: 5,
+        axisName: { formatter: nome => nome.replace(/^\d+\. /, '') }
+    };
+    chart.setOption({
+        baseOption: option,
+        media: [
+            { query: { maxWidth: 279 }, option: { radar: { ...eixoCompacto, radius: '48%' } } },
+            { query: { minWidth: 280, maxWidth: 459 }, option: { radar: { ...eixoCompacto, radius: '56%' } } },
+            { option: { radar: { nameGap: 15, radius: '68%', axisName: { formatter: '{value}' } } } }
+        ]
+    });
 }
 
 function renderizarLollipopSocioeconomico(m1, m2, m3) {
@@ -13738,7 +13848,7 @@ function renderizarVabComparativo(m1, m2, m3) {
             formatter: function(params) {
                 let out = `<div class="font-bold text-xs mb-1">${params[0].name} (% do VAB)</div>`;
                 params.forEach(p => {
-                    out += `<div class="d-flex justify-content-between gap-3 text-xs"><span style="color:${p.color}; font-weight:bold;">${p.seriesName}:</span> <strong>${p.value.toFixed(1)}%</strong></div>`;
+                    out += `<div class="d-flex justify-content-between gap-3 text-xs"><span style="color:${p.color}; font-weight:bold;">${p.seriesName}:</span> <strong>${numeroFichaBR(p.value, 1)}%</strong></div>`;
                 });
                 return out;
             }
@@ -13805,7 +13915,7 @@ function renderizarEmpresasComparativo(m1, m2, m3) {
             rowsCard1 += buildMunRow(
                 m.nome, 
                 m.empAtivas.toLocaleString('pt-BR') + ' ativas', 
-                m.empDensidade.toFixed(1) + ' / 1k hab.', 
+                numeroFichaBR(m.empDensidade, 1) + ' / mil hab.',
                 idx
             );
         });
@@ -13815,8 +13925,8 @@ function renderizarEmpresasComparativo(m1, m2, m3) {
         lista.forEach((m, idx) => {
             rowsCard2 += buildMunRow(
                 m.nome, 
-                m.empTaxaMei.toFixed(1) + '% MEIs', 
-                m.empIdadeMedia > 0 ? (m.empIdadeMedia.toFixed(1) + ' anos idade média') : 'Idade n.d.', 
+                numeroFichaBR(m.empTaxaMei, 1) + '% MEIs',
+                m.empIdadeMedia > 0 ? (numeroFichaBR(m.empIdadeMedia, 1) + ' anos idade média') : 'Idade n.d.',
                 idx
             );
         });
@@ -14205,8 +14315,8 @@ function renderizarAgriculturaComparativo(m1, m2, m3) {
                 fontSize: 10,
                 color: '#64748b',
                 formatter: function(val) {
-                    if (val >= 1e6) return 'R$ ' + (val / 1e6).toFixed(0) + 'M';
-                    if (val >= 1e3) return 'R$ ' + (val / 1e3).toFixed(0) + 'k';
+                    if (val >= 1e6) return 'R$ ' + numeroFichaBR(val / 1e6, 0) + ' M';
+                    if (val >= 1e3) return 'R$ ' + numeroFichaBR(val / 1e3, 0) + ' mil';
                     return val;
                 }
             }
@@ -14221,6 +14331,7 @@ function renderizarTabelaConfronto(m1, m2, m3) {
     const $tbody = $('#comp_tbody_confronto');
     if (!$tbody.length) return;
     $tbody.empty();
+    const cobertura = m => m?.temFibra ? numeroFichaBR(m.fibraPct, 1) + '%' : '-';
 
     const temM3 = Boolean(m3);
 
@@ -14241,24 +14352,24 @@ const fmtMoeda = (val) => {
         { dim: 'Demografia', nome: 'População Estimada (2026)', u1: m1.pop.toLocaleString('pt-BR') + ' hab.', u2: m2.pop.toLocaleString('pt-BR') + ' hab.', u3: temM3 ? m3.pop.toLocaleString('pt-BR') + ' hab.' : '-', v1: m1.pop, v2: m2.pop, v3: temM3 ? m3.pop : -1 },
         { dim: 'Demografia', nome: 'População Quilombola', u1: m1.popQuilombola.toLocaleString('pt-BR') + ' hab.', u2: m2.popQuilombola.toLocaleString('pt-BR') + ' hab.', u3: temM3 ? m3.popQuilombola.toLocaleString('pt-BR') + ' hab.' : '-', v1: m1.popQuilombola, v2: m2.popQuilombola, v3: temM3 ? m3.popQuilombola : -1 },
         { dim: 'Demografia', nome: 'População Indígena', u1: m1.popIndigena.toLocaleString('pt-BR') + ' hab.', u2: m2.popIndigena.toLocaleString('pt-BR') + ' hab.', u3: temM3 ? m3.popIndigena.toLocaleString('pt-BR') + ' hab.' : '-', v1: m1.popIndigena, v2: m2.popIndigena, v3: temM3 ? m3.popIndigena : -1 },
-        { dim: 'Demografia', nome: 'Densidade Demográfica', u1: m1.densidade.toFixed(1) + ' hab/km²', u2: m2.densidade.toFixed(1) + ' hab/km²', u3: temM3 ? m3.densidade.toFixed(1) + ' hab/km²' : '-', v1: m1.densidade, v2: m2.densidade, v3: temM3 ? m3.densidade : -1 },
-        { dim: 'Demografia', nome: 'Taxa de Urbanização', u1: m1.pctUrb.toFixed(1) + '%', u2: m2.pctUrb.toFixed(1) + '%', u3: temM3 ? m3.pctUrb.toFixed(1) + '%' : '-', v1: m1.pctUrb, v2: m2.pctUrb, v3: temM3 ? m3.pctUrb : -1 },
-        { dim: 'Demografia', nome: 'Pop. Idade Produtiva (PIA)', u1: m1.pctPia.toFixed(1) + '%', u2: m2.pctPia.toFixed(1) + '%', u3: temM3 ? m3.pctPia.toFixed(1) + '%' : '-', v1: m1.pctPia, v2: m2.pctPia, v3: temM3 ? m3.pctPia : -1 },
-        { dim: 'Demografia', nome: 'Índice de Envelhecimento', u1: m1.indEnvelhecimento.toFixed(1), u2: m2.indEnvelhecimento.toFixed(1), u3: temM3 ? m3.indEnvelhecimento.toFixed(1) : '-', v1: m1.indEnvelhecimento, v2: m2.indEnvelhecimento, v3: temM3 ? m3.indEnvelhecimento : -1 },
+        { dim: 'Demografia', nome: 'Densidade Demográfica', u1: numeroFichaBR(m1.densidade, 1) + ' hab/km²', u2: numeroFichaBR(m2.densidade, 1) + ' hab/km²', u3: temM3 ? numeroFichaBR(m3.densidade, 1) + ' hab/km²' : '-', v1: m1.densidade, v2: m2.densidade, v3: temM3 ? m3.densidade : -1 },
+        { dim: 'Demografia', nome: 'Taxa de Urbanização', u1: numeroFichaBR(m1.pctUrb, 1) + '%', u2: numeroFichaBR(m2.pctUrb, 1) + '%', u3: temM3 ? numeroFichaBR(m3.pctUrb, 1) + '%' : '-', v1: m1.pctUrb, v2: m2.pctUrb, v3: temM3 ? m3.pctUrb : -1 },
+        { dim: 'Demografia', nome: 'Pop. Idade Produtiva (PIA)', u1: numeroFichaBR(m1.pctPia, 1) + '%', u2: numeroFichaBR(m2.pctPia, 1) + '%', u3: temM3 ? numeroFichaBR(m3.pctPia, 1) + '%' : '-', v1: m1.pctPia, v2: m2.pctPia, v3: temM3 ? m3.pctPia : -1 },
+        { dim: 'Demografia', nome: 'Índice de Envelhecimento', u1: numeroFichaBR(m1.indEnvelhecimento, 1), u2: numeroFichaBR(m2.indEnvelhecimento, 1), u3: temM3 ? numeroFichaBR(m3.indEnvelhecimento, 1) : '-', v1: m1.indEnvelhecimento, v2: m2.indEnvelhecimento, v3: temM3 ? m3.indEnvelhecimento : -1 },
 
         // 2. ECONOMIA
         { dim: 'Economia', nome: 'PIB Total', u1: fmtMoeda(m1.pibTotalMil * 1000), u2: fmtMoeda(m2.pibTotalMil * 1000), u3: temM3 ? fmtMoeda(m3.pibTotalMil * 1000) : '-', v1: m1.pibTotalMil, v2: m2.pibTotalMil, v3: temM3 ? m3.pibTotalMil : -1 },
         { dim: 'Economia', nome: 'PIB per Capita', u1: 'R$ ' + m1.pibpc.toLocaleString('pt-BR', { maximumFractionDigits: 0 }), u2: 'R$ ' + m2.pibpc.toLocaleString('pt-BR', { maximumFractionDigits: 0 }), u3: temM3 ? 'R$ ' + m3.pibpc.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-', v1: m1.pibpc, v2: m2.pibpc, v3: temM3 ? m3.pibpc : -1 },
-        { dim: 'Economia', nome: 'Participação no PIB Estadual', u1: m1.pibPct.toFixed(2) + '%', u2: m2.pibPct.toFixed(2) + '%', u3: temM3 ? m3.pibPct.toFixed(2) + '%' : '-', v1: m1.pibPct, v2: m2.pibPct, v3: temM3 ? m3.pibPct : -1 },
-        { dim: 'Economia', nome: 'Quociente Locacional Indústria (QL)', u1: m1.qlInd.toFixed(2), u2: m2.qlInd.toFixed(2), u3: temM3 ? m3.qlInd.toFixed(2) : '-', v1: m1.qlInd, v2: m2.qlInd, v3: temM3 ? m3.qlInd : -1 },
+        { dim: 'Economia', nome: 'Participação no PIB Estadual', u1: numeroFichaBR(m1.pibPct, 2) + '%', u2: numeroFichaBR(m2.pibPct, 2) + '%', u3: temM3 ? numeroFichaBR(m3.pibPct, 2) + '%' : '-', v1: m1.pibPct, v2: m2.pibPct, v3: temM3 ? m3.pibPct : -1 },
+        { dim: 'Economia', nome: 'Quociente Locacional Indústria (QL)', u1: numeroFichaBR(m1.qlInd, 2), u2: numeroFichaBR(m2.qlInd, 2), u3: temM3 ? numeroFichaBR(m3.qlInd, 2) : '-', v1: m1.qlInd, v2: m2.qlInd, v3: temM3 ? m3.qlInd : -1 },
 
         // 3. SOCIAL
-        { dim: 'Social', nome: 'IDHM (Desenvolvimento Humano)', u1: m1.idhm.toFixed(3), u2: m2.idhm.toFixed(3), u3: temM3 ? m3.idhm.toFixed(3) : '-', v1: m1.idhm, v2: m2.idhm, v3: temM3 ? m3.idhm : -1 },
-        { dim: 'Social', nome: 'Índice de Gini (Desigualdade)', u1: m1.gini > 0 ? m1.gini.toFixed(2) : '-', u2: m2.gini > 0 ? m2.gini.toFixed(2) : '-', u3: temM3 ? (m3.gini > 0 ? m3.gini.toFixed(2) : '-') : '-', v1: m1.gini, v2: m2.gini, v3: temM3 ? m3.gini : -1, lowerIsBetter: true },
-        { dim: 'Social', nome: 'População no CadÚnico (%)', u1: m1.txCad.toFixed(1) + '%', u2: m2.txCad.toFixed(1) + '%', u3: temM3 ? m3.txCad.toFixed(1) + '%' : '-', v1: m1.txCad, v2: m2.txCad, v3: temM3 ? m3.txCad : -1, lowerIsBetter: true },
-        { dim: 'Social', nome: 'Dep. Recursos Transferência (IVCAD-DR)', u1: (m1.ivcadDr > 1 ? m1.ivcadDr.toFixed(1) + '%' : (m1.ivcadDr * 100).toFixed(1) + '%'), u2: (m2.ivcadDr > 1 ? m2.ivcadDr.toFixed(1) + '%' : (m2.ivcadDr * 100).toFixed(1) + '%'), u3: temM3 ? (m3.ivcadDr > 1 ? m3.ivcadDr.toFixed(1) + '%' : (m3.ivcadDr * 100).toFixed(1) + '%') : '-', v1: m1.ivcadDr, v2: m2.ivcadDr, v3: temM3 ? m3.ivcadDr : -1, lowerIsBetter: true },
-        { dim: 'Social', nome: 'Água pela Rede Geral (%)', u1: m1.agua.toFixed(1) + '%', u2: m2.agua.toFixed(1) + '%', u3: temM3 ? m3.agua.toFixed(1) + '%' : '-', v1: m1.agua, v2: m2.agua, v3: temM3 ? m3.agua : -1 },
-        { dim: 'Social', nome: 'IDEB (Anos Iniciais)', u1: m1.ideb.toFixed(1), u2: m2.ideb.toFixed(1), u3: temM3 ? m3.ideb.toFixed(1) : '-', v1: m1.ideb, v2: m2.ideb, v3: temM3 ? m3.ideb : -1 },
+        { dim: 'Social', nome: 'IDHM (Desenvolvimento Humano)', u1: numeroFichaBR(m1.idhm, 3), u2: numeroFichaBR(m2.idhm, 3), u3: temM3 ? numeroFichaBR(m3.idhm, 3) : '-', v1: m1.idhm, v2: m2.idhm, v3: temM3 ? m3.idhm : -1 },
+        { dim: 'Social', nome: 'Índice de Gini (Desigualdade)', u1: m1.gini > 0 ? numeroFichaBR(m1.gini, 2) : '-', u2: m2.gini > 0 ? numeroFichaBR(m2.gini, 2) : '-', u3: temM3 ? (m3.gini > 0 ? numeroFichaBR(m3.gini, 2) : '-') : '-', v1: m1.gini, v2: m2.gini, v3: temM3 ? m3.gini : -1, lowerIsBetter: true },
+        { dim: 'Social', nome: 'População no CadÚnico (%)', u1: numeroFichaBR(m1.txCad, 1) + '%', u2: numeroFichaBR(m2.txCad, 1) + '%', u3: temM3 ? numeroFichaBR(m3.txCad, 1) + '%' : '-', v1: m1.txCad, v2: m2.txCad, v3: temM3 ? m3.txCad : -1, lowerIsBetter: true },
+        { dim: 'Social', nome: 'Dep. Recursos Transferência (IVCAD-DR)', u1: (m1.ivcadDr > 1 ? numeroFichaBR(m1.ivcadDr, 1) + '%' : numeroFichaBR(m1.ivcadDr * 100, 1) + '%'), u2: (m2.ivcadDr > 1 ? numeroFichaBR(m2.ivcadDr, 1) + '%' : numeroFichaBR(m2.ivcadDr * 100, 1) + '%'), u3: temM3 ? (m3.ivcadDr > 1 ? numeroFichaBR(m3.ivcadDr, 1) + '%' : numeroFichaBR(m3.ivcadDr * 100, 1) + '%') : '-', v1: m1.ivcadDr, v2: m2.ivcadDr, v3: temM3 ? m3.ivcadDr : -1, lowerIsBetter: true },
+        { dim: 'Social', nome: 'Água pela Rede Geral (%)', u1: numeroFichaBR(m1.agua, 1) + '%', u2: numeroFichaBR(m2.agua, 1) + '%', u3: temM3 ? numeroFichaBR(m3.agua, 1) + '%' : '-', v1: m1.agua, v2: m2.agua, v3: temM3 ? m3.agua : -1 },
+        { dim: 'Social', nome: 'IDEB (Anos Iniciais)', u1: numeroFichaBR(m1.ideb, 1), u2: numeroFichaBR(m2.ideb, 1), u3: temM3 ? numeroFichaBR(m3.ideb, 1) : '-', v1: m1.ideb, v2: m2.ideb, v3: temM3 ? m3.ideb : -1 },
 
         // 4. FISCAL
         { dim: 'Fiscal', nome: 'CAPAG STN (Solvência Fiscal)', u1: m1.capag, u2: m2.capag, u3: temM3 ? m3.capag : '-', isCapag: true },
@@ -14268,20 +14379,23 @@ const fmtMoeda = (val) => {
         { dim: 'Fiscal', nome: 'Serviço da Dívida (Juros + Amortizações)', u1: fmtMoeda(m1.servicoDivida), u2: fmtMoeda(m2.servicoDivida), u3: temM3 ? fmtMoeda(m3.servicoDivida) : '-', v1: m1.servicoDivida, v2: m2.servicoDivida, v3: temM3 ? m3.servicoDivida : -1 },
 
         // 5. INOVAÇÃO & FIBRA
-        { dim: 'Inovação', nome: 'Cobertura por Fibra Óptica (%)', u1: m1.fibraPct.toFixed(1) + '%', u2: m2.fibraPct.toFixed(1) + '%', u3: temM3 ? m3.fibraPct.toFixed(1) + '%' : '-', v1: m1.fibraPct, v2: m2.fibraPct, v3: temM3 ? m3.fibraPct : -1 },
-        { dim: 'Inovação', nome: 'Participação InfoCom no VAB Serv. (%)', u1: m1.pctVabInfocom.toFixed(2) + '%', u2: m2.pctVabInfocom.toFixed(2) + '%', u3: temM3 ? m3.pctVabInfocom.toFixed(2) + '%' : '-', v1: m1.pctVabInfocom, v2: m2.pctVabInfocom, v3: temM3 ? m3.pctVabInfocom : -1 },
-        { dim: 'Inovação', nome: 'Quociente Locacional InfoCom (QL)', u1: m1.qlInfocom.toFixed(2), u2: m2.qlInfocom.toFixed(2), u3: temM3 ? m3.qlInfocom.toFixed(2) : '-', v1: m1.qlInfocom, v2: m2.qlInfocom, v3: temM3 ? m3.qlInfocom : -1 },
+        { dim: 'Inovação', nome: 'Cobertura por Fibra Óptica (%)',
+          u1: cobertura(m1), u2: cobertura(m2), u3: cobertura(m3),
+          v1: m1.temFibra ? m1.fibraPct : null, v2: m2.temFibra ? m2.fibraPct : null,
+          v3: m3?.temFibra ? m3.fibraPct : null },
+        { dim: 'Inovação', nome: 'Participação InfoCom no VAB Serv. (%)', u1: numeroFichaBR(m1.pctVabInfocom, 2) + '%', u2: numeroFichaBR(m2.pctVabInfocom, 2) + '%', u3: temM3 ? numeroFichaBR(m3.pctVabInfocom, 2) + '%' : '-', v1: m1.pctVabInfocom, v2: m2.pctVabInfocom, v3: temM3 ? m3.pctVabInfocom : -1 },
+        { dim: 'Inovação', nome: 'Quociente Locacional InfoCom (QL)', u1: numeroFichaBR(m1.qlInfocom, 2), u2: numeroFichaBR(m2.qlInfocom, 2), u3: temM3 ? numeroFichaBR(m3.qlInfocom, 2) : '-', v1: m1.qlInfocom, v2: m2.qlInfocom, v3: temM3 ? m3.qlInfocom : -1 },
         { dim: 'Inovação', nome: 'Empresas / Estabelecimentos TI', u1: m1.estabInfocom.toLocaleString('pt-BR'), u2: m2.estabInfocom.toLocaleString('pt-BR'), u3: temM3 ? m3.estabInfocom.toLocaleString('pt-BR') : '-', v1: m1.estabInfocom, v2: m2.estabInfocom, v3: temM3 ? m3.estabInfocom : -1 },
 
         // 6. DINÂMICA DAS EMPRESAS (SEPLAG)
         { dim: 'Dinâmica das Empresas', nome: 'Total de Estabelecimentos Ativos', u1: m1.empAtivas.toLocaleString('pt-BR'), u2: m2.empAtivas.toLocaleString('pt-BR'), u3: temM3 ? m3.empAtivas.toLocaleString('pt-BR') : '-', v1: m1.empAtivas, v2: m2.empAtivas, v3: temM3 ? m3.empAtivas : -1 },
-        { dim: 'Dinâmica das Empresas', nome: 'Densidade Empresarial (Empresas / 1k hab.)', u1: m1.empDensidade.toFixed(1), u2: m2.empDensidade.toFixed(1), u3: temM3 ? m3.empDensidade.toFixed(1) : '-', v1: m1.empDensidade, v2: m2.empDensidade, v3: temM3 ? m3.empDensidade : -1 },
+        { dim: 'Dinâmica das Empresas', nome: 'Densidade Empresarial (Empresas / mil hab.)', u1: numeroFichaBR(m1.empDensidade, 1), u2: numeroFichaBR(m2.empDensidade, 1), u3: temM3 ? numeroFichaBR(m3.empDensidade, 1) : '-', v1: m1.empDensidade, v2: m2.empDensidade, v3: temM3 ? m3.empDensidade : -1 },
         { dim: 'Dinâmica das Empresas', nome: 'Total de MEIs Ativos', u1: m1.empMei.toLocaleString('pt-BR'), u2: m2.empMei.toLocaleString('pt-BR'), u3: temM3 ? m3.empMei.toLocaleString('pt-BR') : '-', v1: m1.empMei, v2: m2.empMei, v3: temM3 ? m3.empMei : -1 },
-        { dim: 'Dinâmica das Empresas', nome: 'Taxa de MEIzação (%)', u1: m1.empTaxaMei.toFixed(1) + '%', u2: m2.empTaxaMei.toFixed(1) + '%', u3: temM3 ? m3.empTaxaMei.toFixed(1) + '%' : '-', v1: m1.empTaxaMei, v2: m2.empTaxaMei, v3: temM3 ? m3.empTaxaMei : -1 },
+        { dim: 'Dinâmica das Empresas', nome: 'Taxa de MEIzação (%)', u1: numeroFichaBR(m1.empTaxaMei, 1) + '%', u2: numeroFichaBR(m2.empTaxaMei, 1) + '%', u3: temM3 ? numeroFichaBR(m3.empTaxaMei, 1) + '%' : '-', v1: m1.empTaxaMei, v2: m2.empTaxaMei, v3: temM3 ? m3.empTaxaMei : -1 },
         { dim: 'Dinâmica das Empresas', nome: 'Saldo Líquido Empresarial (12 Meses)', u1: (m1.empSaldo12m >= 0 ? '+' : '') + m1.empSaldo12m.toLocaleString('pt-BR'), u2: (m2.empSaldo12m >= 0 ? '+' : '') + m2.empSaldo12m.toLocaleString('pt-BR'), u3: temM3 ? (m3.empSaldo12m >= 0 ? '+' : '') + m3.empSaldo12m.toLocaleString('pt-BR') : '-', v1: m1.empSaldo12m, v2: m2.empSaldo12m, v3: temM3 ? m3.empSaldo12m : -999999 },
         { dim: 'Dinâmica das Empresas', nome: 'Novas Empresas Abertas (12 Meses)', u1: m1.empAberturas12m.toLocaleString('pt-BR'), u2: m2.empAberturas12m.toLocaleString('pt-BR'), u3: temM3 ? m3.empAberturas12m.toLocaleString('pt-BR') : '-', v1: m1.empAberturas12m, v2: m2.empAberturas12m, v3: temM3 ? m3.empAberturas12m : -1 },
         { dim: 'Dinâmica das Empresas', nome: 'Empresas Fechadas (12 Meses)', u1: m1.empFechamentos12m.toLocaleString('pt-BR'), u2: m2.empFechamentos12m.toLocaleString('pt-BR'), u3: temM3 ? m3.empFechamentos12m.toLocaleString('pt-BR') : '-', v1: m1.empFechamentos12m, v2: m2.empFechamentos12m, v3: temM3 ? m3.empFechamentos12m : -1, lowerIsBetter: true },
-        { dim: 'Dinâmica das Empresas', nome: 'Idade Média do Parque (Anos)', u1: m1.empIdadeMedia.toFixed(1) + ' anos', u2: m2.empIdadeMedia.toFixed(1) + ' anos', u3: temM3 ? m3.empIdadeMedia.toFixed(1) + ' anos' : '-', v1: m1.empIdadeMedia, v2: m2.empIdadeMedia, v3: temM3 ? m3.empIdadeMedia : -1 },
+        { dim: 'Dinâmica das Empresas', nome: 'Idade Média do Parque (Anos)', u1: numeroFichaBR(m1.empIdadeMedia, 1) + ' anos', u2: numeroFichaBR(m2.empIdadeMedia, 1) + ' anos', u3: temM3 ? numeroFichaBR(m3.empIdadeMedia, 1) + ' anos' : '-', v1: m1.empIdadeMedia, v2: m2.empIdadeMedia, v3: temM3 ? m3.empIdadeMedia : -1 },
         { dim: 'Dinâmica das Empresas', nome: 'Capital Social Total Acumulado', u1: fmtMoeda(m1.empCapitalTotal), u2: fmtMoeda(m2.empCapitalTotal), u3: temM3 ? fmtMoeda(m3.empCapitalTotal) : '-', v1: m1.empCapitalTotal, v2: m2.empCapitalTotal, v3: temM3 ? m3.empCapitalTotal : -1 },
 
         // 7. AGRICULTURA & ESTIAGEM (IBGE: PAM)
@@ -14291,6 +14405,9 @@ const fmtMoeda = (val) => {
 
     let ultDim = '';
 
+    const municipios = [m1, m2, m3].filter(Boolean);
+    const notas = { A: 4, B: 3, C: 2, D: 1 };
+    const classes = ['text-orange-900', 'text-emerald-900', 'text-purple-900'];
     metricas.forEach(row => {
         if (row.dim !== ultDim) {
             ultDim = row.dim;
@@ -14313,55 +14430,39 @@ const fmtMoeda = (val) => {
             `);
         }
 
-        // Determinar o líder
-        let liderNome = '-';
-        let liderCor = 'slate';
-        if (!row.isCapag && row.v1 !== undefined && row.v2 !== undefined) {
-            const vals = [
-                { nome: m1.nome, val: row.v1, cor: '#2563EB' },
-                { nome: m2.nome, val: row.v2, cor: '#10B981' }
-            ];
-            if (temM3 && row.v3 >= 0) {
-                vals.push({ nome: m3.nome, val: row.v3, cor: '#8B5CF6' });
-            }
-            if (row.lowerIsBetter) {
-                vals.sort((a, b) => a.val - b.val);
+        const valores = [row.v1, row.v2, row.v3];
+        const exibidos = [row.u1, row.u2, row.u3];
+        const candidatos = municipios.map((m, i) => ({
+            nome: m.nome,
+            valor: row.isCapag ? notas[m.capag] : valores[i],
+            indice: i
+        })).filter(item => Number.isFinite(item.valor) && exibidos[item.indice] !== '-');
+
+        let destaque = '-';
+        let cor = '';
+        if (candidatos.length >= 2) {
+            const comparar = row.lowerIsBetter ? Math.min : Math.max;
+            const melhor = comparar(...candidatos.map(item => item.valor));
+            const lideres = candidatos.filter(item => item.valor === melhor);
+            if (lideres.length > 1) {
+                destaque = 'Empate';
+                cor = '#475569';
             } else {
-                vals.sort((a, b) => b.val - a.val);
-            }
-            if (vals[0].val > 0) {
-                liderNome = vals[0].nome;
-                liderCor = vals[0].cor;
-            }
-        } else if (row.isCapag) {
-            const rankCap = { 'A': 4, 'B': 3, 'C': 2, 'D': 1 };
-            const r1 = rankCap[m1.capag] || 0;
-            const r2 = rankCap[m2.capag] || 0;
-            const r3 = temM3 ? (rankCap[m3.capag] || 0) : 0;
-            const maxR = Math.max(r1, r2, r3);
-            if (maxR > 0) {
-                if (r1 === maxR && r2 < maxR && r3 < maxR) { liderNome = m1.nome; liderCor = '#2563EB'; }
-                else if (r2 === maxR && r1 < maxR && r3 < maxR) { liderNome = m2.nome; liderCor = '#10B981'; }
-                else if (r3 === maxR && r1 < maxR && r2 < maxR) { liderNome = m3.nome; liderCor = '#8B5CF6'; }
-                else { liderNome = 'Empate'; liderCor = '#64748B'; }
+                destaque = lideres[0].nome;
+                cor = ['#c2410c', '#047857', '#6d28d9'][lideres[0].indice];
             }
         }
 
-        const badgeLider = liderNome !== '-' && liderNome !== 'Empate'
-            ? `<span class="badge rounded-pill text-[10px] font-bold text-white px-2 py-0.5" style="background-color: ${liderCor};">${liderNome}</span>`
-            : (liderNome === 'Empate' ? `<span class="badge bg-slate-200 text-slate-700 text-[10px] font-semibold">Empate</span>` : '-');
-
-        const col3Html = temM3 ? `<td class="text-center font-bold text-purple-900">${row.u3}</td>` : '';
-
-        $tbody.append(`
-            <tr>
-                <td class="font-semibold text-slate-800 text-xs">${row.nome}</td>
-                <td class="text-center font-bold text-blue-900">${row.u1}</td>
-                <td class="text-center font-bold text-emerald-900">${row.u2}</td>
-                ${col3Html}
-                <td class="text-center">${badgeLider}</td>
-            </tr>
-        `);
+        const linha = $('<tr class="ficha-comparacao-linha">').appendTo($tbody);
+        $('<th scope="row" class="font-semibold text-slate-800 text-xs">').text(row.nome).appendTo(linha);
+        function celula(rotulo, classe) {
+            const td = $('<td class="text-center">').addClass(classe).appendTo(linha);
+            $('<span class="ficha-rotulo-celula" aria-hidden="true">').text(rotulo).appendTo(td);
+            return $('<span>').appendTo(td);
+        }
+        municipios.forEach((m, i) => celula(m.nome, 'font-bold ' + classes[i]).text(exibidos[i]));
+        const selo = celula('Destaque', '').text(destaque);
+        if (cor) selo.addClass('badge rounded-pill text-white').css('background-color', cor);
     });
 }
 
@@ -14469,14 +14570,14 @@ window.renderizarResumoHabitacao = function () {
             $('#reurb_kpi_entregues').text(fmtInt(r.titulos_entregues));
             $('#reurb_kpi_andamento').text(fmtInt(r.titulos_andamento));
             $('#reurb_kpi_mulheres').text(fmtInt(r.total_mulheres));
-            $('#reurb_kpi_mulheres_pct').text(`${(r.percent_mulheres || 0).toFixed(1)}% do total`);
+            $('#reurb_kpi_mulheres_pct').text(`${numeroFichaBR(r.percent_mulheres || 0, 1)}% do total`);
             $('#reurb_kpi_nucleos').text(fmtInt(r.total_nucleos));
             $('#reurb_kpi_municipios').text(fmtInt(r.total_municipios));
 
             const setMetricaClassif = (idNum, idDesc, m) => {
                 if (!m) return;
                 $(`#${idNum}`).text(fmtInt(m.entregues));
-                $(`#${idDesc}`).text(`${fmtInt(m.previstos)} previstos (${(m.percent || 0).toFixed(1)}%)`);
+                $(`#${idDesc}`).text(`${fmtInt(m.previstos)} previstos (${numeroFichaBR(m.percent || 0, 1)}%)`);
             };
             setMetricaClassif('reurb_kpi_classif_regmel', 'reurb_kpi_classif_regmel_desc', r.classif_regmel);
             setMetricaClassif('reurb_kpi_classif_fundiaria', 'reurb_kpi_classif_fundiaria_desc', r.classif_fundiaria);
@@ -15327,7 +15428,7 @@ window.renderizarResumoObras = function () {
             $('#obras_kpi_execucao').text(fmtInt(k.em_execucao));
             $('#obras_kpi_concluidas').text(fmtInt(k.concluidas));
             $('#obras_kpi_investimento').text(fmtMoedaBiMi(k.investimento_total));
-            $('#obras_kpi_exec_media').text(`${(k.media_exec_fisica || 0).toFixed(1)}%`);
+            $('#obras_kpi_exec_media').text(`${numeroFichaBR(k.media_exec_fisica || 0, 1)}%`);
             $('#obras_kpi_municipios').text(fmtInt(k.municipios_cobertos));
 
             $('#obras_box_stat_muns').text(fmtInt(k.municipios_cobertos));
@@ -15627,7 +15728,7 @@ window.renderizarResumoObras = function () {
                                     </div>
                                     <div class="d-flex justify-content-between p-2 rounded-lg bg-white border border-slate-200">
                                         <span class="text-slate-500 font-bold">Avanço Físico Médio:</span>
-                                        <strong class="text-purple-700 font-black">${(props.obras_media_exec || 0).toFixed(1)}%</strong>
+                                        <strong class="text-purple-700 font-black">${numeroFichaBR(props.obras_media_exec || 0, 1)}%</strong>
                                     </div>
                                 </div>
                             </div>
@@ -15666,7 +15767,7 @@ window.renderizarResumoObras = function () {
                                     </div>
                                     <div class="d-flex justify-content-between p-2 rounded-lg bg-white border border-slate-200">
                                         <span class="text-slate-500 font-bold">Avanço Físico:</span>
-                                        <strong class="text-amber-600 font-black">${(props.exec_fisica || 0).toFixed(1)}%</strong>
+                                        <strong class="text-amber-600 font-black">${numeroFichaBR(props.exec_fisica || 0, 1)}%</strong>
                                     </div>
                                     ${props.valor ? `
                                     <div class="d-flex justify-content-between p-2 rounded-lg bg-white border border-slate-200">
@@ -16295,13 +16396,6 @@ window.limparFiltroHabitacao = function () {
     }
 };
 
-
-window.addEventListener('resize', () => {
-    if (mapIluminacao && typeof mapIluminacao.resize === 'function') mapIluminacao.resize();
-    if (chartIluminacaoStatus && typeof chartIluminacaoStatus.resize === 'function') chartIluminacaoStatus.resize();
-    if (chartIluminacaoPorMun && typeof chartIluminacaoPorMun.resize === 'function') chartIluminacaoPorMun.resize();
-    if (dataTableIluminacao && typeof dataTableIluminacao.columns.adjust === 'function') dataTableIluminacao.columns.adjust();
-});
 
 window.addEventListener('resize', () => {
     // ...

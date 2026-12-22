@@ -3,6 +3,109 @@
    Estilização específica para mapas, clusters e spinners de carregamento progressivo
    ========================================================================== */
 
+#aba_regioes :is(.rd-cabecalho, .rd-cabecalho-redes, .rd-filtros-comp, #controles_regioes_individual, #rd_redes_visao_comparador, #rd_redes_visao_ficha) :is(.d-flex, .d-inline-flex, .d-flex > *, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#aba_regioes :is(.badge, h2, h3, h4, h5, .btn, #rd_sticky_nome_atual) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#aba_regioes .badge {
+  max-width: 100%;
+  line-height: 1.35;
+}
+
+#aba_regioes:has(#subaba_rd_diagnostico.d-none) .rd-cabecalho > div:first-child > div:first-child,
+#aba_regioes #controles_regioes_individual[inert],
+#aba_regioes [data-estado] > :not(.rd-aviso, .rd-cabecalho-redes, .rd-filtros-comp),
+#aba_regioes [data-estado] > .rd-cabecalho-redes .rd-abas,
+#aba_regioes [data-filtros-indisponiveis] > .rd-filtros-comp {
+  display: none !important;
+}
+
+#aba_regioes .rd-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  background: var(--bs-white);
+  color: var(--aurora-navy);
+}
+
+#aba_regioes .rd-aviso button {
+  min-height: 44px;
+}
+
+@media screen and (max-width: 991px) {
+  #aba_regioes > .container-fluid {
+    padding-inline: 1rem !important;
+  }
+  #aba_regioes :is(.rd-cabecalho-redes, .rd-filtros-comp, #subaba_rd_redes .p-4) {
+    padding: 1rem !important;
+  }
+  #aba_regioes .rd-abas {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 1.25rem !important;
+  }
+  #aba_regioes .rd-abas .btn {
+    padding: .5rem .125rem !important;
+    border-radius: 1rem !important;
+    min-height: 44px;
+  }
+  #aba_regioes .rd-abas i {
+    display: block;
+    margin: 0 auto .25rem !important;
+  }
+  #aba_regioes :is(#rd_redes_visao_comparador, #rd_redes_visao_ficha) .d-flex {
+    flex-wrap: wrap;
+  }
+  #aba_regioes :is(#rd_redes_visao_comparador, #rd_redes_visao_ficha) :is(.flex-grow-1, select) {
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+}
+
+@media screen and (min-width: 768px) {
+  #aba_regioes #regioes_tipo_agrupamento {
+    max-width: 20rem !important;
+  }
+}
+
+@media screen and (max-width: 389px) {
+  #controles_regioes_individual > div > i {
+    display: none;
+  }
+  #controles_regioes_individual > div {
+    padding-inline: .5rem !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  #aba_regioes :is(.rd-cabecalho > div, #controles_regioes_individual, #controles_regioes_individual > div) {
+    width: 100%;
+  }
+  #aba_regioes #controles_regioes_individual select {
+    flex: 1;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 44px;
+    text-overflow: ellipsis;
+  }
+  #aba_regioes #rd_pdf {
+    min-height: 44px;
+  }
+}
+
 .rd-cluster-spinner {
   position: absolute;
   top: 0;
@@ -30,7 +133,7 @@
   width: 2.2rem;
   height: 2.2rem;
   border-width: 0.22em;
-  color: #ff5a26 !important;
+  color: var(--aurora-orange) !important;
 }
 
 .rd-cluster-spinner-text {
@@ -43,7 +146,381 @@
   margin-top: 0.6rem;
 }
 
+#aba_regioes:has(#subaba_rd_diagnostico.d-none) .rd-so-diagnostico {
+  display: none;
+}
+
+#aba_regioes .rd-campo label {
+  display: block;
+  margin: 0 0 .25rem .8rem;
+  font-size: .8rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+#aba_regioes .rd-campo > div,
+#rd_pdf {
+  min-height: 44px;
+}
+
+#rd_visao_geral .kpi-modern-header {
+  flex: 1;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  color: #475569 !important;
+  font-size: .875rem !important;
+}
+
+#rd_visao_geral .kpi-modern-body {
+  margin: 0 !important;
+}
+
+#rd_container_resumo_executivo .aurora-bento-highlights {
+  overflow-wrap: anywhere;
+}
+
+#rd_visao_geral .kpi-modern-number {
+  font-variant-numeric: tabular-nums;
+}
+
+#rd_visao_geral .kpi-modern-footer {
+  text-wrap: balance;
+  font-size: .8rem !important;
+  color: #475569 !important;
+}
+
+@media screen and (min-width: 375px) and (max-width: 991px) {
+  #rd_visao_geral {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (min-width: 375px) and (max-width: 575px) {
+  #rd_visao_geral .kpi-compact {
+    padding: .75rem !important;
+  }
+  #rd_visao_geral .kpi-modern-icon {
+    width: 26px !important;
+    height: 26px !important;
+    flex: none;
+  }
+  #rd_visao_geral .kpi-modern-header {
+    font-size: .78rem !important;
+    min-height: 2rem;
+  }
+  #rd_visao_geral .kpi-modern-number {
+    font-size: clamp(1rem, 4.4vw, 1.35rem) !important;
+  }
+  #rd_visao_geral .kpi-modern-footer {
+    font-size: .75rem !important;
+    min-height: 2.7rem;
+  }
+}
+
+#rd_scrollspy_nav {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  padding-block: .4rem;
+}
+
+#rd_scrollspy_nav .flex-grow-1 {
+  min-width: 0;
+}
+
+#rd_scrollspy_nav .rd-trocar {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  max-width: 100%;
+  color: var(--aurora-orange-dark);
+  font-weight: 700;
+  font-size: .875rem;
+}
+
+#rd_scrollspy_nav #rd_sticky_nome_atual {
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#aba_regioes .dropdown-menu {
+  max-width: calc(100vw - 2rem);
+  max-height: min(60dvh, 25rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#controles_regioes .dropdown-menu {
+  z-index: 1021;
+}
+
+#aba_regioes .dropdown-menu-end {
+  width: 16rem;
+}
+
+#rd_scrollspy_nav .rd-trocar + .dropdown-menu {
+  width: 21rem;
+}
+
+#rd_busca {
+  position: sticky;
+  top: 0;
+}
+
+#rd_scrollspy_nav button, #aba_regioes .dropdown-item, .rd-acoes button {
+  min-height: 44px;
+}
+
+#aba_regioes .dropdown-item {
+  white-space: normal;
+  font-size: .9rem;
+  text-align: left;
+}
+
+#rd_scrollspy_nav [aria-current] {
+  color: #9a3412;
+  background: #fff7ed;
+  font-weight: 700;
+}
+
+#subaba_rd_diagnostico :is(section, #rd_visao_geral, #sec_desenvolvimento_regional) {
+  scroll-margin-top: 4.5rem;
+}
+
+.rd-acoes button {
+  font-weight: 700;
+  font-size: .875rem;
+  color: var(--aurora-orange-dark);
+  padding-inline: .5rem;
+}
+
+.rd-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: .875rem .25rem;
+  margin-bottom: .75rem;
+  border-bottom: 2px solid #e2e8f0;
+  color: #1e293b;
+  font-size: 1.125rem;
+  font-weight: 800;
+  text-align: left;
+}
+
+.rd-toggle::after {
+  content: '';
+  width: .6rem;
+  height: .6rem;
+  flex: none;
+  margin-inline: .75rem;
+  border: solid var(--aurora-orange-dark);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.rd-toggle[aria-expanded="true"]::after {
+  transform: rotate(225deg);
+}
+
+@media screen {
+  /* Conservar a largura de cálculo dos gráficos enquanto recolhidos. */
+  #aba_regioes [data-painel][inert] {
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+    border-block-width: 0;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  #controles_regioes > .dropdown, #rd_pdf {
+    width: 100%;
+  }
+  #aba_regioes .rd-campo > div {
+    padding-inline: .6rem !important;
+  }
+}
+
+#aba_regioes > .container-fluid {
+  max-width: 1600px;
+}
+
+#aba_regioes :is(.rd-abas button, #eco_btn_ref_pe, #eco_btn_ref_br, .rd-card-details summary) {
+  min-height: 36px;
+}
+
+#aba_regioes :is(select, input[type="search"], .rd-aviso button, #rd_pdf, #rd_pan_ordem) {
+  min-height: 44px;
+}
+
+#aba_regioes :is(button, select, input, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--aurora-orange-dark) !important;
+  outline-offset: 2px;
+}
+
+#aba_regioes :is(h4, h5, label, .kpi-modern-header) {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+#aba_regioes :is(.kpi-modern-card, .aurora-info-card, .btn) {
+  transition-property: background-color, color, border-color, box-shadow, transform !important;
+}
+
+#aba_regioes .aurora-info-card {
+  box-shadow: none;
+}
+
+#rd_indicadores .grid {
+  row-gap: 1rem;
+}
+
+#aba_regioes .table-responsive {
+  overscroll-behavior-x: contain;
+}
+
+.rd-panorama thead button {
+  font: inherit;
+  min-height: 40px;
+  text-align: inherit;
+}
+
+.rd-panorama [aria-sort="ascending"] button::after { content: ' ↑'; }
+.rd-panorama [aria-sort="descending"] button::after { content: ' ↓'; }
+
+.rd-abrir-rede {
+  color: var(--aurora-navy);
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 40px;
+}
+
+.rd-panorama tr:has(.rd-abrir-rede) {
+  cursor: pointer;
+}
+
+.rd-ordenacao {
+  display: none;
+}
+
+@media screen and (max-width: 991px) {
+  #aba_regioes .rd-abas button,
+  #aba_regioes :is(#eco_btn_ref_pe, #eco_btn_ref_br, .rd-abrir-rede, .rd-card-details summary, label:has(#eco_chk_massa_critica)) {
+    min-height: 44px;
+  }
+
+  .rd-ordenacao {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: .75rem 0;
+    font-size: .875rem;
+    font-weight: 600;
+  }
+
+  #rd_pan_coluna {
+    flex: 1 1 9rem;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
+  #aba_regioes .rd-panorama {
+    max-height: min(65dvh, 34rem) !important;
+    scroll-padding-top: 3rem;
+  }
+
+  .rd-panorama :is(table, tbody, tr) {
+    display: block;
+    width: 100%;
+  }
+
+  .rd-panorama thead {
+    display: none;
+  }
+
+  #aba_regioes .rd-panorama tbody th {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: .25rem .75rem;
+    background: #fff7ed;
+    color: var(--aurora-navy);
+  }
+
+  #aba_regioes .rd-panorama tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    padding: .55rem .75rem;
+    font-size: .8125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rd-panorama td[data-rotulo]::before {
+    content: attr(data-rotulo);
+    color: #475569;
+    text-align: left;
+    font-weight: 500;
+    max-width: 65%;
+    overflow-wrap: anywhere;
+  }
+
+  #aba_regioes .table-responsive:not(.rd-panorama) table {
+    min-width: 38rem;
+  }
+
+  #aba_regioes .table-responsive:not(.rd-panorama) :is(th,td):first-child {
+    min-width: min(8rem, 38vw);
+    position: sticky;
+    left: 0;
+    background: var(--bs-body-bg);
+    max-width: 42vw;
+    overflow-wrap: anywhere;
+    z-index: 1;
+  }
+}
+
+@media screen and (max-width: 575px) {
+  #aba_regioes :is(#eco_chart_ql, #eco_chart_ss) {
+    height: 560px !important;
+  }
+  #aba_regioes #eco_chart_hhi_comp {
+    height: 450px !important;
+  }
+  #aba_regioes #eco_rd_conteudo [data-painel].p-4 {
+    padding-inline: .75rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #aba_regioes *, #aba_regioes *::before, #aba_regioes *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media print {
+  #aba_regioes .rd-toggle {
+    display: block !important;
+    break-after: avoid;
+  }
+  .rd-toggle::after,
+  [data-relatorio="resumo"] :is(#rd_dimensoes, #sec_desenvolvimento_regional),
+  [data-relatorio="atual"] section:has(> [inert]) {
+    display: none !important;
+  }
   .rd-cluster-spinner {
     display: none !important;
   }

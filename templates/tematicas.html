@@ -2,7 +2,7 @@
             <div class="tab-pane relative" data-value="Programas" id="aba_tematicas">
               <div class="container-fluid mt-3 px-4 pb-5">
                 <div class="border-b-2 border-slate-200 pb-3 mb-4 mt-2">
-                  <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Programas Prioritários</h2>
+                  <h2 class="aurora-titulo-consulta text-slate-800 uppercase tracking-tight mb-0">Programas Prioritários</h2>
                   <p class="text-sm font-bold text-slate-500 mb-0">Programas Prioritários, Investimentos Estruturadores e Visão Territorial do Estado</p>
                 </div>
                 <div id="sec_tematicas_resumo_executivo" class="border-b-2 border-slate-200 pb-2 mb-3 mt-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -416,7 +416,7 @@
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
                                 <span class="text-[11px] font-bold text-slate-600 uppercase block">Cozinhas</span>
-                                <span class="text-sm font-black text-amber-600">402</span>
+                                <span class="text-sm font-black text-amber-700">402</span>
                               </div>
                               <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center">
                                 <span class="text-[11px] font-bold text-slate-600 uppercase block">Mães de PE</span>
@@ -2529,6 +2529,10 @@
                             <i class="fas fa-building me-1.5 text-amber-600"></i>
                             Empreendimentos
                           </button>
+                          <button id="btn_visao_hab_renda" class="btn btn-sm btn-light text-slate-600 rounded-pill px-3 py-1 font-bold text-xs transition-all" onclick="window.alternarVisaoHabitacao(&#39;renda_proximidade&#39;, this)">
+                            <i class="fas fa-layer-group me-1.5 text-rose-600"></i>
+                            Renda e proximidade
+                          </button>
                         </div>
                         <div id="legenda_hab_cluster" class="d-flex align-items-center gap-1.5 flex-wrap text-xs font-semibold text-slate-600">
                           <span>Volume Agrupado:</span>
@@ -2556,6 +2560,21 @@
                           <span class="badge text-white px-2 py-0.5" style="background-color: #fdba74; color: #7c2d12;">1 - 2</span>
                           <span class="badge text-white px-2 py-0.5" style="background-color: #fb923c;">3 - 5</span>
                           <span class="badge text-white px-2 py-0.5" style="background-color: #c2410c;">&gt; 5</span>
+                        </div>
+                        <div id="legenda_hab_renda" class="d-none align-items-center gap-2 flex-wrap text-xs font-semibold text-slate-600">
+                          <select id="hab_h3_prog_cenario" class="form-select form-select-sm w-auto text-xs font-bold" onchange="window.atualizarCamadaHabitacaoH3Programa()">
+                            <option value="ativo" selected>Concluídas ou em execução</option>
+                            <option value="carteira">Carteira completa</option>
+                          </select>
+                          <select id="hab_h3_prog_recorte" class="form-select form-select-sm w-auto text-xs font-bold" onchange="window.atualizarCamadaHabitacaoH3Programa()">
+                            <option value="PE" selected>Todo o estado (PE)</option>
+                            <option value="municipios_com_local">Municípios com local</option>
+                          </select>
+                          <label class="form-check form-switch d-inline-flex align-items-center gap-1.5 mb-0 text-xs font-bold text-rose-700 cursor-pointer">
+                            <input id="hab_h3_prog_lacunas" class="form-check-input m-0" type="checkbox" onchange="window.atualizarCamadaHabitacaoH3Programa()">
+                            <span>Lacunas em Q1</span>
+                          </label>
+                          <span id="legenda_hab_renda_badges" class="d-inline-flex align-items-center gap-1 flex-wrap"></span>
                         </div>
                       </div>
                     </div>
@@ -2596,6 +2615,7 @@
                             </div>
                           </div>
                           <div id="habitacao_box_content_active" class="d-none flex-column h-100"></div>
+                          <div id="habitacao_box_content_h3" class="d-none flex-column gap-2"></div>
                         </div>
                       </div>
                     </div>

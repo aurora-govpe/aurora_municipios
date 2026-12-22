@@ -153,63 +153,37 @@ window.irParaRD = function(nomeRD) {
     setTimeout(aplicarSelecaoRD, 150);
 };
 
-// Execução da busca a partir do input da Landing Page
-window.executarBuscaLanding = function() {
-    const input = document.getElementById("landing_search_input");
-    if (!input) return;
-    const termo = input.value.trim();
-    if (!termo) {
-        input.focus();
-        return;
-    }
-
-    const termoNorm = normalizarTexto(termo);
-
-    // 1. Testa se é uma Região de Desenvolvimento
-    for (let i = 0; i < window.rdsPernambuco.length; i++) {
-        const rd = window.rdsPernambuco[i];
-        const rdNorm = normalizarTexto(rd);
-        if (rdNorm === termoNorm || rdNorm.includes(termoNorm) || termoNorm.includes(rdNorm)) {
-            window.irParaRD(rd);
-            return;
-        }
-    }
-
-    // 2. Testa na lista de 185 municípios de Pernambuco
-    for (let i = 0; i < window.municipiosPernambuco.length; i++) {
-        const mun = window.municipiosPernambuco[i];
-        const munNorm = normalizarTexto(mun);
-        if (munNorm === termoNorm || munNorm.startsWith(termoNorm) || munNorm.includes(termoNorm)) {
-            window.irParaMunicipio(mun);
-            return;
-        }
-    }
-
-    // 3. Sem correspondência: exibe feedback inline sem navegar às cegas
-    const box = document.getElementById("landing_search_suggestions");
-    if (box) {
-        box.innerHTML = `<div class="px-4 py-3 text-xs text-slate-600 font-semibold">Nenhum município ou região encontrado para "${termo.replace(/</g, "&lt;")}".</div>`;
-        box.classList.remove("d-none");
-    }
-    input.focus();
-};
-
 // ==========================================================================
 // CARREGAMENTO DINÂMICO DE MACROINDICADORES (df_indicadores_ufs)
 // ==========================================================================
 window.carregarDadosLanding = async function() {
+    const grid = document.querySelector('.aurora-landing-kpis');
+    const status = document.getElementById('landing_status');
+    const retry = document.getElementById('landing_retry');
+    if (!grid || !status || !retry || grid.dataset.loading) return;
+    grid.dataset.loading = 'true';
+    grid.setAttribute('aria-busy', 'true');
+    status.textContent = 'Carregando indicadores…';
+    retry.hidden = true;
+    const cards = Array.from(grid.children);
+    for (const card of cards) {
+        card.querySelector('[id$="_val"]').textContent = '—';
+        card.querySelector('[id$="_sub"]').textContent = '';
+        card.querySelectorAll('[id*="_rank_"], #landing_pib_per_capita_badge').forEach(el => el.textContent = '');
+        card.lastElementChild.hidden = true;
+    }
     const basePath = window.basePath || '';
 
     // 1. Obtém os dados de indicadores da UF 'PE'
     let listaIndicadores = null;
-    if (window.dadosSocioAmbientaisUFs && Array.isArray(window.dadosSocioAmbientaisUFs['PE']) && window.dadosSocioAmbientaisUFs['PE'].length > 0) {
+    if (!grid.dataset.retry && window.dadosSocioAmbientaisUFs && Array.isArray(window.dadosSocioAmbientaisUFs['PE']) && window.dadosSocioAmbientaisUFs['PE'].length > 0) {
         listaIndicadores = window.dadosSocioAmbientaisUFs['PE'];
     } else {
         try {
             const res = await window.fetchSeguro(`${basePath}/api/ufs/data?uf=PE`);
             if (res && res.ok) {
                 const json = await res.json();
-                if (json && json.indicadores) {
+                if (Array.isArray(json?.indicadores)) {
                     listaIndicadores = json.indicadores;
                     if (!window.dadosSocioAmbientaisUFs) window.dadosSocioAmbientaisUFs = {};
                     window.dadosSocioAmbientaisUFs['PE'] = json.indicadores;
@@ -223,18 +197,15 @@ window.carregarDadosLanding = async function() {
         }
     }
 
-    if (!listaIndicadores || !Array.isArray(listaIndicadores) || listaIndicadores.length === 0) {
-        return; // Mantém os fallbacks estáticos já presentes no HTML caso a API não responda
-    }
+    const falha = !Array.isArray(listaIndicadores);
+    if (falha) listaIndicadores = [];
 
     // Helper para buscar o registro mais recente de um indicador
     const buscarMaisRecente = function(siglas) {
         const siglasArr = Array.isArray(siglas) ? siglas : [siglas];
-        const rows = listaIndicadores.filter(d => 
-            siglasArr.includes(d.sigla_indicador) && 
-            d.valor !== null && 
-            d.valor !== undefined && 
-            !isNaN(Number(d.valor))
+        const rows = listaIndicadores.filter(d =>
+            siglasArr.includes(d?.sigla_indicador) &&
+            String(d.valor ?? '').trim() !== '' && Number.isFinite(Number(d.valor))
         );
         if (rows.length === 0) return null;
         rows.sort((a, b) => Number(b.ano || 0) - Number(a.ano || 0));
@@ -252,12 +223,10 @@ window.carregarDadosLanding = async function() {
     const itemPop = buscarMaisRecente(['populacao_total', 'populacao']);
     if (itemPop) {
         const elVal = document.getElementById('landing_populacao_val');
-        const elSub = document.getElementById('landing_populacao_sub');
         const elRankBr = document.getElementById('landing_populacao_rank_br');
         const elRankNe = document.getElementById('landing_populacao_rank_ne');
 
         if (elVal) elVal.textContent = fmtNum(itemPop.valor, 0);
-        if (elSub && itemPop.ano) elSub.textContent = `Habitantes Estimados (${itemPop.ano})`;
         if (elRankBr && itemPop.rank_br) elRankBr.textContent = `${itemPop.rank_br}º no Brasil`;
         if (elRankNe && itemPop.rank_ne) elRankNe.textContent = `${itemPop.rank_ne}º no Nordeste`;
     }
@@ -266,13 +235,10 @@ window.carregarDadosLanding = async function() {
     const itemPibTot = buscarMaisRecente(['pib_total_reais', 'pib_total', 'pib']);
     if (itemPibTot) {
         const elVal = document.getElementById('landing_pib_total_val');
-        const elSub = document.getElementById('landing_pib_total_sub');
         const elRankNe = document.getElementById('landing_pib_total_rank_ne');
-        const elDesc = document.getElementById('landing_pib_total_desc');
 
         const valBi = Number(itemPibTot.valor) / 1e9;
         if (elVal) elVal.textContent = `R$ ${valBi.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Bi`;
-        if (elSub && itemPibTot.ano) elSub.textContent = `Soma das Economias Municipais (${itemPibTot.ano})`;
         if (elRankNe && itemPibTot.rank_ne) {
             elRankNe.textContent = `${itemPibTot.rank_ne}º Maior do NE`;
         } else if (elRankNe && itemPibTot.rank_br) {
@@ -284,12 +250,9 @@ window.carregarDadosLanding = async function() {
     const itemPibCap = buscarMaisRecente(['pib_per_capita', 'pib_percapita']);
     if (itemPibCap) {
         const elVal = document.getElementById('landing_pib_per_capita_val');
-        const elSub = document.getElementById('landing_pib_per_capita_sub');
         const elBadge = document.getElementById('landing_pib_per_capita_badge');
-        const elDesc = document.getElementById('landing_pib_per_capita_desc');
 
         if (elVal) elVal.textContent = `R$ ${fmtNum(Math.round(itemPibCap.valor), 0)}`;
-        if (elSub && itemPibCap.ano) elSub.textContent = `Renda Econômica Média Anual (${itemPibCap.ano})`;
         if (elBadge && itemPibCap.rank_ne) {
             elBadge.textContent = `${itemPibCap.rank_ne}º no Nordeste`;
         }
@@ -299,14 +262,12 @@ window.carregarDadosLanding = async function() {
     const itemArea = buscarMaisRecente(['area_total_ha', 'area_km2', 'area_territorial']);
     if (itemArea) {
         const elVal = document.getElementById('landing_area_territorial_val');
-        const elSub = document.getElementById('landing_area_territorial_sub');
 
         let valKm2 = Number(itemArea.valor);
         if (itemArea.sigla_indicador === 'area_total_ha') {
             valKm2 = valKm2 / 100;
         }
         if (elVal) elVal.textContent = `${fmtNum(Math.round(valKm2), 0)} km²`;
-        if (elSub && itemArea.ano) elSub.textContent = `Extensão Territorial de PE (${itemArea.ano})`;
     }
 
     // 5. Total de Municípios e RDs (sincronizados dinamicamente)
@@ -324,17 +285,26 @@ window.carregarDadosLanding = async function() {
         if (elRdsBadge) elRdsBadge.textContent = window.rdsPernambuco.length;
     }
 
-    // 6. Atualização dos Dados (tag de data no topo)
-    const elAtualizacao = document.getElementById('landing_data_atualizacao_txt');
-    if (elAtualizacao) {
-        let anos = [itemPop, itemPibTot, itemPibCap, itemArea].filter(Boolean).map(it => Number(it.ano) || 0);
-        let anoRecente = anos.length > 0 ? Math.max(...anos) : 2026;
-        const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-        const mesAtual = meses[new Date().getMonth()];
-        elAtualizacao.textContent = `Atualizado em: ${mesAtual}/${anoRecente}`;
-    }
+    const itens = { landing_populacao_val: itemPop, landing_pib_total_val: itemPibTot,
+        landing_pib_per_capita_val: itemPibCap, landing_area_territorial_val: itemArea };
+    const total = Object.values(itens).filter(Boolean).length;
+    cards.forEach(card => {
+        const item = itens[card.querySelector('[id$="_val"]').id];
+        const ano = item?.ano;
+        card.querySelector('[id$="_sub"]').textContent = !item ? 'Indisponível'
+            : Number(ano) > 0 ? 'Referência em ' + ano : 'Ano não informado';
+        card.lastElementChild.hidden = !item;
+    });
+    status.textContent = falha ? 'Não foi possível carregar os indicadores.'
+        : !total ? 'Nenhum indicador disponível.'
+        : total < cards.length ? 'Alguns indicadores estão indisponíveis.'
+        : '';
+    retry.hidden = total === cards.length;
 
-    console.log("✅ [Landing] Grandes Números de Pernambuco atualizados a partir de df_indicadores_ufs!");
+    grid.setAttribute('aria-busy', 'false');
+    if (retry.hidden) delete grid.dataset.retry;
+    else grid.dataset.retry = 'true';
+    delete grid.dataset.loading;
 };
 
 // Autocomplete em tempo real para a busca da Landing Page
@@ -343,10 +313,13 @@ window.inicializarAutocompleteLanding = function() {
     const box = document.getElementById("landing_search_suggestions");
     if (!input || !box || input.dataset.autocompleteBound) return;
     input.dataset.autocompleteBound = "1";
+    input.removeAttribute("onkeydown");
 
     let indiceAtivo = -1;
 
     const fechar = () => {
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
         box.classList.add("d-none");
         box.innerHTML = "";
         indiceAtivo = -1;
@@ -363,9 +336,9 @@ window.inicializarAutocompleteLanding = function() {
     };
 
     const renderizar = (termo) => {
+        fechar();
         const norm = normalizarTexto(termo);
         if (!norm || norm.length < 2) {
-            fechar();
             return;
         }
 
@@ -382,9 +355,12 @@ window.inicializarAutocompleteLanding = function() {
             })
             .map(m => ({ tipo: "mun", nome: m }));
 
-        const resultados = [...rds, ...muns].slice(0, 8);
+        const resultados = [...rds, ...muns]
+            .sort((a, b) => Number(normalizarTexto(b.nome) === norm) - Number(normalizarTexto(a.nome) === norm))
+            .slice(0, 8);
+        input.setAttribute("aria-expanded", "true");
         if (resultados.length === 0) {
-            box.innerHTML = `<div class="px-4 py-3 text-xs text-slate-500 font-semibold">Nenhum município ou região encontrado para "${termo.replace(/</g, "&lt;")}".</div>`;
+            box.innerHTML = '<div role="status" class="px-4 py-3 text-sm text-slate-600">Nenhum município ou região encontrado.</div>';
             box.classList.remove("d-none");
             indiceAtivo = -1;
             return;
@@ -396,7 +372,7 @@ window.inicializarAutocompleteLanding = function() {
                 : `<span class="badge bg-slate-100 text-slate-700 rounded-pill text-[10px] font-bold px-2 py-0.5">Município</span>`;
             const icon = item.tipo === "rd" ? "fa-map-location-dot text-[#ff5a26]" : "fa-city text-slate-500";
             return `
-                <button type="button" role="option" data-idx="${idx}" data-tipo="${item.tipo}" data-nome="${item.nome}"
+                <button type="button" role="option" tabindex="-1" aria-selected="false" id="landing_option_${idx}" data-idx="${idx}" data-tipo="${item.tipo}" data-nome="${item.nome}"
                     class="w-100 text-start px-4 py-2.5 border-0 border-bottom border-slate-100 bg-white hover:bg-orange-50 d-flex align-items-center justify-content-between gap-2 text-xs font-bold text-slate-800 cursor-pointer transition-colors">
                     <span class="d-flex align-items-center gap-2"><i class="fas ${icon}"></i>${item.nome}</span>
                     ${badge}
@@ -404,10 +380,8 @@ window.inicializarAutocompleteLanding = function() {
         }).join("");
 
         box.querySelectorAll("button[role='option']").forEach(btn => {
-            btn.addEventListener("mousedown", (e) => {
-                e.preventDefault();
-                selecionarItem(btn.dataset.tipo, btn.dataset.nome);
-            });
+            btn.addEventListener("mousedown", e => e.preventDefault());
+            btn.addEventListener("click", () => selecionarItem(btn.dataset.tipo, btn.dataset.nome));
         });
 
         box.classList.remove("d-none");
@@ -416,34 +390,42 @@ window.inicializarAutocompleteLanding = function() {
 
     input.addEventListener("input", () => renderizar(input.value));
     input.addEventListener("focus", () => { if (input.value.trim().length >= 2) renderizar(input.value); });
-    input.addEventListener("keydown", (e) => {
-        const items = box.querySelectorAll("button[role='option']");
-        if (box.classList.contains("d-none") || items.length === 0) return;
-        if (e.key === "ArrowDown") {
-            e.preventDefault();
-            indiceAtivo = (indiceAtivo + 1) % items.length;
-        } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            indiceAtivo = (indiceAtivo - 1 + items.length) % items.length;
-        } else if (e.key === "Escape") {
+    window.executarBuscaLanding = () => {
+        if (box.classList.contains("d-none")) renderizar(input.value);
+        const escolhido = box.querySelector('[aria-selected="true"]') || box.querySelector('[role="option"]');
+        if (escolhido) selecionarItem(escolhido.dataset.tipo, escolhido.dataset.nome);
+        else input.focus();
+    };
+
+    input.addEventListener("keydown", e => {
+        if (e.isComposing) return;
+        if (e.key === "Escape" || e.key === "Tab") {
             fechar();
             return;
-        } else if (e.key === "Enter" && indiceAtivo >= 0) {
+        }
+        if (e.key === "Enter") {
             e.preventDefault();
-            e.stopPropagation();
-            const sel = items[indiceAtivo];
-            selecionarItem(sel.dataset.tipo, sel.dataset.nome);
-            return;
-        } else {
+            window.executarBuscaLanding();
             return;
         }
-        items.forEach((el, i) => {
-            el.classList.toggle("bg-orange-50", i === indiceAtivo);
-        });
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        if (box.classList.contains("d-none")) renderizar(input.value);
+        const items = box.querySelectorAll('[role="option"]');
+        if (!items.length) return;
+        e.preventDefault();
+        indiceAtivo = e.key === "ArrowDown" ? (indiceAtivo + 1) % items.length
+            : indiceAtivo <= 0 ? items.length - 1 : indiceAtivo - 1;
+        items.forEach((el, i) => el.setAttribute("aria-selected", String(i === indiceAtivo)));
+        const ativo = items[indiceAtivo];
+        input.setAttribute("aria-activedescendant", ativo.id);
+        ativo.scrollIntoView({ block: "nearest" });
     });
 
+    input.addEventListener("blur", e => {
+        if (e.relatedTarget?.id !== "btn_executar_busca_landing" && !box.contains(e.relatedTarget)) fechar();
+    });
     document.addEventListener("click", (e) => {
-        if (!input.contains(e.target) && !box.contains(e.target)) {
+        if (!input.contains(e.target) && !box.contains(e.target) && !e.target.closest("#btn_executar_busca_landing")) {
             fechar();
         }
     });

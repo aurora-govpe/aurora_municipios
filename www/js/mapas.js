@@ -75,7 +75,13 @@
     ufsRankingAtual: null,
     ufsRegiaoFiltro: '',
     ufSelecionada: '',
-    ufsIniciado: false
+    ufsIniciado: false,
+    habCenario: 'ativo',
+    habRecorte: 'PE',
+    habApenasLacunasQ1: false,
+    habMostrarPontos: true,
+    habRequisicao: 0,
+    habEventosRegistrados: false
   };
 
   window.ESTADO_ABA_MAPAS = ESTADO;
@@ -394,7 +400,11 @@
       setSpinner(true);
       await carregarGeoJSONBase();
       montarCamadasBase();
-      if (ESTADO.modoAba === 'redes') {
+      if (ESTADO.recorte === 'ufs') {
+        alternarVisibilidadeCamadasRecorte('ufs');
+      } else if (ESTADO.modoAba === 'habitacao') {
+        await inicializarModoHabitacao();
+      } else if (ESTADO.modoAba === 'redes') {
         await window.mapasRedesSelecionarLente(ESTADO.redesLente || 'redes');
       } else {
         aplicarEstiloBaseModo();
@@ -456,6 +466,7 @@
     }
 
     mapa.on('mousemove', 'mapas_mun_fill', (e) => {
+      if (ESTADO.modoAba === 'habitacao') return;
       if (!e.features || !e.features.length) return;
       mapa.getCanvas().style.cursor = 'pointer';
       const p = e.features[0].properties || {};
@@ -489,6 +500,7 @@
     });
 
     mapa.on('click', 'mapas_mun_fill', (e) => {
+      if (window.AuroraHabitacaoH3?.alvoMapa(mapa, e.point)) return;
       if (!e.features || !e.features.length) return;
       const p = e.features[0].properties || {};
       const nome = p.nome_exibicao || p.municipio;
@@ -506,6 +518,12 @@
   function aplicarEstiloBaseModo() {
     const mapa = ESTADO.mapa;
     if (!mapa || !mapa.getLayer('mapas_mun_fill')) return;
+
+    if (ESTADO.modoAba === 'habitacao') {
+      mapa.setPaintProperty('mapas_mun_fill', 'fill-color', '#f8fafc');
+      mapa.setPaintProperty('mapas_mun_fill', 'fill-opacity', 0.04);
+      return;
+    }
 
     if (ESTADO.modoAba === 'redes') {
       aplicarCoresRedesMapa();
@@ -905,6 +923,7 @@
   }
 
   function atualizarLegendaFlutuante() {
+    if (ESTADO.recorte === 'ufs') return;
     const titulo = document.getElementById('mapas_legenda_titulo');
     const badge = document.getElementById('mapas_legenda_badge');
     const cont = document.getElementById('mapas_legenda_conteudo');
@@ -924,6 +943,23 @@
       if (rp && !rp.classList.contains('d-none')) renderizarRankingPanelMapas();
     }
     if (!cont) return;
+
+    if (ESTADO.modoAba === 'habitacao') {
+      if (titulo) {
+        titulo.textContent = ESTADO.habApenasLacunasQ1
+          ? 'Lacunas em Q1 — Habitação'
+          : 'Renda do Entorno (Quintis) & Habitação';
+      }
+      if (badge) {
+        badge.textContent = ESTADO.habCenario === 'carteira'
+          ? 'Carteira completa'
+          : 'Concluídas ou em execução';
+      }
+      cont.innerHTML = window.AuroraHabitacaoH3
+        ? window.AuroraHabitacaoH3.montarLegendaHtml(ESTADO.habApenasLacunasQ1, ESTADO.mapa ? ESTADO.mapa.getZoom() : null)
+        : '';
+      return;
+    }
 
     if (ESTADO.modoAba === 'redes') {
       const lente = ESTADO.redesLente || 'redes';
@@ -1162,6 +1198,11 @@
   // =========================================================================
   // BUSCA, FILTRO DE RD/REGIÃO, ZOOM E DRAWER DE LOCALIDADE
   // =========================================================================
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.target.id !== 'mapas_busca_municipio') return;
+    document.getElementById('mapas_busca_sugestoes')?.classList.add('d-none');
+  });
+
   window.filtrarSugestoesAbaMapas = function (termo) {
     const box = document.getElementById('mapas_busca_sugestoes');
     if (!box) return;
@@ -1457,10 +1498,12 @@
     const tabInd = document.getElementById('mapas_tab_indicadores');
     const tabEco = document.getElementById('mapas_tab_economia');
     const tabRedes = document.getElementById('mapas_tab_redes');
+    const tabHab = document.getElementById('mapas_tab_habitacao');
     const painelGeral = document.getElementById('mapas_painel_geral');
     const painelInd = document.getElementById('mapas_painel_indicadores');
     const painelEco = document.getElementById('mapas_painel_economia');
     const painelRedes = document.getElementById('mapas_painel_redes');
+    const painelHab = document.getElementById('mapas_painel_habitacao');
 
     if (tabGeral) {
       tabGeral.classList.toggle('active', modo === 'geral');
@@ -1478,13 +1521,21 @@
       tabRedes.classList.toggle('active', modo === 'redes');
       tabRedes.setAttribute('aria-selected', modo === 'redes' ? 'true' : 'false');
     }
+    if (tabHab) {
+      tabHab.classList.toggle('active', modo === 'habitacao');
+      tabHab.setAttribute('aria-selected', modo === 'habitacao' ? 'true' : 'false');
+    }
     if (painelGeral) painelGeral.classList.toggle('d-none', modo !== 'geral');
     if (painelInd) painelInd.classList.toggle('d-none', modo !== 'indicadores');
     if (painelEco) painelEco.classList.toggle('d-none', modo !== 'economia');
     if (painelRedes) painelRedes.classList.toggle('d-none', modo !== 'redes');
+    if (painelHab) painelHab.classList.toggle('d-none', modo !== 'habitacao');
 
     if (ESTADO.mapa && modo !== 'redes') {
       esconderCamadasExclusivasRedes();
+    }
+    if (ESTADO.mapa && modo !== 'habitacao') {
+      esconderCamadasExclusivasHabitacao();
     }
 
     if (modo === 'indicadores') {
@@ -1494,6 +1545,8 @@
       inicializarSelectsEconomiaRD().then(() => window.mapasCarregarEconomiaRD());
     } else if (modo === 'redes') {
       inicializarModoRedes();
+    } else if (modo === 'habitacao') {
+      inicializarModoHabitacao();
     } else {
       aplicarEstiloBaseModo();
       atualizarLegendaFlutuante();
@@ -1884,11 +1937,14 @@
     window.fecharDrawerAbaMapas();
 
     if (ESTADO.recorte === 'ufs') {
+      esconderCamadasExclusivasHabitacao();
       await iniciarRecorteUFs();
+      if (ESTADO.recorte !== 'ufs') return;
       alternarVisibilidadeCamadasRecorte('ufs');
       window.enquadrarMapaAbaMapas();
     } else {
       alternarVisibilidadeCamadasRecorte('pe');
+      if (ESTADO.modoAba === 'habitacao') inicializarModoHabitacao();
       atualizarLegendaFlutuante();
       window.enquadrarMapaAbaMapas();
     }
@@ -2734,6 +2790,101 @@
       sel.value = keys[0];
     }
   }
+
+  function esconderCamadasExclusivasHabitacao() {
+    ESTADO.habRequisicao++;
+    if (ESTADO.mapa && window.AuroraHabitacaoH3) {
+      if (ESTADO.mapa._habH3Config?.visivel) ESTADO.popup?.remove();
+      window.AuroraHabitacaoH3.atualizarCamadasMapLibre(ESTADO.mapa, null, { visivel: false });
+    }
+  }
+
+  async function inicializarModoHabitacao() {
+    await window.mapasHabAtualizar();
+  }
+
+  window.mapasHabFocarMunicipio = function (ibge7, nomeMun) {
+    if (!ESTADO.mapa) return;
+    const ibge6Alvo = ibge7 ? String(ibge7).substring(0, 6) : '';
+    const nomeAlvo = normTxt(nomeMun);
+    const mun = (ESTADO.municipiosIndex || []).find((m) =>
+      (ibge6Alvo && m.ibge6 === ibge6Alvo) || (nomeAlvo && m.nomeNorm === nomeAlvo)
+    );
+    if (mun && mun.bounds) {
+      if (window.matchMedia('(max-width: 991.98px)').matches &&
+          !document.getElementById('mapas_sidebar_body')?.classList.contains('collapsed-mobile')) {
+        window.toggleSidebarMapasMobile();
+      }
+      window.AuroraHabitacaoH3.focarMunicipio(ESTADO.mapa, mun.bounds);
+    }
+  };
+
+  window.mapasHabAtualizar = async function () {
+    const mapa = ESTADO.mapa;
+    const h3 = window.AuroraHabitacaoH3;
+    if (!mapa || !h3 || ESTADO.modoAba !== 'habitacao' || ESTADO.recorte !== 'pe') return;
+    if (!mapa.getLayer('mapas_mun_fill')) return; // O evento load retomará a seleção.
+    const requisicao = ++ESTADO.habRequisicao;
+    const atual = () => ESTADO.mapa === mapa && ESTADO.habRequisicao === requisicao &&
+      ESTADO.recorte === 'pe' && ESTADO.modoAba === 'habitacao';
+    const cenEl = document.getElementById('mapas_hab_cenario');
+    const recEl = document.getElementById('mapas_hab_recorte');
+    const lacEl = document.getElementById('mapas_hab_lacunas');
+    const ptsEl = document.getElementById('mapas_hab_pontos');
+
+    ESTADO.habCenario = cenEl ? cenEl.value : 'ativo';
+    ESTADO.habRecorte = recEl ? recEl.value : 'PE';
+    ESTADO.habApenasLacunasQ1 = lacEl ? lacEl.checked : false;
+    ESTADO.habMostrarPontos = ptsEl ? ptsEl.checked : true;
+
+    aplicarEstiloBaseModo();
+    ESTADO.popup?.remove();
+    atualizarLegendaFlutuante();
+    const box = document.getElementById('mapas_hab_resumo');
+    h3.mostrarEstado(mapa, 'Carregando dados de habitação…');
+    if (box) box.textContent = 'Carregando dados de habitação…';
+    try {
+      const dados = await h3.carregarDados();
+      if (!atual()) return;
+      h3.mostrarEstado(mapa);
+      h3.garantirCamadasMapLibre(mapa, dados, {
+        cenario: ESTADO.habCenario,
+        beforeId: 'mapas_mun_line'
+      });
+      window.AuroraHabitacaoH3.atualizarCamadasMapLibre(ESTADO.mapa, dados, {
+        visivel: ESTADO.modoAba === 'habitacao',
+        cenario: ESTADO.habCenario,
+        apenasLacunasQ1: ESTADO.habApenasLacunasQ1,
+        mostrarPontos: ESTADO.habMostrarPontos
+      });
+
+      if (box) {
+        box.innerHTML = window.AuroraHabitacaoH3.montarResumoHtml(dados, {
+          comLocal: box.dataset.comLocal === 'true',
+          cenario: ESTADO.habCenario,
+          recorte: ESTADO.habRecorte,
+          temaEscuro: true,
+          onMunClick: 'window.mapasHabFocarMunicipio'
+        });
+        box.querySelector('.hab-ranking input').onchange = e => { box.dataset.comLocal = e.target.checked; };
+      }
+
+      if (!ESTADO.habEventosRegistrados) {
+        ESTADO.habEventosRegistrados = true;
+        mapa.on('zoomend', () => {
+          if (ESTADO.modoAba === 'habitacao') atualizarLegendaFlutuante();
+        });
+
+      }
+
+      atualizarLegendaFlutuante();
+    } catch (err) {
+      if (!atual()) return;
+      h3.atualizarCamadasMapLibre(mapa, null, { visivel: false });
+      h3.mostrarEstado(mapa, 'Dados de habitação indisponíveis.', window.mapasHabAtualizar, box);
+      console.error('[Mapas Habitação H3] Erro:', err);
+    }
+  };
 
   function esconderCamadasExclusivasRedes() {
     const mapa = ESTADO.mapa;

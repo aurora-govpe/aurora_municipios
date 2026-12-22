@@ -99,6 +99,10 @@
         const meta = window.buscarMetadadoMun(sigla) || {};
         const tLow = window.normKeyMun(tipoNorm || meta.tipo || meta.natureza || '');
 
+        // A cobertura de pré-natal é uma proporção na série municipal.
+        if (sLow === 'pre_natal') {
+            return Number(v).toLocaleString('pt-BR', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 2 });
+        }
         if (tLow.includes('percent') || sLow.startsWith('pct_') || sLow.startsWith('perc_') || sLow.startsWith('tx_cad')) {
             return v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + '%';
         }
@@ -209,6 +213,15 @@
     }
 
     // Gerador completo do Card de KPI com layout padronizado
+    // A fonte municipal também publica unidades e denominadores em "natureza".
+    window.unidadeIndicadorMun = function (meta) {
+        return String(meta?.unidade || meta?.natureza || '').trim()
+            .replace(/^Taxa por /i, 'Por ')
+            .replace(/\bNV\b/g, 'nascidos vivos')
+            .replace(/\bhab\./g, 'habitantes')
+            .replace(/ \(Qtd\)$/i, '');
+    };
+
     window.gerarHTMLCardMunicipio = function (titulo, dadosSerie, config = {}, siglaOrKey = '', tipoDado = 'socio', usaColGrid = true, extraHtml = '') {
         injetarEstilosCardKPI();
 
@@ -233,9 +246,17 @@
             corVar = isPositivo ? '#E74C3C' : '#27AE60';
         }
 
-        const strVar = (dadosSerie.valAnt !== null && dadosSerie.valAnt !== undefined && dadosSerie.valAnt !== 0)
-            ? `<i class="fas ${iconeVar} me-1"></i>${Math.abs(dadosSerie.varPct).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
-            : '-';
+        let strVar = '-';
+        if (dadosSerie.valAnt && Number.isFinite(dadosSerie.varPct)) {
+            if (dadosSerie.varPct === 0) {
+                corVar = '#475569';
+                strVar = '0%';
+            } else {
+                const sentido = isPositivo ? 'Aumento' : 'Redução';
+                const pct = Math.abs(dadosSerie.varPct).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+                strVar = `<span class="visually-hidden">${sentido} de </span><i class="fas ${iconeVar} me-1" aria-hidden="true"></i>${pct}%`;
+            }
+        }
 
         const badgeRankHtml = (dadosSerie.rank && Number(dadosSerie.rank) > 0)
             ? `<span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2 py-0.5 font-bold" style="font-size: 0.68rem;"><i class="fas fa-trophy text-amber-500 me-1"></i>${dadosSerie.rank}º PE</span>`
@@ -250,11 +271,14 @@
 
         const cor = config.color || cfgAuto.color;
         const icone = config.icon || cfgAuto.icon;
-        const tituloFinal = meta.nm_indicador || titulo || dadosSerie.nome || siglaOrKey;
+        const tituloFinal = config.tituloFicha || meta.nm_indicador || titulo || dadosSerie.nome || siglaOrKey;
         const tituloEsc = String(tituloFinal).replace(/'/g, "\\'").replace(/"/g, '&quot;');
         const siglaEsc = String(siglaOrKey).replace(/'/g, "\\'");
 
-        const unidadeBase = meta.unidade || (tipoDado === 'fiscal' ? 'Execução orçamentária (R$)' : 'Indicador municipal');
+        const naturezaComUnidade = /\bpor \d|\(Qtd\)$/i.test(meta.natureza || '');
+        const unidadeBase = meta.unidade || naturezaComUnidade
+            ? window.unidadeIndicadorMun(meta)
+            : tipoDado === 'fiscal' ? 'Execução orçamentária (R$)' : 'Indicador municipal';
         const refAnoTxt = (dadosSerie.anoAtual && dadosSerie.anoAtual !== '-') ? `Ref: ${dadosSerie.anoAtual}` : '';
         const unidadeResumo = refAnoTxt ? `${unidadeBase} · ${refAnoTxt}` : unidadeBase;
 
@@ -293,13 +317,13 @@
                     </div>
                     <div class="d-flex align-items-center gap-1 flex-shrink-0 d-print-none">
                         <button type="button" class="aurora-kpi-action-btn"
-                                onclick="event.stopPropagation(); window.abrirModalMetadado('${siglaEsc}')"
-                                title="Ver Metadados e Informações">
+                                onclick="event.stopPropagation(); window.abrirModalMetadado('${siglaEsc}', this)"
+                                aria-label="Informações sobre ${tituloEsc}" title="Informações do indicador">
                             <i class="fas fa-info text-slate-500" aria-hidden="true"></i>
                         </button>
                         <button type="button" class="aurora-kpi-action-btn"
                                 onclick="event.stopPropagation(); window.abrirModalSerieHistoricaMun('${siglaEsc}', '${tituloEsc}', '${tipoDado}')"
-                                title="Ver Série Histórica e Ranking Estadual">
+                                aria-label="Série histórica e ranking de ${tituloEsc}" title="Série histórica e ranking estadual">
                             <i class="fas fa-arrow-right" style="color: #1a3c6e;" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -765,6 +789,7 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
             };
 
             const formatarEixoX = (val) => {
+                if (sNorm === 'pre_natal') return formatarValModal(val);
                 if (isPct) return `${val}%`;
                 if (isMoeda) {
                     if (Math.abs(val) >= 1e9) return `R$ ${(val / 1e9).toFixed(1)}B`;
@@ -1050,7 +1075,7 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
                             const sinal = varPct >= 0 ? '+' : '';
                             const bomQuandoSobe = !isLowerBetter;
                             const ehFavoravel = bomQuandoSobe ? varPct >= 0 : varPct <= 0;
-                            const cor = ehFavoravel ? '#10B981' : '#EF4444';
+                            const cor = ehFavoravel ? '#047857' : '#b91c1c';
                             textoVar = ` Em relação a <strong>${antPonto.labelCompleto}</strong> (${formatarValModal(antPonto.valor)}), registrou variação de <strong style="color: ${cor};">${sinal}${varPct.toFixed(1)}%</strong>.`;
                         }
                     }

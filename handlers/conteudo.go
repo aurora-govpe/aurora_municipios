@@ -208,7 +208,18 @@ func GetNTsCatalogo(c *gin.Context) {
 	})
 }
 
-// GetNTArquivo serve o arquivo HTML de uma Nota Técnica diretamente da pasta externa data/NTs/.
+// Versões anteriores do compilador gravaram quebras literais em três
+// strings de compartilhamento. Corrige apenas essas sequências na resposta.
+var escapesCompartilhamentoNT = strings.NewReplacer(
+	"figTitle + '*\r\n' + docTitle", `figTitle + '*\n' + docTitle`,
+	"figTitle + '*\n' + docTitle", `figTitle + '*\n' + docTitle`,
+	"text + '\r\n' + window.location.href", `text + '\n' + window.location.href`,
+	"text + '\n' + window.location.href", `text + '\n' + window.location.href`,
+	"docTitle + '*\r\nPlataforma Aurora • SEPLAG-PE\r\n'", `docTitle + '*\nPlataforma Aurora • SEPLAG-PE\n'`,
+	"docTitle + '*\nPlataforma Aurora • SEPLAG-PE\n'", `docTitle + '*\nPlataforma Aurora • SEPLAG-PE\n'`,
+)
+
+// GetNTArquivo atende o leitor e os links diretos das publicações.
 func GetNTArquivo(c *gin.Context) {
 	arquivo := filepath.Base(strings.TrimSpace(c.Param("arquivo")))
 	if arquivo == "" || arquivo == "." || strings.Contains(arquivo, "..") || !strings.HasSuffix(strings.ToLower(arquivo), ".html") {
@@ -218,9 +229,15 @@ func GetNTArquivo(c *gin.Context) {
 
 	dir := resolverSubdirDados("NTs")
 	caminho := filepath.Join(dir, arquivo)
-	if _, err := os.Stat(caminho); err == nil {
+	if info, err := os.Stat(caminho); err == nil {
 		c.Header("Cache-Control", "no-cache, must-revalidate")
-		c.File(caminho)
+		html, err := os.ReadFile(caminho)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Não foi possível abrir a publicação"})
+			return
+		}
+		conteudo := escapesCompartilhamentoNT.Replace(string(html))
+		http.ServeContent(c.Writer, c.Request, arquivo, info.ModTime(), strings.NewReader(conteudo))
 		return
 	}
 

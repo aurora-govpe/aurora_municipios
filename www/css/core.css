@@ -1,6 +1,89 @@
 @charset "UTF-8";
 @import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&display=swap');
 
+/* Assistente de Dados Aurora */
+body.modal-open :is(#aurora-chat-toggle-btn, #aurora-chat-container) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media screen and (max-width: 767px) {
+  :is(#modal_ufs_kpi_serie, #modal_ficha_kpi_serie) .btn-close {
+    box-sizing: border-box;
+    flex: 0 0 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin-inline-end: 0;
+  }
+}
+
+#modal_ufs_kpi_serie .text-slate-400,
+#modalDiagnosticoRegional .text-slate-400,
+#mapas_busca_sugestoes .text-slate-400 {
+  color: #475569 !important;
+}
+
+#aba_ficha :is(.icon-metadado-fibra, .icon-metadado) {
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--aurora-navy);
+}
+#aba_ficha :is(.icon-metadado-fibra, .icon-metadado):focus-visible {
+  outline: 2px solid currentColor;
+}
+
+#aurora-chat-messages > div {
+  min-width: 0;
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+
+#aurora-chat-messages :is(.aurora-chat-tabela, pre) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+#aurora-chat-messages table { width: 100%; }
+#aurora-chat-messages :is(th, td) { padding: .25rem .5rem; }
+#aurora-chat-input { min-width: 0; }
+#aurora-chat-input::placeholder { color: #64748b; opacity: 1; }
+#aurora-chat-container :focus-visible,
+#aurora-chat-toggle-btn:focus-visible {
+  outline: 2px solid var(--aurora-navy);
+  outline-offset: 2px;
+}
+#aurora-chat-container > div:first-child button:focus-visible {
+  outline-color: white;
+}
+
+@media screen and (max-width: 991.98px) {
+  body:has(#btn_aurora_nav_dropdown.show) #aurora-chat-toggle-btn {
+    visibility: hidden;
+  }
+  #aurora-chat-container {
+    height: min(600px, 100dvh - 112px) !important;
+  }
+  #aurora-chat-container :is(button, input) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #aurora-chat-sugestoes {
+    max-height: 37%;
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #aurora-chat-container, #aurora-chat-container *,
+  #aurora-chat-toggle-btn, #aurora-chat-toggle-btn img {
+    transition: none;
+    animation: none;
+  }
+  #aurora-chat-toggle-btn, #aurora-chat-toggle-btn img { transform: none; }
+}
+
 /* ==========================================================================
  1. VARIÁVEIS GLOBAIS DE CORES E ESTRUTURA
 ========================================================================== */
@@ -24,8 +107,11 @@
 
   /* PALETA OFICIAL PLATAFORMA AURORA */
   --aurora-orange: #ff5a26;
+  --aurora-orange-mid: #ea580c;
   --aurora-orange-hover: #e04010;
   --aurora-orange-dark: #c2410c;
+  --aurora-orange-deep: #95320e;
+  --aurora-on-orange: #fff;
   --aurora-amber: #f59e0b;
   --aurora-navy: #0c2854;
   --aurora-dark: #1c1917;
@@ -82,6 +168,57 @@ body, h1, h2, h3, h4, h5, h6, p, span, div, button, input, select, textarea {
 /* ==========================================================================
  4. ESTRUTURA SAAS & LAYOUT FLEXBOX
 ========================================================================== */
+.aurora-marcas {
+  gap: clamp(.5rem, 1.2vw, 1.25rem);
+}
+
+.aurora-marcas .aurora-navbar-logo {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+}
+
+.aurora-marcas .vr {
+  height: 28px;
+  align-self: center;
+  opacity: .45;
+}
+
+@media screen and (max-width: 1199.98px) {
+  .aurora-topbar .aurora-marcas .aurora-navbar-logo {
+    height: 28px !important;
+  }
+  .aurora-topbar .aurora-brand-sol + div > span {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 767.98px) {
+  .aurora-topbar > .w-100 {
+    flex-wrap: wrap;
+  }
+  .aurora-marcas {
+    margin-inline: auto;
+  }
+  .aurora-topbar .aurora-marcas .aurora-navbar-logo {
+    height: 26px !important;
+  }
+  .aurora-topbar .aurora-marcas .vr {
+    display: block !important;
+    height: 20px !important;
+  }
+}
+
+@media screen and (max-width: 599.98px) {
+  .aurora-topbar > .w-100 > div:first-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .aurora-topbar > .w-100 > div:first-child > .bg-slate-200 {
+    display: none;
+  }
+}
+
 .aurora-app-container {
   display: flex;
   height: 100vh;
@@ -100,6 +237,44 @@ body, h1, h2, h3, h4, h5, h6, p, span, div, button, input, select, textarea {
   flex-grow: 1;
   overflow-y: auto;
   padding-bottom: 5.5rem;
+}
+
+/* Hierarquia comum das páginas de consulta. */
+.aurora-titulo-consulta {
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+@media screen {
+  #aba_ficha .text-success #ficha_fibra_subtitle { color: #146c43; }
+  #aba_tematicas .resumo-dim-card strong.text-amber-600 { color: #92400e; }
+  #aba_tematicas .resumo-dim-card strong.text-emerald-600 { color: #047857; }
+  #aba_tematicas table:has(#capag_count_A) td:nth-child(odd):nth-child(-n+3) {
+    color: var(--aurora-dark) !important;
+  }
+  #aba_tematicas tr:has(#capag_count_A) td:nth-child(5) {
+    background-color: #a4460c !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  #gastos_tabela_detalhamento thead th[tabindex] {
+    min-width: 44px;
+    height: 44px;
+  }
+  .aurora-titulo-consulta { font-size: 1.25rem; }
+  :is(#aba_tematicas, #aba_sobre, #aba_nts, #aba_metadados) > .container-fluid {
+    padding-inline: 1rem !important;
+  }
+  #aba_inicio .btn-xs,
+  :is(#aba_ficha, #aba_tematicas, #aba_mapas, #aba_regioes) :is(button, select, a.btn, summary, .dropdown-item) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #aba_ficha :is(.btn, #ficha_f_municipio) {
+    min-width: 44px !important;
+  }
 }
 
 ul#aurora_tabs, .nav-hidden {
@@ -282,6 +457,35 @@ ul#aurora_tabs, .nav-hidden {
 .aurora-topbar .dropdown,
 .aurora-topbar .dropdown-menu {
   z-index: 99999 !important;
+}
+
+.btn-primary {
+  /* Mantém a paleta nos botões de módulos que ainda usam os tons escuros. */
+  --aurora-orange-dark: var(--aurora-orange);
+  --aurora-orange-deep: var(--aurora-orange-hover);
+}
+
+#btn_aurora_nav_dropdown,
+.aurora-topbar-tabs .dropdown-menu .dropdown-item[aria-current="page"] {
+  background: var(--aurora-orange) !important;
+  border-color: var(--aurora-orange) !important;
+  color: var(--aurora-on-orange) !important;
+}
+
+.aurora-topbar :is(button, a):focus-visible {
+  outline: 2px solid var(--aurora-navy) !important;
+  outline-offset: 2px;
+}
+
+@media screen and (max-width: 767px) {
+  .aurora-topbar :is(button, a) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .aurora-topbar-tabs .dropdown-menu {
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+  }
 }
 
 .btn-sidebar-toggle {
@@ -600,6 +804,44 @@ div.dataTables_filter input[type='search'] {
   width: 360px !important;
 }
 
+#resumo_obras_tabela_filter label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5rem;
+  max-width: 100%;
+}
+#resumo_obras_tabela_filter input[type="search"] {
+  width: min(100%, 22.5rem) !important;
+  min-width: 0;
+  margin: 0;
+}
+#legenda_obras_cluster .badge:nth-child(-n+3) {
+  color: var(--aurora-dark) !important;
+}
+#obras_box_stat_ativas { color: #92400e; }
+#obras_box_stat_concluidas { color: #047857; }
+#resumo_pauta_obras .text-xs.text-slate-400 { color: #475569; }
+@media screen and (max-width: 767px) {
+  #resumo_pauta_obras .d-inline-flex:has(> #btn_visao_obras_todos) {
+    flex-wrap: wrap;
+    max-width: 100%;
+    border-radius: 1rem !important;
+  }
+  #resumo_pauta_obras [id^="btn_visao_obras_"] { flex: 1 1 8rem; }
+  #resumo_obras_tabela_filter label { justify-content: flex-start; }
+  #resumo_obras_tabela_wrapper :is(input, select, .page-link) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #resumo_obras_tabela_wrapper .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: .25rem;
+  }
+}
+
 .bootstrap-select .dropdown-menu { 
   z-index: 1025 !important; 
   font-family: 'Jost', sans-serif !important; 
@@ -662,6 +904,358 @@ div.dataTables_filter input[type='search'] {
   border-color: #ff5a26;
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(255, 90, 38, 0.35);
+}
+
+#aba_inicio > .container-fluid {
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.aurora-landing-banner {
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+  background: linear-gradient(135deg, var(--aurora-orange) 0%, var(--aurora-orange-mid) 55%, var(--aurora-orange-dark) 100%);
+}
+
+.aurora-landing-banner h1 {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+#aba_inicio .aurora-landing-banner p {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+#landing_search_input::placeholder {
+  color: var(--aurora-navy);
+  opacity: .75;
+}
+
+#aba_inicio #btn_executar_busca_landing {
+  background-color: var(--aurora-orange) !important;
+  border-color: var(--aurora-on-orange) !important;
+  color: var(--aurora-on-orange) !important;
+}
+
+#aba_inicio #btn_executar_busca_landing:hover {
+  background-color: var(--aurora-orange-hover) !important;
+}
+
+.aurora-landing-cities {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: .5rem;
+}
+
+.aurora-landing-links .btn {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--aurora-orange-dark);
+  background-color: var(--aurora-on-orange);
+}
+
+.aurora-landing-links > .btn,
+.aurora-landing-links .btn:is(:hover, :focus-visible) {
+  color: var(--aurora-on-orange);
+  background-color: var(--aurora-navy);
+}
+
+.aurora-landing-links > .btn:hover {
+  text-decoration: underline;
+}
+
+#landing_search_suggestions [role="option"][aria-selected="true"] {
+  background-color: var(--aurora-navy) !important;
+  color: var(--aurora-on-orange);
+}
+
+#landing_search_suggestions [role="option"] {
+  min-height: 44px;
+}
+
+#aba_inicio .aurora-landing-kpis [hidden],
+#aba_inicio .aurora-landing-kpis .badge:empty,
+#landing_retry[hidden] {
+  display: none !important;
+}
+
+.aurora-landing-guide {
+  padding: clamp(1rem, 2vw, 2rem);
+}
+
+.aurora-landing-guide summary {
+  cursor: pointer;
+  list-style: disclosure-closed inside;
+}
+
+.aurora-landing-guide[open] summary {
+  list-style-type: disclosure-open;
+  margin-bottom: 1rem;
+}
+
+.aurora-landing-guide summary:focus-visible {
+  outline: 2px solid var(--aurora-navy);
+  outline-offset: 4px;
+}
+
+.aurora-landing-banner :is(button, input):focus-visible {
+  outline: 3px solid var(--aurora-navy);
+  box-shadow: 0 0 0 5px var(--aurora-on-orange);
+}
+
+#landing_modules {
+  scroll-margin-top: 1rem;
+}
+
+.aurora-landing-modules > .aurora-nav-card {
+  padding: clamp(1.125rem, 2vw, 1.75rem);
+}
+
+.aurora-nav-card .btn {
+  min-height: 44px;
+}
+
+.aurora-nav-card .btn-primary,
+.aurora-nav-card .btn-outline-primary:is(:hover, :focus-visible, :active) {
+  background-color: var(--aurora-orange) !important;
+  border-color: var(--aurora-orange) !important;
+  color: var(--aurora-on-orange) !important;
+}
+
+.aurora-nav-card .btn-primary:hover {
+  background-color: var(--aurora-orange-hover) !important;
+}
+
+.aurora-nav-card .btn:focus-visible {
+  outline: 3px solid var(--aurora-orange);
+  outline-offset: 3px;
+}
+
+.aurora-nav-card p {
+  text-wrap: pretty;
+}
+
+.aurora-landing-kpis .text-3xl {
+  font-variant-numeric: tabular-nums;
+}
+
+.aurora-landing-kpis > .p-5 {
+  padding-block: clamp(1rem, 2vw, 1.75rem) !important;
+}
+
+.aurora-landing-kpis > div > :nth-child(2) {
+  flex: 1;
+}
+
+.aurora-landing-kpis .mt-4 {
+  gap: .5rem;
+}
+
+@media screen and (min-width: 1024px) {
+  .aurora-landing-modules > .aurora-nav-card:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+}
+
+@media screen and (max-width: 767.98px) {
+  #aba_inicio .aurora-landing-modules {
+    gap: 1rem;
+  }
+
+  .aurora-nav-card h3 {
+    line-height: 1.25;
+  }
+}
+
+/* Início e Municípios: manter os controles fora da área rolável. */
+@media screen {
+  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) {
+    --aurora-control-inset: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #aurora-chat-toggle-btn {
+    width: 44px;
+    height: 44px;
+    right: 12px;
+    bottom: var(--aurora-control-inset);
+  }
+
+  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #aurora-chat-toggle-btn img {
+    width: 100%;
+    height: 100%;
+  }
+
+  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #btn-back-to-top {
+    right: 12px;
+    bottom: calc(var(--aurora-control-inset) + 56px);
+  }
+
+  .aurora-landing-kpis > .p-5 {
+    padding-inline: clamp(1rem, 2.5vw, 3rem) !important;
+  }
+
+  #aba_inicio .badge {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (min-width: 992px) {
+  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) .aurora-topbar > .w-100 {
+    padding-right: 124px !important;
+    min-height: 58px;
+  }
+
+  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) :is(#btn-back-to-top, #aurora-chat-toggle-btn) {
+    top: 7px;
+    bottom: auto;
+  }
+
+  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #btn-back-to-top {
+    right: 64px;
+    transform: none;
+  }
+
+  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #aurora-chat-container {
+    top: 68px;
+    bottom: auto;
+    max-height: calc(100dvh - 84px) !important;
+  }
+}
+
+@media screen and (max-width: 991.98px) {
+  .aurora-content-area:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) {
+    margin-bottom: calc(52px + var(--aurora-control-inset));
+    padding-bottom: 0;
+  }
+
+  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #btn-back-to-top {
+    right: 68px;
+    bottom: var(--aurora-control-inset);
+  }
+
+  #aba_inicio > .container-fluid {
+    padding-inline: 1rem !important;
+    overflow-wrap: anywhere;
+  }
+
+  #aba_inicio .aurora-landing-search .btn {
+    min-height: 44px;
+  }
+
+  #landing_search_input {
+    font-size: 1rem;
+    padding-right: 5.5rem;
+  }
+}
+
+@media screen and (min-width: 1024px) and (max-width: 1199.98px) {
+  .aurora-landing-kpis .text-3xl {
+    font-size: 2.35vw;
+  }
+
+  .aurora-landing-kpis .mt-4 {
+    flex-wrap: wrap;
+    gap: .375rem;
+  }
+}
+
+@media screen and (max-width: 767.98px) {
+  .aurora-landing-cities {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aurora-landing-links > .btn {
+    width: 100%;
+  }
+
+  #aba_inicio .aurora-landing-summary {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+
+  #aba_inicio .aurora-landing-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+  }
+
+  .aurora-landing-kpis > .p-5 {
+    padding: .875rem !important;
+  }
+
+  .aurora-landing-kpis .mb-3 {
+    margin-bottom: .5rem !important;
+    min-height: 2rem;
+  }
+
+  .aurora-landing-kpis .w-10 {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    font-size: .875rem;
+  }
+
+  .aurora-landing-kpis .text-3xl {
+    font-size: clamp(1.25rem, 5.5vw, 1.625rem);
+    line-height: 1.25;
+  }
+
+  .aurora-landing-kpis .mt-4 {
+    margin-top: .75rem !important;
+    padding-top: .5rem !important;
+    flex-wrap: wrap;
+    gap: .375rem;
+  }
+}
+
+@media screen and (max-width: 374.98px) {
+  #aba_inicio .aurora-landing-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aurora-topbar .aurora-brand-title:first-child {
+    display: none;
+  }
+
+  #aba_inicio h1 {
+    font-size: 1.625rem;
+  }
+
+  #aba_inicio .aurora-landing-search {
+    margin-top: 0.5rem !important;
+    padding-top: 0.5rem !important;
+  }
+
+  .aurora-landing-search .relative {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .aurora-landing-search .fa-search {
+    top: 1.2rem;
+  }
+
+  #landing_search_input {
+    padding-right: 1rem;
+  }
+
+  #btn_executar_busca_landing {
+    position: static;
+    order: 1;
+    width: 100%;
+    border: 1px solid currentColor !important;
+  }
+
+  #landing_search_suggestions {
+    position: static !important;
+    width: 100%;
+  }
 }
 
 /* ==========================================================================
@@ -988,18 +1582,23 @@ body .capa-relatorio {
 .btn-primary:not(:disabled):not(.disabled):active,
 .btn-primary:not(:disabled):not(.disabled).active,
 .show > .btn-primary.dropdown-toggle {
-  background-color: #ff5a26 !important;
-  border-color: #ff5a26 !important;
-  color: #ffffff !important;
+  background-color: var(--aurora-orange) !important;
+  border-color: var(--aurora-orange) !important;
+  color: var(--aurora-on-orange) !important;
   box-shadow: 0 4px 12px rgba(255, 90, 38, 0.28) !important;
+}
+
+.btn-primary :is(i, svg),
+.aurora-nav-card .btn-outline-primary:is(:hover, :focus-visible, :active) i {
+  color: inherit !important;
 }
 
 .btn-primary:hover,
 .btn-primary:not(:disabled):not(.disabled):active:hover,
 .btn-primary:not(:disabled):not(.disabled).active:hover {
-  background-color: #e04010 !important;
-  border-color: #e04010 !important;
-  color: #ffffff !important;
+  background-color: var(--aurora-orange-hover) !important;
+  border-color: var(--aurora-orange-hover) !important;
+  color: var(--aurora-on-orange) !important;
 }
 
 .btn-outline-primary {

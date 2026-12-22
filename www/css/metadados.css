@@ -1,0 +1,132 @@
+/* Dicionário de indicadores */
+:root {
+  --metadados-cabecalho: linear-gradient(135deg, #1c1917 0%, #292524 60%, #431407 100%);
+  --metadados-selo: rgba(255, 90, 38, .2);
+  --metadados-selo-texto: #fdba74;
+  --metadados-selo-borda: rgba(255, 90, 38, .35);
+}
+#aba_metadados .metadados-topo > div {
+  min-width: 0;
+  max-width: 100%;
+}
+#aba_metadados :is(.badge, h2, h5) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#aba_metadados :is(.metadados-filtros, .metadados-rodape) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+#aba_metadados .metadados-filtros { margin-bottom: .75rem; }
+#aba_metadados .metadados-rodape { margin-top: .75rem; }
+#aba_metadados .dataTables_info { padding-top: 0; }
+#aba_metadados .dataTables_filter { min-width: 0; }
+#aba_metadados .dataTables_filter label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+}
+#aba_metadados .dataTables_filter input {
+  width: min(22rem, 100%);
+  min-width: 0;
+  margin: 0;
+}
+#aba_metadados #tabela_metadados {
+  font-variant-numeric: tabular-nums;
+  min-width: 54rem;
+}
+#aba_metadados #tabela_metadados thead tr th:first-child,
+#tabela_metadados tbody tr td:first-child:not([colspan]) {
+  position: sticky !important;
+  left: 0;
+  z-index: 1;
+  width: 24%;
+  background-color: var(--bs-body-bg);
+  border-right: 1px solid var(--bs-border-color);
+}
+#tabela_metadados .metadados-indicador {
+  text-align: left;
+  font-weight: 700;
+  color: var(--aurora-navy);
+  background: transparent;
+  border: 0;
+  width: 100%;
+  padding: .25rem;
+  overflow-wrap: anywhere;
+}
+#tabela_metadados .metadados-indicador i { color: var(--aurora-orange-dark); }
+#tabela_metadados .metadados-indicador:is(:hover, :active) {
+  color: var(--aurora-orange-dark);
+  text-decoration: underline;
+}
+#tabela_metadados .badge { line-height: 1.35; }
+#tabela_metadados a { display: inline-flex; align-items: center; overflow-wrap: anywhere; }
+#aba_metadados .page-item.active .page-link {
+  background: var(--aurora-orange);
+  border-color: var(--aurora-orange);
+  color: var(--bs-white);
+}
+#aba_metadados :is(button, a, select, input, [tabindex]):focus-visible,
+#modalMetadado :is(button, a):focus-visible {
+  outline: 2px solid var(--aurora-orange-dark) !important;
+  outline-offset: -2px;
+  transition: none !important;
+}
+#modalMetadadoFormula { max-width: 100%; overflow-x: auto; }
+#modalMetadado .modal-header { background: var(--metadados-cabecalho); }
+#modalMetadadoBadge {
+  background: var(--metadados-selo);
+  color: var(--metadados-selo-texto);
+  border: 1px solid var(--metadados-selo-borda);
+}
+#modalMetadado .metadados-acento { color: var(--aurora-orange-dark); }
+#modalMetadadoTitle { overflow-wrap: anywhere; }
+#modalMetadado .modal-header > div { min-width: 0; }
+@media screen and (max-width: 767px) {
+  #aba_metadados > .container-fluid { margin-top: .75rem !important; }
+  #aba_metadados .metadados-topo {
+    position: relative;
+    padding-bottom: .5rem !important;
+    margin-bottom: .75rem !important;
+  }
+  #aba_metadados .metadados-topo > div:last-child { position: absolute; right: 0; top: 0; }
+  #aba_metadados .metadados-topo > div:first-child > div { padding-right: 5.5rem; min-height: 44px; }
+  #aba_metadados .metadados-topo p { font-size: .8125rem; }
+  #aba_metadados .metadados-painel { padding: .75rem !important; }
+  #aba_metadados :is(.metadados-filtros, .metadados-rodape) { gap: .375rem; }
+  #aba_metadados :is(.dataTables_paginate, .dataTables_info) { width: 100%; }
+  #aba_metadados .dataTables_filter { flex: 1; }
+  #aba_metadados .metadados-filtros label { font-size: 0; gap: 0; }
+  #aba_metadados .metadados-filtros :is(input, select) { font-size: 1rem; }
+  #aba_metadados .dataTables_length select { margin: 0; }
+  #aba_metadados .dataTables_filter input { flex: 1; }
+  #aba_metadados .dataTables_length label { margin: 0; }
+  #aba_metadados .pagination { justify-content: space-between !important; }
+  #aba_metadados .page-item:not(.previous, .next, .active) { display: none; }
+  #aba_metadados .page-link { display: grid; place-items: center; }
+  #aba_metadados :is(input, select, a, button, .page-link, th.sorting) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #tabela_metadados thead th { height: 44px; }
+  #modalMetadado :is(button, a) { min-width: 44px; min-height: 44px; }
+  #modalMetadado .btn-close { box-sizing: border-box; flex-shrink: 0; }
+  #aba_metadados #tabela_metadados thead tr th:first-child,
+  #tabela_metadados tbody tr td:first-child:not([colspan]) {
+    width: 9rem;
+    min-width: 9rem;
+    max-width: 9rem;
+  }
+  #tabela_metadados .metadados-indicador { padding-inline: 0; }
+}
+@media print {
+  #aba_metadados :is(.metadados-filtros, .metadados-rodape) { display: none; }
+  #aba_metadados .metadados-scroll { overflow: visible; }
+  #aba_metadados #tabela_metadados { min-width: 0; }
+  #aba_metadados #tabela_metadados thead tr th:first-child,
+  #tabela_metadados tbody tr td:first-child:not([colspan]) { position: static !important; }
+}

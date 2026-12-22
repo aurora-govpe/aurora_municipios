@@ -5,16 +5,27 @@
                 <div class="capa-relatorio d-none d-print-flex flex-column justify-content-center align-items-center text-center" style="display: none;">
                   <img src="images/brasao_gov_pe.png" style="width: 120px; margin-bottom: 20px;" alt="Brasão Governo de Pernambuco"/>
                   <h5 class="fw-bold text-dark">GOVERNO DO ESTADO DE PERNAMBUCO</h5>
-                  <h6 class="fw-bold text-dark">Secretaria de Planejamento, Gestão e Desenvolvimento Regional — SEPLAG</h6>
-                  <p class="text-muted mb-5">Monitoramento de Convênios, Transferências Voluntárias e Liquidações (e-Fisco/PE)</p>
-                  <span class="badge bg-dark rounded-pill px-3 py-2 mb-3">PAINEL AURORA</span>
+                  <h6 class="fw-bold text-dark">Secretaria de Planejamento, Gestão e Desenvolvimento Regional (SEPLAG)</h6>
+                  <p class="text-muted mb-5">Painel Aurora de convênios, transferências voluntárias e liquidações (e-Fisco/PE)</p>
                   <h1 class="display-4 fw-black text-primary">GASTOS ESTADUAIS</h1>
                   <h2 id="capa_gastos_exercicio" class="fw-bold text-secondary mb-5">EXERCÍCIO 2026</h2>
-                  <h4 class="fw-bold text-secondary mt-4">RELATÓRIO EXECUTIVO DE EXECUÇÃO</h4>
+                  <p class="fw-bold text-secondary mt-4">Relatório executivo de execução</p>
                 </div>
 
                 <!-- Cabeçalho + Filtros no Topo -->
                 <style>
+                  /* Hallmark · scope: app · theme: Aurora · Gastos Estaduais */
+                  /* Critique: recorte legível, menus livres e indicadores antes da rolagem. */
+                  :root {
+                    --gastos-borda: #e2e8f0;
+                    --gastos-secundario: #475569;
+                    --gastos-papel: #fff;
+                    --gastos-realce: #fff7ed;
+                    --gastos-sombra: 0 8px 20px rgba(15, 23, 42, .12);
+                  }
+                  @scope (html:has(#aba_gastos_estaduais.active)) {
+                    html, body { overflow-x: clip !important; }
+                  }
                   .gastos-filter-bar { position: relative; z-index: 1035; }
                   .gastos-filter-bar .bootstrap-select > .dropdown-toggle {
                     background: transparent !important;
@@ -24,20 +35,20 @@
                     font-size: 0.85rem !important;
                     font-weight: 700 !important;
                   }
-                  .gastos-filter-bar .bootstrap-select .dropdown-menu {
+                  .gastos-filter-bar .bootstrap-select > .dropdown-menu {
                     min-width: 270px !important;
                     max-width: 380px !important;
                     z-index: 1055 !important;
                     border-radius: 14px !important;
-                    border: 1px solid #e2e8f0 !important;
-                    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14) !important;
-                    padding: 6px !important;
+                    border: 1px solid var(--gastos-borda) !important;
+                    box-shadow: var(--gastos-sombra) !important;
+                    padding: 8px !important;
                   }
                   .gastos-filter-bar .bootstrap-select .dropdown-menu .inner {
                     max-height: 280px !important;
                     overflow-y: auto !important;
                   }
-                  .gastos-filter-bar .bs-actionsbox { padding: 4px 4px 6px !important; }
+                  .gastos-filter-bar .bs-actionsbox { padding: 4px 4px 8px !important; }
                   .gastos-filter-bar .bs-actionsbox .btn-group { display: flex !important; width: 100% !important; gap: 4px; }
                   .gastos-filter-bar .bs-actionsbox .btn-group .btn {
                     font-size: 0.72rem !important;
@@ -46,51 +57,168 @@
                     padding: 4px 8px !important;
                     border-radius: 8px !important;
                   }
+                /* O Bootstrap marca o botão e o menu, mas nem sempre o contêiner. */
+                  #controles_gastos_estaduais .bootstrap-select:has(> .dropdown-menu.show) {
+                    z-index: 1055 !important;
+                  }
+                  #aba_gastos_estaduais .gastos-texto { color: var(--aurora-orange-dark); }
+                  #gastos_filtros_extra { display: contents; }
+                  #aba_gastos_estaduais :is(.aurora-combo-subkpi-label, .aurora-kpi-header) {
+                    color: var(--gastos-secundario) !important;
+                    text-transform: none !important;
+                    letter-spacing: normal !important;
+                    font-size: .75rem !important;
+                  }
+                  #aba_gastos_estaduais .btn-outline-secondary:not(:hover, :active, .active) {
+                    color: var(--gastos-secundario);
+                  }
+                  #aba_gastos_estaduais :is(.text-slate-400, .text-slate-500, .text-slate-300) {
+                    color: var(--gastos-secundario);
+                  }
+                  #aba_gastos_estaduais :is(button, select, summary, a, input, [tabindex]):focus-visible {
+                    outline: 2px solid var(--aurora-orange-dark) !important;
+                    outline-offset: 2px;
+                    transition: none !important;
+                  }
+                  #aba_gastos_estaduais .btn:disabled { opacity: .65; cursor: not-allowed; }
+                  #aba_gastos_estaduais :is(h2,h3,h4) { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+                  #aba_gastos_estaduais .gastos-guia > div { min-width: 0; flex-shrink: 1 !important; }
+                  #gastos_scrollspy_nav { gap: .5rem 1rem !important; }
+                  #gastos_scrollspy_nav .gastos-ativa {
+                    color: var(--aurora-orange-dark);
+                    border-bottom: 2px solid var(--aurora-orange) !important;
+                  }
+                  #aba_gastos_estaduais .gastos-rolagem { overflow-x: auto; }
+                  #aba_gastos_estaduais .gastos-rolagem table {
+                    font-variant-numeric: tabular-nums;
+                    border-collapse: separate;
+                    border-spacing: 0;
+                  }
+                  #aba_gastos_estaduais .gastos-rolagem tr > :first-child:not([colspan]) {
+                    position: sticky;
+                    left: 0;
+                    z-index: 1;
+                    background-color: var(--gastos-papel);
+                    border-right: 1px solid var(--gastos-borda);
+                    overflow-wrap: anywhere;
+                    min-width: 7rem;
+                    max-width: 12rem;
+                  }
+                  #aba_gastos_estaduais .gastos-rolagem tr[aria-selected="true"] > td:first-child {
+                    background-color: var(--gastos-realce);
+                  }
+                  #gastos_tabela_detalhamento tr > :last-child { text-align: right; white-space: nowrap; }
+                  @media screen and (max-width: 767px) {
+                    #aba_gastos_estaduais > .container-fluid { padding-inline: 1rem !important; }
+                    #aba_gastos_estaduais .gastos-filter-bar { gap: .5rem !important; margin-bottom: .75rem !important; padding-bottom: .75rem !important; }
+                    #aba_gastos_estaduais :is(button, summary, select, .dropdown-item, .page-link, input) {
+                      min-height: 44px;
+                      min-width: 44px;
+                    }
+                    #aba_gastos_estaduais :is(summary, .dropdown-item) { align-content: center; }
+                    #controles_gastos_estaduais { width: 100%; }
+                    #controles_gastos_estaduais div:has(> .bootstrap-select) {
+                      width: 100%;
+                      padding-block: 0 !important;
+                    }
+                    #controles_gastos_estaduais .bootstrap-select { width: 100% !important; min-width: 0; }
+                    #controles_gastos_estaduais .bootstrap-select > .dropdown-menu {
+                      width: 100% !important;
+                      min-width: 0 !important;
+                    }
+                    #controles_gastos_estaduais .dropdown-item { white-space: normal; overflow-wrap: anywhere; }
+                    #controles_gastos_estaduais .bs-actionsbox .btn { white-space: normal !important; }
+                    #gastos_abrir_filtros[aria-expanded="false"] ~ #gastos_filtros_extra { display: none; }
+                    #gastos_abrir_filtros { flex: 1 0 auto; }
+                    #gastos_filtros_extra { order: 5; }
+                    #gastos_abrir_filtros[aria-expanded="true"] ~ #gastos_filtros_extra {
+                      display: grid;
+                      width: 100%;
+                      grid-template-columns: minmax(0, 1fr);
+                      gap: .5rem;
+                    }
+                    #aba_gastos_estaduais .gastos-guia { padding: .25rem .5rem !important; gap: .5rem !important; margin-bottom: .75rem !important; }
+                    #gastos_ir_secao { width: 7rem; flex-shrink: 0; }
+                    #gastos_sticky_recorte { overflow-wrap: anywhere; }
+                    body:has(#aba_gastos_estaduais.active) .aurora-topbar button { min-height: 44px; }
+                    #gastos_kpis_container .aurora-kpi-number { font-size: 1.25rem !important; }
+                    #gastos_kpis_container .aurora-kpi-icon { width: 28px !important; height: 28px !important; }
+                    #gastos_kpis_container :is(.aurora-kpi-subtitle, .badge) {
+                      white-space: normal;
+                      text-overflow: initial;
+                      max-width: 100%;
+                    }
+                    #gastos_kpis_container .aurora-kpi-actions { flex-wrap: wrap; gap: .25rem; }
+                    #gastos_kpis_container .aurora-kpi-actions > div { min-width: 0; max-width: 100%; }
+                    #gastos_kpis_container .aurora-kpi-actions > div:last-child { margin-left: auto; }
+                    #gastos_kpis_container .aurora-kpi-header > span { min-width: 0; }
+                    #gastos_kpis_container .aurora-kpi-action-btn { width: 44px !important; height: 44px !important; }
+                    #sec_gastos_panorama { display: flex; flex-direction: column; }
+                    #gastos_kpis_container { order: -1; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .625rem; }
+                    #gastos_kpis_container > div { min-width: 0; padding: .75rem !important; overflow-wrap: anywhere; }
+                    #aba_gastos_estaduais .gastos-rolagem tr > :first-child:not([colspan]) { max-width: 9rem; }
+                    #aba_gastos_estaduais .gastos-rolagem td:first-child .text-truncate { white-space: normal; }
+                  }
+                  @media print {
+                    #aba_gastos_estaduais .gastos-rolagem { overflow: visible; }
+                    #aba_gastos_estaduais .gastos-rolagem tr > :first-child:not([colspan]) {
+                      position: static;
+                      min-width: 0;
+                    }
+                  }
+                  @media (prefers-reduced-motion: reduce) {
+                    #aba_gastos_estaduais * { transition: none !important; animation: none !important; }
+                  }
                 </style>
                 <div class="gastos-filter-bar d-flex justify-content-between align-items-center border-b-2 border-slate-200 pb-3 mb-4 flex-wrap gap-3">
                   <div>
-                    <h2 id="gastos_header_titulo" class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">GASTOS ESTADUAIS — CONVÊNIOS &amp; LIQUIDAÇÕES</h2>
-                    <p id="gastos_header_subtitulo" class="text-sm font-bold text-slate-500 mb-0">Execução Orçamentária Liquidada por Modalidade de Aplicação, Fontes e Repasses a Entes Públicos Municipais</p>
+                    <h2 id="gastos_header_titulo" class="text-2xl font-black text-slate-800 tracking-tight mb-0">Gastos estaduais</h2>
+                    <p id="gastos_header_subtitulo" class="text-sm font-bold text-slate-500 mb-0">Convênios, liquidações e repasses municipais por modalidade e fonte.</p>
                   </div>
                   <div id="controles_gastos_estaduais" class="d-flex align-items-center gap-2 flex-wrap d-print-none">
                     <div class="d-flex align-items-center gap-1.5 bg-orange-50/80 rounded-pill px-3 py-1 border border-orange-200 shadow-2xs">
-                      <i class="fas fa-calendar-alt text-[#ff5a26]"></i>
+                      <i class="fas fa-calendar-alt gastos-texto"></i>
                       <select id="gastos_f_ano" multiple aria-label="Ano de Referência" class="gastos-multi-select" data-width="135px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} anos" data-none-selected-text="Todos os anos"></select>
                     </div>
-                    <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                      <i class="fas fa-layer-group text-[#ff5a26]"></i>
-                      <select id="gastos_f_modalidade" multiple aria-label="Modalidade de Despesa" class="gastos-multi-select" data-width="195px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} modalidades" data-none-selected-text="Todas as Modalidades"></select>
+                    <button type="button" id="gastos_abrir_filtros" aria-expanded="false" aria-controls="gastos_filtros_extra" class="btn btn-sm btn-outline-dark rounded-pill d-md-none fw-bold">
+                      <span class="fas fa-sliders me-1" aria-hidden="true"></span>Filtros<span id="gastos_contagem"></span>
+                    </button>
+                    <div id="gastos_filtros_extra">
+                      <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                        <i class="fas fa-layer-group gastos-texto"></i>
+                        <select id="gastos_f_modalidade" multiple aria-label="Modalidade de Despesa" class="gastos-multi-select" data-width="195px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} modalidades" data-none-selected-text="Todas as Modalidades"></select>
+                      </div>
+                      <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                        <i class="fas fa-building-columns gastos-texto"></i>
+                        <select id="gastos_f_ug" multiple aria-label="Unidade Gestora" class="gastos-multi-select" data-width="160px" data-size="8" data-live-search="true" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} UGs" data-none-selected-text="Todas as UGs"></select>
+                      </div>
+                      <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                        <i class="fas fa-filter gastos-texto"></i>
+                        <select id="gastos_f_fonte_agregada" multiple aria-label="Fonte Agregada" class="gastos-multi-select" data-width="190px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} grupos" data-none-selected-text="Todas Fontes Agreg."></select>
+                      </div>
+                      <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
+                        <i class="fas fa-coins gastos-texto"></i>
+                        <select id="gastos_f_fonte" multiple aria-label="Fonte de Recurso" class="gastos-multi-select" data-width="200px" data-size="8" data-live-search="true" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} fontes" data-none-selected-text="Todas as Fontes"></select>
+                      </div>
                     </div>
-                    <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                      <i class="fas fa-building-columns text-[#ff5a26]"></i>
-                      <select id="gastos_f_ug" multiple aria-label="Unidade Gestora" class="gastos-multi-select" data-width="160px" data-size="8" data-live-search="true" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} UGs" data-none-selected-text="Todas as UGs"></select>
-                    </div>
-                    <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                      <i class="fas fa-filter text-[#ff5a26]"></i>
-                      <select id="gastos_f_fonte_agregada" multiple aria-label="Fonte Agregada" class="gastos-multi-select" data-width="190px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} grupos" data-none-selected-text="Todas Fontes Agreg."></select>
-                    </div>
-                    <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                      <i class="fas fa-coins text-[#ff5a26]"></i>
-                      <select id="gastos_f_fonte" multiple aria-label="Fonte de Recurso" class="gastos-multi-select" data-width="200px" data-size="8" data-live-search="true" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} fontes" data-none-selected-text="Todas as Fontes"></select>
-                    </div>
-                    <button id="gastos_btn_limpar" type="button" class="btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3 transition-all d-none" onclick="window.limparFiltrosGastosEstaduais()" title="Limpar filtros ativos">
+                    <button id="gastos_btn_limpar" type="button" class="btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3 transition-colors d-none" onclick="window.limparFiltrosGastosEstaduais()" title="Limpar filtros ativos">
                       <i class="fas fa-filter-circle-xmark me-1"></i>Limpar
                     </button>
-                    <button type="button" class="btn btn-outline-dark btn-sm fw-bold shadow-sm rounded-pill px-3 transition-all" onclick="window.print()">
+                    <button type="button" class="btn btn-outline-dark btn-sm fw-bold shadow-sm rounded-pill px-3 transition-colors" onclick="window.print()">
                       <i class="fas fa-file-pdf me-1 text-danger"></i>Salvar PDF
                     </button>
                   </div>
                 </div>
 
                 <!-- Barra Sticky de Guia (Scrollspy) -->
-                <div class="d-flex justify-content-between align-items-center gap-3 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2 mb-4 d-print-none" style="position: sticky; top: 0; z-index: 1020;">
+                <div class="gastos-guia d-flex justify-content-between align-items-center gap-3 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2 mb-4 d-print-none" style="position: sticky; top: 0; z-index: 1020;">
                   <div class="d-flex align-items-center gap-2 text-xs flex-shrink-0">
-                    <span class="w-2 h-2 rounded-full bg-[#ff5a26]"></span>
-                    <span class="text-[11px] uppercase font-bold text-slate-500 d-none d-sm-inline">Recorte:</span>
-                    <strong id="gastos_sticky_recorte" class="font-black text-uppercase text-slate-900">EXERCÍCIO 2026 &middot; TODAS AS MODALIDADES</strong>
+
+                    <span class="text-[11px] font-bold text-slate-500 d-none d-sm-inline">Recorte:</span>
+                    <strong id="gastos_sticky_recorte" class="font-black text-slate-900">Carregando recorte…</strong>
                   </div>
                   <nav aria-label="Seções de Gastos Estaduais" class="d-none d-md-flex align-items-center gap-4 flex-wrap" id="gastos_scrollspy_nav">
-                    <button type="button" data-gastos-spy="sec_gastos_panorama" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-[#ff5a26] text-[#c2410c] font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_panorama')">Panorama &amp; Modalidades</button>
+                    <button type="button" data-gastos-spy="sec_gastos_panorama" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 gastos-ativa font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_panorama')">Panorama &amp; Modalidades</button>
                     <button type="button" data-gastos-spy="sec_gastos_emendas" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_emendas')">Emendas Parlamentares</button>
                     <button type="button" data-gastos-spy="sec_gastos_fontes" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_fontes')">Fontes de Recursos</button>
                     <button type="button" data-gastos-spy="sec_gastos_tematico" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_tematico')">Recorte Temático</button>
@@ -99,6 +227,9 @@
                     <button type="button" data-gastos-spy="sec_gastos_efeito_economico" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_efeito_economico')">Efeito Econômico</button>
                     <button type="button" data-gastos-spy="sec_gastos_tabela" class="gastos-spy-btn btn btn-link p-0 pb-1.5 rounded-0 border-0 border-b-2 border-transparent text-slate-600 hover:text-slate-900 font-bold text-xs text-decoration-none transition-colors" onclick="window.rolarParaSecaoGastos('sec_gastos_tabela')">Detalhamento</button>
                   </nav>
+                  <select id="gastos_ir_secao" class="form-select form-select-sm d-md-none" aria-label="Ir para seção">
+                    <option value="">Seções</option>
+                  </select>
                 </div>
 
                 <!-- Container de alertas da aba -->
@@ -118,15 +249,15 @@
                       <strong>Grupos de Despesa 3 (Outras Despesas Correntes), 4 (Investimentos) e 5 (Inversões Financeiras)</strong>.
                       Não estão incluídas despesas de Pessoal e Encargos, Juros/Amortização da Dívida e Reserva de Contingência (Grupos 1, 2, 6 e 9), outros Poderes, encargos gerais, fundo previdenciário, diárias/folha e pagamentos da modalidade 90 a entes municipais (ex.: tributos municipais).
                       <details class="mt-2">
-                        <summary class="fw-bold text-[#c2410c] cursor-pointer select-none">Ver Nota Metodológica completa (cortes e critérios de regionalização)</summary>
+                        <summary class="fw-bold gastos-texto cursor-pointer select-none">Ver Nota Metodológica completa (cortes e critérios de regionalização)</summary>
                         <div class="mt-2 pt-2 border-t border-amber-200/80 space-y-1.5 text-slate-700">
                           <div><strong>Critérios de Regionalização Municipal:</strong></div>
                           <ul class="mb-1 ps-4 space-y-1">
                             <li><strong>Transferências (Modalidades 40, 41, 50 e 70):</strong> atribuídas ao município sede do recebedor (prefeituras, fundos municipais, entidades sem fins lucrativos e consórcios).</li>
                             <li><strong>Hospitais Estaduais (Modalidade 90):</strong> despesas das unidades hospitalares de referência alocadas ao município onde o serviço é prestado (HAM, HBL, HGV, HOF e HR em Recife; HRA em Caruaru).</li>
-                            <li><strong>Unidades Hospitalares — De-Para Ação/Credor (Modalidade 90):</strong> despesas de gestão hospitalar com unidade e município mapeados (como unidades geridas pelo Hospital do Tricentenário) são atribuídas ao município onde o hospital ou UPA efetivamente opera, em vez da sede administrativa da entidade.</li>
+                            <li><strong>Unidades Hospitalares, De-Para Ação/Credor (Modalidade 90):</strong> despesas de gestão hospitalar com unidade e município mapeados (como unidades geridas pelo Hospital do Tricentenário) são atribuídas ao município onde o hospital ou UPA efetivamente opera, em vez da sede administrativa da entidade.</li>
                             <li><strong>Mães de Pernambuco (Modalidade 90):</strong> valor liquidado centralizadamente rateado proporcionalmente entre os municípios segundo os pagamentos anuais às beneficiárias do programa.</li>
-                            <li><strong>Transporte Metropolitano — CTM (Modalidade 90):</strong> gasto metropolitano rateado entre os 15 municípios atendidos (14 da RMR + Paudalho) pela matriz Origem–Destino do VEM, ponderada por tipo de dia (50% na origem e 50% no destino; 100% no município em viagens intramunicipais).</li>
+                            <li><strong>Transporte Metropolitano, CTM (Modalidade 90):</strong> gasto metropolitano rateado entre os 15 municípios atendidos (14 da RMR + Paudalho) pela matriz de origem e destino do VEM, ponderada por tipo de dia (50% na origem e 50% no destino; 100% no município em viagens intramunicipais).</li>
                             <li><strong>Chapéu de Palha (Modalidade 90):</strong> despesas do programa rateadas proporcionalmente entre os 82 municípios atendidos, segundo a distribuição de pagamentos do programa.</li>
                           </ul>
                           <div><strong>Despesas Não Regionalizadas:</strong> Demais contratos centralizados da modalidade 90 sem chave territorial de execução permanecem nos totais estaduais, mas não entram nos mapas e rankings municipais para evitar concentração artificial na sede administrativa dos fornecedores.</div>
@@ -138,11 +269,11 @@
 
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-2">
                     <div>
-                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
-                        <i class="fas fa-cubes text-[#ff5a26] me-2"></i>
+                      <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
+                        <span aria-hidden="true" class="fas fa-cubes gastos-texto me-2"></span>
                         Liquidações por Modalidade de Aplicação
                       </h3>
-                      <p class="text-xs font-bold text-slate-500 mb-0">Modalidades 40, 41, 50, 70 e 90 — clique em um card para filtrar o painel pela modalidade</p>
+                      <p class="text-xs font-bold text-slate-500 mb-0">Modalidades 40, 41, 50, 70 e 90. Selecione um cartão para filtrar o painel pela modalidade</p>
                     </div>
                   </div>
                   <div id="gastos_modalidades_container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-2"></div>
@@ -151,8 +282,8 @@
                 <!-- SEÇÃO 2: EMENDAS PARLAMENTARES (UNIVERSO TOTAL) -->
                 <section id="sec_gastos_emendas" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-4">
-                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
-                      <i class="fas fa-file-signature text-[#ff5a26] me-2"></i>
+                    <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
+                      <span aria-hidden="true" class="fas fa-file-signature gastos-texto me-2"></span>
                       Emendas Parlamentares no Universo Total do Gasto
                     </h3>
                     <p class="text-xs font-bold text-slate-500 mb-0">Participação das emendas no total do exercício e abertura em todas as modalidades (40, 41, 50, 70 e 90)</p>
@@ -163,8 +294,8 @@
                 <!-- SEÇÃO 3: FONTES DE RECURSOS (TODAS AS MODALIDADES) -->
                 <section id="sec_gastos_fontes" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-4">
-                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
-                      <i class="fas fa-diagram-project text-[#ff5a26] me-2"></i>
+                    <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
+                      <span aria-hidden="true" class="fas fa-diagram-project gastos-texto me-2"></span>
                       Fontes de Recursos por Origem Agregada (Todas as Modalidades)
                     </h3>
                     <p class="text-xs font-bold text-slate-500 mb-0">Composição consolidada por origem dos recursos e principais fontes individuais em todo o recorte selecionado</p>
@@ -175,11 +306,11 @@
                 <!-- SEÇÃO 4: RECORTE TEMÁTICO -->
                 <section id="sec_gastos_tematico" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-4">
-                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
-                      <i class="fas fa-landmark text-[#ff5a26] me-2"></i>
+                    <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
+                      <span aria-hidden="true" class="fas fa-landmark gastos-texto me-2"></span>
                       Recorte Temático: Secretarias Estratégicas e Demais Temas
                     </h3>
-                    <p class="text-xs font-bold text-slate-500 mb-0">Distribuição por modalidade de aplicação em SECULT, SETUR, SECTI, SEDUH, SEE, SES (combo saúde) e demais temas — clique em um tema para filtrar os repasses municipalizados</p>
+                    <p class="text-xs font-bold text-slate-500 mb-0">Distribuição por modalidade de aplicação em SECULT, SETUR, SECTI, SEDUH, SEE, SES (combo saúde) e demais temas. Selecione um tema para filtrar os repasses municipalizados</p>
                   </div>
                   <div id="gastos_tematico_container" class="grid grid-cols-1 lg:grid-cols-12 gap-5"></div>
                 </section>
@@ -188,8 +319,8 @@
                 <section id="sec_gastos_serie" class="subsecao-print-break mb-5">
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-3">
                     <div>
-                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
-                        <i class="fas fa-chart-line text-[#ff5a26] me-2"></i>
+                      <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
+                        <span aria-hidden="true" class="fas fa-chart-line gastos-texto me-2"></span>
                         Série Histórica por Modalidade de Despesa
                       </h3>
                       <p id="gastos_serie_subtitulo" class="text-xs font-bold text-slate-500 mb-0">Evolução consolidada dos valores liquidados (R$) por modalidade</p>
@@ -211,8 +342,8 @@
                 <section id="sec_gastos_mapa" class="subsecao-print-break mb-5">
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-2">
                     <div>
-                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
-                        <i class="fas fa-map-marked-alt text-[#ff5a26] me-2"></i>
+                      <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
+                        <span aria-hidden="true" class="fas fa-map-marked-alt gastos-texto me-2"></span>
                         Gastos Estaduais nos Municípios
                       </h3>
                       <p class="text-xs font-bold text-slate-500 mb-0">Despesas liquidadas regionalizadas nos municípios de Pernambuco (modalidades 40, 41, 50, 70 e parcelas regionalizáveis da modalidade 90, como unidades hospitalares, Mães de Pernambuco, Transporte Metropolitano e Chapéu de Palha)</p>
@@ -223,14 +354,14 @@
                         <button type="button" id="gastos_btn_mapa_percapita" class="btn btn-outline-secondary fw-bold text-xs px-3" onclick="window.trocarModoMapaGastos('per_capita')">Gasto per Capita</button>
                       </div>
                       <select id="gastos_mapa_busca_mun" aria-label="Selecionar município no mapa" class="form-select form-select-sm fw-bold text-slate-700 rounded-pill border-slate-300" style="min-width: 210px; font-size: 0.8rem;">
-                        <option value="">Selecionar município...</option>
+                        <option value="">Selecionar município…</option>
                       </select>
                     </div>
                   </div>
                   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                     <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-3 d-flex flex-column">
                       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-2 mb-2 border-b border-slate-100">
-                        <span id="gastos_mapa_resumo_badge" class="text-xs font-black text-slate-700">Carregando mapa...</span>
+                        <span id="gastos_mapa_resumo_badge" class="text-xs font-black text-slate-700">Carregando mapa…</span>
                         <div id="gastos_mapa_legenda" class="d-flex align-items-center gap-2 text-[11px] font-bold text-slate-600 flex-wrap"></div>
                       </div>
                       <div class="ficha-mapa-multi-wrapper flex-1 relative rounded-xl overflow-hidden" style="min-height: 410px; height: 410px;">
@@ -248,8 +379,8 @@
                 <!-- SEÇÃO 5: EFEITO ECONÔMICO (MVP RETENÇÃO VS. VAZAMENTO) -->
                 <section id="sec_gastos_efeito_economico" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-4">
-                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
-                      <i class="fas fa-arrow-trend-up text-[#ff5a26] me-2"></i>
+                    <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
+                      <span aria-hidden="true" class="fas fa-arrow-trend-up gastos-texto me-2"></span>
                       Efeito Econômico: Retenção Estadual vs. Vazamento Interestadual (MVP)
                     </h3>
                     <p class="text-xs font-bold text-slate-500 mb-0">Análise da sede do estabelecimento fornecedor em Pernambuco versus fora de Pernambuco, por modalidade e critério de regionalização</p>
@@ -257,12 +388,12 @@
                   <div id="gastos_econ_cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-5"></div>
                   <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                      <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1">Retenção em PE vs. Vazamento por Modalidade</h4>
+                      <h4 class="font-black text-slate-800 text-sm tracking-tight mb-1">Retenção em PE vs. Vazamento por Modalidade</h4>
                       <p class="text-xs text-slate-500 mb-3">Composição do gasto com estabelecimentos sediados em PE, fora de PE e não identificados</p>
                       <div id="gastos_chart_econ_mod" style="width: 100%; height: 320px;"></div>
                     </div>
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                      <h4 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1">Principais UFs de Destino (Fora de Pernambuco)</h4>
+                      <h4 class="font-black text-slate-800 text-sm tracking-tight mb-1">Principais UFs de Destino (Fora de Pernambuco)</h4>
                       <p class="text-xs text-slate-500 mb-3">Unidades da Federação que concentram os maiores pagamentos a fornecedores de fora do Estado</p>
                       <div id="gastos_chart_econ_uf" style="width: 100%; height: 320px;"></div>
                     </div>
@@ -274,8 +405,8 @@
                 <section id="sec_gastos_tabela" class="subsecao-print-break mb-5">
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-3">
                     <div>
-                      <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-0">
-                        <i class="fas fa-table text-[#ff5a26] me-2"></i>
+                      <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
+                        <span aria-hidden="true" class="fas fa-table gastos-texto me-2"></span>
                         Detalhamento Analítico de Liquidações
                       </h3>
                       <p class="text-xs font-bold text-slate-500 mb-0">Amostra ordenada pelos maiores valores liquidados no recorte ativo (<span id="gastos_tabela_total_txt">0 registros</span>)</p>
@@ -283,14 +414,15 @@
                     <div class="d-flex align-items-center gap-2 flex-wrap d-print-none">
                       <div class="input-group input-group-sm" style="width: 260px;">
                         <span class="input-group-text bg-white border-slate-300"><i class="fas fa-search text-slate-400"></i></span>
-                        <input id="gastos_tabela_busca" type="text" class="form-control border-slate-300" placeholder="Buscar chave, UG, ação ou credor..." onkeydown="if(event.key==='Enter') window.buscarDetalhamentoGastos()"/>
+                        <input id="gastos_tabela_busca" type="text" class="form-control border-slate-300" placeholder="Buscar chave, UG, ação ou credor…" onkeydown="if(event.key==='Enter') window.buscarDetalhamentoGastos()"/>
                       </div>
                       <button type="button" class="btn btn-sm btn-primary fw-bold rounded-pill px-3" onclick="window.buscarDetalhamentoGastos()">Filtrar</button>
                       <button type="button" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3" onclick="window.exportarDetalhamentoCSVGastos()"><i class="fas fa-file-excel me-1"></i>Excel (CSV)</button>
                     </div>
                   </div>
                   <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3">
-                    <div class="table-responsive">
+                    <p class="gastos-dica text-xs text-slate-600 d-print-none mb-2" hidden>Deslize para consultar as demais colunas.</p>
+                    <div class="table-responsive gastos-rolagem" tabindex="0" role="region" aria-label="Detalhamento de gastos">
                       <table id="gastos_tabela_detalhamento" class="table table-sm table-hover align-middle w-100 text-xs mb-0">
                         <thead class="table-light">
                           <tr>
