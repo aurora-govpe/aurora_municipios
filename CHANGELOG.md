@@ -1,5 +1,30 @@
 # Changelog
 
+## aurora_municipios | 2026-12-22 16:12 | branch: main
+- **Gastos Estaduais — Efeito Econômico (`handlers/gastos_estaduais.go`, `www/js/gastos_estaduais.js`):** endurecidas as queries `top_ufs_fora` e `top_municipios_pe` em `PostGastosEstaduaisEfeitoEconomico` (removido `NULLIF` aninhado, `ORDER BY 3 DESC`, `sql.NullString`, fechamento imediato de `rows` e log explícito de erros SQL/scan antes silenciados). Ajustado `grid.containLabel: true` nos gráficos `gastos_chart_econ_mod` e `gastos_chart_econ_uf` para evitar corte de `"R$"` no eixo Y.
+- **Validação:** `go vet ./...` e `node --check www/js/gastos_estaduais.js` pendentes no Windows (erro do sandbox `CreateProcessSecurityEnvironment: The filename or extension is too long`).
+
+## aurora_municipios | 2026-12-22 16:05 | branch: main
+- **Nota Metodológica de Gastos Estaduais (`templates/gastos_estaduais.html`, `README.md`, `.antigravity/knowledge/aurora-etl_contexto_execucao_regionalizada.md`):** atualizada a documentação para refletir a qualificação de credores genéricos (`^PF`) via Ordens Bancárias (`ordembancaria_com_dh_2023..2026.csv`, 2023–2026) no ETL `etl_execucao_regionalizada.R`, incluindo novos volumes dos Parquets (2.178.786 / 99.924 / 379.421 linhas), substituição de `PF88888280` na SEE mod. 40 (`4529-*`) e manutenção de `CPF_11` sem UF/município.
+- **Operação pendente:** reiniciar o backend/container para recarregar `v_efisco_bridge` e `v_efisco_dim_credor` em RAM e limpar caches de Gastos Estaduais.
+
+## aurora_municipios | 2026-12-22 15:07 | branch: main
+- **Aba Mapas (`templates/mapas.html`, `www/css/mapas.css`, `www/js/mapas.js`, `templates/base.html`, `templates/landing.html`, `www/js/app.js`):** consolidado o registro da criação do estúdio cartográfico *split-screen* em tela cheia com **Mapa Geral** (6 camadas territoriais + malhas municipais/RDs + rotas curvas REGIC via `fluxos_pe` em `POST /api/regioes/data`) e **Indicadores** municipais.
+- **Recorte `Brasil (UFs)` em Mapas:** adicionado seletor de recorte `Pernambuco` ↔ `Brasil (UFs)` consumindo `ufs_brasil.geojson` via `/api/data/geojson/ufs_brasil.geojson` e `/api/ufs/{filtros,metadados,ranking}`, com filtro por Grande Região, destaque permanente de PE, legenda coroplética resiliente à ausência da malha e drawer lateral com bandeira e benchmarks `NE`/`BR`.
+
+## aurora_municipios | 2026-12-22 15:02 | branch: main
+- **Economia Regional por RD (`handlers/economia_regional.go`, `handlers/economia_regional_diagnostico.go`, `www/js/economia_regional.js`):** integrados os 4 Parquets pré-computados (`df_base_rd_setor`, `df_ql_rd`, `df_hhi_rd`, `df_shift_share_rd`, 2015–2025, 12 RDs, CNAE 2.0) e `df_indicadores_complementares_rd.parquet` (`v_eco_complementares_rd`) + JSONs (`perfis_estruturais_12_rds.json`, `templates_diagnostico_dinamico.json`) para gerar o Diagnóstico Dinâmico (Blocos A e B) em `#eco_bloco_orientacoes` com formatação pt-BR e fallback `"n.d."`.
+- **Regiões, Metadados, Municípios e Mapas:** adicionada subseção **Desenvolvimento Regional** (com notas explicativas em linguagem simples e exemplos reais 2025), subaba **Comparativo Regional** (até 3 RDs via `GET /economia-regional/comparar`), carga programática sob demanda em Regiões (`POST /regioes/resumo`, `/regioes/regic-base`, `/regioes/regic-fluxos`, `/regioes/mapa-indicador`, `/regioes/matriz`), povoamento de 11 indicadores em `GetFichaMetadados`, card contextual da RD em **Municípios** e modo **Economia RD** em **Mapas**.
+- **Validação:** criados testes em `handlers/economia_regional_diagnostico_test.go` (`TestEconomiaRegionalOrientacoesTodasRDs`); `go vet ./...` e `node --check` aprovados sem erros (execução de `go test` pendente em Docker Linux devido ao link CGO MinGW de `libduckdb.a` no Windows).
+
+## aurora_municipios | 2026-12-22 14:35 | branch: main
+- Revisão de destilação dos artefatos: incorporados em `.antigravity/knowledge/` os registros de NTs/Relatórios (`REL*.html` em `GetNTsCatalogo` e leitor em tela cheia `#btn_tela_cheia_nt` / `alternarTelaCheiaNT` com fallback CSS).
+- `HANDOFF.md` atualizado mantendo os próximos passos de Fichas Municipais (regra temporal de Convênios/Iniciativas) e validações em Docker.
+
+## aurora_municipios | 2026-12-22 14:30 | branch: main
+- Destilação de encerramento da sessão (repositório limpo no `main` e sincronizado com `origin/main`).
+- Consolidados os aprendizados de Habitação H3 (pontos coloridos por quintil + hexágonos sob demanda em `zoom >= 10`) e Fichas Municipais (`#ficha_kpi_*` visível em `kpi_estetica_modal.js`, proteção contra respostas atrasadas em `ficha.js`, filtro `MAX(ano)` em `PostFichaData` e remoção dos gráficos de Iniciativas/Emendas).
+
 ## 2026-12-22 | Fichas Municipais — Emendas Parlamentares (ano atual e isolamento por município)
 - Corrigida a causa raiz do congelamento de valores antigos (ex.: Recife) nos cards de **Iniciativas**, **Convênios** e **Emendas Parlamentares** ao trocar de município: em `www/js/kpi_estetica_modal.js`, `aplicarEsteticaUFsNoCardStatico` movia `#ficha_kpi_*` para um `<div>` oculto (`display: none`), impedindo que atualizações subsequentes chegassem ao número visível; o ID agora permanece diretamente no `<span class="aurora-kpi-number">` visível e `.aurora-kpi-card` foi incluído no `closest(...)`.
 - Corrigido também o tratamento de concorrência em `www/js/ficha.js` (`window._fichaReqSeq`) e sincronização com `json.municipio`, além do filtro explícito por `MAX(ano)` em `handlers/ficha.go` (`PostFichaData`) e `renderizarEmendasFicha`.

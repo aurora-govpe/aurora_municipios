@@ -2371,68 +2371,86 @@ func PostGastosEstaduaisEfeitoEconomico(c *gin.Context) {
 	topUFsFora := []gin.H{}
 	rowsUF, errUF := DuckDB.Query(baseCTE+`
 		SELECT
-			COALESCE(NULLIF(NULLIF(uf_credor_clean, ''), 'NONE'), 'N/I') AS uf,
+			COALESCE(NULLIF(TRIM(CAST(uf_credor_clean AS VARCHAR)), ''), 'N/I') AS uf,
 			COUNT(DISTINCT cred_key) AS qtd_cred,
 			COALESCE(SUM(val_clean), 0) AS valor
 		FROM base_econ
 		WHERE origem_estabelecimento = 'Fora de PE'
 		GROUP BY 1
-		ORDER BY valor DESC
+		ORDER BY 3 DESC
 		LIMIT 10
 	`, baseArgs...)
-	if errUF == nil {
-		defer rowsUF.Close()
+	if errUF != nil {
+		log.Printf("⚠️ [Gastos Estaduais] Erro em top_ufs_fora: %v", errUF)
+	} else {
 		for rowsUF.Next() {
-			var uf string
+			var uf sql.NullString
 			var cred int64
 			var val float64
-			if err := rowsUF.Scan(&uf, &cred, &val); err == nil {
-				pct := 0.0
-				if totalVal > 0 {
-					pct = round2((val / totalVal) * 100)
-				}
-				topUFsFora = append(topUFsFora, gin.H{
-					"uf":              uf,
-					"qtd_credores":    cred,
-					"valor_liquidado": round2(val),
-					"pct_valor":       pct,
-				})
+			if err := rowsUF.Scan(&uf, &cred, &val); err != nil {
+				log.Printf("⚠️ [Gastos Estaduais] Erro ao ler linha de top_ufs_fora: %v", err)
+				continue
 			}
+			ufStr := strings.ToUpper(strings.TrimSpace(uf.String))
+			if ufStr == "" || ufStr == "NONE" {
+				ufStr = "N/I"
+			}
+			pct := 0.0
+			if totalVal > 0 {
+				pct = round2((val / totalVal) * 100)
+			}
+			topUFsFora = append(topUFsFora, gin.H{
+				"uf":              ufStr,
+				"qtd_credores":    cred,
+				"valor_liquidado": round2(val),
+				"pct_valor":       pct,
+			})
 		}
+		if err := rowsUF.Err(); err != nil {
+			log.Printf("⚠️ [Gastos Estaduais] Erro ao iterar top_ufs_fora: %v", err)
+		}
+		_ = rowsUF.Close()
 	}
 
 	// 5. Top Municípios-Sede de Fornecedores em PE
 	topMunPE := []gin.H{}
 	rowsMP, errMP := DuckDB.Query(baseCTE+`
 		SELECT
-			COALESCE(NULLIF(municipio_credor, ''), 'Não Informado') AS mun,
+			COALESCE(NULLIF(TRIM(CAST(municipio_credor AS VARCHAR)), ''), 'Não Informado') AS mun,
 			COUNT(DISTINCT cred_key) AS qtd_cred,
 			COALESCE(SUM(val_clean), 0) AS valor
 		FROM base_econ
 		WHERE origem_estabelecimento = 'PE'
 		GROUP BY 1
-		ORDER BY valor DESC
+		ORDER BY 3 DESC
 		LIMIT 10
 	`, baseArgs...)
-	if errMP == nil {
-		defer rowsMP.Close()
+	if errMP != nil {
+		log.Printf("⚠️ [Gastos Estaduais] Erro em top_municipios_pe: %v", errMP)
+	} else {
 		for rowsMP.Next() {
-			var mun string
+			var mun sql.NullString
 			var cred int64
 			var val float64
-			if err := rowsMP.Scan(&mun, &cred, &val); err == nil {
-				pct := 0.0
-				if totalVal > 0 {
-					pct = round2((val / totalVal) * 100)
-				}
-				topMunPE = append(topMunPE, gin.H{
-					"municipio":       mun,
-					"qtd_credores":    cred,
-					"valor_liquidado": round2(val),
-					"pct_valor":       pct,
-				})
+			if err := rowsMP.Scan(&mun, &cred, &val); err != nil {
+				log.Printf("⚠️ [Gastos Estaduais] Erro ao ler linha de top_municipios_pe: %v", err)
+				continue
 			}
+			pct := 0.0
+			if totalVal > 0 {
+				pct = round2((val / totalVal) * 100)
+			}
+			topMunPE = append(topMunPE, gin.H{
+				"municipio":       mun.String,
+				"qtd_credores":    cred,
+				"valor_liquidado": round2(val),
+				"pct_valor":       pct,
+			})
 		}
+		if err := rowsMP.Err(); err != nil {
+			log.Printf("⚠️ [Gastos Estaduais] Erro ao iterar top_municipios_pe: %v", err)
+		}
+		_ = rowsMP.Close()
 	}
 
 	res := gin.H{

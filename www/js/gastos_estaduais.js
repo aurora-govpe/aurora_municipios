@@ -1632,7 +1632,7 @@
         st.chartsExtra.econMod.setOption({
           tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmtMoeda(v) },
           legend: { top: 0, textStyle: { fontFamily: 'Jost, sans-serif', fontSize: 11 } },
-          grid: { left: 60, right: 16, top: 36, bottom: 28 },
+          grid: { left: 16, right: 16, top: 36, bottom: 28, containLabel: true },
           xAxis: { type: 'category', data: porMod.map(m => `Mod. ${m.modalidade}`), axisLabel: { fontFamily: 'Jost, sans-serif', fontWeight: 700 } },
           yAxis: { type: 'value', axisLabel: { formatter: v => fmtMoedaCompacta(v), fontFamily: 'Jost, sans-serif' } },
           series: [
@@ -1654,7 +1654,7 @@
         const ord = [...topUFs].reverse();
         st.chartsExtra.econUF.setOption({
           tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmtMoeda(v) },
-          grid: { left: 48, right: 24, top: 12, bottom: 28 },
+          grid: { left: 16, right: 24, top: 12, bottom: 28, containLabel: true },
           xAxis: { type: 'value', axisLabel: { formatter: v => fmtMoedaCompacta(v), fontFamily: 'Jost, sans-serif' } },
           yAxis: { type: 'category', data: ord.map(u => u.uf), axisLabel: { fontFamily: 'Jost, sans-serif', fontWeight: 700 } },
           series: [{
