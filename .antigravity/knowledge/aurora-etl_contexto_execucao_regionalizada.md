@@ -15,10 +15,10 @@ Memória técnica do pipeline [`etl/fiscal/etl_execucao_regionalizada.R`](file:/
   - `raw_path("mobilidade", "od_municipios.parquet")` (matriz Origem–Destino VEM, 9.940 linhas, 15 municípios, sem nulos)
   - `out_path("parquet/df_pcp.parquet")` (Chapéu de Palha 2026: 107 linhas, 82 municípios únicos, IBGE7, sem nulos)
   - `out_path("parquet/df_demografia_pe.parquet")` (nomes oficiais e códigos IBGE7)
-- **Saídas (`DIR_OUT_AURORA/parquet/` + Garage S3 — execução validada em 2026-12-22):**
+- **Saídas (`DIR_OUT_AURORA/parquet/` + Garage S3 — execução validada em 2026-12-23):**
   - `efisco_liquidacao_convenios.parquet` (**2.178.786** linhas)
   - `efisco_dim_credor_convenios.parquet` (**99.924** linhas) e `C:/dados/dados brutos/aurora/efisco/lista_credor_convenios.xlsx`
-  - `efisco_bridge_convenio_credor.parquet` (**379.421** linhas; `0` `NA`/`Inf` em `valor_liquido_le_2`)
+  - `efisco_bridge_convenio_credor.parquet` (**386.222** linhas; `+6.801` linhas municipais do DER-PE; `0` `NA`/`Inf` em `valor_liquido_le_2`)
 
 ---
 
@@ -49,7 +49,12 @@ Cada linha traz duas óticas complementares e duas colunas de controle:
      - `ordembancaria_com_dh_2023..2026.csv` desdobra **R$ 2.242,47 mi** (1.490 linhas `PF*`) em **32.110 credores reais** (1.440 CNPJs e 30.670 CPFs), conservando `valor_liquido_le_2` (tolerância `< R$ 0,01`).
      - Educação (`SEE`, mod. `40`, `4529-*`) em 2026: `PF88888280` substituído por prefeituras reais (`4529-A113`: 60 municípios, R$ 22,9 mi regionalizados; `4529-A140`: 130 municípios, R$ 104,0 mi, 1 CNPJ / R$ 0,01 mi sem município; `4529-A247`: 159 municípios, R$ 218,0 mi, 2 CNPJs / R$ 7,19 mi sem município).
      - Pessoas físicas (`CPF_11`) não são removidas: em 2026 saltaram de 17.870 linhas (R$ 217,25 mi) para **37.077 linhas (R$ 579,34 mi)** após abertura dos `PF*` (FACEPE, UPE, FES-PE, SESP, SDS etc.), permanecendo sem UF/município (BrasilAPI consulta apenas CNPJ 14 dígitos).
-     - Impacto em 2026 na bridge: `PF_GENERICO` não regionalizado caiu de R$ 642 mi (152 linhas) para **R$ 170 mi (85 linhas)**; total regionalizado em 2026: R$ 5.200 mi de R$ 20.290 mi (**25,6%**). Série `is_regionalizado == 1`: 2023 (29,1%), 2024 (26,4%), 2025 (26,7%), 2026 (25,6%).
+     - Impacto em 2026 na bridge: `PF_GENERICO` não regionalizado caiu de R$ 642 mi (152 linhas) para **R$ 170 mi (85 linhas)**; total regionalizado em 2026 (pré-DER): R$ 5.200 mi de R$ 20.290 mi (25,6%).
+   - **DER-PE proporcional por km/município (seção 7.4, 2020–2026, entrega 2026-12-23):**
+     - Fontes: saídas do Mulungu (`rodovias.rds` + `tabela_pe_na_estrada.parquet`) cruzadas com a malha municipal oficial (`pernambuco_malha.rds`, EPSG:5880); conservação contábil exata de `valor_liquido_le_2`.
+     - Novos critérios (`is_regionalizado = 1`): `"Rateio DER (PE na Estrada km)"` (2026: R$ 385 mi, 287 linhas), `"Rateio DER (PE na Estrada igual)"` (2026: R$ 8,82 mi, 6 linhas), `"Rateio DER (Rodovia km)"` (2026: R$ 423 mi, 528 linhas) e `"Rateio DER (DRO km)"` (2026: R$ 101 mi, 532 linhas).
+     - Impacto total (2020–2026): **185 ações | 8.464 registros municipais | R$ 5.025,74 mi** (antes `is_regionalizado = 0`).
+     - Série `is_regionalizado == 1` atualizada: 2020 (**27,6%**), 2021 (**31,5%**), 2022 (**34,0%**), 2023 (**33,4%**, antes 29,1%), 2024 (**31,6%**, antes 26,4%), 2025 (**32,3%**, antes 26,7%), 2026 (**30,2%** — R$ 6.118 mi / R$ 20.290 mi, antes 25,6%).
 
 2. **Controle de Regionalização (`is_regionalizado`, `criterio_regionalizacao`):**
    - `is_regionalizado = 1L`: todas as regras acima exceto o restante da Mod. `90` — **únicas linhas que devem entrar em mapas e totais municipais**.

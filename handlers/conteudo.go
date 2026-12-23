@@ -24,6 +24,10 @@ type NTCatalogoItem struct {
 	Icone         string   `json:"icone"`
 	Cor           string   `json:"cor"`
 	Ordem         int      `json:"ordem"`
+	Tipo          string   `json:"tipo"`
+	EixoMatriz    string   `json:"eixo_matriz"`
+	NTsMatrizCods string   `json:"nts_matriz_cods"`
+	StatusMatriz  string   `json:"status_matriz"`
 }
 
 type SobreMembro struct {
@@ -140,6 +144,17 @@ func GetNTsCatalogo(c *gin.Context) {
 			if cor == "" {
 				cor = "orange"
 			}
+			tipo := strings.ToLower(strings.TrimSpace(r["tipo"]))
+			if tipo == "" {
+				upperArq := strings.ToUpper(arq)
+				if strings.HasPrefix(upperArq, "REL") {
+					tipo = "relatorio"
+				} else if strings.HasPrefix(upperArq, "NT-AH") {
+					tipo = "ad_hoc"
+				} else {
+					tipo = "regular"
+				}
+			}
 			itens = append(itens, NTCatalogoItem{
 				Arquivo:       arq,
 				Codigo:        r["codigo"],
@@ -150,6 +165,10 @@ func GetNTsCatalogo(c *gin.Context) {
 				Icone:         icone,
 				Cor:           cor,
 				Ordem:         ordem,
+				Tipo:          tipo,
+				EixoMatriz:    strings.TrimSpace(r["eixo_matriz"]),
+				NTsMatrizCods: strings.TrimSpace(r["nts_matriz_cods"]),
+				StatusMatriz:  strings.TrimSpace(r["status_matriz"]),
 			})
 			vistos[arq] = true
 		}
@@ -181,6 +200,12 @@ func GetNTsCatalogo(c *gin.Context) {
 				kws = []string{"Relatório", "Pernambuco"}
 				preview = "Relatório estratégico oficial disponibilizado no repositório Aurora."
 			}
+			tipoAuto := "regular"
+			if isREL {
+				tipoAuto = "relatorio"
+			} else if strings.HasPrefix(upperName, "NT-AH") {
+				tipoAuto = "ad_hoc"
+			}
 			itens = append(itens, NTCatalogoItem{
 				Arquivo:       name,
 				Codigo:        strings.Split(name, "_")[0],
@@ -191,6 +216,7 @@ func GetNTsCatalogo(c *gin.Context) {
 				Icone:         "fa-file-lines",
 				Cor:           "slate",
 				Ordem:         len(itens) + 100,
+				Tipo:          tipoAuto,
 			})
 		}
 	}
@@ -202,9 +228,67 @@ func GetNTsCatalogo(c *gin.Context) {
 		return itens[i].Arquivo < itens[j].Arquivo
 	})
 
+	var pubRegulares, pubAdHoc, pubRelatorios int
+	for _, it := range itens {
+		switch it.Tipo {
+		case "ad_hoc":
+			pubAdHoc++
+		case "relatorio":
+			pubRelatorios++
+		default:
+			pubRegulares++
+		}
+	}
+
+	eixosSet := make(map[string]bool)
+	var mTotal, mConcluidas, mValidacao, mElaboracao, mLevantamento, mPendentes, mRestritas int
+	if matrizRows, errM := lerCSVRegistros(filepath.Join(dir, "nts_matriz_seminario.csv")); errM == nil {
+		for _, r := range matrizRows {
+			cod := strings.TrimSpace(r["codigo_nt"])
+			if cod == "" {
+				continue
+			}
+			mTotal++
+			if ex := strings.TrimSpace(r["eixo"]); ex != "" {
+				eixosSet[ex] = true
+			}
+			st := strings.ToLower(strings.TrimSpace(r["status"]))
+			pub := strings.ToLower(strings.TrimSpace(r["publicada_aurora"]))
+			switch {
+			case strings.Contains(st, "conclu"):
+				mConcluidas++
+				if pub == "nao" || pub == "não" {
+					mRestritas++
+				}
+			case strings.Contains(st, "valida"):
+				mValidacao++
+			case strings.Contains(st, "elabora"):
+				mElaboracao++
+			case strings.Contains(st, "levantamento"):
+				mLevantamento++
+			default:
+				mPendentes++
+			}
+		}
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"total": len(itens),
 		"nts":   itens,
+		"resumo": gin.H{
+			"publicacoes_aurora": len(itens),
+			"nts_regulares":      pubRegulares,
+			"nts_ad_hoc":         pubAdHoc,
+			"relatorios":         pubRelatorios,
+			"matriz_eixos":       len(eixosSet),
+			"matriz_total":       mTotal,
+			"matriz_concluidas":  mConcluidas,
+			"matriz_validacao":   mValidacao,
+			"matriz_elaboracao":  mElaboracao,
+			"matriz_levantamento": mLevantamento,
+			"matriz_pendentes":   mPendentes,
+			"matriz_restritas":   mRestritas,
+		},
 	})
 }
 

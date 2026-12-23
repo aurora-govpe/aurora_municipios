@@ -962,6 +962,7 @@ window.carregarCatalogoNTs = async function() {
     if (res && res.ok) {
       const json = await res.json();
       window.NT_CATALOGO = Array.isArray(json.nts) ? json.nts : [];
+      window.NT_RESUMO = json.resumo || null;
     }
   } catch (e) {
     console.warn('[NTs] Erro ao carregar catálogo:', e);
@@ -974,6 +975,64 @@ window.carregarCatalogoNTs = async function() {
 
   const badgeTotal = document.getElementById('nts_total_badge');
   if (badgeTotal) badgeTotal.textContent = `${window.NT_CATALOGO.length} Publicações`;
+
+  const resumoEl = document.getElementById('nts_resumo_kpis');
+  const r = window.NT_RESUMO;
+  if (resumoEl && r) {
+    const pctConc = r.matriz_total > 0 ? ((r.matriz_concluidas / r.matriz_total) * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0,0';
+    const emAberto = (r.matriz_validacao || 0) + (r.matriz_elaboracao || 0) + (r.matriz_levantamento || 0) + (r.matriz_pendentes || 0);
+    const cards = [
+      {
+        titulo: 'NTs na Matriz (14 Eixos)',
+        valor: r.matriz_total || 0,
+        sub: `${r.matriz_eixos || 14} eixos do Seminário PE`,
+        icon: 'fas fa-list-check',
+        cor: '#0c2854',
+        badges: [`${r.matriz_eixos || 14} Eixos`, 'Únicas']
+      },
+      {
+        titulo: 'Concluídas (Matriz)',
+        valor: r.matriz_concluidas || 0,
+        sub: `${pctConc}% das NTs previstas`,
+        icon: 'fas fa-circle-check',
+        cor: '#059669',
+        badges: r.matriz_restritas ? [`${r.matriz_concluidas - r.matriz_restritas} no Aurora`, `${r.matriz_restritas} restrita`] : ['No Aurora']
+      },
+      {
+        titulo: 'Publicações no Aurora',
+        valor: r.publicacoes_aurora || window.NT_CATALOGO.length,
+        sub: `${r.nts_regulares || 0} regulares · ${r.nts_ad_hoc || 0} ad hoc · ${r.relatorios || 0} rel.`,
+        icon: 'fas fa-book-open',
+        cor: '#ff5a26',
+        badges: [`${r.nts_ad_hoc || 0} Ad Hoc`, `${r.relatorios || 0} Relatório`]
+      },
+      {
+        titulo: 'Em Andamento / Pendentes',
+        valor: emAberto,
+        sub: `${r.matriz_validacao || 0} valid. · ${r.matriz_elaboracao || 0} elab. · ${r.matriz_levantamento || 0} levant. · ${r.matriz_pendentes || 0} pend.`,
+        icon: 'fas fa-hourglass-half',
+        cor: '#d97706',
+        badges: [`${r.matriz_levantamento || 0} Levantamento`, `${r.matriz_pendentes || 0} Pendente`]
+      }
+    ];
+    resumoEl.innerHTML = cards.map(c => `
+      <div class="aurora-kpi-card kpi-compact h-100">
+        <div class="aurora-kpi-header">
+          <span class="text-slate-600 flex-1 pe-2">${escapeHtmlAurora(c.titulo)}</span>
+          <div class="aurora-kpi-icon" style="background-color: ${c.cor}18 !important; color: ${c.cor} !important;">
+            <i class="${c.icon}" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="aurora-kpi-body">
+          <span class="aurora-kpi-number">${escapeHtmlAurora(String(c.valor))}</span>
+          <span class="aurora-kpi-subtitle text-truncate w-100">${escapeHtmlAurora(c.sub)}</span>
+        </div>
+        <div class="d-flex flex-wrap gap-1.5 pt-2 mt-auto border-t border-slate-100">
+          ${c.badges.map(b => `<span class="badge bg-slate-100 text-slate-700 rounded-pill text-[10px] font-bold px-2 py-1">${escapeHtmlAurora(b)}</span>`).join('')}
+        </div>
+      </div>`).join('');
+    resumoEl.classList.remove('d-none');
+  }
 
   const sel = document.getElementById('select_nt_ativa');
   if (sel) {
@@ -1060,7 +1119,10 @@ window.filtrarCatalogoNTs = function() {
             </div>
             <span class="badge bg-slate-900 text-white rounded-pill text-[10px] font-black px-2.5 py-1 tracking-wider">${escapeHtmlAurora(nt.codigo || 'NT')}</span>
           </div>
-          <span class="badge ${c.badgeBg} ${c.badgeText} border ${c.badgeBorder} rounded-pill text-[10px] font-bold mb-2 uppercase px-2.5 py-1">${escapeHtmlAurora(nt.categoria || 'Nota Técnica')}</span>
+          <div class="d-flex flex-wrap align-items-center gap-1.5 mb-2">
+            <span class="badge ${c.badgeBg} ${c.badgeText} border ${c.badgeBorder} rounded-pill text-[10px] font-bold uppercase px-2.5 py-1">${escapeHtmlAurora(nt.categoria || 'Nota Técnica')}</span>
+            ${nt.eixo_matriz ? `<span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill text-[10px] font-bold px-2 py-1">${escapeHtmlAurora(nt.eixo_matriz)}</span>` : ''}
+          </div>
           <h4 class="font-black text-slate-800 text-base mb-2 leading-snug">${escapeHtmlAurora(nt.titulo)}</h4>
           <p class="text-slate-600 text-xs leading-relaxed mb-3">${escapeHtmlAurora(nt.preview || '')}</p>
           <div class="d-flex flex-wrap gap-1 mb-4">${kws}</div>

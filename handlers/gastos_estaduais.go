@@ -989,6 +989,262 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 		}
 	}
 
+	// 2b. Quebras para o flip dos KPIs (Regionalização por modalidade, Municípios por modalidade e Credores por origem)
+	type modRegItem struct {
+		Codigo            string  `json:"codigo"`
+		ValorTotal        float64 `json:"valor_total"`
+		ValorReg          float64 `json:"valor_regionalizado"`
+		PctReg            float64 `json:"pct_regionalizado"`
+		QtdMunicipios     int64   `json:"qtd_municipios"`
+		PctMunicipios     float64 `json:"pct_municipios"`
+	}
+	const totalMunsPE = 185.0
+	modRegMap := make(map[string]modRegItem)
+	for _, m := range modalidadesEfisco {
+		modRegMap[m.Codigo] = modRegItem{Codigo: m.Codigo}
+	}
+	credoresOrigem := gin.H{
+		"total":          int64(0),
+		"pe_qtd":         int64(0),
+		"pe_pct":         0.0,
+		"fora_pe_qtd":    int64(0),
+		"fora_pe_pct":    0.0,
+		"nao_ident_qtd":  int64(0),
+		"nao_ident_pct":  0.0,
+	}
+
+	if !useLiq {
+		whereModReg, argsModReg := buildEfiscoWhere(req, "b", false, false)
+		qModReg := fmt.Sprintf(`
+			SELECT
+				b.mod_clean,
+				COALESCE(SUM(b.val_clean), 0),
+				COALESCE(SUM(CASE WHEN b.is_regionalizado = 1 AND b.ibge6_repasse IS NOT NULL AND SUBSTR(b.ibge6_repasse, 1, 2) = '26' THEN b.val_clean ELSE 0 END), 0),
+				COUNT(DISTINCT CASE WHEN b.is_regionalizado = 1 AND b.ibge6_repasse IS NOT NULL AND SUBSTR(b.ibge6_repasse, 1, 2) = '26' THEN b.ibge6_repasse END)
+			FROM v_efisco_bridge b
+			WHERE %s
+			GROUP BY b.mod_clean
+		`, whereModReg)
+		if rowsMR, errMR := DuckDB.Query(qModReg, argsModReg...); errMR == nil {
+			for rowsMR.Next() {
+				var cod string
+				var vTot, vReg float64
+				var qMun int64
+				if rowsMR.Scan(&cod, &vTot, &vReg, &qMun) == nil {
+					if it, ok := modRegMap[cod]; ok {
+						it.ValorTotal = round2(vTot)
+						it.ValorReg = round2(vReg)
+						if vTot > 0 {
+							it.PctReg = round2((vReg / vTot) * 100)
+							if it.PctReg > 100 {
+								it.PctReg = 100
+							}
+						}
+						it.QtdMunicipios = qMun
+						it.PctMunicipios = round2((float64(qMun) / totalMunsPE) * 100)
+						if it.PctMunicipios > 100 {
+							it.PctMunicipios = 100
+						}
+						modRegMap[cod] = it
+					}
+				}
+			}
+			_ = rowsMR.Close()
+		}
+
+		whereCred, argsCred := buildEfiscoWhere(req, "b", true, false)
+		qCredOrig := fmt.Sprintf(`
+			SELECT
+				b.origem_estabelecimento,
+				COUNT(DISTINCT b.id_credor)
+			FROM v_efisco_bridge b
+			WHERE %s
+			GROUP BY 1
+		`, whereCred)
+		if rowsCO, errCO := DuckDB.Query(qCredOrig, argsCred...); errCO == nil {
+			var peQ, foraQ, niQ int64
+			for rowsCO.Next() {
+				var orig string
+				var q int64
+				if rowsCO.Scan(&orig, &q) == nil {
+					switch orig {
+					case "PE":
+						peQ += q
+					case "Fora de PE":
+						foraQ += q
+					default:
+						niQ += q
+					}
+				}
+			}
+			_ = rowsCO.Close()
+			totC := peQ + foraQ + niQ
+			if totC > 0 {
+				credoresOrigem = gin.H{
+					"total":         totC,
+					"pe_qtd":        peQ,
+					"pe_pct":        round2((float64(peQ) / float64(totC)) * 100),
+					"fora_pe_qtd":   foraQ,
+					"fora_pe_pct":   round2((float64(foraQ) / float64(totC)) * 100),
+					"nao_ident_qtd": niQ,
+					"nao_ident_pct": round2((float64(niQ) / float64(totC)) * 100),
+				}
+			}
+		}
+	} else {
+		whereModReg, argsModReg := buildEfiscoWhere(req, "l", false, true)
+		qModReg := fmt.Sprintf(`
+			WITH dim_doc AS (
+				SELECT
+					nu_documento_credor,
+					COALESCE(NULLIF(ANY_VALUE(ibge6_repasse), ''), ANY_VALUE(ibge6_credor)) AS mun_ibge6
+				FROM v_efisco_dim_credor
+				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
+				GROUP BY nu_documento_credor
+			)
+			SELECT
+				l.mod_clean,
+				COALESCE(SUM(l.val_clean), 0),
+				COALESCE(SUM(CASE WHEN l.mod_clean != '90' AND d.mun_ibge6 IS NOT NULL AND SUBSTR(d.mun_ibge6, 1, 2) = '26' THEN l.val_clean ELSE 0 END), 0),
+				COUNT(DISTINCT CASE WHEN l.mod_clean != '90' AND d.mun_ibge6 IS NOT NULL AND SUBSTR(d.mun_ibge6, 1, 2) = '26' THEN d.mun_ibge6 END)
+			FROM v_efisco_liquidacao l
+			LEFT JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
+			WHERE %s
+			GROUP BY l.mod_clean
+		`, whereModReg)
+		if rowsMR, errMR := DuckDB.Query(qModReg, argsModReg...); errMR == nil {
+			for rowsMR.Next() {
+				var cod string
+				var vTot, vReg float64
+				var qMun int64
+				if rowsMR.Scan(&cod, &vTot, &vReg, &qMun) == nil {
+					if it, ok := modRegMap[cod]; ok {
+						it.ValorTotal = round2(vTot)
+						it.ValorReg = round2(vReg)
+						if vTot > 0 {
+							it.PctReg = round2((vReg / vTot) * 100)
+							if it.PctReg > 100 {
+								it.PctReg = 100
+							}
+						}
+						it.QtdMunicipios = qMun
+						it.PctMunicipios = round2((float64(qMun) / totalMunsPE) * 100)
+						if it.PctMunicipios > 100 {
+							it.PctMunicipios = 100
+						}
+						modRegMap[cod] = it
+					}
+				}
+			}
+			_ = rowsMR.Close()
+		}
+
+		whereCred, argsCred := buildEfiscoWhere(req, "l", true, true)
+		qCredOrig := fmt.Sprintf(`
+			WITH dim_doc AS (
+				SELECT nu_documento_credor, ANY_VALUE(uf_credor_clean) AS uf_credor_clean
+				FROM v_efisco_dim_credor
+				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
+				GROUP BY nu_documento_credor
+			)
+			SELECT
+				CASE
+					WHEN d.uf_credor_clean = 'PE' THEN 'PE'
+					WHEN d.uf_credor_clean IS NOT NULL AND d.uf_credor_clean != '' AND d.uf_credor_clean != 'NONE' THEN 'Fora de PE'
+					ELSE 'Não identificado'
+				END AS orig,
+				COUNT(DISTINCT NULLIF(TRIM(CAST(l.nu_documento_credor AS VARCHAR)), ''))
+			FROM v_efisco_liquidacao l
+			LEFT JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
+			WHERE %s
+			GROUP BY 1
+		`, whereCred)
+		if rowsCO, errCO := DuckDB.Query(qCredOrig, argsCred...); errCO == nil {
+			var peQ, foraQ, niQ int64
+			for rowsCO.Next() {
+				var orig string
+				var q int64
+				if rowsCO.Scan(&orig, &q) == nil {
+					switch orig {
+					case "PE":
+						peQ += q
+					case "Fora de PE":
+						foraQ += q
+					default:
+						niQ += q
+					}
+				}
+			}
+			_ = rowsCO.Close()
+			totC := peQ + foraQ + niQ
+			if totC > 0 {
+				credoresOrigem = gin.H{
+					"total":         totC,
+					"pe_qtd":        peQ,
+					"pe_pct":        round2((float64(peQ) / float64(totC)) * 100),
+					"fora_pe_qtd":   foraQ,
+					"fora_pe_pct":   round2((float64(foraQ) / float64(totC)) * 100),
+					"nao_ident_qtd": niQ,
+					"nao_ident_pct": round2((float64(niQ) / float64(totC)) * 100),
+				}
+			}
+		}
+	}
+
+	regPorModResp := make([]modRegItem, 0, len(modalidadesEfisco))
+	for _, m := range modalidadesEfisco {
+		regPorModResp = append(regPorModResp, modRegMap[m.Codigo])
+	}
+
+	// 2c. Quebra Despesa Regular vs. DEA (Despesas de Exercícios Anteriores) via v_efisco_liquidacao
+	deaResumo := gin.H{
+		"disponivel":    false,
+		"dea_valor":     0.0,
+		"dea_pct":       0.0,
+		"regular_valor": 0.0,
+		"regular_pct":   0.0,
+		"total":         0.0,
+	}
+	if efiscoTabelaExiste("v_efisco_liquidacao") {
+		whereDEA, argsDEA := buildEfiscoWhere(req, "l", true, true)
+		qDEA := fmt.Sprintf(`
+			SELECT
+				CASE WHEN UPPER(TRIM(CAST(l.fichafinan_in_dea AS VARCHAR))) IN ('S', 'SIM', '1', 'TRUE') THEN 'DEA' ELSE 'REGULAR' END AS tipo_dea,
+				COALESCE(SUM(l.val_clean), 0) AS valor
+			FROM v_efisco_liquidacao l
+			WHERE %s
+			GROUP BY 1
+		`, whereDEA)
+		if rowsDEA, errDEA := DuckDB.Query(qDEA, argsDEA...); errDEA == nil {
+			var vDEA, vReg float64
+			for rowsDEA.Next() {
+				var tipo string
+				var v float64
+				if rowsDEA.Scan(&tipo, &v) == nil {
+					if tipo == "DEA" {
+						vDEA += v
+					} else {
+						vReg += v
+					}
+				}
+			}
+			_ = rowsDEA.Close()
+			totDEA := vDEA + vReg
+			if totDEA > 0 {
+				deaResumo = gin.H{
+					"disponivel":    true,
+					"dea_valor":     round2(vDEA),
+					"dea_pct":       round2((vDEA / totDEA) * 100),
+					"regular_valor": round2(vReg),
+					"regular_pct":   round2((vReg / totDEA) * 100),
+					"total":         round2(totDEA),
+				}
+			}
+		} else {
+			log.Printf("⚠️ [Gastos Estaduais] Erro ao consultar fichafinan_in_dea: %v", errDEA)
+		}
+	}
+
 	// Ordenar modalidades por código para consistência
 	sort.SliceStable(modalidadesResp, func(i, j int) bool {
 		return modalidadesResp[i].Codigo < modalidadesResp[j].Codigo
@@ -1247,6 +1503,9 @@ func PostGastosEstaduaisResumo(c *gin.Context) {
 			"var_subacoes_pct":      calcVarPct(float64(totalSubacoes), float64(antSubacoes)),
 			"qtd_credores":          totalCredores,
 			"qtd_municipios":        totalMunicipios,
+			"regionalizacao_por_modalidade": regPorModResp,
+			"credores_por_origem":           credoresOrigem,
+			"dea_breakdown":                 deaResumo,
 			"consolidado_transf": gin.H{
 				"valor_liquidado": round2(transfValor),
 				"qtd_subacoes":    transfSub,
@@ -2224,6 +2483,16 @@ func PostGastosEstaduaisEfeitoEconomico(c *gin.Context) {
 				WHERE nu_documento_credor IS NOT NULL AND nu_documento_credor != ''
 				GROUP BY nu_documento_credor
 			),
+			bridge_crit AS (
+				SELECT
+					chave_convenio,
+					ano_clean,
+					mod_clean,
+					ANY_VALUE(criterio_regionalizacao) AS criterio_regionalizacao
+				FROM v_efisco_bridge
+				WHERE is_regionalizado = 1 AND criterio_regionalizacao IS NOT NULL AND criterio_regionalizacao != ''
+				GROUP BY chave_convenio, ano_clean, mod_clean
+			),
 			base_econ AS (
 				SELECT
 					l.val_clean,
@@ -2239,6 +2508,7 @@ func PostGastosEstaduaisEfeitoEconomico(c *gin.Context) {
 					COALESCE(d.municipio_credor, '') AS municipio_credor,
 					CASE
 						WHEN l.mod_clean != '90' THEN 'Transferência'
+						WHEN bc.criterio_regionalizacao IS NOT NULL THEN bc.criterio_regionalizacao
 						WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) IN ('HAM','HBL','HGV','HOF','HR','HRA') THEN 'UG Hospitalar'
 						WHEN CAST(l.chave_convenio AS VARCHAR) = '4731-2335' THEN 'Rateio Mães PE'
 						WHEN TRIM(CAST(l.sg_ugc AS VARCHAR)) = 'CTM' THEN 'Rateio O-D CTM'
@@ -2247,6 +2517,7 @@ func PostGastosEstaduaisEfeitoEconomico(c *gin.Context) {
 					END AS criterio_regionalizacao
 				FROM v_efisco_liquidacao l
 				LEFT JOIN dim_doc d ON TRIM(CAST(l.nu_documento_credor AS VARCHAR)) = d.nu_documento_credor
+				LEFT JOIN bridge_crit bc ON CAST(l.chave_convenio AS VARCHAR) = bc.chave_convenio AND l.ano_clean = bc.ano_clean AND l.mod_clean = bc.mod_clean
 				WHERE %s
 			)
 		`, whereSQL)

@@ -81,6 +81,50 @@
                     transition: none !important;
                   }
                   #aba_gastos_estaduais .btn:disabled { opacity: .65; cursor: not-allowed; }
+                  .gastos-kpi-expand-toggle {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    width: 100%;
+                    border: 0;
+                    background: transparent;
+                    padding: .5rem 0 0;
+                    margin-top: .5rem;
+                    border-top: 1px solid #f1f5f9;
+                    font-size: .75rem;
+                    font-weight: 700;
+                    color: var(--aurora-orange-dark);
+                    cursor: pointer;
+                    text-align: left;
+                  }
+                  .gastos-kpi-expand-toggle i {
+                    transition: transform .2s ease;
+                  }
+                  .gastos-kpi-card.is-expanded .gastos-kpi-expand-toggle i {
+                    transform: rotate(180deg);
+                  }
+                  .gastos-kpi-card:not(.is-expanded) .gastos-kpi-extra {
+                    display: none !important;
+                  }
+                  .gastos-kpi-extra {
+                    padding-top: .5rem;
+                  }
+                  .gastos-kpi-back-list {
+                    display: flex;
+                    flex-direction: column;
+                    gap: .3rem;
+                  }
+                  .gastos-kpi-back-row {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: .5rem;
+                    font-size: .74rem;
+                    line-height: 1.25;
+                    border-bottom: 1px dashed #e2e8f0;
+                    padding-bottom: .2rem;
+                  }
+                  .gastos-kpi-back-row:last-child { border-bottom: 0; padding-bottom: 0; }
                   #aba_gastos_estaduais :is(h2,h3,h4) { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
                   #aba_gastos_estaduais .gastos-guia > div { min-width: 0; flex-shrink: 1 !important; }
                   #gastos_scrollspy_nav { gap: .5rem 1rem !important; }
@@ -259,6 +303,7 @@
                             <li><strong>Mães de Pernambuco (Modalidade 90):</strong> valor liquidado centralizadamente rateado proporcionalmente entre os municípios segundo os pagamentos anuais às beneficiárias do programa.</li>
                             <li><strong>Transporte Metropolitano, CTM (Modalidade 90):</strong> gasto metropolitano rateado entre os 15 municípios atendidos (14 da RMR + Paudalho) pela matriz de origem e destino do VEM, ponderada por tipo de dia (50% na origem e 50% no destino; 100% no município em viagens intramunicipais).</li>
                             <li><strong>Chapéu de Palha (Modalidade 90):</strong> despesas do programa rateadas proporcionalmente entre os 82 municípios atendidos, segundo a distribuição de pagamentos do programa.</li>
+                            <li><strong>DER-PE / Rodovias (Modalidade 90, 2020–2026):</strong> despesas rodoviárias rateadas proporcionalmente pela extensão (km) das rodovias dentro de cada município (malha oficial EPSG:5880 + base do Mulungu), cobrindo <em>PE na Estrada</em> (km ou fallback igualitário), rodovias identificadas no objeto e conservação por distrito rodoviário (1º–8º DOD/DRO).</li>
                           </ul>
                           <div><strong>Qualificação de Credores Genéricos via Ordens Bancárias (2023–2026):</strong> Registros originalmente lançados sob códigos genéricos (<code>PF*</code>) na liquidação são desdobrados em credores reais (CNPJs e CPFs) a partir das Ordens Bancárias, preservando o regime contábil de liquidação e o valor total liquidado. Isso amplia a regionalização municipal (ex.: transferências da SEE na modalidade 40 para prefeituras reais), enquanto pagamentos a pessoas físicas (CPFs) permanecem sem UF/município por não constarem na consulta cadastral de CNPJ.</div>
                           <div><strong>Despesas Não Regionalizadas:</strong> Demais contratos centralizados da modalidade 90 sem chave territorial de execução permanecem nos totais estaduais, mas não entram nos mapas e rankings municipais para evitar concentração artificial na sede administrativa dos fornecedores.</div>
@@ -347,7 +392,7 @@
                         <span aria-hidden="true" class="fas fa-map-marked-alt gastos-texto me-2"></span>
                         Gastos Estaduais nos Municípios
                       </h3>
-                      <p class="text-xs font-bold text-slate-500 mb-0">Despesas liquidadas regionalizadas nos municípios de Pernambuco (modalidades 40, 41, 50, 70 e parcelas regionalizáveis da modalidade 90, como unidades hospitalares, Mães de Pernambuco, Transporte Metropolitano e Chapéu de Palha)</p>
+                      <p class="text-xs font-bold text-slate-500 mb-0">Despesas liquidadas regionalizadas nos municípios de Pernambuco (modalidades 40, 41, 50, 70 e parcelas regionalizáveis da modalidade 90, como unidades hospitalares, Mães de Pernambuco, Transporte Metropolitano, Chapéu de Palha e rodovias do DER-PE)</p>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap d-print-none">
                       <div class="btn-group btn-group-sm shadow-2xs" role="group" aria-label="Métrica do Mapa Municipal">

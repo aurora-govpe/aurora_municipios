@@ -280,10 +280,28 @@
       </div>`;
   }
 
+  window.toggleExpandirKPIsGastos = function () {
+    const cards = document.querySelectorAll('.gastos-kpi-card');
+    if (!cards.length) return;
+    const expandido = !cards[0].classList.contains('is-expanded');
+    cards.forEach(card => {
+      card.classList.toggle('is-expanded', expandido);
+      const btn = card.querySelector('.gastos-kpi-expand-toggle');
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(expandido));
+        const lbl = btn.querySelector('span');
+        if (lbl) lbl.textContent = expandido ? 'Recolher análise' : 'Aprofundar análise';
+      }
+    });
+  };
+
   function renderizarKPIsGastos(data) {
     const cont = document.getElementById('gastos_kpis_container');
     if (!cont) return;
     const k = data.kpis || {};
+    const regMods = k.regionalizacao_por_modalidade || [];
+    const credOrig = k.credores_por_origem || {};
+    const dea = k.dea_breakdown || {};
 
     const formatVar = (pct) => {
       const v = Number(pct || 0);
@@ -296,6 +314,51 @@
 
     const anoUnico = ESTADO_GASTOS.anos.length === 1 ? ESTADO_GASTOS.anos[0] : 0;
     const antSuffix = anoUnico > 0 ? `Ant. (${anoUnico - 1}):` : 'Recorte:';
+
+    const extraKPI1 = dea.disponivel
+      ? `<div class="gastos-kpi-back-list">
+          <div class="gastos-kpi-back-row">
+            <span class="text-slate-600 fw-semibold">Despesa Regular</span>
+            <span class="text-slate-900 fw-bold">${esc(fmtMoedaCompacta(dea.regular_valor))} <span class="text-slate-500 fw-normal">(${esc(fmtPct(dea.regular_pct, 1))})</span></span>
+          </div>
+          <div class="gastos-kpi-back-row">
+            <span class="text-slate-600 fw-semibold">DEA (Exerc. Ant.)</span>
+            <span class="text-[#c2410c] fw-bold">${esc(fmtMoedaCompacta(dea.dea_valor))} <span class="text-slate-500 fw-normal">(${esc(fmtPct(dea.dea_pct, 1))})</span></span>
+          </div>
+        </div>`
+      : '<div class="text-xs text-slate-500">Sem abertura DEA disponível no recorte.</div>';
+
+    const extraKPI2 = regMods.length
+      ? `<div class="gastos-kpi-back-list">${regMods.map(m => `
+          <div class="gastos-kpi-back-row">
+            <span class="text-slate-600 fw-semibold">Mod. ${esc(m.codigo)}</span>
+            <span class="text-slate-900 fw-bold">${esc(fmtPct(m.pct_regionalizado, 1))}</span>
+          </div>`).join('')}</div>`
+      : '<div class="text-xs text-slate-500">Sem dados por modalidade.</div>';
+
+    const extraKPI3 = `
+      <div class="gastos-kpi-back-list">
+        <div class="gastos-kpi-back-row">
+          <span class="text-slate-600 fw-semibold">Em PE</span>
+          <span class="text-[#c2410c] fw-bold">${esc(fmtPct(credOrig.pe_pct, 1))} <span class="text-slate-500 fw-normal">(${esc(fmtInt(credOrig.pe_qtd))})</span></span>
+        </div>
+        <div class="gastos-kpi-back-row">
+          <span class="text-slate-600 fw-semibold">Fora de PE</span>
+          <span class="text-indigo-700 fw-bold">${esc(fmtPct(credOrig.fora_pe_pct, 1))} <span class="text-slate-500 fw-normal">(${esc(fmtInt(credOrig.fora_pe_qtd))})</span></span>
+        </div>
+        <div class="gastos-kpi-back-row">
+          <span class="text-slate-600 fw-semibold">Não ident. / CPF</span>
+          <span class="text-slate-700 fw-bold">${esc(fmtPct(credOrig.nao_ident_pct, 1))} <span class="text-slate-500 fw-normal">(${esc(fmtInt(credOrig.nao_ident_qtd))})</span></span>
+        </div>
+      </div>`;
+
+    const extraKPI4 = regMods.length
+      ? `<div class="gastos-kpi-back-list">${regMods.map(m => `
+          <div class="gastos-kpi-back-row">
+            <span class="text-slate-600 fw-semibold">Mod. ${esc(m.codigo)}</span>
+            <span class="text-slate-900 fw-bold">${esc(fmtPct(m.pct_municipios, 1))} <span class="text-slate-500 fw-normal">(${esc(fmtInt(m.qtd_municipios))}/185)</span></span>
+          </div>`).join('')}</div>`
+      : '<div class="text-xs text-slate-500">Sem dados por modalidade.</div>';
 
     const cards = [
       {
@@ -311,7 +374,8 @@
         varCor: vVal.cor,
         badge1: `PE · ${labelAnosAtivos()}`,
         badge2: anoUnico > 0 ? vVal.badge : 'Consolidado',
-        alvo: 'sec_gastos_serie'
+        alvo: 'sec_gastos_serie',
+        extraHtml: extraKPI1
       },
       {
         titulo: 'Regionalização no Painel',
@@ -326,7 +390,8 @@
         varCor: '#64748b',
         badge1: `Reg.: ${fmtPct(k.pct_regionalizado, 1)}`,
         badge2: `N/Reg.: ${fmtPct(k.pct_nao_regionalizado, 1)}`,
-        alvo: 'sec_gastos_mapa'
+        alvo: 'sec_gastos_mapa',
+        extraHtml: extraKPI2
       },
       {
         titulo: 'Credores Atendidos',
@@ -341,7 +406,8 @@
         varCor: '#64748b',
         badge1: '100% dos credores',
         badge2: 'CNPJ / CPF',
-        alvo: 'sec_gastos_tabela'
+        alvo: 'sec_gastos_tabela',
+        extraHtml: extraKPI3
       },
       {
         titulo: 'Municípios Beneficiados',
@@ -356,12 +422,13 @@
         varCor: '#64748b',
         badge1: 'Gastos nos Municípios',
         badge2: 'IBGE Municipal',
-        alvo: 'sec_gastos_mapa'
+        alvo: 'sec_gastos_mapa',
+        extraHtml: extraKPI4
       }
     ];
 
-    cont.innerHTML = cards.map(c => `
-      <div class="aurora-kpi-card kpi-compact h-100">
+    cont.innerHTML = cards.map((c, idx) => `
+      <div class="aurora-kpi-card kpi-compact gastos-kpi-card h-100" data-gastos-kpi-card="${idx}">
         <div class="aurora-kpi-header">
           <span class="text-slate-600 flex-1 pe-2">${esc(c.titulo)}</span>
           <div class="aurora-kpi-icon" style="background-color: ${c.cor}18 !important; color: ${c.cor} !important;">
@@ -389,6 +456,13 @@
               <i class="fas fa-arrow-right" style="color: #0c2854;" aria-hidden="true"></i>
             </button>
           </div>
+        </div>
+        <button type="button" class="gastos-kpi-expand-toggle d-print-none" aria-expanded="false" onclick="window.toggleExpandirKPIsGastos()">
+          <span>Aprofundar análise</span>
+          <i class="fas fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="gastos-kpi-extra">
+          ${c.extraHtml}
         </div>
       </div>
     `).join('');

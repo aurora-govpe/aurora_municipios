@@ -1,5 +1,23 @@
 # Changelog
 
+## aurora_municipios | 2026-12-23 14:25 | branch: main
+- **NTs — Catálogo enriquecido e painel resumo (`data/NTs/nts_catalogo.csv`, `data/NTs/nts_matriz_seminario.csv`, `handlers/conteudo.go`, `templates/nts.html`, `www/js/app.js`):**
+  - Enriquecido `nts_catalogo.csv` com `tipo` (`regular`, `ad_hoc`, `relatorio`), `eixo_matriz`, `nts_matriz_cods` e `status_matriz`.
+  - Criado `nts_matriz_seminario.csv` com as **42 NTs únicas dos 14 eixos** da `Matriz_SeminárioPE_Encaminhamentos_Consolidada(1).csv` (**31 concluídas** — 30 no Aurora + 1 restrita, **2 em validação**, **1 em elaboração**, **7 em levantamento de dados** e **1 pendente**).
+  - `GET /api/nts/catalogo` agora retorna o objeto dinâmico `resumo`, exibido em 4 KPIs no topo da aba **NTs** (mais badge do eixo em cada card).
+
+## aurora_municipios | 2026-12-23 09:03 | branch: main
+- **Gastos Estaduais — KPIs expansíveis e quebra DEA (`handlers/gastos_estaduais.go`, `templates/gastos_estaduais.html`, `www/js/gastos_estaduais.js`):** substituído o flip pela extensão sincronizada dos 4 cards no padrão de Regiões (**`Aprofundar análise`** em laranja + `fa-chevron-down` rotacionável; clicar em qualquer card expande/recolhe os 4 juntos). KPI 1 agora exibe a abertura **Despesa Regular vs. DEA** (`fichafinan_in_dea` via `v_efisco_liquidacao`).
+
+## aurora_municipios | 2026-12-23 08:23 | branch: main
+- **Gastos Estaduais — Flip nos 4 KPIs (`handlers/gastos_estaduais.go`, `templates/gastos_estaduais.html`, `www/js/gastos_estaduais.js`):** clicar no ícone superior direito de cada card alterna para visão detalhada: KPI 2 (`% regionalizado por modalidade`), KPI 3 (`% credores em PE, fora de PE e não ident./CPF`) e KPI 4 (`% municípios atendidos por modalidade / 185`). KPI 1 exibe aviso claro de dependência de coluna de competência/não liquidado no ETL (`etl_execucao_regionalizada.R` extrai apenas `valor_liquido_le_2`).
+
+## aurora_municipios | 2026-12-23 08:13 | branch: main
+- **Gastos Estaduais — DER-PE por km/município (`handlers/gastos_estaduais.go`, `templates/gastos_estaduais.html`, `README.md`, `.antigravity/knowledge/aurora-etl_contexto_execucao_regionalizada.md`):**
+  - Atualizada a Nota Metodológica e o subtítulo do mapa para documentar os 4 novos critérios do DER-PE (`Rateio DER (PE na Estrada km)`, `Rateio DER (PE na Estrada igual)`, `Rateio DER (Rodovia km)` e `Rateio DER (DRO km)`, `2020–2026`, `+6.801` linhas na bridge, `30,2%` regionalizado em 2026).
+  - Atualizado o fallback `useLiq` em `PostGastosEstaduaisEfeitoEconomico` com a CTE `bridge_crit` (`LEFT JOIN` 1:1 em `chave_convenio, ano_clean, mod_clean`), preservando dinamicamente todos os critérios regionalizados (inclusive `De-Para Ação/Credor` e `Rateio DER (...)`) mesmo com filtros de UG/Fonte ativos.
+- **Operação pendente:** reiniciar o backend/container para recarregar `v_efisco_bridge` em RAM e limpar o cache.
+
 ## aurora_municipios | 2026-12-22 21:03 | branch: main
 - **UFs — Variação PE vs. Nordeste e Brasil (`templates/ufs.html`, `www/js/ufs.js`):** bloco 3 exibe **barras horizontais agrupadas** comparando diretamente a variação percentual real (`%`) de **Pernambuco**, **Nordeste** e **Brasil** lado a lado a partir de `0%`. Removido o switch *Alinhar polaridade* (mantendo a polaridade correta nos pills `PE melhor que NE` e `PE melhor que BR`), com rótulos de valor nas pontas das barras e diferença em `p.p.` no tooltip. Zero alterações de backend ou ETL.
 
