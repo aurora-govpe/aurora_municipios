@@ -1,20 +1,24 @@
 ## Onde paramos
 
-- Branch `main` sincronizada com `origin/main` após o merge de `codex/aurora-inicio-p0`.
-- **Economia Regional por RD & Diagnóstico Dinâmico** integrados: 4 Parquets (`df_base_rd_setor`, `df_ql_rd`, `df_hhi_rd`, `df_shift_share_rd`) + `df_indicadores_complementares_rd.parquet` (`v_eco_complementares_rd`) + `perfis_estruturais_12_rds.json` e `templates_diagnostico_dinamico.json` gerando `"orientacoes"` (Blocos A e B) em `#eco_bloco_orientacoes`; incluídos carga programática em Regiões (`/api/regioes/resumo`), 11 indicadores em Metadados, subaba **Comparativo Regional** (até 3 RDs), bloco contextual em Municípios e modo **Economia RD** em Mapas.
-- **Habitação H3**, **Fichas Municipais** (`#ficha_kpi_*`, `window._fichaReqSeq`, `MAX(ano)` em emendas) e **NTs/Relatórios** (`REL*.html` + tela cheia) consolidados na `main`.
+- Branch `main` sincronizada com `origin/main` (inclui merge da reestruturação setorial `993cec6..4670e90`, além de Economia Regional, Habitação H3, Gastos Estaduais e NTs/Relatórios).
+- Backend (`handlers/base.go`) já carrega os 7 novos Parquets setoriais em RAM no DuckDB (`v_agricultura_pam`, `v_agricultura_lspa`, `v_pam_agricultura`, `v_ppm_pecuaria`, `v_ppm_aquicultura`, `v_credito_rural`, `v_pim_industrial`).
+- Fichas Municipais reestruturadas em seções independentes (`#sec_servicos`, `#sec_industria` com card único estadual PIM-PF, `#sec_agricultura_estiagem` com PAM/PPM/Aquicultura/SICOR/LSPA e `#sec_indicadores_economicos` enxugada).
+- Artefatos de governança destilados: `CHANGELOG.md`, `AGENTS.md` (regra de branch antes de `main`), `.antigravity/knowledge/aurora_municipios_contexto_backend.md` e `aurora_municipios_contexto_ui_ux.md` atualizados.
 
 ## Próximos passos exatos
 
-1. [ ] No ambiente Docker Linux (`hugoavmedeiros/aurora_municipios-api:latest`), rodar `go test -v ./handlers -run TestEconomiaRegionalOrientacoesTodasRDs` para validar as 12 RDs (`ano = 2025` e `2018`, `PE`/`BR`, `massa_critica` on/off).
-2. [ ] Definir e implementar a regra de filtro temporal para **Convênios** e **Iniciativas** nas Fichas Municipais (hoje `df_iniciativas.parquet` tem `data_de_inicio`/`data_de_termino`, sem coluna `ano`).
-3. [ ] Validar no servidor atualizado: troca de municípios em Fichas, subaba **Comparativo Regional** e **Diagnóstico Dinâmico** em Regiões, **Economia RD** em Mapas, hexágonos H3 (`zoom >= 10`) e leitor em tela cheia de NTs/Relatórios.
+1. [ ] Enviar para `data/parquet/` no volume do servidor os 7 novos arquivos Parquet (`pam_municipios_pe_historico`, `lspa_pernambuco_serie_mensal`, `pam_agricultura`, `ppm_pecuaria`, `ppm_aquicultura`, `credito_rural_sicor`, `pim_producao_industrial`) e atualizar `data/json/metadados_indicadores_mun.json`.
+2. [ ] Fazer `git pull origin main` e reiniciar/recompilar o container Docker (`hugoavmedeiros/aurora_municipios-api:latest`) para recarregar as views DuckDB em RAM (incluindo `v_efisco_bridge`/`v_efisco_dim_credor` e as 7 bases setoriais).
+3. [ ] No ambiente Docker Linux, rodar `go test -v ./handlers -run TestEconomiaRegionalOrientacoesTodasRDs` para validar as 12 RDs.
+4. [ ] Validar no servidor atualizado: seções **Serviços**, **Indústria** e **Agropecuária** nas Fichas Municipais, troca de municípios, **Economia RD** / **Comparativo Regional** em Regiões, hexágonos H3 (`zoom >= 10`) e leitor em tela cheia de NTs/Relatórios.
+5. [ ] Definir e implementar a regra de filtro temporal para **Convênios** e **Iniciativas** nas Fichas Municipais (`df_iniciativas.parquet` sem coluna `ano`).
 
 ## Bloqueios / validações pendentes
 
-- `go vet ./...` e `node --check` validados; `go test` local no Windows falha no link CGO de `libduckdb.a` via MinGW GCC 16.1.0 (`__emutls_v._ZSt11__once_call`).
-- Rebuild da imagem Docker e hard refresh (`Ctrl+F5`) no navegador pendentes para validação visual em execução.
+- Sandbox do Windows bloqueia comandos de terminal neste ambiente (`CreateProcessSecurityEnvironment: The filename or extension is too long`); `go vet ./...` e `node --check` pendentes fora do sandbox ou no Docker.
+- `go test` local no Windows falha no link CGO de `libduckdb.a` via MinGW; executar testes no container Linux.
+- Rebuild da imagem Docker, envio dos dados para `/app/data` e hard refresh (`Ctrl+F5`) no navegador pendentes.
 
 ## Prompt inicial da próxima sessão
 
-> Leia `AGENTS.md` e `HANDOFF.md`. Valide `TestEconomiaRegionalOrientacoesTodasRDs` no ambiente Docker Linux e revise o filtro temporal de Convênios/Iniciativas nas Fichas Municipais, preservando as restrições de Git/Docker e validação local. Ao final, valide com `go vet ./...` e `node --check` e atualize `CHANGELOG.md`.
+> Leia `AGENTS.md` e `HANDOFF.md`. Trabalhando em uma nova branch antes de qualquer merge para `main`, valide o envio dos 7 Parquets setoriais e `metadados_indicadores_mun.json` no servidor, rode `TestEconomiaRegionalOrientacoesTodasRDs` no Docker Linux e avance no filtro temporal de Convênios/Iniciativas nas Fichas Municipais. Ao final, valide com `go vet ./...` e `node --check` e atualize `CHANGELOG.md`.

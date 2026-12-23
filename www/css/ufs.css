@@ -58,7 +58,6 @@
   text-transform: none !important;
   letter-spacing: normal !important;
 }
-body:has(#aba_ufs.active) #aurora-chat-toggle-btn img { width: 100%; height: 100%; }
 #aba_ufs .aurora-info-card > button {
   border: 0;
   padding: 0;
@@ -66,6 +65,116 @@ body:has(#aba_ufs.active) #aurora-chat-toggle-btn img { width: 100%; height: 100
 }
 #aba_ufs .aurora-info-card > button > span:first-child { font-size: .875rem; }
 #subaba_ufs_comparacao .shadow-sm { box-shadow: none !important; }
+.ufs-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background-color: var(--aurora-orange);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.ufs-preset-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: .78rem;
+  font-weight: 700;
+  padding: .38rem .95rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.ufs-preset-btn:hover {
+  border-color: var(--aurora-orange);
+  background: #fff7ed;
+  color: var(--aurora-orange-dark);
+}
+.ufs-preset-btn.ufs-preset-clear:hover {
+  border-color: #64748b;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.ufs-chip-grid {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+}
+.ufs-chip-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem;
+}
+.ufs-chip-regiao {
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.ufs-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.ufs-chip {
+  min-width: 44px;
+  min-height: 36px;
+  padding: .25rem .75rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: .8rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  transition: transform .12s ease, border-color .12s ease, background-color .12s ease;
+}
+.ufs-chip:hover {
+  border-color: var(--aurora-orange);
+  background: #fff7ed;
+}
+.ufs-chip.active {
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .14);
+}
+.ufs-chip.ufs-chip-pe {
+  background: var(--aurora-orange);
+  border-color: var(--aurora-orange);
+  color: #ffffff;
+  cursor: default;
+}
+.ufs-chart-panel {
+  background: #fcfcfd;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  padding: 1rem 1.15rem;
+}
+.ufs-leg-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+}
+@media screen and (max-width: 640px) {
+  .ufs-chip-row {
+    grid-template-columns: 1fr;
+    gap: .3rem;
+  }
+  .ufs-chip {
+    min-height: 44px;
+  }
+}
 #ufs_comp_cards_resumo dd { font-size: 1rem; }
 #ufs_comp_tabela th, #ufs_comp_tabela td {
   padding: .625rem .5rem;
@@ -88,14 +197,6 @@ body:has(#aba_ufs.active) #aurora-chat-toggle-btn img { width: 100%; height: 100
 }
 @media (min-width: 768px) {
   #ufs_comp_cards_resumo.ufs-dupla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media screen and (min-width: 768px) and (max-width: 1650px) {
-  #aba_ufs > .container-fluid { padding-right: 4.5rem !important; }
-  body:has(#aba_ufs.active) #aurora-chat-toggle-btn {
-    right: 10px !important;
-    width: 48px !important;
-    height: 48px !important;
-  }
 }
 @media screen and (max-width: 1100px) {
   #aba_ufs #ufs_scrollspy_nav { gap: .75rem !important; flex-wrap: wrap; }
@@ -134,14 +235,6 @@ body:has(#aba_ufs.active) #aurora-chat-toggle-btn img { width: 100%; height: 100
   #ufs_comp_tabela th:first-child { width: 6.5rem; min-width: 6.5rem; overflow-wrap: anywhere; }
   #ufs_comp_tabela td:not([colspan]) { min-width: 6.25rem; }
   #ufs_comp_tabela :is(th, td) { font-size: .8125rem; padding-inline: .25rem; }
-  body:has(#aba_ufs.active) .aurora-content-area { margin-bottom: calc(52px + env(safe-area-inset-bottom)); }
-  body:has(#aba_ufs.active) #aurora-chat-toggle-btn {
-    width: 44px !important;
-    height: 44px !important;
-    bottom: calc(4px + env(safe-area-inset-bottom)) !important;
-    right: 12px !important;
-    box-shadow: none !important;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #aba_ufs *, #aba_ufs *::before, #aba_ufs *::after {

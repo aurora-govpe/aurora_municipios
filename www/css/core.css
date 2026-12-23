@@ -1070,25 +1070,25 @@ div.dataTables_filter input[type='search'] {
   }
 }
 
-/* Início e Municípios: manter os controles fora da área rolável. */
+/* Todas as abas: manter voltar ao topo e assistente Aurora padronizados. */
 @media screen {
-  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) {
+  :root {
     --aurora-control-inset: calc(0.5rem + env(safe-area-inset-bottom, 0px));
   }
 
-  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #aurora-chat-toggle-btn {
+  #aurora-chat-toggle-btn {
     width: 44px;
     height: 44px;
     right: 12px;
     bottom: var(--aurora-control-inset);
   }
 
-  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #aurora-chat-toggle-btn img {
+  #aurora-chat-toggle-btn img {
     width: 100%;
     height: 100%;
   }
 
-  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #btn-back-to-top {
+  #btn-back-to-top {
     right: 12px;
     bottom: calc(var(--aurora-control-inset) + 56px);
   }
@@ -1106,22 +1106,23 @@ div.dataTables_filter input[type='search'] {
 }
 
 @media screen and (min-width: 992px) {
-  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) .aurora-topbar > .w-100 {
+  .aurora-topbar > .w-100 {
     padding-right: 124px !important;
     min-height: 58px;
   }
 
-  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) :is(#btn-back-to-top, #aurora-chat-toggle-btn) {
+  #btn-back-to-top,
+  #aurora-chat-toggle-btn {
     top: 7px;
     bottom: auto;
   }
 
-  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #btn-back-to-top {
+  #btn-back-to-top {
     right: 64px;
     transform: none;
   }
 
-  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #aurora-chat-container {
+  #aurora-chat-container {
     top: 68px;
     bottom: auto;
     max-height: calc(100dvh - 84px) !important;
@@ -1129,12 +1130,12 @@ div.dataTables_filter input[type='search'] {
 }
 
 @media screen and (max-width: 991.98px) {
-  .aurora-content-area:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) {
+  .aurora-content-area {
     margin-bottom: calc(52px + var(--aurora-control-inset));
     padding-bottom: 0;
   }
 
-  body:has(#aba_inicio.active, #aba_ficha.active, #aba_regioes.active) #btn-back-to-top {
+  #btn-back-to-top {
     right: 68px;
     bottom: var(--aurora-control-inset);
   }

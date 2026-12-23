@@ -45,12 +45,17 @@
     text-align: left;
   }
   .ficha-abrir-painel::after {
-    content: '+';
-    color: var(--aurora-orange-dark);
-    font-size: 1.25rem;
+    content: '';
+    width: .6rem;
+    height: .6rem;
+    flex: none;
+    margin-inline: .75rem;
+    border: solid var(--aurora-orange-dark);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
   }
   .ficha-abrir-painel[aria-expanded="true"]::after {
-    content: '−';
+    transform: rotate(225deg);
   }
   .ficha-abrir-painel:hover, .ficha-abrir-painel[aria-expanded="true"] {
     border-color: var(--aurora-orange);
@@ -200,11 +205,20 @@ body:has(#aba_ficha.active) :is(#btn-back-to-top, #aurora-chat-toggle-btn) {
   }
 
   .ficha-map-toggle::after {
-    content: "+";
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    flex: none;
+    margin-left: .15rem;
+    margin-top: -.15rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
   }
 
   .ficha-map-toggle[aria-expanded="true"]::after {
-    content: "−";
+    margin-top: .15rem;
+    transform: rotate(225deg);
   }
 
   #aba_ficha .ficha-map-toggle[aria-expanded="false"] + #ficha_map_camadas,

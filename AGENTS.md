@@ -13,6 +13,7 @@ Backend Go (`main.go`, `handlers/`), templates (`templates/`) e assets estático
    - Não use caminhos locais absolutos (`C:\Users\...`) nem listas estáticas de metadados hardcoded; use caminhos relativos, `os.Getenv` ou carregamento dinâmico.
 
 3. **Git, Docker, servidores e validação local:**
+   - Sempre crie uma branch de feature para novas alterações e aguarde validação explícita antes de fazer merge ou push para `main`.
    - Não execute `git commit`, `git push`, `git pull`, `docker build`, `docker push` ou `docker pull` automaticamente.
    - Não suba servidores locais (`localhost:8000`, `localhost:8080`), salvo pedido explícito.
    - No Windows, valide apenas com `go vet ./...` e `node --check <arquivo.js>`. Não rode `go build` nem `go test` localmente (o link CGO com `libduckdb.a` via MinGW falha; o build completo ocorre via Docker).

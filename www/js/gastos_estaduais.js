@@ -1095,6 +1095,18 @@
     return null;
   }
 
+  function labelModCurto(cod) {
+    const c = String(cod == null ? '' : cod).trim();
+    const resumos = {
+      '40': 'Transf. a Municípios',
+      '41': 'Fundo a Fundo',
+      '50': 'Inst. Privadas s/ Fins Lucr.',
+      '70': 'Consórcios Públicos',
+      '90': 'Aplicações Diretas'
+    };
+    return resumos[c] ? `Mod. ${c} - ${resumos[c]}` : `Mod. ${c}`;
+  }
+
   window.carregarDetalheMunicipioGastos = async function (ibge6) {
     const painel = document.getElementById('gastos_mapa_painel_municipio');
     if (!painel || !ibge6) return;
@@ -1125,7 +1137,7 @@
 
     const modsHtml = mods.length ? mods.map(m => `
       <div class="d-flex justify-content-between align-items-center text-xs py-1 border-b border-slate-100">
-        <span class="font-bold text-slate-700">Modalidade ${esc(m.modalidade)}</span>
+        <span class="font-bold text-slate-700">${esc(labelModCurto(m.modalidade))}</span>
         <span class="font-black text-slate-900">${esc(fmtMoedaCompacta(m.valor_liquidado))} <span class="text-[11px] font-semibold text-slate-500">(${esc(fmtPct(m.pct_municipio))})</span></span>
       </div>
     `).join('') : '<div class="text-xs text-slate-500">Sem repasses por modalidade.</div>';
@@ -1155,7 +1167,7 @@
           </div>
           <div class="text-end flex-shrink-0">
             <div class="text-xs font-black text-slate-900">${esc(fmtMoedaCompacta(cr.valor_liquidado))}</div>
-            <div class="text-[10px] font-bold text-slate-500">${esc(fmtPct(cr.pct_municipio))} &bull; Mod. ${esc((cr.modalidades || []).join(', '))}</div>
+            <div class="text-[10px] font-bold text-slate-500">${esc(fmtPct(cr.pct_municipio))} &bull; ${esc((cr.modalidades || []).map(labelModCurto).join(' · '))}</div>
           </div>
         </div>
       </div>
@@ -1324,7 +1336,7 @@
           }
           const modChips = Object.entries(m.por_modalidade || {})
             .filter(([, v]) => Number(v) > 0)
-            .map(([k, v]) => `Mod ${k}: <strong>${esc(fmtMoedaCompacta(v))}</strong>`).join(' &bull; ');
+            .map(([k, v]) => `${esc(labelModCurto(k))}: <strong>${esc(fmtMoedaCompacta(v))}</strong>`).join(' &bull; ');
           const topEntes = (m.top_entes || []).slice(0, 3)
             .map(te => `<div class="text-[10px] text-slate-600 text-truncate">&bull; ${esc(te.razao_social)}: <strong>${esc(fmtMoedaCompacta(te.valor_liquidado))}</strong></div>`).join('');
 

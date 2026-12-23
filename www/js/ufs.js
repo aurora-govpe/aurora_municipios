@@ -382,22 +382,11 @@ function preencherDropdownsUFs() {
 }
 
 function popularSelectsComparativoUFs() {
-    const listaUFs = Object.keys(NOMES_UFS_COMPLETOS).sort((a, b) => a.localeCompare(b));
-    const opts = listaUFs.map(u => `<option value="${u}">${u} — ${NOMES_UFS_COMPLETOS[u]}</option>`).join('');
-    const s1 = document.getElementById('ufs_comp_sel_1');
-    const s2 = document.getElementById('ufs_comp_sel_2');
-    const s3 = document.getElementById('ufs_comp_sel_3');
-    if (s1 && s1.options.length === 0) {
-        s1.innerHTML = opts;
-        s1.value = 'PE';
+    if (typeof window.popularSelectIndicadorComparativoUFs === 'function') {
+        window.popularSelectIndicadorComparativoUFs();
     }
-    if (s2 && s2.options.length === 0) {
-        s2.innerHTML = opts;
-        s2.value = 'BA';
-    }
-    if (s3 && s3.options.length === 0) {
-        s3.innerHTML = '<option value="">— Nenhuma —</option>' + opts;
-        s3.value = 'CE';
+    if (typeof window.renderizarChipsComparativoUFs === 'function') {
+        window.renderizarChipsComparativoUFs();
     }
 }
 
@@ -1977,9 +1966,793 @@ function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
 }
 
 // =========================================================================
-// SUBABA COMPARATIVO ESTADUAL (ATÉ 3 UFs LADO A LADO)
+// SUBABA COMPARATIVO ESTADUAL (ATÉ 10 UFs COM PE FIXO + EVOLUÇÃO & RANKING)
 // =========================================================================
 window.subabaUFsAtiva = 'painel';
+window.ufsCompSelecionadas = ['PE', 'BA', 'CE', 'SP'];
+window.ufsCompIndicadorAtivo = 'ideb_3ano_total';
+window.ufsCompAnoRankAtivo = null;
+window.ufsCompMesRankAtivo = 0;
+
+const UFS_COMP_MAX = 10;
+const UFS_COMP_COR_PE = '#ff5a26';
+const UFS_COMP_CORES_EXTRAS = [
+    '#0d9488', // Teal
+    '#4f46e5', // Indigo
+    '#7c3aed', // Purple
+    '#0284c7', // Sky
+    '#059669', // Emerald
+    '#d97706', // Amber
+    '#e11d48', // Rose
+    '#0891b2', // Cyan
+    '#475569'  // Slate
+];
+
+const UFS_COMP_REGIOES = [
+    { nome: 'Nordeste', ufs: ['PE', 'AL', 'BA', 'CE', 'MA', 'PB', 'PI', 'RN', 'SE'] },
+    { nome: 'Sudeste', ufs: ['ES', 'MG', 'RJ', 'SP'] },
+    { nome: 'Sul', ufs: ['PR', 'RS', 'SC'] },
+    { nome: 'Centro-Oeste', ufs: ['DF', 'GO', 'MS', 'MT'] },
+    { nome: 'Norte', ufs: ['AC', 'AM', 'AP', 'PA', 'RO', 'RR', 'TO'] }
+];
+
+const UFS_COMP_METRICAS = [
+    { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_5ano_total', label: 'IDEB — Anos Iniciais (5º)', menorMelhor: false },
+    { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_9ano_total', label: 'IDEB — Anos Finais (9º)', menorMelhor: false },
+    { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'ideb_3ano_total', label: 'IDEB — Ensino Médio', menorMelhor: false },
+    { eixo: '1. Conhecimento e Inovação', tipo: 'socio', key: 'aba_em_total', label: 'Abandono Escolar EM (%)', menorMelhor: true },
+    { eixo: '1. Conhecimento e Inovação', tipo: 'fiscal', key: 'Educação', label: 'Despesa com Educação', menorMelhor: false },
+    { eixo: '2. Segurança e Cidadania', tipo: 'socio', key: 'tx_mvi', label: 'Taxa de Mortes Violentas (MVI)', menorMelhor: true },
+    { eixo: '2. Segurança e Cidadania', tipo: 'socio', key: 'tx_cvp', label: 'Taxa de Crimes Patrimoniais (CVP)', menorMelhor: true },
+    { eixo: '2. Segurança e Cidadania', tipo: 'fiscal', key: 'Segurança Pública', label: 'Despesa com Segurança Pública', menorMelhor: false },
+    { eixo: '3. Saúde e Qualidade de Vida', tipo: 'fiscal', key: 'Saúde', label: 'Despesa com Saúde', menorMelhor: false },
+    { eixo: '3. Saúde e Qualidade de Vida', tipo: 'socio', key: 'abastecimento_pop_agua_pct', label: 'Atendimento com Água (%)', menorMelhor: false },
+    { eixo: '3. Saúde e Qualidade de Vida', tipo: 'socio', key: 'abastecimento_pop_esgoto_pct', label: 'Atendimento com Esgoto (%)', menorMelhor: false },
+    { eixo: '4. Desenvolvimento Sustentável', tipo: 'socio', key: 'pib_total_reais', label: 'PIB Total', menorMelhor: false },
+    { eixo: '4. Desenvolvimento Sustentável', tipo: 'socio', key: 'pib_per_capita', label: 'PIB per Capita', menorMelhor: false },
+    { eixo: '4. Desenvolvimento Sustentável', tipo: 'socio', key: 'taxa_desocupacao_media', label: 'Taxa de Desocupação (%)', menorMelhor: true },
+    { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Receita Corrente Líquida', label: 'Receita Corrente Líquida (RCL)', menorMelhor: false },
+    { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Investimentos - Liq.', label: 'Investimentos Liquidados', menorMelhor: false },
+    { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'DTP/RCL', label: 'Despesa com Pessoal (% RCL)', menorMelhor: true },
+    { eixo: '5. Gestão Fiscal', tipo: 'fiscal', key: 'Resultado Primário', label: 'Resultado Primário', menorMelhor: false }
+];
+
+let ultimoRanking27Comp = [];
+
+function obterMapaCoresUFsComp(ufsSel) {
+    const mapa = { PE: UFS_COMP_COR_PE };
+    let idx = 0;
+    ufsSel.forEach(uf => {
+        if (uf === 'PE') return;
+        mapa[uf] = UFS_COMP_CORES_EXTRAS[idx % UFS_COMP_CORES_EXTRAS.length];
+        idx++;
+    });
+    return mapa;
+}
+
+window.popularSelectIndicadorComparativoUFs = function () {
+    const sel = document.getElementById('ufs_comp_sel_indicador');
+    if (!sel || sel.options.length > 0) return;
+    const porEixo = {};
+    UFS_COMP_METRICAS.forEach(m => {
+        if (!porEixo[m.eixo]) porEixo[m.eixo] = [];
+        porEixo[m.eixo].push(m);
+    });
+    sel.innerHTML = Object.entries(porEixo).map(([eixo, itens]) =>
+        `<optgroup label="${eixo}">${itens.map(m => `<option value="${m.key}">${m.label}</option>`).join('')}</optgroup>`
+    ).join('');
+    sel.value = window.ufsCompIndicadorAtivo;
+};
+
+window.renderizarChipsComparativoUFs = function () {
+    const grid = document.getElementById('ufs_comp_chip_grid');
+    if (!grid) return;
+    const sel = window.ufsCompSelecionadas.includes('PE')
+        ? window.ufsCompSelecionadas
+        : ['PE', ...window.ufsCompSelecionadas];
+    const corPorUF = obterMapaCoresUFsComp(sel);
+
+    grid.innerHTML = UFS_COMP_REGIOES.map(reg => `
+        <div class="ufs-chip-row">
+            <span class="ufs-chip-regiao">${reg.nome}</span>
+            <div class="ufs-chip-list">
+                ${reg.ufs.map(uf => {
+                    const isPE = uf === 'PE';
+                    const isAtivo = sel.includes(uf);
+                    const cor = corPorUF[uf] || '';
+                    const style = (!isPE && isAtivo) ? `style="background-color:${cor};border-color:${cor};"` : '';
+                    const title = isPE ? 'Pernambuco (referência fixa)' : `${NOMES_UFS_COMPLETOS[uf]} (${uf})`;
+                    return `<button type="button" class="ufs-chip ${isPE ? 'ufs-chip-pe' : (isAtivo ? 'active' : '')}" aria-pressed="${isAtivo}" ${isPE ? 'aria-disabled="true"' : ''} ${style} title="${title}" onclick="window.ufsCompAlternarUF('${uf}')">${uf}${isPE ? ' ★' : ''}</button>`;
+                }).join('')}
+            </div>
+        </div>
+    `).join('');
+
+    const resumoEl = document.getElementById('ufs_comp_resumo_sel');
+    if (resumoEl) {
+        const outros = sel.filter(u => u !== 'PE');
+        resumoEl.innerHTML = outros.length
+            ? `Comparando <strong>Pernambuco</strong> com <strong>${outros.length} ${outros.length === 1 ? 'estado' : 'estados'}</strong> (${sel.join(', ')})`
+            : `<strong>Pernambuco</strong> selecionado. Clique em outros estados acima para comparar.`;
+    }
+};
+
+window.ufsCompAlternarUF = function (uf) {
+    if (!uf || uf === 'PE') return;
+    const lista = [...window.ufsCompSelecionadas];
+    const idx = lista.indexOf(uf);
+    const aviso = document.getElementById('ufs_comp_limite_aviso');
+    if (idx >= 0) {
+        lista.splice(idx, 1);
+        if (aviso) {
+            aviso.textContent = `Máx. ${UFS_COMP_MAX} UFs simultâneas`;
+            aviso.classList.remove('text-danger');
+        }
+    } else {
+        if (lista.length >= UFS_COMP_MAX) {
+            if (aviso) {
+                aviso.textContent = `Limite atingido: máx. ${UFS_COMP_MAX} UFs simultâneas`;
+                aviso.classList.add('text-danger');
+            }
+            return;
+        }
+        lista.push(uf);
+        if (aviso) {
+            aviso.textContent = `Máx. ${UFS_COMP_MAX} UFs simultâneas`;
+            aviso.classList.remove('text-danger');
+        }
+    }
+    window.ufsCompSelecionadas = lista.includes('PE') ? lista : ['PE', ...lista];
+    window.renderizarChipsComparativoUFs();
+    window.atualizarComparacaoUFs();
+};
+
+window.ufsCompAplicarPreset = function (preset) {
+    const aviso = document.getElementById('ufs_comp_limite_aviso');
+    if (aviso) {
+        aviso.textContent = `Máx. ${UFS_COMP_MAX} UFs simultâneas`;
+        aviso.classList.remove('text-danger');
+    }
+    let nova = ['PE'];
+    if (preset === 'nordeste') {
+        nova = ['PE', 'AL', 'BA', 'CE', 'MA', 'PB', 'PI', 'RN', 'SE'];
+    } else if (preset === 'vizinhos') {
+        nova = ['PE', 'AL', 'BA', 'CE', 'PB', 'PI'];
+    } else if (preset === 'sudeste') {
+        nova = ['PE', 'ES', 'MG', 'RJ', 'SP'];
+    } else if (preset === 'top5') {
+        const top = ultimoRanking27Comp
+            .map(r => r.uf)
+            .filter(u => u && u.length === 2 && u !== 'PE')
+            .slice(0, 5);
+        nova = top.length ? ['PE', ...top] : ['PE', 'SP', 'PR', 'GO', 'SC', 'MG'];
+    } else if (preset === 'limpar') {
+        nova = ['PE'];
+    }
+    window.ufsCompSelecionadas = nova.slice(0, UFS_COMP_MAX);
+    window.renderizarChipsComparativoUFs();
+    window.atualizarComparacaoUFs();
+};
+
+window.ufsCompTrocarIndicador = function (key) {
+    if (!key) return;
+    window.ufsCompIndicadorAtivo = key;
+    window.ufsCompAnoRankAtivo = null;
+    window.ufsCompMesRankAtivo = 0;
+    const ufsSel = window.ufsCompSelecionadas.length ? window.ufsCompSelecionadas : ['PE'];
+    renderizarEvolucaoERankingCompUFs(ufsSel, obterMapaCoresUFsComp(ufsSel));
+};
+
+async function renderizarEvolucaoERankingCompUFs(ufsSel, corPorUF) {
+    const metrica = UFS_COMP_METRICAS.find(m => m.key === window.ufsCompIndicadorAtivo) || UFS_COMP_METRICAS[2];
+    const config = obterConfigUFs(metrica.key);
+    const meta = buscarMetadadoUFs(metrica.key) || {};
+    const suf = obterSufixoGrafico(config);
+
+    const domEvo = document.getElementById('ufs_comp_chart_evolucao');
+    const domRank = document.getElementById('ufs_comp_chart_ranking27');
+    if (!domEvo || !domRank || !window.echarts) return;
+
+    const evoTitulo = document.getElementById('ufs_comp_evo_titulo');
+    const evoSub = document.getElementById('ufs_comp_evo_subtitulo');
+    const rankTitulo = document.getElementById('ufs_comp_rank_titulo');
+    const rankSub = document.getElementById('ufs_comp_rank_subtitulo');
+    const fonteEl = document.getElementById('ufs_comp_evo_fonte');
+    if (evoTitulo) evoTitulo.textContent = `Evolução Histórica — ${metrica.label}`;
+    if (fonteEl) fonteEl.innerHTML = `<strong>Fonte dos dados:</strong> ${meta.fonte || 'Bases oficiais federativas'}`;
+
+    const chartEvo = echarts.getInstanceByDom(domEvo) || echarts.init(domEvo);
+    const chartRank = echarts.getInstanceByDom(domRank) || echarts.init(domRank);
+
+    // 1. Montar séries temporais (PE + selecionadas + BR + NE)
+    const seriesPorUF = {};
+    let pontosMap = new Map();
+    const isFiscal = metrica.tipo === 'fiscal';
+    const divisorFiscal = (!isFiscal || config.isPct || config.isPerCapita || config.isIndice) ? 1 : 1e9;
+
+    const fmtValChart = (v) => {
+        if (v == null || !Number.isFinite(Number(v))) return 'Sem dados';
+        const num = Number(v);
+        if (isFiscal && divisorFiscal === 1e9) {
+            return `R$ ${num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} bi`;
+        }
+        return `${num.toLocaleString('pt-BR', { minimumFractionDigits: config.isAbs ? 0 : 1, maximumFractionDigits: 2 })}${suf}`;
+    };
+
+    if (!isFiscal) {
+        ufsSel.forEach(uf => {
+            const rows = (dadosSocioAmbientaisUFs[uf] || [])
+                .filter(d => d.sigla_indicador === metrica.key && d.valor != null && !isNaN(d.valor))
+                .map(d => ({ val: Number(d.valor), t: extrairInfoTemporalSocio(d) }))
+                .sort((a, b) => a.t.sortKey - b.t.sortKey);
+            const map = {};
+            rows.forEach(r => {
+                map[r.t.sortKey] = r.val;
+                pontosMap.set(r.t.sortKey, r.t);
+            });
+            seriesPorUF[uf] = map;
+        });
+    } else {
+        ufsSel.forEach(uf => {
+            const rows = dadosMasterFiscalUFs
+                .filter(d => d.uf === uf && String(d.indicador).trim() === metrica.key && d.valor != null && Number.isFinite(Number(d.valor)));
+            const porAno = {};
+            rows.forEach(d => {
+                const a = Number(d.exercicio);
+                const p = Number(d.periodo) || 0;
+                if (!porAno[a] || p > porAno[a].p) {
+                    porAno[a] = { p, v: aplicarIPCAUFs(Number(d.valor), a, config.isPct) / divisorFiscal };
+                }
+            });
+            const map = {};
+            Object.entries(porAno).forEach(([a, obj]) => {
+                const sk = Number(a) * 100;
+                map[sk] = obj.v;
+                pontosMap.set(sk, { ano: Number(a), mes: 0, isMensal: false, sortKey: sk, label: String(a), labelCompleto: String(a) });
+            });
+            seriesPorUF[uf] = map;
+        });
+    }
+
+    let sortKeys = Array.from(pontosMap.keys()).sort((a, b) => a - b);
+    const temMensal = sortKeys.some(k => pontosMap.get(k)?.isMensal);
+    if (temMensal && sortKeys.length > 36) sortKeys = sortKeys.slice(-36);
+    const xLabels = sortKeys.map(k => pontosMap.get(k).label);
+
+    // Benchmarks BR / NE na série histórica
+    const benchBRMap = {};
+    const benchNEMap = {};
+    if (!isFiscal) {
+        benchmarksRegiaoUFs
+            .filter(b => b.sigla_indicador === metrica.key && b.valor != null && !isNaN(b.valor))
+            .forEach(b => {
+                const t = extrairInfoTemporalSocio(b);
+                if (b.sg_regiao === 'BR') benchBRMap[t.sortKey] = Number(b.valor);
+                if (b.sg_regiao === 'NE') benchNEMap[t.sortKey] = Number(b.valor);
+            });
+    } else {
+        sortKeys.forEach(sk => {
+            const ano = pontosMap.get(sk).ano;
+            const rowsAno = dadosMasterFiscalUFs.filter(d => String(d.indicador).trim() === metrica.key && Number(d.exercicio) === ano && d.valor != null && Number.isFinite(Number(d.valor)));
+            const ultPorUF = {};
+            rowsAno.forEach(d => {
+                const p = Number(d.periodo) || 0;
+                if (!ultPorUF[d.uf] || p > ultPorUF[d.uf].p) {
+                    ultPorUF[d.uf] = { p, v: aplicarIPCAUFs(Number(d.valor), ano, config.isPct) / divisorFiscal };
+                }
+            });
+            const valsBR = Object.values(ultPorUF).map(o => o.v);
+            const valsNE = Object.entries(ultPorUF).filter(([u]) => UFS_NORDESTE.includes(u)).map(([, o]) => o.v);
+            if (valsBR.length) benchBRMap[sk] = valsBR.reduce((a, b) => a + b, 0) / valsBR.length;
+            if (valsNE.length) benchNEMap[sk] = valsNE.reduce((a, b) => a + b, 0) / valsNE.length;
+        });
+    }
+
+    const perIni = xLabels[0] || '';
+    const perFim = xLabels[xLabels.length - 1] || '';
+    if (evoSub) {
+        evoSub.textContent = `Pernambuco (destaque em laranja) comparado aos estados selecionados e médias Brasil/Nordeste${perIni && perFim ? ` (${perIni}–${perFim})` : ''}.`;
+    }
+
+    const seriesEvo = ufsSel.map(uf => {
+        const isPE = uf === 'PE';
+        const cor = corPorUF[uf] || UFS_COMP_COR_PE;
+        return {
+            name: `${NOMES_UFS_COMPLETOS[uf] || uf} (${uf})`,
+            type: 'line',
+            smooth: true,
+            connectNulls: true,
+            symbol: 'circle',
+            symbolSize: isPE ? 8 : 5,
+            z: isPE ? 5 : 3,
+            lineStyle: { width: isPE ? 3.5 : 2, color: cor },
+            itemStyle: { color: cor },
+            data: sortKeys.map(k => seriesPorUF[uf][k] ?? null)
+        };
+    });
+
+    if (sortKeys.some(k => benchBRMap[k] != null)) {
+        seriesEvo.push({
+            name: 'Brasil (Média)',
+            type: 'line',
+            smooth: false,
+            connectNulls: true,
+            symbol: 'diamond',
+            symbolSize: 5,
+            z: 2,
+            lineStyle: { width: 2, type: 'dashed', color: '#334155' },
+            itemStyle: { color: '#334155' },
+            data: sortKeys.map(k => benchBRMap[k] ?? null)
+        });
+    }
+    if (sortKeys.some(k => benchNEMap[k] != null)) {
+        seriesEvo.push({
+            name: 'Nordeste (Média)',
+            type: 'line',
+            smooth: false,
+            connectNulls: true,
+            symbol: 'rect',
+            symbolSize: 5,
+            z: 2,
+            lineStyle: { width: 2, type: 'dotted', color: '#b45309' },
+            itemStyle: { color: '#b45309' },
+            data: sortKeys.map(k => benchNEMap[k] ?? null)
+        });
+    }
+
+    chartEvo.setOption({
+        animation: false,
+        textStyle: { fontFamily: 'Jost, sans-serif' },
+        tooltip: {
+            trigger: 'axis',
+            confine: true,
+            formatter: items => {
+                const validos = items.filter(i => i.value != null).sort((a, b) => metrica.menorMelhor ? (a.value - b.value) : (b.value - a.value));
+                return `<strong>${items[0]?.axisValueLabel || ''}</strong><br/>` +
+                    validos.map(i => `${i.marker}${i.seriesName}: <strong>${fmtValChart(i.value)}</strong>`).join('<br/>') +
+                    `<br/><span style="font-size:10px;color:#64748b;">Clique em um período para atualizar o ranking</span>`;
+            }
+        },
+        legend: {
+            bottom: 0,
+            type: 'scroll',
+            textStyle: { fontFamily: 'Jost, sans-serif', fontSize: 11, fontWeight: 600 }
+        },
+        grid: { left: 16, right: 18, top: 18, bottom: 52, containLabel: true },
+        xAxis: {
+            type: 'category',
+            data: xLabels,
+            boundaryGap: false,
+            axisLabel: { fontFamily: 'Jost, sans-serif', fontSize: 11, color: '#475569' }
+        },
+        yAxis: {
+            type: 'value',
+            scale: true,
+            axisLabel: {
+                fontFamily: 'Jost, sans-serif',
+                fontSize: 11,
+                color: '#475569',
+                formatter: v => isFiscal && divisorFiscal === 1e9 ? `${Number(v).toLocaleString('pt-BR')} bi` : `${Number(v).toLocaleString('pt-BR')}${suf}`
+            },
+            splitLine: { lineStyle: { color: '#f1f5f9' } }
+        },
+        series: seriesEvo
+    }, true);
+
+    chartEvo.off('click');
+    chartEvo.on('click', params => {
+        const pt = pontosMap.get(sortKeys[params.dataIndex]);
+        if (!pt) return;
+        window.ufsCompAnoRankAtivo = pt.ano;
+        window.ufsCompMesRankAtivo = pt.mes || 0;
+        renderizarRanking27CompUFs(metrica, config, ufsSel, corPorUF, divisorFiscal, fmtValChart, suf, isFiscal);
+    });
+
+    redimensionarComparacaoUFs.observe(domEvo);
+    redimensionarComparacaoUFs.observe(domRank);
+
+    // 2. Renderizar Ranking Nacional (27 UFs)
+    const ultimoPonto = sortKeys.length ? pontosMap.get(sortKeys[sortKeys.length - 1]) : null;
+    if (!window.ufsCompAnoRankAtivo && ultimoPonto) {
+        window.ufsCompAnoRankAtivo = ultimoPonto.ano;
+        window.ufsCompMesRankAtivo = ultimoPonto.mes || 0;
+    }
+    await renderizarRanking27CompUFs(metrica, config, ufsSel, corPorUF, divisorFiscal, fmtValChart, suf, isFiscal);
+}
+
+async function renderizarRanking27CompUFs(metrica, config, ufsSel, corPorUF, divisorFiscal, fmtValChart, suf, isFiscal) {
+    const domRank = document.getElementById('ufs_comp_chart_ranking27');
+    const rankTitulo = document.getElementById('ufs_comp_rank_titulo');
+    const rankSub = document.getElementById('ufs_comp_rank_subtitulo');
+    if (!domRank || !window.echarts) return;
+    const chartRank = echarts.getInstanceByDom(domRank) || echarts.init(domRank);
+
+    const anoAlvo = window.ufsCompAnoRankAtivo;
+    const mesAlvo = window.ufsCompMesRankAtivo || 0;
+    let rankingArr = [];
+    let valBR = null;
+    let valNE = null;
+
+    if (!isFiscal) {
+        const basePath = window.basePath || '';
+        try {
+            let url = `${basePath}/api/ufs/ranking?sigla_indicador=${encodeURIComponent(metrica.key)}`;
+            if (anoAlvo) url += `&ano=${encodeURIComponent(anoAlvo)}`;
+            if (mesAlvo > 0) url += `&mes=${encodeURIComponent(mesAlvo)}`;
+            const res = await window.fetchSeguro(url);
+            if (res.ok) {
+                const json = await res.json();
+                rankingArr = (json.ranking || []).map(r => ({ uf: r.sg_uf, valor: Number(r.valor) || 0, ano: r.ano }));
+                (json.benchmarks || []).forEach(b => {
+                    if (b.sg_regiao === 'BR') valBR = Number(b.valor);
+                    if (b.sg_regiao === 'NE') valNE = Number(b.valor);
+                });
+            }
+        } catch (e) {
+            console.warn('[UFs Comp] Erro ao carregar ranking 27 UFs:', e);
+        }
+    } else if (anoAlvo) {
+        const ultPorUF = {};
+        dadosMasterFiscalUFs
+            .filter(d => String(d.indicador).trim() === metrica.key && Number(d.exercicio) === Number(anoAlvo) && d.valor != null && Number.isFinite(Number(d.valor)))
+            .forEach(d => {
+                const p = Number(d.periodo) || 0;
+                if (!ultPorUF[d.uf] || p > ultPorUF[d.uf].p) {
+                    ultPorUF[d.uf] = { p, v: aplicarIPCAUFs(Number(d.valor), Number(anoAlvo), config.isPct) / divisorFiscal };
+                }
+            });
+        rankingArr = Object.entries(ultPorUF).map(([uf, o]) => ({ uf, valor: o.v, ano: anoAlvo }));
+    }
+
+    if (valBR == null && rankingArr.length) {
+        valBR = rankingArr.reduce((a, b) => a + b.valor, 0) / rankingArr.length;
+    }
+    if (valNE == null && rankingArr.length) {
+        const ne = rankingArr.filter(r => UFS_NORDESTE.includes(r.uf));
+        if (ne.length) valNE = ne.reduce((a, b) => a + b.valor, 0) / ne.length;
+    }
+
+    rankingArr.sort((a, b) => metrica.menorMelhor ? (a.valor - b.valor) : (b.valor - a.valor));
+    ultimoRanking27Comp = rankingArr;
+
+    const perTxt = mesAlvo > 0 ? `${MESES_CURTOS_UFS[mesAlvo - 1]}/${anoAlvo}` : (anoAlvo || (rankingArr[0]?.ano || ''));
+    if (rankTitulo) rankTitulo.textContent = `Ranking Nacional${perTxt ? ` (${perTxt})` : ''} — ${metrica.label}`;
+    if (rankSub) {
+        rankSub.textContent = `1º = melhor valor · ${rankingArr.length || 27}º = pior valor · ${metrica.menorMelhor ? 'Quanto menor, melhor' : 'Quanto maior, melhor'}`;
+    }
+
+    if (!rankingArr.length) {
+        chartRank.clear();
+        return;
+    }
+
+    const reverso = [...rankingArr].map((d, i) => ({ ...d, pos: i + 1 })).reverse();
+    const categorias = reverso.map(d => `${d.pos}º ${d.uf}`);
+    const dataBars = reverso.map(d => {
+        const isPE = d.uf === 'PE';
+        const isSel = ufsSel.includes(d.uf);
+        const isNE = UFS_NORDESTE.includes(d.uf);
+        const cor = isPE ? UFS_COMP_COR_PE : (isSel ? corPorUF[d.uf] : (isNE ? '#94a3b8' : '#cbd5e1'));
+        return {
+            value: d.valor,
+            uf: d.uf,
+            pos: d.pos,
+            itemStyle: { color: cor, borderRadius: [0, 4, 4, 0] },
+            label: isSel ? {
+                show: true,
+                position: 'right',
+                fontSize: 10,
+                fontWeight: 700,
+                color: '#1e293b',
+                formatter: () => fmtValChart(d.valor).replace('R$ ', '')
+            } : { show: false }
+        };
+    });
+
+    const markLines = [];
+    if (valBR != null && Number.isFinite(valBR)) {
+        markLines.push({
+            xAxis: valBR,
+            lineStyle: { color: '#334155', type: 'dashed', width: 2 },
+            label: {
+                show: true,
+                position: 'end',
+                formatter: `BR: ${fmtValChart(valBR).replace('R$ ', '')}`,
+                color: '#334155',
+                fontSize: 10,
+                fontWeight: 700,
+                backgroundColor: '#f8fafc',
+                padding: [2, 4],
+                borderRadius: 3
+            }
+        });
+    }
+    if (valNE != null && Number.isFinite(valNE)) {
+        markLines.push({
+            xAxis: valNE,
+            lineStyle: { color: '#b45309', type: 'dotted', width: 2 },
+            label: {
+                show: true,
+                position: 'insideEndTop',
+                formatter: `NE: ${fmtValChart(valNE).replace('R$ ', '')}`,
+                color: '#b45309',
+                fontSize: 10,
+                fontWeight: 700,
+                backgroundColor: '#fffbeb',
+                padding: [2, 4],
+                borderRadius: 3
+            }
+        });
+    }
+
+    chartRank.setOption({
+        animation: false,
+        textStyle: { fontFamily: 'Jost, sans-serif' },
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' },
+            confine: true,
+            formatter: items => {
+                const it = items[0];
+                const d = it.data;
+                return `<strong>${d.pos}º ${NOMES_UFS_COMPLETOS[d.uf] || d.uf} (${d.uf})</strong><br/>${metrica.label}: <strong>${fmtValChart(d.value)}</strong>`;
+            }
+        },
+        grid: { left: 10, right: 56, top: 34, bottom: 24, containLabel: true },
+        xAxis: {
+            type: 'value',
+            axisLabel: {
+                fontFamily: 'Jost, sans-serif',
+                fontSize: 10,
+                color: '#475569',
+                formatter: v => isFiscal && divisorFiscal === 1e9 ? `${Number(v).toLocaleString('pt-BR')} bi` : `${Number(v).toLocaleString('pt-BR')}${suf}`
+            },
+            splitLine: { lineStyle: { color: '#f1f5f9' } }
+        },
+        yAxis: {
+            type: 'category',
+            data: categorias,
+            axisLabel: { fontFamily: 'Jost, sans-serif', fontSize: 10, fontWeight: 700, color: '#334155' }
+        },
+        series: [{
+            type: 'bar',
+            data: dataBars,
+            barMaxWidth: 16,
+            markLine: markLines.length ? { symbol: 'none', silent: true, data: markLines } : undefined
+        }]
+    }, true);
+}
+
+window.ufsCompSSAtivoEscopo = 'sociais';
+
+const UFS_SS_SOCIAIS = [
+    { key: 'ideb_5ano_total', label: 'IDEB 5º ano', menorMelhor: false, grupo: 'sociais' },
+    { key: 'ideb_9ano_total', label: 'IDEB 9º ano', menorMelhor: false, grupo: 'sociais' },
+    { key: 'ideb_3ano_total', label: 'IDEB Ensino Médio', menorMelhor: false, grupo: 'sociais' },
+    { key: 'aba_em_total', label: 'Abandono EM (%)', menorMelhor: true, grupo: 'sociais' },
+    { key: 'tx_mvi', label: 'Taxa MVI', menorMelhor: true, grupo: 'sociais' },
+    { key: 'tx_cvp', label: 'Taxa CVP', menorMelhor: true, grupo: 'sociais' },
+    { key: 'abastecimento_pop_agua_pct', label: 'Atend. Água (%)', menorMelhor: false, grupo: 'sociais' },
+    { key: 'abastecimento_pop_esgoto_pct', label: 'Atend. Esgoto (%)', menorMelhor: false, grupo: 'sociais' },
+    { key: 'taxa_desocupacao_media', label: 'Desocupação (%)', menorMelhor: true, grupo: 'sociais' },
+    { key: 'pib_total_reais', label: 'PIB Total', menorMelhor: false, grupo: 'todos' },
+    { key: 'pib_per_capita', label: 'PIB per Capita', menorMelhor: false, grupo: 'todos' }
+];
+
+window.ufsCompSSTrocarEscopo = function (escopo) {
+    window.ufsCompSSAtivoEscopo = escopo === 'todos' ? 'todos' : 'sociais';
+    const bSoc = document.getElementById('ufs_ss_btn_sociais');
+    const bTod = document.getElementById('ufs_ss_btn_todos');
+    if (bSoc) {
+        bSoc.classList.toggle('btn-primary', window.ufsCompSSAtivoEscopo === 'sociais');
+        bSoc.classList.toggle('btn-outline-secondary', window.ufsCompSSAtivoEscopo !== 'sociais');
+    }
+    if (bTod) {
+        bTod.classList.toggle('btn-primary', window.ufsCompSSAtivoEscopo === 'todos');
+        bTod.classList.toggle('btn-outline-secondary', window.ufsCompSSAtivoEscopo !== 'todos');
+    }
+    renderizarShiftShareSocialPE();
+};
+
+function mapearSeriePorTempo(rows) {
+    const map = new Map();
+    (rows || []).forEach(d => {
+        if (d.valor == null || String(d.valor).trim() === '' || !Number.isFinite(Number(d.valor))) return;
+        const t = extrairInfoTemporalSocio(d);
+        map.set(t.sortKey, { valor: Number(d.valor), t });
+    });
+    return map;
+}
+
+function renderizarShiftShareSocialPE() {
+    const dom = document.getElementById('ufs_comp_chart_shiftshare');
+    const pillsEl = document.getElementById('ufs_ss_resumo_pills');
+    const avisoEl = document.getElementById('ufs_ss_aviso_ausentes');
+    if (!dom || !window.echarts) return;
+
+    const chart = echarts.getInstanceByDom(dom) || echarts.init(dom);
+    const peRows = dadosSocioAmbientaisUFs['PE'] || [];
+    const escopo = window.ufsCompSSAtivoEscopo || 'sociais';
+
+    const listaAlvo = escopo === 'todos' ? UFS_SS_SOCIAIS : UFS_SS_SOCIAIS.filter(m => m.grupo === 'sociais');
+    const itens = [];
+    const ausentes = [];
+
+    listaAlvo.forEach(m => {
+        const mPE = mapearSeriePorTempo(peRows.filter(d => d.sigla_indicador === m.key));
+        const mNE = mapearSeriePorTempo(benchmarksRegiaoUFs.filter(b => b.sigla_indicador === m.key && b.sg_regiao === 'NE'));
+        const mBR = mapearSeriePorTempo(benchmarksRegiaoUFs.filter(b => b.sigla_indicador === m.key && b.sg_regiao === 'BR'));
+
+        const chavesComuns = Array.from(mPE.keys())
+            .filter(k => mNE.has(k) && mBR.has(k))
+            .sort((a, b) => a - b);
+
+        if (chavesComuns.length < 2) {
+            ausentes.push(m.label);
+            return;
+        }
+
+        const kFim = chavesComuns[chavesComuns.length - 1];
+        const kIni = chavesComuns[chavesComuns.length - 2];
+
+        const peIni = mPE.get(kIni).valor, peFim = mPE.get(kFim).valor;
+        const neIni = mNE.get(kIni).valor, neFim = mNE.get(kFim).valor;
+        const brIni = mBR.get(kIni).valor, brFim = mBR.get(kFim).valor;
+        if (Math.abs(peIni) < 1e-9 || Math.abs(neIni) < 1e-9 || Math.abs(brIni) < 1e-9) {
+            ausentes.push(m.label);
+            return;
+        }
+
+        const gPE = ((peFim - peIni) / Math.abs(peIni)) * 100;
+        const gNE = ((neFim - neIni) / Math.abs(neIni)) * 100;
+        const gBR = ((brFim - brIni) / Math.abs(brIni)) * 100;
+
+        itens.push({
+            ...m,
+            periodoIni: mPE.get(kIni).t.labelCompleto,
+            periodoFim: mPE.get(kFim).t.labelCompleto,
+            peIni, peFim, neIni, neFim, brIni, brFim,
+            gPE, gNE, gBR,
+            vBR: gBR,
+            vNE: gNE,
+            vPE: gPE,
+            difNE: gPE - gNE,
+            difBR: gPE - gBR,
+            melhorNE: m.menorMelhor ? (gPE < gNE) : (gPE > gNE),
+            melhorBR: m.menorMelhor ? (gPE < gBR) : (gPE > gBR)
+        });
+    });
+
+    if (avisoEl) {
+        if (ausentes.length) {
+            avisoEl.hidden = false;
+            avisoEl.textContent = `Sem 2 períodos comuns para PE, NE e BR: ${ausentes.join(', ')}.`;
+        } else {
+            avisoEl.hidden = true;
+            avisoEl.textContent = '';
+        }
+    }
+
+    if (!itens.length) {
+        if (pillsEl) pillsEl.replaceChildren();
+        chart.setOption({
+            title: { text: 'Sem série comum suficiente para PE, NE e BR', left: 'center', top: 'middle', textStyle: { fontSize: 13, color: '#64748b', fontFamily: 'Jost, sans-serif' } }
+        }, true);
+        return;
+    }
+
+    // Ordenar pelo desempenho de PE (melhor no topo)
+    itens.sort((a, b) => a.vPE - b.vPE);
+
+    const acimaNE = itens.filter(i => i.melhorNE).length;
+    const acimaBR = itens.filter(i => i.melhorBR).length;
+    if (pillsEl) {
+        pillsEl.innerHTML = `
+            <span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2.5 py-1 text-xs font-bold">${itens.length} indicadores</span>
+            <span class="badge bg-orange-50 text-[#c2410c] border border-orange-200 rounded-pill px-2.5 py-1 text-xs font-bold">PE melhor que NE: ${acimaNE}/${itens.length}</span>
+            <span class="badge bg-slate-100 text-slate-800 border border-slate-200 rounded-pill px-2.5 py-1 text-xs font-bold">PE melhor que BR: ${acimaBR}/${itens.length}</span>
+        `;
+    }
+
+    const alturaIdeal = Math.max(380, itens.length * 64 + 80);
+    dom.style.height = `${alturaIdeal}px`;
+    chart.resize();
+
+    const fmtPctSinal = v => `${v >= 0 ? '+' : ''}${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+    const fmtPpSinal = v => `${v >= 0 ? '+' : ''}${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} p.p.`;
+    const labels = itens.map(i => `${i.label} (${i.periodoIni}→${i.periodoFim})`);
+
+    const labelBar = {
+        show: true,
+        fontSize: 10,
+        fontWeight: 700,
+        fontFamily: 'Jost, sans-serif',
+        formatter: p => fmtPctSinal(p.value)
+    };
+
+    chart.setOption({
+        animation: false,
+        textStyle: { fontFamily: 'Jost, sans-serif' },
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' },
+            confine: true,
+            formatter: params => {
+                const it = itens[params[0]?.dataIndex];
+                if (!it) return '';
+                const cfg = obterConfigUFs(it.key);
+                const dirTxt = it.menorMelhor ? 'Variação percentual · Menor é melhor' : 'Variação percentual · Maior é melhor';
+                return `<div style="max-width:330px;white-space:normal;font-size:12px;">
+                    <strong>${it.label}</strong> (${it.periodoIni} → ${it.periodoFim})<br/>
+                    <span style="font-size:10px;color:#64748b;">${dirTxt}</span><br/>
+                    <span style="color:#ff5a26;font-weight:700;">● PE:</span> <strong>${fmtPctSinal(it.gPE)}</strong> (${formatarValorUFs(it.peIni, cfg)} → ${formatarValorUFs(it.peFim, cfg)})<br/>
+                    <span style="color:#0f766e;font-weight:700;">● NE:</span> <strong>${fmtPctSinal(it.gNE)}</strong> (${formatarValorUFs(it.neIni, cfg)} → ${formatarValorUFs(it.neFim, cfg)})<br/>
+                    <span style="color:#0c2854;font-weight:700;">● BR:</span> <strong>${fmtPctSinal(it.gBR)}</strong> (${formatarValorUFs(it.brIni, cfg)} → ${formatarValorUFs(it.brFim, cfg)})<br/>
+                    <hr style="margin:4px 0;border-color:#e2e8f0;"/>
+                    Dif. PE vs. NE: <strong>${fmtPpSinal(it.difNE)}</strong> · Dif. PE vs. BR: <strong>${fmtPpSinal(it.difBR)}</strong>
+                </div>`;
+            }
+        },
+        legend: {
+            top: 0,
+            textStyle: { fontFamily: 'Jost, sans-serif', fontSize: 11, fontWeight: 700 }
+        },
+        grid: { left: 16, right: 56, top: 38, bottom: 32, containLabel: true },
+        xAxis: {
+            type: 'value',
+            axisLabel: {
+                fontFamily: 'Jost, sans-serif',
+                fontSize: 11,
+                color: '#475569',
+                formatter: v => `${v > 0 ? '+' : ''}${Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
+            },
+            splitLine: { lineStyle: { color: '#f1f5f9' } }
+        },
+        yAxis: {
+            type: 'category',
+            data: labels,
+            axisLabel: { fontFamily: 'Jost, sans-serif', fontSize: 11, fontWeight: 600, color: '#334155' }
+        },
+        series: [
+            {
+                name: 'Pernambuco (PE)',
+                type: 'bar',
+                barMaxWidth: 14,
+                itemStyle: { color: '#ff5a26', borderRadius: [0, 4, 4, 0] },
+                data: itens.map(i => ({
+                    value: Number(i.vPE.toFixed(2)),
+                    itemStyle: { borderRadius: i.vPE >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] },
+                    label: { ...labelBar, position: i.vPE >= 0 ? 'right' : 'left', color: '#c2410c' }
+                }))
+            },
+            {
+                name: 'Nordeste (NE)',
+                type: 'bar',
+                barMaxWidth: 14,
+                itemStyle: { color: '#0f766e', borderRadius: [0, 4, 4, 0] },
+                data: itens.map(i => ({
+                    value: Number(i.vNE.toFixed(2)),
+                    itemStyle: { borderRadius: i.vNE >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] },
+                    label: { ...labelBar, position: i.vNE >= 0 ? 'right' : 'left', color: '#0f766e' }
+                }))
+            },
+            {
+                name: 'Brasil (BR)',
+                type: 'bar',
+                barMaxWidth: 14,
+                itemStyle: { color: '#0c2854', borderRadius: [0, 4, 4, 0] },
+                data: itens.map(i => ({
+                    value: Number(i.vBR.toFixed(2)),
+                    itemStyle: { borderRadius: i.vBR >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] },
+                    label: { ...labelBar, position: i.vBR >= 0 ? 'right' : 'left', color: '#0c2854' }
+                }))
+            }
+        ]
+    }, true);
+
+    redimensionarComparacaoUFs.observe(dom);
+}
+
 function periodoUFs(d) {
     if (d.valAtual == null) return '';
     if (d.ano) return String(d.ano);
@@ -2029,7 +2802,7 @@ function graficoComparativoUFs(id, grupos, ufs, cores, obter) {
                 return `${item.marker}${item.seriesName}: ${valor}`;
             })].join('<br>')
         },
-        legend: { bottom: 0, data: ufs, textStyle: { fontWeight: 700 } },
+        legend: { bottom: 0, type: 'scroll', data: ufs, textStyle: { fontWeight: 700 } },
         grid: grupos.map((g, i) => ({ left: 89, right: 22, top: i ? 245 : 10, bottom: i || grupos.length === 1 ? 54 : 159 })),
         xAxis: grupos.map((g, i) => ({ gridIndex: i, type: 'value', max: g.max, splitNumber: 3, interval: g.max === 10 ? 2.5 : undefined,
             axisLabel: { formatter: v => v.toLocaleString('pt-BR') + (g.unidade === '%' ? '%' : '') } })),
@@ -2080,37 +2853,25 @@ window.trocarSubabaUFs = function (subaba) {
 };
 
 window.ufsCompInverter1e2 = function () {
-    const s1 = document.getElementById('ufs_comp_sel_1');
-    const s2 = document.getElementById('ufs_comp_sel_2');
-    if (!s1 || !s2) return;
-    const tmp = s1.value;
-    s1.value = s2.value;
-    s2.value = tmp;
-    window.atualizarComparacaoUFs();
+    const arr = [...window.ufsCompSelecionadas];
+    if (arr.length >= 2) {
+        [arr[0], arr[1]] = [arr[1], arr[0]];
+        window.ufsCompSelecionadas = arr;
+        window.atualizarComparacaoUFs();
+    }
 };
 
 window.atualizarComparacaoUFs = async function () {
     const versao = ++versaoComparacaoUFs;
-    const u1 = document.getElementById('ufs_comp_sel_1')?.value || 'PE';
-    const u2 = document.getElementById('ufs_comp_sel_2')?.value || 'BA';
-    const u3 = document.getElementById('ufs_comp_sel_3')?.value || '';
+    const ufsSel = (window.ufsCompSelecionadas || ['PE'])
+        .filter((v, idx, arr) => v && arr.indexOf(v) === idx)
+        .slice(0, UFS_COMP_MAX);
+    if (!ufsSel.includes('PE')) ufsSel.unshift('PE');
+    window.ufsCompSelecionadas = ufsSel;
 
-    const setFlag = (id, uf) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (!uf) {
-            el.classList.add('d-none');
-        } else {
-            el.src = `images/bandeiras/${uf}.png`;
-            el.alt = `Bandeira ${uf}`;
-            el.classList.remove('d-none');
-        }
-    };
-    setFlag('ufs_comp_flag_1', u1);
-    setFlag('ufs_comp_flag_2', u2);
-    setFlag('ufs_comp_flag_3', u3);
+    window.popularSelectIndicadorComparativoUFs();
+    window.renderizarChipsComparativoUFs();
 
-    const ufsSel = [u1, u2, u3].filter((v, idx, arr) => v && arr.indexOf(v) === idx);
     document.getElementById('capa_nome_uf').textContent = ufsSel.join(' / ');
     const spinner = document.getElementById('ufs_comp_spinner');
     if (spinner) spinner.classList.remove('d-none');
@@ -2122,8 +2883,12 @@ window.atualizarComparacaoUFs = async function () {
     }
 
     if (versao !== versaoComparacaoUFs || window.subabaUFsAtiva !== 'comparacao') return;
-    const tema = getComputedStyle(document.getElementById('aba_ufs'));
-    const coresUFs = ufsSel.map(uf => tema.getPropertyValue(`--ufs-cor-${[u1, u2, u3].indexOf(uf) + 1}`).trim());
+    const corPorUF = obterMapaCoresUFsComp(ufsSel);
+    const coresUFs = ufsSel.map(uf => corPorUF[uf]);
+
+    renderizarEvolucaoERankingCompUFs(ufsSel, corPorUF);
+    renderizarShiftShareSocialPE();
+
     const cache = new Map();
     function obter(uf, key, fiscal = false) {
         const id = `${uf}/${key}/${fiscal}`;
@@ -2138,7 +2903,7 @@ window.atualizarComparacaoUFs = async function () {
         ['RCL', 'Receita Corrente Líquida', true], ['DTP / RCL', 'DTP/RCL', true]
     ];
     cardsEl.innerHTML = ufsSel.map(uf => `
-        <section class="bg-white rounded-3xl border border-slate-200 p-3">
+        <section class="bg-white rounded-3xl border border-slate-200 p-3" style="border-top: 3px solid ${corPorUF[uf]};">
             <h4 class="d-flex align-items-center gap-2 text-base font-bold mb-3">
                 <img src="images/bandeiras/${uf}.png" alt="" width="32" height="22" class="rounded border"/>
                 ${NOMES_UFS_COMPLETOS[uf]}

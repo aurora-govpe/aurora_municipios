@@ -22,7 +22,7 @@
                         <span aria-hidden="true" class="fas fa-flag me-1.5"></span>
                         Painel da UF
                       </button>
-                      <button id="btn_subaba_ufs_comparacao" aria-pressed="false" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.trocarSubabaUFs('comparacao')" title="Comparar até 3 Unidades da Federação lado a lado">
+                      <button id="btn_subaba_ufs_comparacao" aria-pressed="false" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.trocarSubabaUFs('comparacao')" title="Comparar até 10 Unidades da Federação lado a lado">
                         <span aria-hidden="true" class="fas fa-code-compare me-1.5"></span>
                         Comparativo
                       </button>
@@ -197,60 +197,107 @@
                   <div id="grid_ufs_fiscal_despesas" class="row g-3 mb-4"></div>
                 </div>
                 </div><!-- /#subaba_ufs_painel -->
-                <!-- SUBABA 2: COMPARATIVO ESTADUAL (ATÉ 3 UFs) -->
+                <!-- SUBABA 2: COMPARATIVO ESTADUAL (ATÉ 10 UFs COM PE FIXO) -->
                 <div id="subaba_ufs_comparacao" class="d-none">
                   <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-b border-slate-100">
-                      <div>
-                        <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">Escolha as UFs</h3>
-                        <p class="text-xs font-medium text-slate-500 mb-0">Selecione duas ou três UFs para comparar os cinco eixos.</p>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="ufs-step-badge" aria-hidden="true">1</span>
+                        <h3 class="text-sm font-black uppercase tracking-wider text-slate-800 mb-0">Clique nos estados para comparar com PE</h3>
                       </div>
-                      <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 font-bold text-xs shadow-2xs" onclick="window.ufsCompInverter1e2()">
-                          <span aria-hidden="true" class="fas fa-arrow-right-arrow-left me-1"></span>
-                          Inverter 1 e 2
-                        </button>
-                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3.5 font-bold text-xs shadow-xs text-white" onclick="window.atualizarComparacaoUFs()">
-                          <span aria-hidden="true" class="fas fa-rotate me-1"></span>
-                          Atualizar
-                        </button>
-                      </div>
+                      <button type="button" class="btn btn-sm btn-primary rounded-pill px-3.5 font-bold text-xs shadow-xs text-white" onclick="window.atualizarComparacaoUFs()">
+                        <span aria-hidden="true" class="fas fa-rotate me-1"></span>
+                        Atualizar
+                      </button>
                     </div>
-                    <div class="row g-3">
-                      <div class="col-md-4">
-                        <div class="p-3 rounded-2xl border ufs-base bg-orange-50/40 h-100">
-                          <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="badge ufs-base-label text-white rounded-pill px-2.5 py-1 text-xs font-bold">UF 1 (Base)</span>
-                            <img id="ufs_comp_flag_1" src="images/bandeiras/PE.png" alt="Bandeira UF 1" class="rounded border border-slate-200 object-cover" style="width: 30px; height: 20px;"/>
-                          </div>
-                          <select id="ufs_comp_sel_1" aria-label="Selecionar UF 1" class="form-select form-select-sm fw-bold border-orange-200 text-orange-950 rounded-xl" onchange="window.atualizarComparacaoUFs()"></select>
-                        </div>
-                      </div>
-                      <div class="col-md-4">
-                        <div class="p-3 rounded-2xl border border-emerald-500 bg-emerald-50/40 h-100">
-                          <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="badge bg-emerald-700 text-white rounded-pill px-2.5 py-1 text-xs font-bold">UF 2</span>
-                            <img id="ufs_comp_flag_2" src="images/bandeiras/BA.png" alt="Bandeira UF 2" class="rounded border border-slate-200 object-cover" style="width: 30px; height: 20px;"/>
-                          </div>
-                          <select id="ufs_comp_sel_2" aria-label="Selecionar UF 2" class="form-select form-select-sm fw-bold border-emerald-200 text-emerald-900 rounded-xl" onchange="window.atualizarComparacaoUFs()"></select>
-                        </div>
-                      </div>
-                      <div class="col-md-4">
-                        <div class="p-3 rounded-2xl border border-purple-400 bg-purple-50/40 h-100">
-                          <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="badge bg-purple-700 text-white rounded-pill px-2.5 py-1 text-xs font-bold">UF 3 (Opcional)</span>
-                            <img id="ufs_comp_flag_3" src="images/bandeiras/CE.png" alt="Bandeira UF 3" class="rounded border border-slate-200 object-cover" style="width: 30px; height: 20px;"/>
-                          </div>
-                          <select id="ufs_comp_sel_3" aria-label="Selecionar UF 3" class="form-select form-select-sm fw-bold border-purple-200 text-purple-900 rounded-xl" onchange="window.atualizarComparacaoUFs()"></select>
-                        </div>
-                      </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3" role="group" aria-label="Atalhos de seleção de estados">
+                      <button type="button" class="ufs-preset-btn" onclick="window.ufsCompAplicarPreset('nordeste')">Nordeste</button>
+                      <button type="button" class="ufs-preset-btn" onclick="window.ufsCompAplicarPreset('vizinhos')">Vizinhos</button>
+                      <button type="button" class="ufs-preset-btn" onclick="window.ufsCompAplicarPreset('top5')">Top 5 BR</button>
+                      <button type="button" class="ufs-preset-btn" onclick="window.ufsCompAplicarPreset('sudeste')">Sudeste</button>
+                      <button type="button" class="ufs-preset-btn ufs-preset-clear" onclick="window.ufsCompAplicarPreset('limpar')">Limpar</button>
+                    </div>
+                    <div id="ufs_comp_chip_grid" class="ufs-chip-grid" role="group" aria-label="Estados organizados por Grande Região"></div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
+                      <div id="ufs_comp_resumo_sel">Comparando <strong>Pernambuco</strong> com os estados selecionados</div>
+                      <span id="ufs_comp_limite_aviso" class="font-semibold text-slate-500">Máx. 10 UFs simultâneas</span>
                     </div>
                   </div>
                   <div id="ufs_comp_spinner" class="d-none text-center py-5">
                     <div class="spinner-border ufs-accent" role="status"></div>
                     <div class="text-xs font-bold text-slate-500 mt-2">Carregando indicadores das Unidades da Federação…</div>
                   </div>
-                  <div id="ufs_comp_cards_resumo" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"></div>
+                  <!-- BLOCO: EVOLUÇÃO HISTÓRICA + RANKING NACIONAL (27 UFs) -->
+                  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-b border-slate-100">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="ufs-step-badge" aria-hidden="true">2</span>
+                        <div>
+                          <h3 class="text-sm font-black uppercase tracking-wider text-slate-800 mb-0">Evolução Histórica e Ranking Nacional (27 UFs)</h3>
+                          <p class="text-xs text-slate-500 mb-0">Escolha um indicador para comparar a trajetória de PE com os estados selecionados e as médias BR/NE.</p>
+                        </div>
+                      </div>
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <label for="ufs_comp_sel_indicador" class="text-xs font-bold text-slate-600 mb-0">Indicador:</label>
+                        <select id="ufs_comp_sel_indicador" class="form-select form-select-sm fw-bold text-slate-800 rounded-pill border-slate-300" style="min-width: 240px; max-width: 340px;" onchange="window.ufsCompTrocarIndicador(this.value)"></select>
+                      </div>
+                    </div>
+                    <div class="row g-4">
+                      <div class="col-lg-6">
+                        <div class="ufs-chart-panel h-100">
+                          <h4 id="ufs_comp_evo_titulo" class="font-black text-slate-800 text-base mb-1">Evolução Histórica</h4>
+                          <p id="ufs_comp_evo_subtitulo" class="text-xs text-slate-500 mb-2">Pernambuco (destaque em laranja) comparado aos estados selecionados e médias Brasil/Nordeste.</p>
+                          <div id="ufs_comp_chart_evolucao" style="width: 100%; height: 420px;"></div>
+                        </div>
+                      </div>
+                      <div class="col-lg-6">
+                        <div class="ufs-chart-panel h-100">
+                          <h4 id="ufs_comp_rank_titulo" class="font-black text-slate-800 text-base mb-1">Ranking Nacional</h4>
+                          <p id="ufs_comp_rank_subtitulo" class="text-xs text-slate-500 mb-2">1º = melhor posição · 27º = menor posição</p>
+                          <div id="ufs_comp_chart_ranking27" style="width: 100%; height: 540px;"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
+                      <div id="ufs_comp_evo_fonte"><strong>Fonte dos dados:</strong> Bases oficiais federativas</div>
+                      <div class="d-flex flex-wrap align-items-center gap-3">
+                        <span class="fw-bold text-slate-500">Legenda:</span>
+                        <span class="d-inline-flex align-items-center gap-1.5"><span class="ufs-leg-dot" style="background:#ff5a26;"></span>Pernambuco</span>
+                        <span class="d-inline-flex align-items-center gap-1.5"><span class="ufs-leg-dot" style="background:#0d9488;"></span>UFs Selecionadas</span>
+                        <span class="d-inline-flex align-items-center gap-1.5"><span class="ufs-leg-dot" style="background:#94a3b8;"></span>Demais Nordeste</span>
+                        <span class="d-inline-flex align-items-center gap-1.5"><span class="ufs-leg-dot" style="background:#cbd5e1;"></span>Demais UFs</span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- BLOCO: SHIFT-SHARE ADAPTADO (PE vs. NORDESTE E BRASIL — ÚLTIMO PERÍODO) -->
+                  <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-b border-slate-100">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="ufs-step-badge" aria-hidden="true">3</span>
+                        <div>
+                          <h3 class="text-sm font-black uppercase tracking-wider text-slate-800 mb-0">Variação de Pernambuco vs. Nordeste e Brasil</h3>
+                          <p class="text-xs text-slate-500 mb-0">Comparação direta da variação percentual (%) no último período comum de cada indicador social.</p>
+                        </div>
+                      </div>
+                      <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div id="ufs_ss_resumo_pills" class="d-flex flex-wrap align-items-center gap-1.5"></div>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Recorte de indicadores do Shift-Share">
+                          <button type="button" id="ufs_ss_btn_sociais" class="btn btn-primary fw-bold text-xs px-2.5" onclick="window.ufsCompSSTrocarEscopo('sociais')">Sociais</button>
+                          <button type="button" id="ufs_ss_btn_todos" class="btn btn-outline-secondary fw-bold text-xs px-2.5" onclick="window.ufsCompSSTrocarEscopo('todos')">+ Econômicos</button>
+                        </div>
+                      </div>
+                    </div>
+                    <details class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2 mb-3 text-xs text-slate-700 leading-relaxed">
+                      <summary class="fw-bold text-[#c2410c] cursor-pointer select-none">Como ler este comparativo de variação</summary>
+                      <div class="mt-2 space-y-1.5">
+                        <div><strong>O que mostra:</strong> Para cada indicador nos dois últimos períodos comuns (<code>t−1 → t</code>), exibe lado a lado a <strong>variação percentual real (%)</strong> de <strong>Pernambuco</strong>, do <strong>Nordeste</strong> e do <strong>Brasil</strong> — assim cada barra sempre aponta na direção do seu próprio movimento (crescimento à direita, queda à esquerda).</div>
+                        <div><strong>Fórmula:</strong> <code>g = (V_t − V_{t−1}) ÷ |V_{t−1}| × 100</code>. No tooltip aparecem também os valores brutos e a diferença em pontos percentuais de PE em relação ao NE e ao BR.</div>
+                      </div>
+                    </details>
+                    <div id="ufs_comp_chart_shiftshare" style="width: 100%; height: 420px;"></div>
+                    <p id="ufs_ss_aviso_ausentes" class="text-[11px] text-slate-500 mt-2 mb-0" hidden></p>
+                  </div>
+                  <div id="ufs_comp_cards_resumo" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4"></div>
                   <div class="row g-4 mb-4">
                     <div class="col-lg-6">
                       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">

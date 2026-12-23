@@ -1,5 +1,24 @@
 # Changelog
 
+## aurora_municipios | 2026-12-22 21:03 | branch: main
+- **UFs — Variação PE vs. Nordeste e Brasil (`templates/ufs.html`, `www/js/ufs.js`):** bloco 3 exibe **barras horizontais agrupadas** comparando diretamente a variação percentual real (`%`) de **Pernambuco**, **Nordeste** e **Brasil** lado a lado a partir de `0%`. Removido o switch *Alinhar polaridade* (mantendo a polaridade correta nos pills `PE melhor que NE` e `PE melhor que BR`), com rótulos de valor nas pontas das barras e diferença em `p.p.` no tooltip. Zero alterações de backend ou ETL.
+
+## aurora_municipios | 2026-12-22 20:52 | branch: main
+- **UFs — Comparativo multi-estado (`templates/ufs.html`, `www/css/ufs.css`, `www/js/ufs.js`):** substituídos os 3 selects por grade de chips agrupada por Grande Região (`PE ★` fixo em laranja Aurora + até 9 UFs, **máx. 10 UFs simultâneas**), com presets rápidos (**Nordeste**, **Vizinhos**, **Top 5 BR**, **Sudeste**, **Limpar**), cores sincronizadas entre chip/gráfico/card e legenda rolável.
+- **UFs — Evolução Histórica e Ranking Nacional (27 UFs):** adicionado bloco lado a lado com seletor de indicador (5 eixos socioambientais e fiscais), gráfico de linhas suaves comparando PE, UFs selecionadas e médias **Brasil** (tracejado) / **Nordeste** (pontilhado), e gráfico de barras horizontais com as 27 UFs ranqueadas + linhas de referência BR/NE e destaque de cor (PE, selecionadas, demais NE e demais UFs). Clicar em um período na evolução atualiza o ranking nacional.
+
+## aurora_municipios | 2026-12-22 20:33 | branch: main
+- **Destilação de sessão — Reestruturação Setorial & Dados de Produção (`handlers/base.go`, `templates/ficha.html`, `www/js/ficha.js`):** consolidado o registro das alterações já integradas na `main` (`993cec6..4670e90`, merge de `feature/reestruturacao-setorial-servicos-industria-agro`):
+  - **Backend (`handlers/base.go`):** carga em RAM no DuckDB de 7 novas bases Parquet (`v_agricultura_pam`, `v_agricultura_lspa`, `v_pam_agricultura`, `v_ppm_pecuaria`, `v_ppm_aquicultura`, `v_credito_rural`, `v_pim_industrial`).
+  - **Fichas Municipais (`templates/ficha.html`, `www/js/ficha.js`):** criada `#sec_servicos` (vocações, 5 KPIs de trabalho e InfoCom); `#sec_indicadores_economicos` enxugada para macro trabalho geral, conectividade e comércio exterior; `#sec_agricultura_estiagem` atualizada com vocações `cnae_agro`, 5 KPIs, PAM/PPM/Aquicultura/SICOR e referência estadual de estiagem/quebra de safra (LSPA); `#sec_industria` com vocações, 5 KPIs e card único estadual de referência PIM-PF (`#ficha_kpi_pim_indice_pe`), removendo séries PE vs. BR redundantes.
+- **Operação / Deploy de dados:** listados os 7 novos `.parquet` ignorados pelo Git para envio ao volume `data/parquet/` do servidor + recomendação de atualizar `data/json/metadados_indicadores_mun.json` e reiniciar/recompilar o container.
+- **Governança (`AGENTS.md`):** registrada a preferência permanente de sempre criar branch de feature e aguardar validação antes de merge/push para `main`.
+
+## aurora_municipios | 2026-12-22 20:22 | branch: main
+- **Municípios (`www/css/ficha.css`):** trocados os ícones `+` / `−` de `.ficha-abrir-painel` e `.ficha-map-toggle` pelo mesmo ícone chevron rotacionável usado em Regiões (`.rd-toggle::after`).
+- **Navbar global (`www/css/core.css`, `www/css/ufs.css`, `www/css/mapas.css`):** padronizado o posicionamento de `#btn-back-to-top` e `#aurora-chat-toggle-btn` na barra superior em todas as abas (desktop `>= 992px`) e no canto inferior direito no mobile (`< 992px`), removendo exceções locais de UFs e Mapas.
+- **Gastos Estaduais — Mapa (`www/js/gastos_estaduais.js`):** padronizados os rótulos das modalidades no painel lateral e no popup do mapa para `"Mod. [cod] - [nome resumo]"` (`Mod. 40 - Transf. a Municípios`, `Mod. 41 - Fundo a Fundo`, `Mod. 50 - Inst. Privadas s/ Fins Lucr.`, `Mod. 70 - Consórcios Públicos`, `Mod. 90 - Aplicações Diretas`).
+
 ## aurora_municipios | 2026-12-22 16:12 | branch: main
 - **Gastos Estaduais — Efeito Econômico (`handlers/gastos_estaduais.go`, `www/js/gastos_estaduais.js`):** endurecidas as queries `top_ufs_fora` e `top_municipios_pe` em `PostGastosEstaduaisEfeitoEconomico` (removido `NULLIF` aninhado, `ORDER BY 3 DESC`, `sql.NullString`, fechamento imediato de `rows` e log explícito de erros SQL/scan antes silenciados). Ajustado `grid.containLabel: true` nos gráficos `gastos_chart_econ_mod` e `gastos_chart_econ_uf` para evitar corte de `"R$"` no eixo Y.
 - **Validação:** `go vet ./...` e `node --check www/js/gastos_estaduais.js` pendentes no Windows (erro do sandbox `CreateProcessSecurityEnvironment: The filename or extension is too long`).
