@@ -1,5 +1,10 @@
 # Changelog
 
+## aurora_municipios | 2026-12-24 05:38 | branch: feat/aurora-icons-logos
+- **NTs — Migração dos ícones dos cards para o sprite SVG (`data/NTs/nts_catalogo.csv`, `handlers/conteudo.go`):**
+  - Substituídos os 21 ícones legados `fa-*` de `nts_catalogo.csv` pelos equivalentes já existentes no sprite SVG de `templates/base.html` (`icon-*`).
+  - Atualizados os fallbacks `"fa-file-lines"` em `handlers/conteudo.go` para `"icon-nav-notas-tecnicas"`.
+
 ## aurora_municipios | 2026-12-24 05:15 | branch: feat/aurora-icons-logos
 - **Design System — Integração de logos, PWA e biblioteca SVG proprietária (161 ícones) sem Font Awesome:**
   - Copiados `aurora-favicon.svg`, `aurora-symbol-color.svg`, `aurora-symbol-mono-dark.svg` e `aurora-symbol-mono-light.svg` para `www/logos/`, e `aurora-icons-sprite.svg` (161 `<symbol id="icon-...">`), `apple-touch-icon.png`, `icon-192.png` e `icon-512.png` para `www/images/` a partir de `icones_logos`.

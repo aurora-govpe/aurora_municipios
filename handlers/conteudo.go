@@ -186,7 +186,7 @@ func GetNTsCatalogo(c *gin.Context) {
 			}
 			icone := r["icone"]
 			if icone == "" {
-				icone = "fa-file-lines"
+				icone = "icon-nav-notas-tecnicas"
 			}
 			cor := r["cor"]
 			if cor == "" {
@@ -263,7 +263,7 @@ func GetNTsCatalogo(c *gin.Context) {
 				Categoria:     categoria,
 				PalavrasChave: kws,
 				Preview:       preview,
-				Icone:         "fa-file-lines",
+				Icone:         "icon-nav-notas-tecnicas",
 				Cor:           "slate",
 				Ordem:         len(itens) + 100,
 				Tipo:          tipoAuto,

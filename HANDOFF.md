@@ -1,24 +1,22 @@
 ## Onde paramos
 
-- Branch `main` sincronizada com `origin/main` (inclui merge da reestruturação setorial `993cec6..4670e90`, além de Economia Regional, Habitação H3, Gastos Estaduais e NTs/Relatórios).
-- Backend (`handlers/base.go`) já carrega os 7 novos Parquets setoriais em RAM no DuckDB (`v_agricultura_pam`, `v_agricultura_lspa`, `v_pam_agricultura`, `v_ppm_pecuaria`, `v_ppm_aquicultura`, `v_credito_rural`, `v_pim_industrial`).
-- Fichas Municipais reestruturadas em seções independentes (`#sec_servicos`, `#sec_industria` com card único estadual PIM-PF, `#sec_agricultura_estiagem` com PAM/PPM/Aquicultura/SICOR/LSPA e `#sec_indicadores_economicos` enxugada).
-- Artefatos de governança destilados: `CHANGELOG.md`, `AGENTS.md` (regra de branch antes de `main`), `.antigravity/knowledge/aurora_municipios_contexto_backend.md` e `aurora_municipios_contexto_ui_ux.md` atualizados.
+- Branch atual: `main` (após execução dos comandos de merge/push de `feat/aurora-icons-logos`, que incluiu a migração completa para ícones SVG proprietários/logos/PWA e a restrição de acesso a NTs por setor `X-Ruscker-User-Setor` / `/api/whoami`).
+- Font Awesome 6.4.0 (CDN e ~927 ocorrências `fa-*`) e `.material-symbols-outlined` foram **removidos** de `aurora_municipios`; `icones_logos` foi expandido de **105 → 161 ícones** (v0.7.0, sprite recompilado e `preview-completo.html` atualizado).
+- `node --check` em todos os 14 arquivos JS e `go vet ./...` passaram sem erros; prompt de migração `html/template` + visual para o `aurora_fiscal` já entregue.
 
 ## Próximos passos exatos
 
-1. [ ] Enviar para `data/parquet/` no volume do servidor os 7 novos arquivos Parquet (`pam_municipios_pe_historico`, `lspa_pernambuco_serie_mensal`, `pam_agricultura`, `ppm_pecuaria`, `ppm_aquicultura`, `credito_rural_sicor`, `pim_producao_industrial`) e atualizar `data/json/metadados_indicadores_mun.json`.
-2. [ ] Fazer `git pull origin main` e reiniciar/recompilar o container Docker (`hugoavmedeiros/aurora_municipios-api:latest`) para recarregar as views DuckDB em RAM (incluindo `v_efisco_bridge`/`v_efisco_dim_credor` e as 7 bases setoriais).
-3. [ ] No ambiente Docker Linux, rodar `go test -v ./handlers -run TestEconomiaRegionalOrientacoesTodasRDs` para validar as 12 RDs.
-4. [ ] Validar no servidor atualizado: seções **Serviços**, **Indústria** e **Agropecuária** nas Fichas Municipais, troca de municípios, **Economia RD** / **Comparativo Regional** em Regiões, hexágonos H3 (`zoom >= 10`) e leitor em tela cheia de NTs/Relatórios.
-5. [ ] Definir e implementar a regra de filtro temporal para **Convênios** e **Iniciativas** nas Fichas Municipais (`df_iniciativas.parquet` sem coluna `ano`).
+1. [ ] Confirmar `docker build` / `docker push` de `hugoavmedeiros/aurora_municipios-api:latest` e reinício do container montando `/app/data`.
+2. [ ] Validar no ambiente servido: renderização dos ícones SVG inline (inclusive toggles de chevron, dropdown e KPIs dinâmicos), favicon/manifest PWA, bloqueio de NTs via `/api/whoami` e seções setoriais das Fichas Municipais.
+3. [ ] Enviar o prompt preparado ao agente do `aurora_fiscal` para migrar de `www/index.html` (R) para Go `html/template` e adotar o padrão visual + sprite SVG (161 ícones) do `aurora_municipios`.
+4. [ ] Seguir pendências anteriores de servidor: conferir os 7 Parquets setoriais em `data/parquet/` e rodar `TestEconomiaRegionalOrientacoesTodasRDs` no Docker Linux.
 
 ## Bloqueios / validações pendentes
 
-- Sandbox do Windows bloqueia comandos de terminal neste ambiente (`CreateProcessSecurityEnvironment: The filename or extension is too long`); `go vet ./...` e `node --check` pendentes fora do sandbox ou no Docker.
+- Validar status de publicação Docker (`hugoavmedeiros/aurora_municipios-api:latest`) e conferência visual no navegador (`Ctrl+F5`).
 - `go test` local no Windows falha no link CGO de `libduckdb.a` via MinGW; executar testes no container Linux.
-- Rebuild da imagem Docker, envio dos dados para `/app/data` e hard refresh (`Ctrl+F5`) no navegador pendentes.
+- Rebuild da imagem Docker e validação visual no navegador (`Ctrl+F5`) pendentes após push.
 
 ## Prompt inicial da próxima sessão
 
-> Leia `AGENTS.md` e `HANDOFF.md`. Trabalhando em uma nova branch antes de qualquer merge para `main`, valide o envio dos 7 Parquets setoriais e `metadados_indicadores_mun.json` no servidor, rode `TestEconomiaRegionalOrientacoesTodasRDs` no Docker Linux e avance no filtro temporal de Convênios/Iniciativas nas Fichas Municipais. Ao final, valide com `go vet ./...` e `node --check` e atualize `CHANGELOG.md`.
+> Leia `AGENTS.md` e `HANDOFF.md`. Confirme o status de `feat/aurora-icons-logos` (merge em `main` e deploy Docker), valide no ambiente servido os ícones SVG proprietários, o PWA e o bloqueio de NTs por setor, e avance nos testes/pendências dos Parquets setoriais. Ao final, valide com `go vet ./...` e `node --check` e atualize `CHANGELOG.md`.
