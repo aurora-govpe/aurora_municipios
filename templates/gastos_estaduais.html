@@ -221,35 +221,35 @@
                   </div>
                   <div id="controles_gastos_estaduais" class="d-flex align-items-center gap-2 flex-wrap d-print-none">
                     <div class="d-flex align-items-center gap-1.5 bg-orange-50/80 rounded-pill px-3 py-1 border border-orange-200 shadow-2xs">
-                      <i class="fas fa-calendar-alt gastos-texto"></i>
+                      <svg class="aurora-icon gastos-texto" aria-hidden="true"><use href="#icon-acao-selecionar-data"></use></svg>
                       <select id="gastos_f_ano" multiple aria-label="Ano de Referência" class="gastos-multi-select" data-width="135px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} anos" data-none-selected-text="Todos os anos"></select>
                     </div>
                     <button type="button" id="gastos_abrir_filtros" aria-expanded="false" aria-controls="gastos_filtros_extra" class="btn btn-sm btn-outline-dark rounded-pill d-md-none fw-bold">
-                      <span class="fas fa-sliders me-1" aria-hidden="true"></span>Filtros<span id="gastos_contagem"></span>
+                      <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-mapa-camadas"></use></svg>Filtros<span id="gastos_contagem"></span>
                     </button>
                     <div id="gastos_filtros_extra">
                       <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                        <i class="fas fa-layer-group gastos-texto"></i>
+                        <svg class="aurora-icon gastos-texto" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg>
                         <select id="gastos_f_modalidade" multiple aria-label="Modalidade de Despesa" class="gastos-multi-select" data-width="195px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} modalidades" data-none-selected-text="Todas as Modalidades"></select>
                       </div>
                       <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                        <i class="fas fa-building-columns gastos-texto"></i>
+                        <svg class="aurora-icon gastos-texto" aria-hidden="true"><use href="#icon-dim-fiscal-institucional"></use></svg>
                         <select id="gastos_f_ug" multiple aria-label="Unidade Gestora" class="gastos-multi-select" data-width="160px" data-size="8" data-live-search="true" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} UGs" data-none-selected-text="Todas as UGs"></select>
                       </div>
                       <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                        <i class="fas fa-filter gastos-texto"></i>
+                        <svg class="aurora-icon gastos-texto" aria-hidden="true"><use href="#icon-acao-filtrar"></use></svg>
                         <select id="gastos_f_fonte_agregada" multiple aria-label="Fonte Agregada" class="gastos-multi-select" data-width="190px" data-size="8" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} grupos" data-none-selected-text="Todas Fontes Agreg."></select>
                       </div>
                       <div class="d-flex align-items-center gap-1.5 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                        <i class="fas fa-coins gastos-texto"></i>
+                        <svg class="aurora-icon gastos-texto" aria-hidden="true"><use href="#icon-dim-fiscal-receitas"></use></svg>
                         <select id="gastos_f_fonte" multiple aria-label="Fonte de Recurso" class="gastos-multi-select" data-width="200px" data-size="8" data-live-search="true" data-actions-box="true" data-select-all-text="Selecionar todos" data-deselect-all-text="Desmarcar todos" data-selected-text-format="count > 1" data-count-selected-text="{0} fontes" data-none-selected-text="Todas as Fontes"></select>
                       </div>
                     </div>
                     <button id="gastos_btn_limpar" type="button" class="btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3 transition-colors d-none" onclick="window.limparFiltrosGastosEstaduais()" title="Limpar filtros ativos">
-                      <i class="fas fa-filter-circle-xmark me-1"></i>Limpar
+                      <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-filtrar"></use></svg>Limpar
                     </button>
                     <button type="button" class="btn btn-outline-dark btn-sm fw-bold shadow-sm rounded-pill px-3 transition-colors" onclick="window.print()">
-                      <i class="fas fa-file-pdf me-1 text-danger"></i>Salvar PDF
+                      <svg class="aurora-icon me-1 text-danger" aria-hidden="true"><use href="#icon-acao-exportar-pdf"></use></svg>Salvar PDF
                     </button>
                   </div>
                 </div>
@@ -286,7 +286,7 @@
 
                   <!-- Disclaimer de Escopo e Nota Metodológica -->
                   <div class="alert border border-amber-200 bg-amber-50/70 rounded-xl px-4 py-3 mb-5 d-flex align-items-start gap-3" role="note">
-                    <i class="fas fa-circle-info text-amber-700 mt-1"></i>
+                    <svg class="aurora-icon text-amber-700 mt-1" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
                     <div class="text-xs text-slate-700 leading-relaxed flex-1">
                       <strong class="text-slate-900">Nota de Escopo do Painel:</strong> Este painel contempla as liquidações do Poder Executivo Estadual nas
                       <strong>Modalidades de Aplicação 40, 41, 50, 70 (incl. 71) e 90</strong> e nos
@@ -316,7 +316,7 @@
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-2">
                     <div>
                       <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                        <span aria-hidden="true" class="fas fa-cubes gastos-texto me-2"></span>
+                        <svg class="aurora-icon gastos-texto me-2" aria-hidden="true"><use href="#icon-dim-diversidade-setorial"></use></svg>
                         Liquidações por Modalidade de Aplicação
                       </h3>
                       <p class="text-xs font-bold text-slate-500 mb-0">Modalidades 40, 41, 50, 70 e 90. Selecione um cartão para filtrar o painel pela modalidade</p>
@@ -329,7 +329,7 @@
                 <section id="sec_gastos_emendas" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-4">
                     <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                      <span aria-hidden="true" class="fas fa-file-signature gastos-texto me-2"></span>
+                      <svg class="aurora-icon gastos-texto me-2" aria-hidden="true"><use href="#icon-dim-fiscal-emendas"></use></svg>
                       Emendas Parlamentares no Universo Total do Gasto
                     </h3>
                     <p class="text-xs font-bold text-slate-500 mb-0">Participação das emendas no total do exercício e abertura em todas as modalidades (40, 41, 50, 70 e 90)</p>
@@ -341,7 +341,7 @@
                 <section id="sec_gastos_fontes" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-4">
                     <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                      <span aria-hidden="true" class="fas fa-diagram-project gastos-texto me-2"></span>
+                      <svg class="aurora-icon gastos-texto me-2" aria-hidden="true"><use href="#icon-dim-fiscal-transferencias"></use></svg>
                       Fontes de Recursos por Origem Agregada (Todas as Modalidades)
                     </h3>
                     <p class="text-xs font-bold text-slate-500 mb-0">Composição consolidada por origem dos recursos e principais fontes individuais em todo o recorte selecionado</p>
@@ -353,7 +353,7 @@
                 <section id="sec_gastos_tematico" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-4">
                     <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                      <span aria-hidden="true" class="fas fa-landmark gastos-texto me-2"></span>
+                      <svg class="aurora-icon gastos-texto me-2" aria-hidden="true"><use href="#icon-nav-gastos-estaduais"></use></svg>
                       Recorte Temático: Secretarias Estratégicas e Demais Temas
                     </h3>
                     <p class="text-xs font-bold text-slate-500 mb-0">Distribuição por modalidade de aplicação em SECULT, SETUR, SECTI, SEDUH, SEE, SES (combo saúde) e demais temas. Selecione um tema para filtrar os repasses municipalizados</p>
@@ -366,7 +366,7 @@
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-3">
                     <div>
                       <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                        <span aria-hidden="true" class="fas fa-chart-line gastos-texto me-2"></span>
+                        <svg class="aurora-icon gastos-texto me-2" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                         Série Histórica por Modalidade de Despesa
                       </h3>
                       <p id="gastos_serie_subtitulo" class="text-xs font-bold text-slate-500 mb-0">Evolução consolidada dos valores liquidados (R$) por modalidade</p>
@@ -389,7 +389,7 @@
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-2">
                     <div>
                       <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                        <span aria-hidden="true" class="fas fa-map-marked-alt gastos-texto me-2"></span>
+                        <svg class="aurora-icon gastos-texto me-2" aria-hidden="true"><use href="#icon-nav-mapa-multi"></use></svg>
                         Gastos Estaduais nos Municípios
                       </h3>
                       <p class="text-xs font-bold text-slate-500 mb-0">Despesas liquidadas regionalizadas nos municípios de Pernambuco (modalidades 40, 41, 50, 70 e parcelas regionalizáveis da modalidade 90, como unidades hospitalares, Mães de Pernambuco, Transporte Metropolitano, Chapéu de Palha e rodovias do DER-PE)</p>
@@ -426,7 +426,7 @@
                 <section id="sec_gastos_efeito_economico" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-4">
                     <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                      <span aria-hidden="true" class="fas fa-arrow-trend-up gastos-texto me-2"></span>
+                      <svg class="aurora-icon gastos-texto me-2" aria-hidden="true"><use href="#icon-status-direcao-desejavel"></use></svg>
                       Efeito Econômico: Retenção Estadual vs. Vazamento Interestadual (MVP)
                     </h3>
                     <p class="text-xs font-bold text-slate-500 mb-0">Análise da sede do estabelecimento fornecedor em Pernambuco versus fora de Pernambuco, por modalidade e critério de regionalização</p>
@@ -452,18 +452,18 @@
                   <div class="d-flex justify-content-between align-items-end border-b-2 border-slate-200 pb-2 mb-4 flex-wrap gap-3">
                     <div>
                       <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                        <span aria-hidden="true" class="fas fa-table gastos-texto me-2"></span>
+                        <svg class="aurora-icon gastos-texto me-2" aria-hidden="true"><use href="#icon-acao-tabela"></use></svg>
                         Detalhamento Analítico de Liquidações
                       </h3>
                       <p class="text-xs font-bold text-slate-500 mb-0">Amostra ordenada pelos maiores valores liquidados no recorte ativo (<span id="gastos_tabela_total_txt">0 registros</span>)</p>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap d-print-none">
                       <div class="input-group input-group-sm" style="width: 260px;">
-                        <span class="input-group-text bg-white border-slate-300"><i class="fas fa-search text-slate-400"></i></span>
+                        <span class="input-group-text bg-white border-slate-300"><svg class="aurora-icon text-slate-400" aria-hidden="true"><use href="#icon-nav-busca"></use></svg></span>
                         <input id="gastos_tabela_busca" type="text" class="form-control border-slate-300" placeholder="Buscar chave, UG, ação ou credor…" onkeydown="if(event.key==='Enter') window.buscarDetalhamentoGastos()"/>
                       </div>
                       <button type="button" class="btn btn-sm btn-primary fw-bold rounded-pill px-3" onclick="window.buscarDetalhamentoGastos()">Filtrar</button>
-                      <button type="button" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3" onclick="window.exportarDetalhamentoCSVGastos()"><i class="fas fa-file-excel me-1"></i>Excel (CSV)</button>
+                      <button type="button" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3" onclick="window.exportarDetalhamentoCSVGastos()"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-exportar-excel"></use></svg>Excel (CSV)</button>
                     </div>
                   </div>
                   <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3">

@@ -7,7 +7,7 @@
       <div>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
           <span class="badge rounded-pill bg-orange-100 text-orange-950 font-bold px-3 py-1 text-xs">
-            <i class="fas fa-file-lines nts-accent me-1" aria-hidden="true"></i> Publicações Oficiais
+            <svg class="aurora-icon nts-accent me-1" aria-hidden="true"><use href="#icon-nav-notas-tecnicas"></use></svg> Publicações Oficiais
           </span>
           <span class="badge rounded-pill bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 text-xs">
             SEPLAG / Aurora
@@ -26,11 +26,63 @@
       <!-- Resumo Executivo da Produção de NTs (Matriz Seminário PE + Aurora) -->
       <div id="nts_resumo_kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4 d-none"></div>
 
+      <!-- Painel Recolhível: Resumo por Eixo + Lista de Temas -->
+      <details id="nts_matriz_panel" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4 d-none">
+        <summary class="fw-bold text-sm text-[#c2410c] cursor-pointer select-none d-flex align-items-center justify-content-between gap-2">
+          <span><svg class="aurora-icon me-2" aria-hidden="true"><use href="#icon-dim-tabela-lista"></use></svg>Acompanhamento da Matriz do Seminário PE (14 Eixos, Temas, Responsáveis e Observações)</span>
+          <svg class="aurora-icon text-xs" aria-hidden="true"><use href="#icon-acao-expandir-dropdown"></use></svg>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-100">
+          <h5 class="text-xs font-black uppercase tracking-wider text-slate-600 mb-2">1. Tabela Resumo por Eixo</h5>
+          <div class="table-responsive border border-slate-200 rounded-2xl mb-4">
+            <table class="table table-sm table-hover align-middle mb-0 text-xs" id="nts_tabela_eixos">
+              <thead class="table-light">
+                <tr>
+                  <th style="min-width: 220px;">Eixo</th>
+                  <th class="text-center" style="min-width: 90px;">Temas</th>
+                  <th class="text-center" style="min-width: 95px;">Status</th>
+                  <th style="min-width: 190px;">Responsáveis</th>
+                  <th style="min-width: 240px;">Observações / Encaminhamentos</th>
+                </tr>
+              </thead>
+              <tbody id="nts_tbody_eixos"></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h5 class="text-xs font-black uppercase tracking-wider text-slate-600 mb-0">2. Lista Completa de Temas (Respondido / Não Respondido)</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar temas por status">
+                <button type="button" data-nt-tema-status="todos" class="btn btn-primary fw-bold text-xs px-2.5" onclick="window.filtrarTemasMatrizNT('todos')">Todos</button>
+                <button type="button" data-nt-tema-status="sim" class="btn btn-outline-secondary fw-bold text-xs px-2.5" onclick="window.filtrarTemasMatrizNT('sim')">Respondidos</button>
+                <button type="button" data-nt-tema-status="nao" class="btn btn-outline-secondary fw-bold text-xs px-2.5" onclick="window.filtrarTemasMatrizNT('nao')">Não respondidos</button>
+              </div>
+              <select id="nts_temas_filtro_eixo" class="form-select form-select-sm rounded-xl text-xs fw-bold" style="width: 185px;" aria-label="Filtrar temas por eixo" onchange="window.renderizarTemasMatrizNT()"></select>
+            </div>
+          </div>
+          <div class="table-responsive border border-slate-200 rounded-2xl" style="max-height: 420px; overflow-y: auto;">
+            <table class="table table-sm table-hover align-middle mb-0 text-xs" id="nts_tabela_temas">
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th style="min-width: 90px;">Eixo</th>
+                  <th style="min-width: 210px;">Tema / Ponto</th>
+                  <th class="text-center" style="min-width: 120px;">Situação</th>
+                  <th style="min-width: 85px;">NT</th>
+                  <th style="min-width: 170px;">Responsável</th>
+                  <th style="min-width: 220px;">Observações</th>
+                </tr>
+              </thead>
+              <tbody id="nts_tbody_temas"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
         <div class="row g-3 align-items-center">
           <div class="col-lg-5">
             <div class="position-relative d-flex align-items-center">
-              <i class="fas fa-search position-absolute text-slate-400 text-sm" style="left: 14px; pointer-events: none;"></i>
+              <svg class="aurora-icon position-absolute text-slate-400 text-sm" style="left: 14px; pointer-events: none;" aria-hidden="true"><use href="#icon-nav-busca"></use></svg>
               <input id="nts_busca_input" type="search" aria-label="Buscar notas e relatórios" class="form-control rounded-2xl border-slate-300 ps-5 py-2 text-sm font-medium" placeholder="Título, código ou palavra-chave" oninput="window.filtrarCatalogoNTs()" />
             </div>
           </div>
@@ -53,30 +105,30 @@
     <div id="nts_viewer_view" class="d-none">
       <div class="nts-toolbar d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none">
         <button type="button" class="btn btn-sm btn-outline-dark rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5" onclick="window.voltarCatalogoNTs()">
-          <i class="fas fa-arrow-left"></i>
+          <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-voltar-hub"></use></svg>
           <span>Voltar ao Catálogo</span>
         </button>
 
         <div class="nts-reader-actions d-flex align-items-center gap-2 flex-wrap">
           <div class="d-flex align-items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-1 shadow-2xs">
             <label for="select_nt_ativa" class="text-xs font-black text-slate-500 mb-0 text-nowrap">
-              <i class="fas fa-bookmark text-orange-600 me-1"></i> NT:
+              <svg class="aurora-icon text-orange-600 me-1" aria-hidden="true"><use href="#icon-acao-favorito-marcador"></use></svg> NT:
             </label>
             <select id="select_nt_ativa" class="form-select form-select-sm border-0 font-bold text-xs text-slate-800 bg-transparent cursor-pointer pe-4" style="min-width: 0; max-width: 440px;" onchange="window.trocarNT(this.value)"></select>
           </div>
 
           <button type="button" id="btn_tela_cheia_nt" class="btn btn-sm btn-primary rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5 shadow-2xs" onclick="window.alternarTelaCheiaNT()" title="Ler publicação em tela cheia" aria-label="Ler publicação em tela cheia">
-            <i class="fas fa-expand" aria-hidden="true"></i>
+            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-expandir-tela"></use></svg>
             <span>Tela Cheia</span>
           </button>
 
           <a id="btn_abrir_nt_nova_aba" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5 shadow-2xs" title="Abrir Nota Técnica em nova aba">
-            <i class="fas fa-arrow-up-right-from-square"></i>
+            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-link-externo"></use></svg>
             <span>Nova Aba</span>
           </a>
 
           <button type="button" class="btn btn-sm btn-light border border-slate-200 text-slate-700 rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5 shadow-2xs hover:bg-slate-100" onclick="window.recarregarIframeNT()" title="Recarregar visualização" aria-label="Recarregar visualização da Nota Técnica">
-            <i class="fas fa-rotate-right" aria-hidden="true"></i>
+            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-recarregar"></use></svg>
           </button>
         </div>
       </div>
@@ -92,7 +144,7 @@
               Use a rolagem interna do documento para leitura completa
             </span>
             <button type="button" id="btn_sair_tela_cheia_nt" class="d-none btn btn-xs btn-dark rounded-lg font-bold text-[11px] px-2.5 py-1 d-inline-flex align-items-center gap-1.5" onclick="window.alternarTelaCheiaNT()" title="Sair da tela cheia (Esc)">
-              <i class="fas fa-compress" aria-hidden="true"></i>
+              <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-recolher-tela"></use></svg>
               <span>Sair da Tela Cheia</span>
             </button>
           </div>

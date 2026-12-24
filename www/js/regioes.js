@@ -628,9 +628,11 @@ window.trocarTipoAgrupamentoRegioes = function (tipo) {
 
     const tipoDef = (window.tiposRegionalizacaoCache || []).find(t => t.key === window.tipoAgrupamentoRegioes);
     if (icone) {
-        icone.className = tipoDef && tipoDef.icon
-            ? `fas ${tipoDef.icon} text-[#ff5a26]`
-            : (window.tipoAgrupamentoRegioes === 'consorcio' ? 'fas fa-handshake text-[#ff5a26]' : 'fas fa-location-dot text-[#ff5a26]');
+        const useEl = icone.querySelector('use');
+        const nextHref = (tipoDef && tipoDef.icon && String(tipoDef.icon).startsWith('icon-'))
+            ? `#${tipoDef.icon}`
+            : (window.tipoAgrupamentoRegioes === 'consorcio' ? '#icon-dim-fiscal-parcerias' : '#icon-nav-localidade-pin');
+        if (useEl) useEl.setAttribute('href', nextHref);
     }
 
     let lista = [];
@@ -1351,7 +1353,7 @@ function renderizarCardsRankingRD(dom, itens, opts) {
     if (!itens || itens.length === 0) {
         dom.innerHTML = `
             <div class="d-flex flex-column align-items-center justify-content-center text-center py-5 text-slate-600">
-                <i class="fas fa-inbox text-slate-400 text-2xl mb-2" aria-hidden="true"></i>
+                <svg class="aurora-icon text-slate-400 text-2xl mb-2" aria-hidden="true"><use href="#icon-status-vazio"></use></svg>
                 <div class="text-xs font-black uppercase tracking-wider text-slate-700">Sem dados disponíveis para ranking</div>
             </div>`;
         return;
@@ -1377,9 +1379,9 @@ function renderizarCardsRankingRD(dom, itens, opts) {
                 const v = item.variacaoPct;
                 const vStr = Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
                 if (v > 0.005) {
-                    varBadge = `<span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md px-2 py-0.5 text-[11px] font-bold"><i class="fas fa-caret-up me-1" aria-hidden="true"></i>${vStr}</span>`;
+                    varBadge = `<span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md px-2 py-0.5 text-[11px] font-bold"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-recolher-dropdown"></use></svg>${vStr}</span>`;
                 } else if (v < -0.005) {
-                    varBadge = `<span class="badge bg-rose-50 text-rose-700 border border-rose-200 rounded-md px-2 py-0.5 text-[11px] font-bold"><i class="fas fa-caret-down me-1" aria-hidden="true"></i>${vStr}</span>`;
+                    varBadge = `<span class="badge bg-rose-50 text-rose-700 border border-rose-200 rounded-md px-2 py-0.5 text-[11px] font-bold"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-expandir-dropdown"></use></svg>${vStr}</span>`;
                 }
             }
             histHtml = `
@@ -2079,7 +2081,7 @@ function renderizarMapaRotasCluster0(containerId, legendaId, siglaChave, geojson
         $legendaEl.html(`
             <div class="d-flex align-items-center justify-content-between mb-1">
                 <div class="fw-bold text-slate-800" style="font-size: 0.75rem;">
-                    <i class="fas fa-route text-purple-700 me-1"></i> Rotas e Fluxos REGIC: <span class="text-purple-900">${descModo}</span>
+                    <svg class="aurora-icon text-purple-700 me-1" aria-hidden="true"><use href="#icon-dim-mobilidade-rota"></use></svg> Rotas e Fluxos REGIC: <span class="text-purple-900">${descModo}</span>
                 </div>
                 <span class="badge bg-purple-100 text-purple-800 border border-purple-200" style="font-size: 0.65rem;">
                     ${rotasFeatures.length} conexões | ${hubFeatures.length} cidades
@@ -2269,7 +2271,7 @@ function renderizarMapaRotasCluster0(containerId, legendaId, siglaChave, geojson
                 popupRota.setLngLat(e.lngLat).setHTML(`
                     <div style="font-family: Jost; padding: 4px; min-width: 200px;">
                         <div style="font-size: 10px; color: #7c3aed; font-weight: 800; text-transform: uppercase; margin-bottom: 3px;">
-                            <i class="fas fa-route"></i> Fluxo Territorial REGIC
+                            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-mobilidade-rota"></use></svg> Fluxo Territorial REGIC
                         </div>
                         <div style="font-size: 12px; font-weight: 900; color: #ff5a26; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 6px;">
                             ${p.origem_nome}${oUf} <span style="color:#7c3aed;">➔</span> ${p.destino_nome}${dUf}
@@ -2323,7 +2325,7 @@ function renderizarMapaRotasCluster0(containerId, legendaId, siglaChave, geojson
                 let corpoInfo = '';
 
                 if (p.total_inflow > 0) {
-                    tagTipo = `<div style="font-size: 10px; color: #4A235A; font-weight: 800; text-transform: uppercase;"><i class="fas fa-bullseye"></i> Polo de Atração / Destino</div>`;
+                    tagTipo = `<div style="font-size: 10px; color: #4A235A; font-weight: 800; text-transform: uppercase;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg> Polo de Atração / Destino</div>`;
                     corpoInfo = `
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 8px; font-size: 11px;">
                             <span style="color:#64748b;">Total Recebido (${obterNomeAmigavel(siglaChave)}):</span> <b style="color:#0C2856;">${p.total_inflow} conexões</b>
@@ -2331,14 +2333,14 @@ function renderizarMapaRotasCluster0(containerId, legendaId, siglaChave, geojson
                         </div>
                     `;
                 } else if (p.total_outflow > 0) {
-                    tagTipo = `<div style="font-size: 10px; color: #0d9488; font-weight: 800; text-transform: uppercase;"><i class="fas fa-paper-plane"></i> Cidade Emissora de Conexões</div>`;
+                    tagTipo = `<div style="font-size: 10px; color: #0d9488; font-weight: 800; text-transform: uppercase;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-chat-enviar"></use></svg> Cidade Emissora de Conexões</div>`;
                     corpoInfo = `
                         <div style="background: #f0fdfa; border: 1px solid #ccfbf1; border-radius: 6px; padding: 4px 8px; font-size: 11px;">
                             <span style="color:#0f766e;">Conexões Emitidas (${obterNomeAmigavel(siglaChave)}):</span> <b style="color:#115e59;">${p.total_outflow} conexões</b>
                         </div>
                     `;
                 } else {
-                    tagTipo = `<div style="font-size: 10px; color: #64748b; font-weight: 800; text-transform: uppercase;"><i class="fas fa-city"></i> Município de Referência</div>`;
+                    tagTipo = `<div style="font-size: 10px; color: #64748b; font-weight: 800; text-transform: uppercase;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-municipios"></use></svg> Município de Referência</div>`;
                     corpoInfo = `
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 8px; font-size: 11px; color: #64748b;">
                             Nó municipal de referência territorial na rede REGIC
@@ -2731,7 +2733,7 @@ function renderizarMapaClusterRD(cNum, containerId, legendaId, siglaChave, geojs
             if (cNum === 0 && p.arranjo_nome) {
                 const badgeText = isCons ? 'Consorciado' : 'RD Selecionada';
                 const badgeRD = p.pertence_rd ? `<span style="background:#1c1917; color:#fff; font-size:9px; padding:2px 6px; border-radius:10px; margin-left:4px;">${badgeText}</span>` : '';
-                arranjoTag = `<div style="font-size: 10px; color: #8E44AD; font-weight: 800; margin-bottom: 6px; text-transform: uppercase;"><i class="fas fa-network-wired"></i> Polo: ${p.arranjo_nome} ${badgeRD}<br/><span style="color:#64748b;">Nível: ${p.hierarquia || 'N/I'}</span></div>`;
+                arranjoTag = `<div style="font-size: 10px; color: #8E44AD; font-weight: 800; margin-bottom: 6px; text-transform: uppercase;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-mapa-redes"></use></svg> Polo: ${p.arranjo_nome} ${badgeRD}<br/><span style="color:#64748b;">Nível: ${p.hierarquia || 'N/I'}</span></div>`;
             }
 
             popup.setLngLat(e.lngLat).setHTML(`
@@ -2851,7 +2853,7 @@ function renderizarMatrizMunicipiosRD(muns, ind) {
                     title: "Município",
                     data: "municipio",
                     className: "fw-bold",
-                    render: (d) => `<button type="button" class="btn btn-link p-0 text-start fw-bold text-slate-900 hover:text-[#ff5a26] text-decoration-none" onclick="window.irParaMunicipio && window.irParaMunicipio('${String(d).replace(/'/g, "\\'")}')" title="Abrir Ficha Municipal de ${d}">${d} <i class="fas fa-arrow-up-right-from-square text-[10px] text-slate-400 ms-1" aria-hidden="true"></i></button>`
+                    render: (d) => `<button type="button" class="btn btn-link p-0 text-start fw-bold text-slate-900 hover:text-[#ff5a26] text-decoration-none" onclick="window.irParaMunicipio && window.irParaMunicipio('${String(d).replace(/'/g, "\\'")}')" title="Abrir Ficha Municipal de ${d}">${d} <svg class="aurora-icon text-[10px] text-slate-400 ms-1" aria-hidden="true"><use href="#icon-nav-link-externo"></use></svg></button>`
                 },
                 { title: "População (2026)", data: "pop", render: d => d.toLocaleString('pt-BR') },
                 { title: "PIB per Capita", data: "pibpc" },
@@ -3126,7 +3128,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, referencia, redesRecort
                 <details class="mt-3 pt-2.5 border-t border-slate-100 rd-card-details">
                     <summary class="text-xs font-bold text-[#c2410c] cursor-pointer select-none list-none d-flex align-items-center justify-content-between">
                         <span>Aprofundar análise</span>
-                        <i class="fas fa-chevron-down text-[10px]" aria-hidden="true"></i>
+                        <svg class="aurora-icon text-[10px]" aria-hidden="true"><use href="#icon-acao-expandir-dropdown"></use></svg>
                     </summary>
                     <div class="mt-2.5 text-xs text-slate-600 leading-relaxed text-start">${sinteseCompleta}</div>
                 </details>` : '';
@@ -3136,7 +3138,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, referencia, redesRecort
                         <div class="d-flex align-items-center justify-content-between mb-3">
                             <span class="text-sm font-bold text-slate-700">${num} &middot; ${titulo}</span>
                             <div class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center text-xs">
-                                <i class="${icone}" aria-hidden="true"></i>
+                                ${window.auroraIcon(icone)}
                             </div>
                         </div>
                         <div class="mb-3 pb-3 border-b border-slate-100">
@@ -3218,7 +3220,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, referencia, redesRecort
         const htmlIndicadores = `
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 ${renderInfoCard(
-                    '01', 'Redes e centralidade', 'fas fa-diagram-project',
+                    '01', 'Redes e centralidade', 'icon-dim-fiscal-transferencias',
                     poloPrincipal,
                     rr ? `Distância média a um centro de nível 3 ou superior: ${fmtR(distMedC3, 1)} km` : 'Município mais populoso',
                     rr ? [
@@ -3234,7 +3236,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, referencia, redesRecort
                     detalheRedes
                 )}
                 ${renderInfoCard(
-                    '02', 'Demografia', 'fas fa-users',
+                    '02', 'Demografia', 'icon-nav-sobre-equipe',
                     popTotal.toLocaleString('pt-BR'),
                     participacaoPop ? `${participacaoPop} da população de Pernambuco (2026)` : 'População estimada (2026)',
                     [
@@ -3246,7 +3248,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, referencia, redesRecort
                     gerarSinteseCluster(1, muns, ind, nomeRD)
                 )}
                 ${renderInfoCard(
-                    '03', 'Economia e conectividade', 'fas fa-chart-line',
+                    '03', 'Economia e conectividade', 'icon-dim-economia-pib',
                     formataMoedaCompacta(pibTotal),
                     `Setor líder: ${setorLider}`,
                     [
@@ -3261,7 +3263,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, referencia, redesRecort
                     `${gerarSinteseCluster(2, muns, ind, nomeRD)}<br/><br/>${gerarSinteseCluster(3, muns, ind, nomeRD)}${detalheEconExtra}`
                 )}
                 ${renderInfoCard(
-                    '04', 'Capital humano', 'fas fa-graduation-cap',
+                    '04', 'Capital humano', 'icon-dim-educacao',
                     `IDEB ${safeFmt(ideb5Med, 1)}`,
                     `Anos Iniciais (5º) • Anos Finais: ${safeFmt(ideb9Med, 1)}`,
                     [
@@ -3273,7 +3275,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, referencia, redesRecort
                     detalheEduExtra
                 )}
                 ${renderInfoCard(
-                    '05', 'Saúde e saneamento', 'fas fa-hand-holding-heart',
+                    '05', 'Saúde e saneamento', 'icon-dim-vulnerabilidade-social',
                     `IVCAD ${safeFmt(ivcadMed, 3)}`,
                     `${safeFmt(txCadMed, 1, '%')} da população no CadÚnico`,
                     rr ? [
@@ -3289,7 +3291,7 @@ function renderizarResumoExecutivoRegional(data, nomeRD, referencia, redesRecort
                     `${detalheSaudeExtra}${gerarSinteseCluster(4, muns, ind, nomeRD)}`
                 )}
                 ${renderInfoCard(
-                    '06', 'Gestão fiscal', 'fas fa-landmark',
+                    '06', 'Gestão fiscal', 'icon-nav-gastos-estaduais',
                     `CAPAG ${modaCapag}`,
                     `CAPAG A/B: ${capagAptos} municípios (${pctCapagAptos}%)`,
                     [

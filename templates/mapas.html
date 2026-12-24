@@ -12,10 +12,10 @@
           </div>
           <div class="d-flex align-items-center gap-1">
             <button type="button" id="mapas_btn_collapse_sidebar" class="btn btn-sm btn-outline-secondary rounded-lg px-2 py-1 d-none d-lg-inline-flex align-items-center text-xs font-bold" onclick="window.toggleSidebarMapasDesktop(true)" title="Recolher painel lateral" aria-label="Recolher painel lateral">
-              <i class="fas fa-angles-left"></i>
+              <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-navegar-inicio"></use></svg>
             </button>
             <button type="button" id="mapas_btn_toggle_sidebar" class="btn btn-sm btn-outline-secondary rounded-lg px-2 py-1 d-lg-none text-xs font-bold" onclick="window.toggleSidebarMapasMobile()" aria-expanded="true">
-              <i class="fas fa-sliders me-1"></i>Painel
+              <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-mapa-camadas"></use></svg>Painel
             </button>
           </div>
         </div>
@@ -23,29 +23,29 @@
         <!-- Seletor de Recorte Territorial: Pernambuco vs Brasil (UFs) -->
         <div class="aurora-mapas-recorte-switch mb-2" role="tablist" aria-label="Recorte territorial">
           <button type="button" id="mapas_recorte_pe" role="tab" aria-selected="true" class="aurora-mapas-recorte-btn active" onclick="window.selecionarRecorteAbaMapas('pe')">
-            <i class="fas fa-location-dot me-1"></i>Pernambuco
+            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg>Pernambuco
           </button>
           <button type="button" id="mapas_recorte_ufs" role="tab" aria-selected="false" class="aurora-mapas-recorte-btn" onclick="window.selecionarRecorteAbaMapas('ufs')">
-            <i class="fas fa-earth-americas me-1"></i>Brasil (UFs)
+            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-territorio-global"></use></svg>Brasil (UFs)
           </button>
         </div>
 
         <!-- Seletor de Modo (PE): 2 botões por linha para leitura completa -->
         <div id="mapas_mode_switch_pe" class="aurora-mapas-mode-switch" role="tablist" aria-label="Modo do mapa">
           <button type="button" id="mapas_tab_geral" role="tab" aria-selected="true" class="aurora-mapas-mode-btn active" onclick="window.alternarModoAbaMapas('geral')">
-            <i class="fas fa-layer-group me-1"></i>Geral
+            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg>Geral
           </button>
           <button type="button" id="mapas_tab_indicadores" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('indicadores')">
-            <i class="fas fa-chart-area me-1"></i>Indicadores
+            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>Indicadores
           </button>
           <button type="button" id="mapas_tab_economia" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('economia')" title="Desenvolvimento Regional">
-            <i class="fas fa-industry me-1"></i>Des. Reg.
+            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-economia-industria"></use></svg>Des. Reg.
           </button>
           <button type="button" id="mapas_tab_redes" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('redes')">
-            <i class="fas fa-diagram-project me-1"></i>Redes
+            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-fiscal-transferencias"></use></svg>Redes
           </button>
           <button type="button" id="mapas_tab_habitacao" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('habitacao')">
-            <i class="fas fa-house-chimney me-1"></i>Habitação
+            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-inicio"></use></svg>Habitação
           </button>
         </div>
       </div>
@@ -59,17 +59,17 @@
           <div class="aurora-mapas-section">
             <div class="d-flex align-items-center justify-content-between mb-2">
               <span class="aurora-mapas-section-title">
-                <i class="fas fa-map me-1.5 text-[#ff5a26]"></i>Base Territorial
+                <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-mapa-geral"></use></svg>Base Territorial
               </span>
               <span class="text-[10px] font-bold text-slate-400">184 Mun. + Noronha</span>
             </div>
             <div class="aurora-mapas-chip-grid">
               <button type="button" class="aurora-mapas-chip active" data-base-modo="municipios" onclick="window.selecionarBaseMapaGeral('municipios')">
-                <i class="fas fa-border-all"></i>
+                <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-mapa-redes"></use></svg>
                 <span>Municípios</span>
               </button>
               <button type="button" class="aurora-mapas-chip" data-base-modo="regionalizacao" onclick="window.selecionarBaseMapaGeral('regionalizacao')">
-                <i class="fas fa-shapes"></i>
+                <svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-diversidade-setorial"></use></svg>
                 <span>Regionalização</span>
               </button>
             </div>
@@ -97,7 +97,7 @@
           <div class="aurora-mapas-section">
             <div class="d-flex align-items-center justify-content-between mb-2">
               <span class="aurora-mapas-section-title">
-                <i class="fas fa-layer-group me-1.5 text-[#ff5a26]"></i>Camadas Territoriais
+                <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg>Camadas Territoriais
               </span>
               <div class="d-flex align-items-center gap-2">
                 <button type="button" class="aurora-mapas-link-btn" onclick="window.ativarTodasCamadasMapas(true)" title="Ativar todas as camadas">Todas</button>
@@ -180,7 +180,7 @@
         <div id="mapas_painel_indicadores" class="d-none">
           <div class="aurora-mapas-section">
             <span class="aurora-mapas-section-title d-block mb-2">
-              <i class="fas fa-sliders me-1.5 text-[#ff5a26]"></i>Seleção Temática
+              <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-acao-mapa-camadas"></use></svg>Seleção Temática
             </span>
             <div class="mb-3">
               <label for="mapas_ind_dimensao" class="text-[11px] font-bold text-slate-300 mb-1 d-block">1. Dimensão</label>
@@ -204,7 +204,7 @@
         <div id="mapas_painel_economia" class="d-none">
           <div class="aurora-mapas-section">
             <span class="aurora-mapas-section-title d-block mb-2">
-              <i class="fas fa-industry me-1.5 text-[#ff5a26]"></i>Desenvolvimento Regional (12 RDs)
+              <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-dim-economia-industria"></use></svg>Desenvolvimento Regional (12 RDs)
             </span>
             <div class="mb-2.5">
               <label for="mapas_eco_metrica" class="text-[11px] font-bold text-slate-300 mb-1 d-block">1. Métrica Regional</label>
@@ -258,7 +258,7 @@
         <div id="mapas_painel_redes" class="d-none">
           <div class="aurora-mapas-section mb-2">
             <span class="aurora-mapas-section-title d-block mb-2">
-              <i class="fas fa-diagram-project me-1.5 text-[#ff5a26]"></i>Lentes — Pernambuco em Rede
+              <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-dim-fiscal-transferencias"></use></svg>Lentes — Pernambuco em Rede
             </span>
 
             <!-- Seletor de 6 lentes exclusivas -->
@@ -430,7 +430,7 @@
         <div id="mapas_painel_habitacao" class="d-none">
           <div class="aurora-mapas-section mb-2">
             <span class="aurora-mapas-section-title d-block mb-2">
-              <i class="fas fa-house-chimney me-1.5 text-[#ff5a26]"></i>Habitação — Renda e Proximidade
+              <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-inicio"></use></svg>Habitação — Renda e Proximidade
             </span>
             <div class="mb-2.5">
               <label for="mapas_hab_cenario" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Cenário das intervenções</label>
@@ -469,7 +469,7 @@
         <div id="mapas_sidebar_recorte_ufs" class="d-none">
           <div class="aurora-mapas-section">
             <span class="aurora-mapas-section-title d-block mb-2">
-              <i class="fas fa-flag me-1.5 text-[#ff5a26]"></i>Comparativo Nacional (27 UFs)
+              <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-status-bandeira"></use></svg>Comparativo Nacional (27 UFs)
             </span>
             <div class="mb-3">
               <label for="mapas_ufs_grupo" class="text-[11px] font-bold text-slate-300 mb-1 d-block">1. Eixo / Grupo</label>
@@ -492,7 +492,7 @@
         <!-- Rodapé da Sidebar -->
         <div class="aurora-mapas-sidebar-footer">
           <div class="d-flex align-items-center justify-content-between text-[11px] text-slate-300">
-            <span><i class="fas fa-circle-info me-1 text-[#ff5a26]"></i>Clique no mapa para inspecionar</span>
+            <span><svg class="aurora-icon me-1 text-[#ff5a26]" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>Clique no mapa para inspecionar</span>
             <button type="button" class="aurora-mapas-link-btn" onclick="window.enquadrarMapaAbaMapas()">Enquadrar PE</button>
           </div>
         </div>
@@ -513,11 +513,11 @@
       <!-- Barra Flutuante Superior Esquerda: Busca & Recorte RD -->
       <div class="aurora-mapas-floating-top d-print-none">
         <button type="button" id="mapas_btn_expand_sidebar" onclick="window.toggleSidebarMapasDesktop(false)" class="d-none btn btn-sm bg-white/95 border border-slate-300 text-slate-800 rounded-xl px-2.5 py-1.5 font-bold text-xs shadow-sm d-inline-flex align-items-center gap-1.5" title="Abrir painel lateral">
-          <i class="fas fa-angles-right text-[#ff5a26]"></i>
+          <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-acao-navegar-fim"></use></svg>
           <span>Painel</span>
         </button>
         <div class="aurora-mapas-search-box">
-          <i class="fas fa-search text-slate-400 text-xs"></i>
+          <svg class="aurora-icon text-slate-400 text-xs" aria-hidden="true"><use href="#icon-nav-busca"></use></svg>
           <input id="mapas_busca_municipio" type="text" autocomplete="off" placeholder="Pesquisar município..." aria-label="Pesquisar município no mapa" oninput="window.filtrarSugestoesAbaMapas(this.value)" onkeydown="if(event.key==='Enter') window.selecionarPrimeiroResultadoAbaMapas()">
           <div id="mapas_busca_sugestoes" class="aurora-mapas-suggestions d-none"></div>
         </div>
@@ -527,7 +527,7 @@
         </select>
 
         <div id="mapas_recorte_custom_pill" class="d-none d-inline-flex align-items-center gap-1.5 bg-[#0f172a] text-white rounded-pill px-3 py-1.5 text-[11px] font-bold shadow-sm border border-white/15">
-          <i class="fas fa-filter text-[#ff5a26]"></i>
+          <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-acao-filtrar"></use></svg>
           <span id="mapas_recorte_custom_label">Recorte Regional</span>
           <button type="button" onclick="window.limparRecorteCustomAbaMapas()" class="btn btn-link p-0 ms-1 text-slate-300 hover:text-white text-xs text-decoration-none" title="Limpar recorte regional" aria-label="Limpar recorte regional">&times;</button>
         </div>
@@ -544,8 +544,8 @@
 
       <!-- Controles Flutuantes Inferiores Centrais: Zoom & Reset -->
       <div class="aurora-mapas-zoom-controls d-print-none" role="group" aria-label="Controles de zoom do mapa">
-        <button type="button" onclick="window.zoomAbaMapas(1)" title="Aproximar"><i class="fas fa-plus"></i></button>
-        <button type="button" onclick="window.zoomAbaMapas(-1)" title="Afastar"><i class="fas fa-minus"></i></button>
+        <button type="button" onclick="window.zoomAbaMapas(1)" title="Aproximar"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-mapa-zoom-in"></use></svg></button>
+        <button type="button" onclick="window.zoomAbaMapas(-1)" title="Afastar"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-mapa-zoom-out"></use></svg></button>
         <button type="button" id="mapas_btn_enquadrar" onclick="window.enquadrarMapaAbaMapas()" title="Enquadrar recorte" class="px-2.5 text-[11px] font-bold">PE</button>
       </div>
 
@@ -555,7 +555,7 @@
           <span id="mapas_legenda_titulo" class="text-[10px] font-black uppercase tracking-wider text-slate-700">Malha Territorial</span>
           <div class="d-flex align-items-center gap-1.5">
             <button type="button" id="mapas_btn_ranking" onclick="window.mapasToggleRankingPanel()" class="d-none btn btn-xs btn-outline-secondary rounded-pill px-2 py-0.5 text-[9px] font-black text-slate-700" title="Ver ranking dos municípios neste indicador">
-              <i class="fas fa-ranking-star text-[#ff5a26] me-1"></i>Ranking
+              <svg class="aurora-icon text-[#ff5a26] me-1" aria-hidden="true"><use href="#icon-status-destaque-estrela"></use></svg>Ranking
             </button>
             <span id="mapas_legenda_badge" class="badge bg-orange-50 text-[#c2410c] border border-orange-200 rounded-pill text-[9px] font-bold px-2 py-0.5">Mapa Geral</span>
           </div>
@@ -575,7 +575,7 @@
             </div>
           </div>
           <button type="button" class="btn btn-sm text-slate-300 hover:text-white p-1" onclick="window.fecharDrawerAbaMapas()" aria-label="Fechar painel">
-            <i class="fas fa-times"></i>
+            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-fechar"></use></svg>
           </button>
         </div>
 
@@ -667,7 +667,7 @@
 
         <button type="button" id="mapas_drawer_btn_ficha" class="btn btn-primary w-100 rounded-xl font-bold text-xs py-2.5 d-flex align-items-center justify-content-center gap-2 shadow-sm">
           <span>Abrir Ficha Completa</span>
-          <i class="fas fa-arrow-right"></i>
+          <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-ir-para"></use></svg>
         </button>
       </aside>
 
@@ -679,7 +679,7 @@
             <h4 id="mapas_ranking_titulo" class="text-xs font-black text-slate-900 mb-0 leading-snug">Ranking do Indicador</h4>
           </div>
           <button type="button" onclick="window.mapasToggleRankingPanel(false)" class="btn btn-sm btn-link p-0 text-slate-400 hover:text-slate-700 text-decoration-none" aria-label="Fechar ranking">
-            <i class="fas fa-times"></i>
+            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-fechar"></use></svg>
           </button>
         </div>
         <div id="mapas_ranking_lista" class="overflow-y-auto flex-grow-1 pr-1 space-y-1 text-xs"></div>

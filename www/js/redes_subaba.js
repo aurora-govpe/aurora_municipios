@@ -295,22 +295,22 @@
     const nSaiu = muns.filter(m => m.status_2011_2018 === 'Saiu').length;
     wrap.innerHTML = `
       <div class="kpi-modern-card">
-        <div class="kpi-modern-header"><span class="kpi-modern-title">MEMBROS (2011 → 2018)</span><div class="kpi-modern-icon" style="background:#fff7ed!important;color:#ff5a26!important;"><i class="fas fa-circle-nodes"></i></div></div>
+        <div class="kpi-modern-header"><span class="kpi-modern-title">MEMBROS (2011 → 2018)</span><div class="kpi-modern-icon" style="background:#fff7ed!important;color:#ff5a26!important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-mapa-redes"></use></svg></div></div>
         <div class="kpi-modern-body"><span class="kpi-modern-number">${fmt(r.n_membros_2011)} → ${fmt(r.n_membros_2018 || r.n_municipios)}</span><span class="kpi-modern-subtitle">+${nEntrou} entrou • -${nSaiu} saiu</span></div>
         <div class="kpi-modern-footer">Raio médio: ${fmt(r.km_medio_rede, 1)} km • Hier. ${esc(r.hierarquia_2018 || '-')}</div>
       </div>
       <div class="kpi-modern-card">
-        <div class="kpi-modern-header"><span class="kpi-modern-title">POPULAÇÃO &amp; ALCANCE 100 KM</span><div class="kpi-modern-icon" style="background:#fffbeb!important;color:#d97706!important;"><i class="fas fa-users"></i></div></div>
+        <div class="kpi-modern-header"><span class="kpi-modern-title">POPULAÇÃO &amp; ALCANCE 100 KM</span><div class="kpi-modern-icon" style="background:#fffbeb!important;color:#d97706!important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-sobre-equipe"></use></svg></div></div>
         <div class="kpi-modern-body"><span class="kpi-modern-number">${fmt(r.pop_2022)}</span><span class="kpi-modern-subtitle">Pop. da rede (Censo 2022)</span></div>
         <div class="kpi-modern-footer">Alcance 100 km: ${r.pop_100km ? fmt(Number(r.pop_100km) / 1e6, 2) + ' mi hab.' : 'n.d.'}</div>
       </div>
       <div class="kpi-modern-card">
-        <div class="kpi-modern-header"><span class="kpi-modern-title">SAÚDE SUS &amp; ISOLAMENTO</span><div class="kpi-modern-icon" style="background:#fef2f2!important;color:#dc2626!important;"><i class="fas fa-hospital"></i></div></div>
+        <div class="kpi-modern-header"><span class="kpi-modern-title">SAÚDE SUS &amp; ISOLAMENTO</span><div class="kpi-modern-icon" style="background:#fef2f2!important;color:#dc2626!important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-saude-hospital"></use></svg></div></div>
         <div class="kpi-modern-body"><span class="kpi-modern-number">${fmt(r.leitos_sus_mil_rede, 2)}</span><span class="kpi-modern-subtitle">Leitos SUS / mil hab. (${fmt(r.leitos_uti_sus)} UTI)</span></div>
         <div class="kpi-modern-footer">${fmt(r.n_mun_isolados_60km)} isolados (&gt;60 km) • ICSAP ${fmt(r.taxa_icsap_10k_rede, 1)}/10k</div>
       </div>
       <div class="kpi-modern-card">
-        <div class="kpi-modern-header"><span class="kpi-modern-title">ENSINO SUP. &amp; CONECTIVIDADE</span><div class="kpi-modern-icon" style="background:#eff6ff!important;color:#2563eb!important;"><i class="fas fa-graduation-cap"></i></div></div>
+        <div class="kpi-modern-header"><span class="kpi-modern-title">ENSINO SUP. &amp; CONECTIVIDADE</span><div class="kpi-modern-icon" style="background:#eff6ff!important;color:#2563eb!important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-educacao"></use></svg></div></div>
         <div class="kpi-modern-body"><span class="kpi-modern-number">${fmt(r.mat_pres_por_10k, 1)}</span><span class="kpi-modern-subtitle">Matrículas pres. / 10k (${fmt(r.pct_sup_presencial, 1)}%)</span></div>
         <div class="kpi-modern-footer">IBC Anatel: ${fmt(r.ibc_anatel_pond, 1)} • ${fmt(r.n_gres_atendidas)} GRE(s)</div>
       </div>`;
@@ -482,7 +482,7 @@
 
     const leituraEl = document.getElementById('rd_redes_comp_leitura');
     if (leituraEl) {
-      leituraEl.innerHTML = `<i class="fas fa-book-open text-[#ff5a26] me-1.5"></i><strong>Leitura:</strong> ${esc(data.leitura)} <span class="text-slate-600 ms-1">(Azul = município está na classe predominante de B para a sua unidade de A; Laranja = diverge/atravessa fronteira).</span>`;
+      leituraEl.innerHTML = `<svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-acao-metodologia-calculo"></use></svg><strong>Leitura:</strong> ${esc(data.leitura)} <span class="text-slate-600 ms-1">(Azul = município está na classe predominante de B para a sua unidade de A; Laranja = diverge/atravessa fronteira).</span>`;
     }
 
     const k = data.kpis;
@@ -490,22 +490,22 @@
     if (kpisEl) {
       kpisEl.innerHTML = `
         <div class="kpi-modern-card">
-          <div class="kpi-modern-header"><span class="kpi-modern-title">POPULAÇÃO COINCIDE</span><div class="kpi-modern-icon" style="background:#eff6ff!important;color:#2563eb!important;"><i class="fas fa-users"></i></div></div>
+          <div class="kpi-modern-header"><span class="kpi-modern-title">POPULAÇÃO COINCIDE</span><div class="kpi-modern-icon" style="background:#eff6ff!important;color:#2563eb!important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-sobre-equipe"></use></svg></div></div>
           <div class="kpi-modern-body"><span class="kpi-modern-number">${fmt(k.pct_pop_coincide, 1)}%</span><span class="kpi-modern-subtitle">Censo 2022 na classe modal</span></div>
           <div class="kpi-modern-footer">${esc(data.label_a)} × ${esc(data.label_b)}</div>
         </div>
         <div class="kpi-modern-card">
-          <div class="kpi-modern-header"><span class="kpi-modern-title">MUNICÍPIOS COINCIDEM</span><div class="kpi-modern-icon" style="background:#ecfdf5!important;color:#16a34a!important;"><i class="fas fa-city"></i></div></div>
+          <div class="kpi-modern-header"><span class="kpi-modern-title">MUNICÍPIOS COINCIDEM</span><div class="kpi-modern-icon" style="background:#ecfdf5!important;color:#16a34a!important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-municipios"></use></svg></div></div>
           <div class="kpi-modern-body"><span class="kpi-modern-number">${fmt(k.pct_mun_coincide, 1)}%</span><span class="kpi-modern-subtitle">${fmt(k.n_muns_coincide)} de ${fmt(k.total_muns)} muns</span></div>
           <div class="kpi-modern-footer">Sem Noronha (n/a rodoviário)</div>
         </div>
         <div class="kpi-modern-card">
-          <div class="kpi-modern-header"><span class="kpi-modern-title">UNIDADES CORTADAS</span><div class="kpi-modern-icon" style="background:#fff7ed!important;color:#ff5a26!important;"><i class="fas fa-scissors"></i></div></div>
+          <div class="kpi-modern-header"><span class="kpi-modern-title">UNIDADES CORTADAS</span><div class="kpi-modern-icon" style="background:#fff7ed!important;color:#ff5a26!important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-economia-confeccao"></use></svg></div></div>
           <div class="kpi-modern-body"><span class="kpi-modern-number">${fmt(k.n_unidades_cortadas)} / ${fmt(k.total_unidades_a)}</span><span class="kpi-modern-subtitle">Unidades de A fragmentadas</span></div>
           <div class="kpi-modern-footer">Atravessam ≥2 classes de B</div>
         </div>
         <div class="kpi-modern-card">
-          <div class="kpi-modern-header"><span class="kpi-modern-title">MENOR ADERÊNCIA</span><div class="kpi-modern-icon" style="background:#fef2f2!important;color:#dc2626!important;"><i class="fas fa-triangle-exclamation"></i></div></div>
+          <div class="kpi-modern-header"><span class="kpi-modern-title">MENOR ADERÊNCIA</span><div class="kpi-modern-icon" style="background:#fef2f2!important;color:#dc2626!important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-status-alerta-atencao"></use></svg></div></div>
           <div class="kpi-modern-body"><span class="kpi-modern-number">${data.unidades && data.unidades[0] ? fmt(data.unidades[0].pct_pop, 1) + '%' : '-'}</span><span class="kpi-modern-subtitle text-truncate">${data.unidades && data.unidades[0] ? esc(data.unidades[0].unidade) : '-'}</span></div>
           <div class="kpi-modern-footer">Maior fragmentação em A</div>
         </div>`;

@@ -206,13 +206,13 @@ window.abrirModalMetadadoUFs = function(siglaOrKey, tipoDado) {
     if (fonteBox) {
         const botaoLinkHtml = link
             ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
-                   <i class="fas fa-arrow-up-right-from-square me-1"></i> Acessar Fonte Oficial
+                   <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-link-externo"></use></svg> Acessar Fonte Oficial
                </a>`
             : '';
 
         fonteBox.innerHTML = `
             <div class="text-muted small">
-                <i class="fas fa-database text-primary me-1"></i>
+                <svg class="aurora-icon text-primary me-1" aria-hidden="true"><use href="#icon-status-base-oficial"></use></svg>
                 <strong>Fonte:</strong> <span id="modalMetadadoFonteTexto">${fonte}</span>
             </div>
             ${botaoLinkHtml}
@@ -229,11 +229,11 @@ window.abrirModalMetadadoUFs = function(siglaOrKey, tipoDado) {
 // Retorna o Badge compacto de Polaridade / Sinalização (Maior melhor, Menor melhor ou Contextual)
 function obterBadgePolaridadeUFs(siglaOrKey, tipoDado, config, polaridadeDb) {
     const mkBadge = (bg, color, icon, title) =>
-        `<span class="inline-flex items-center justify-center rounded-pill border" style="width: 24px; height: 22px; background: ${bg}; color: ${color}; border-color: ${color}33; font-size: 0.7rem;" title="${title}"><i class="fas ${icon}" aria-hidden="true"></i></span>`;
+        `<span class="inline-flex items-center justify-center rounded-pill border" style="width: 24px; height: 22px; background: ${bg}; color: ${color}; border-color: ${color}33; font-size: 0.7rem;" title="${title}">${window.auroraIcon(icon)}</span>`;
 
-    const badgeMaior = mkBadge('#dcfce7', '#15803d', 'fa-arrow-up', 'Maior melhor');
-    const badgeMenor = mkBadge('#dcfce7', '#15803d', 'fa-arrow-down', 'Menor melhor');
-    const badgeContextual = mkBadge('#f1f5f9', '#475569', 'fa-arrows-left-right', 'Contextual (perfil estrutural)');
+    const badgeMaior = mkBadge('#dcfce7', '#15803d', 'icon-status-tendencia-alta', 'Maior melhor');
+    const badgeMenor = mkBadge('#dcfce7', '#15803d', 'icon-status-tendencia-baixa', 'Menor melhor');
+    const badgeContextual = mkBadge('#f1f5f9', '#475569', 'icon-status-tendencia-estavel', 'Contextual (perfil estrutural)');
 
     // 1. Prioridade absoluta: coluna polaridade do banco de dados ('positiva' ou 'negativa')
     if (polaridadeDb) {
@@ -517,18 +517,18 @@ function gerarHTMLCardUFs(titulo, valAtual, valAnt, varPct, config, siglaOrKey, 
     let isPositivo = varPct >= 0;
     
     let corVar = isPositivo ? '#137440' : '#b42318';
-    let iconeVar = isPositivo ? 'fa-arrow-up' : 'fa-arrow-down';
+    let iconeVar = isPositivo ? 'icon-status-tendencia-alta' : 'icon-status-tendencia-baixa';
 
     if (isLowerBetter) {
         corVar = isPositivo ? '#b42318' : '#137440';
     }
 
     let strVar = (valAnt && valAnt !== 0) 
-        ? `<i class="fas ${iconeVar} me-1"></i>${Math.abs(varPct).toLocaleString('pt-BR', {maximumFractionDigits: 1})}%` 
+        ? `${window.auroraIcon(iconeVar, 'me-1')}${Math.abs(varPct).toLocaleString('pt-BR', {maximumFractionDigits: 1})}%` 
         : '-';
 
     let badgeRankHtml = (rank && rank > 0)
-        ? `<span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2 py-0.5 font-bold" style="font-size: 0.68rem;"><i class="fas fa-trophy text-amber-500 me-1"></i>${rank}º BR</span>`
+        ? `<span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2 py-0.5 font-bold" style="font-size: 0.68rem;"><svg class="aurora-icon text-amber-500 me-1" aria-hidden="true"><use href="#icon-status-ranking-destaque"></use></svg>${rank}º BR</span>`
         : '';
 
     let badgePolaridadeHtml = obterBadgePolaridadeUFs(siglaOrKey, tipoDado, config, polaridadeDb);
@@ -558,7 +558,7 @@ function gerarHTMLCardUFs(titulo, valAtual, valAnt, varPct, config, siglaOrKey, 
             <div class="aurora-kpi-header">
                 <span class="text-slate-600 flex-1 pe-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em;" title="${tituloFinal}">${tituloFinal}</span>
                 <div class="aurora-kpi-icon" style="background-color: ${config.color}18 !important; color: ${config.color} !important;">
-                    <i class="${config.icon}" aria-hidden="true"></i>
+                    ${window.auroraIcon(config.icon)}
                 </div>
             </div>
 
@@ -586,10 +586,10 @@ function gerarHTMLCardUFs(titulo, valAtual, valAnt, varPct, config, siglaOrKey, 
                 </div>
                 <div class="d-flex align-items-center gap-1 flex-shrink-0 d-print-none">
                     <button type="button" class="aurora-kpi-action-btn" onclick="window.abrirModalMetadadoUFs('${siglaOrKey}', '${tipoDado}')" title="Ver Metadados e Informações">
-                        <i class="fas fa-info text-slate-500" aria-hidden="true"></i>
+                        <svg class="aurora-icon text-slate-500" aria-hidden="true"><use href="#icon-acao-kpi-metadados"></use></svg>
                     </button>
                     <button type="button" class="aurora-kpi-action-btn" onclick="window.abrirModalUFs('${siglaOrKey}', '${tipoDado}')" title="Ver Série Histórica e Ranking">
-                        <i class="fas fa-arrow-right" style="color: #1a3c6e;" aria-hidden="true"></i>
+                        <svg class="aurora-icon" style="color: #1a3c6e;" aria-hidden="true"><use href="#icon-nav-ir-para"></use></svg>
                     </button>
                 </div>
             </div>
@@ -602,129 +602,129 @@ function obterConfigUFs(nomeOuSigla) {
 
     // Taxas de Segurança (por 100 mil hab) -> formatação decimal
     if (s === 'tx_cvp' || s === 'tx_rfcelular' || s === 'tx_feminicidio' || s === 'tx_mvi' || s.startsWith('taxa de')) {
-        let icone = "fas fa-person-falling-burst";
-        if (s.includes('feminicidio')) icone = "fas fa-person-dress";
-        if (s.includes('mvi') || s.includes('morte')) icone = "fas fa-skull-crossbones";
-        if (s.includes('cvp') || s.includes('patrimonio')) icone = "fas fa-shield-halved";
-        if (s.includes('celular')) icone = "fas fa-mobile-screen-button";
+        let icone = "icon-dim-seguranca-ocorrencia";
+        if (s.includes('feminicidio')) icone = "icon-dim-seguranca-feminicidio";
+        if (s.includes('mvi') || s.includes('morte')) icone = "icon-dim-seguranca-mvi";
+        if (s.includes('cvp') || s.includes('patrimonio')) icone = "icon-dim-seguranca";
+        if (s.includes('celular')) icone = "icon-dim-seguranca-celular";
         return { color: "#C0392B", icon: icone, isIndice: true, isLowerBetter: true };
     }
 
     // Ocorrências e Contagens Absolutas de Segurança
-    if (s === 'feminicidio') return { color: "#9B59B6", icon: "fas fa-person-dress", isAbs: true, isLowerBetter: true };
-    if (s === 'mvi') return { color: "#B91C1C", icon: "fas fa-skull-crossbones", isAbs: true, isLowerBetter: true };
-    if (s === 'n_ab_cvp') return { color: "#D97706", icon: "fas fa-shield-halved", isAbs: true, isLowerBetter: true };
-    if (s === 'rf_celular') return { color: "#EA580C", icon: "fas fa-mobile-screen-button", isAbs: true, isLowerBetter: true };
-    if (s === 'pop_carceraria') return { color: "#475569", icon: "fas fa-building-shield", isAbs: true, isLowerBetter: true };
-    if (s === 'pop_socioeducanda') return { color: "#0284C7", icon: "fas fa-user-group", isAbs: true, isLowerBetter: true };
+    if (s === 'feminicidio') return { color: "#9B59B6", icon: "icon-dim-seguranca-feminicidio", isAbs: true, isLowerBetter: true };
+    if (s === 'mvi') return { color: "#B91C1C", icon: "icon-dim-seguranca-mvi", isAbs: true, isLowerBetter: true };
+    if (s === 'n_ab_cvp') return { color: "#D97706", icon: "icon-dim-seguranca", isAbs: true, isLowerBetter: true };
+    if (s === 'rf_celular') return { color: "#EA580C", icon: "icon-dim-seguranca-celular", isAbs: true, isLowerBetter: true };
+    if (s === 'pop_carceraria') return { color: "#475569", icon: "icon-dim-seguranca-carceraria", isAbs: true, isLowerBetter: true };
+    if (s === 'pop_socioeducanda') return { color: "#0284C7", icon: "icon-dim-demografia-populacao", isAbs: true, isLowerBetter: true };
 
     // 1. Energia Solar e Eólica (kW)
     if (s === 'qtd_energia_solar' || s.includes('energia solar')) {
-        return { color: "#F59E0B", icon: "fas fa-solar-panel", isPotencia: true, suffix: " kW" };
+        return { color: "#F59E0B", icon: "icon-dim-energia-renovavel", isPotencia: true, suffix: " kW" };
     }
     if (s === 'qtd_energia_eolica' || s.includes('energia eólica') || s.includes('energia eolica')) {
-        return { color: "#10B981", icon: "fas fa-wind", isPotencia: true, suffix: " kW" };
+        return { color: "#10B981", icon: "icon-dim-energia-renovavel", isPotencia: true, suffix: " kW" };
     }
 
     // 2. Carga Bruta de Suape (Toneladas) e Movimentação Aeroportuária (Passageiros)
     if (s === 'carga_bruta_suape' || s.includes('suape')) {
-        return { color: "#2563EB", icon: "fas fa-ship", isToneladas: true, suffix: " t" };
+        return { color: "#2563EB", icon: "icon-dim-economia-comex", isToneladas: true, suffix: " t" };
     }
     if (s === 'movimentacao_aero' || s.includes('passageiros embarcados')) {
-        return { color: "#0284C7", icon: "fas fa-plane-departure", isAbs: true };
+        return { color: "#0284C7", icon: "icon-dim-economia-turismo", isAbs: true };
     }
 
     // Déficit Habitacional (Contagem absoluta - Menor é melhor)
     if (s === 'deficit_hab' || s.includes('déficit habitacional') || s.includes('deficit habitacional')) {
-        return { color: "#D97706", icon: "fas fa-house-circle-exclamation", isAbs: true, isLowerBetter: true };
+        return { color: "#D97706", icon: "icon-dim-habitacao-empresas", isAbs: true, isLowerBetter: true };
     }
 
     // 3. Valor da Produção por Hectare (R$/ha)
     if (s === 'valor_producao_hec_colhido' || s.includes('por hectare')) {
-        return { color: "#059669", icon: "fas fa-wheat-awn", isMoedaUnit: true, suffix: "/ha" };
+        return { color: "#059669", icon: "icon-dim-agropecuaria", isMoedaUnit: true, suffix: "/ha" };
     }
 
     // Custos, Tarifas e Perdas (Menor é melhor)
     if (s.includes('custo_medio') || s.includes('tarifa_media')) {
-        return { color: "#D97706", icon: "fas fa-file-invoice-dollar", isPerCapita: true, isLowerBetter: true };
+        return { color: "#D97706", icon: "icon-dim-fiscal-emendas", isPerCapita: true, isLowerBetter: true };
     }
     if (s === 'perdas_distribuicao_agua') {
-        return { color: "#EF4444", icon: "fas fa-triangle-exclamation", isPct: true, isLowerBetter: true };
+        return { color: "#EF4444", icon: "icon-status-alerta-atencao", isPct: true, isLowerBetter: true };
     }
     if (s === 'consumo_total_medio_agua') {
-        return { color: "#3B82F6", icon: "fas fa-glass-water", isIndice: true };
+        return { color: "#3B82F6", icon: "icon-dim-saneamento-agua", isIndice: true };
     }
 
     // Atendimento de Água e Esgoto (Percentuais)
     if (s.startsWith('abastecimento_') || s.startsWith('esgoto_tratado_')) {
-        let icon = s.includes('esgoto') ? "fas fa-faucet-drip" : "fas fa-droplet";
+        let icon = s.includes('esgoto') ? "icon-dim-saneamento-esgoto" : "icon-dim-saneamento-agua";
         return { color: "#0284C7", icon: icon, isPct: true };
     }
 
     // 5. Tarifas e Custos Médios de Água e Esgoto (R$)
     if (s.includes('tarifa_media') || s.includes('custo_medio') || s.includes('receita direta média') || s.includes('despesa média de')) {
-        return { color: "#D97706", icon: "fas fa-file-invoice-dollar", isMoedaUnit: true, isLowerBetter: true };
+        return { color: "#D97706", icon: "icon-dim-fiscal-emendas", isMoedaUnit: true, isLowerBetter: true };
     }
 
     // Mercado de Trabalho & Demografia
     if (s.includes('desocupação') || s.includes('taxa_desocupacao')) {
-        return { color: "#C0392B", icon: "fas fa-user-slash", isPct: true, isLowerBetter: true };
+        return { color: "#C0392B", icon: "icon-dim-demografia-desocupacao", isPct: true, isLowerBetter: true };
     }
     if (s.includes('ocupada') && !s.includes('pib')) {
-        return { color: "#27AE60", icon: "fas fa-user-tie", isAbs: true };
+        return { color: "#27AE60", icon: "icon-dim-demografia-ocupacao", isAbs: true };
     }
     if (s.includes('população') || s.includes('populacao') || s.includes('pia_media')) {
-        return { color: "#2980B9", icon: "fas fa-users", isAbs: true };
+        return { color: "#2980B9", icon: "icon-nav-sobre-equipe", isAbs: true };
     }
     if (s.includes('trimestres')) {
-        return { color: "#64748B", icon: "fas fa-calendar-check", isAbs: true };
+        return { color: "#64748B", icon: "icon-acao-selecionar-data", isAbs: true };
     }
 
     // Economia, Produtividade & Turismo
     if (s.includes('pib per capita') || s.includes('pib_per_capita')) {
-        return { color: "#16A085", icon: "fas fa-wallet", isPerCapita: true };
+        return { color: "#16A085", icon: "icon-dim-economia-renda", isPerCapita: true };
     }
     if (s.includes('pib por população ocupada') || s.includes('pib_por_pop_ocupada') || s.includes('produtividade')) {
-        return { color: "#0D9488", icon: "fas fa-briefcase", isPerCapita: true };
+        return { color: "#0D9488", icon: "icon-dim-economia-trabalho", isPerCapita: true };
     }
     if (s.includes('pib total') || s.includes('pib_total')) {
-        return { color: "#2563EB", icon: "fas fa-chart-line" };
+        return { color: "#2563EB", icon: "icon-dim-economia-pib" };
     }
     if (s === 'iatur_volume_idx' || s === 'iatur_receita_idx' || s.startsWith('iatur_')) {
-        const icone = s.includes('receita') ? "fas fa-sack-dollar" : "fas fa-suitcase-rolling";
+        const icone = s.includes('receita') ? "icon-dim-economia-recursos" : "icon-dim-economia-turismo";
         return { color: "#0EA5E9", icon: icone, isIndice: true };
     }
 
     // Educação
-    if (s.includes('ideb')) return { color: "#2E86C1", icon: "fas fa-graduation-cap", isIndice: true };
-    if (s.includes('abandono') || s.includes('aba_em')) return { color: "#C0392B", icon: "fas fa-user-xmark", isPct: true, isLowerBetter: true };
-    if (s.includes('distorção') || s.includes('tdi_em')) return { color: "#D35400", icon: "fas fa-clock-rotate-left", isPct: true, isLowerBetter: true };
+    if (s.includes('ideb')) return { color: "#2E86C1", icon: "icon-dim-educacao", isIndice: true };
+    if (s.includes('abandono') || s.includes('aba_em')) return { color: "#C0392B", icon: "icon-dim-educacao-abandono", isPct: true, isLowerBetter: true };
+    if (s.includes('distorção') || s.includes('tdi_em')) return { color: "#D35400", icon: "icon-dim-educacao-fluxo", isPct: true, isLowerBetter: true };
     if (s.includes('creche') || s.includes('pre_escola')) {
         let isPct = s.includes('pct') || s.includes('%') || (!s.includes('abs') && !s.includes('absoluto'));
-        return { color: "#16A085", icon: "fas fa-children", isPct: isPct, isAbs: !isPct };
+        return { color: "#16A085", icon: "icon-dim-educacao-infantil", isPct: isPct, isAbs: !isPct };
     }
 
     // Meio Ambiente
-    if (s.includes('área protegida') || s.includes('area_uc')) return { color: "#27AE60", icon: "fas fa-tree", isAbs: true };
-    if (s.includes('unidades de conservação') || s.includes('qtd_uc')) return { color: "#059669", icon: "fas fa-mountain-sun", isAbs: true };
+    if (s.includes('área protegida') || s.includes('area_uc')) return { color: "#27AE60", icon: "icon-dim-sustentabilidade-meio-ambiente", isAbs: true };
+    if (s.includes('unidades de conservação') || s.includes('qtd_uc')) return { color: "#059669", icon: "icon-dim-sustentabilidade-meio-ambiente", isAbs: true };
 
     // Fiscais
-    if (s.includes('dtp') || s.includes('pessoal')) return { color: "#F39C12", icon: "fas fa-balance-scale", isPct: true, isLowerBetter: true };
-    if (s.includes('dívida')) return { color: "#C0392B", icon: "fas fa-file-invoice-dollar", isPct: true, isLowerBetter: true };
-    if (s.includes('vinculação')) return { color: "#8E44AD", icon: "fas fa-certificate", isPct: true };
-    if (s.includes('resultado fiscal') || s.includes('resultado orçamentário relativo')) return { color: "#3498DB", icon: "fas fa-chart-pie", isPct: true };
-    if (s.includes('per capita')) return { color: "#20C997", icon: "fas fa-users", isPerCapita: true };
-    if (s.includes('resultado')) return { color: "#27AE60", icon: "fas fa-coins" };
-    if (s.includes('receita')) return { color: "#2980B9", icon: "fas fa-money-bill-wave" };
-    if (s.includes('segurança')) return { color: "#D35400", icon: "fas fa-shield-alt" };
-    if (s.includes('saúde')) return { color: "#8E44AD", icon: "fas fa-heartbeat" };
-    if (s.includes('ciência')) return { color: "#9B59B6", icon: "fas fa-microchip" };
-    if (s.includes('educação')) return { color: "#E67E22", icon: "fas fa-book-reader" };
-    if (s.includes('ambiental')) return { color: "#059669", icon: "fas fa-leaf" };
-    if (s.includes('transporte')) return { color: "#7F8C8D", icon: "fas fa-bus" };
-    if (s.includes('urbanismo') || s.includes('habitação')) return { color: "#34495E", icon: "fas fa-city" };
+    if (s.includes('dtp') || s.includes('pessoal')) return { color: "#F39C12", icon: "icon-dim-fiscal-gestao", isPct: true, isLowerBetter: true };
+    if (s.includes('dívida')) return { color: "#C0392B", icon: "icon-dim-fiscal-emendas", isPct: true, isLowerBetter: true };
+    if (s.includes('vinculação')) return { color: "#8E44AD", icon: "icon-status-certificado-vinculo", isPct: true };
+    if (s.includes('resultado fiscal') || s.includes('resultado orçamentário relativo')) return { color: "#3498DB", icon: "icon-dim-analise-estrategica", isPct: true };
+    if (s.includes('per capita')) return { color: "#20C997", icon: "icon-nav-sobre-equipe", isPerCapita: true };
+    if (s.includes('resultado')) return { color: "#27AE60", icon: "icon-dim-fiscal-receitas" };
+    if (s.includes('receita')) return { color: "#2980B9", icon: "icon-dim-economia-renda" };
+    if (s.includes('segurança')) return { color: "#D35400", icon: "icon-dim-seguranca-alt" };
+    if (s.includes('saúde')) return { color: "#8E44AD", icon: "icon-dim-saude" };
+    if (s.includes('ciência')) return { color: "#9B59B6", icon: "icon-dim-tecnologia-conectividade" };
+    if (s.includes('educação')) return { color: "#E67E22", icon: "icon-dim-educacao-leitura" };
+    if (s.includes('ambiental')) return { color: "#059669", icon: "icon-dim-sustentabilidade-meio-ambiente" };
+    if (s.includes('transporte')) return { color: "#7F8C8D", icon: "icon-dim-infraestrutura-obras" };
+    if (s.includes('urbanismo') || s.includes('habitação')) return { color: "#34495E", icon: "icon-nav-municipios" };
 
-    return { color: "#1a3c6e", icon: "fas fa-chart-column" };
+    return { color: "#1a3c6e", icon: "icon-nav-ufs" };
 }
 
 function extrairSocio(baseSocio, sigla) {
@@ -1403,7 +1403,7 @@ function renderGraficoLinhaModal(categorias, valores, indicador, uf, config, met
                     : item.name;
                 const v = Number(item.value).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 2});
                 const dicaClique = podeClicar
-                    ? `<br/><span style="font-size:11px;color:#64748b;"><i class="fas fa-hand-pointer"></i> Clique para comparar as UFs neste ${isMensal ? 'mês' : 'ano'}</span>`
+                    ? `<br/><span style="font-size:11px;color:#64748b;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-selecionar-ponteiro"></use></svg> Clique para comparar as UFs neste ${isMensal ? 'mês' : 'ano'}</span>`
                     : '';
                 return `<strong>${uf} (${tituloPeriodo})</strong><br/>${indicador}: <strong>${v}${suf}</strong>${dicaClique}`;
             }
@@ -1474,8 +1474,8 @@ function renderStorytellingModal(indicador, uf, rankingArr, config, periodoLabel
     const itemUF = apenasUFs.find(d => d.uf === uf);
 
     const dicaInterativa = isMensal
-        ? `<div class="mt-1 text-muted small"><i class="fas fa-mouse-pointer text-primary me-1"></i> <em>Dica: clique em qualquer mês no gráfico da série histórica para atualizar o comparativo nacional.</em></div>`
-        : `<div class="mt-1 text-muted small"><i class="fas fa-mouse-pointer text-primary me-1"></i> <em>Dica: clique em qualquer ano no gráfico da série histórica para atualizar o comparativo nacional.</em></div>`;
+        ? `<div class="mt-1 text-muted small"><svg class="aurora-icon text-primary me-1" aria-hidden="true"><use href="#icon-acao-selecionar-ponteiro"></use></svg> <em>Dica: clique em qualquer mês no gráfico da série histórica para atualizar o comparativo nacional.</em></div>`
+        : `<div class="mt-1 text-muted small"><svg class="aurora-icon text-primary me-1" aria-hidden="true"><use href="#icon-acao-selecionar-ponteiro"></use></svg> <em>Dica: clique em qualquer ano no gráfico da série histórica para atualizar o comparativo nacional.</em></div>`;
 
     if (!itemUF) {
         box.innerHTML = `
@@ -1492,7 +1492,7 @@ function renderStorytellingModal(indicador, uf, rankingArr, config, periodoLabel
 
     box.innerHTML = `
         <div class="d-flex align-items-start gap-2">
-            <i class="fas fa-circle-info text-primary fs-5 mt-0.5"></i>
+            <svg class="aurora-icon text-primary fs-5 mt-0.5" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
             <div>
                 O estado de <strong>${uf}</strong> registrou <strong>${valFmt}</strong> para o indicador <strong>${indicador}</strong> (<strong>${periodoLabel}</strong>), ${textoRank}.
                 As barras em destaque (laranja) representam os parâmetros de referência do Nordeste e do Brasil.
@@ -1669,7 +1669,7 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                 <details class="mt-3 pt-2.5 border-t border-slate-100 rd-card-details" onclick="event.stopPropagation()">
                     <summary class="text-xs font-bold text-[#c2410c] cursor-pointer select-none list-none d-flex align-items-center justify-content-between">
                         <span>Ver diagnóstico completo</span>
-                        <i class="fas fa-chevron-down text-xs" aria-hidden="true"></i>
+                        <svg class="aurora-icon text-xs" aria-hidden="true"><use href="#icon-acao-expandir-dropdown"></use></svg>
                     </summary>
                     <div class="mt-2.5 text-xs text-slate-600 leading-relaxed text-start">${sinteseCompleta}</div>
                 </details>` : '';
@@ -1679,7 +1679,7 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                         <button type="button" class="w-100 text-start d-flex align-items-center justify-content-between mb-3 cursor-pointer" onclick="window.scrollToSection('${secaoId}')" title="Ir para os indicadores de ${titulo}">
                             <span class="text-xs font-black text-slate-500 hover:text-[#c2410c] transition-colors">${num}. ${titulo}</span>
                             <span class="w-8 h-8 rounded-xl ${iconeCorClass} flex items-center justify-center text-xs">
-                                <i class="${icone}" aria-hidden="true"></i>
+                                ${window.auroraIcon(icone)}
                             </span>
                         </button>
                         <div class="mb-3 pb-3 border-b border-slate-100">
@@ -1720,7 +1720,7 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
 
            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 ${renderInfoCardUF(
-                    '01', 'Conhecimento', 'fas fa-lightbulb', 'bg-amber-50 text-amber-600', 'sec_ufs_conhecimento',
+                    '01', 'Conhecimento', 'icon-dim-conhecimento-inovacao', 'bg-amber-50 text-amber-600', 'sec_ufs_conhecimento',
                     safeFmt(ideb3.valAtual, 1),
                     `IDEB Ensino Médio (${ideb3.rank > 0 ? ideb3.rank + 'º no Brasil' : 'Referência'})`,
                     [
@@ -1731,7 +1731,7 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                     textoEixo1
                 )}
                 ${renderInfoCardUF(
-                    '02', 'Segurança', 'fas fa-shield-halved', 'bg-rose-50 text-rose-600', 'sec_ufs_seguranca',
+                    '02', 'Segurança', 'icon-dim-seguranca', 'bg-rose-50 text-rose-600', 'sec_ufs_seguranca',
                     safeFmt(txMviItem.valAtual, 1),
                     `Taxa MVI / 100k hab. (${txMviItem.rank > 0 ? txMviItem.rank + 'º BR' : txMviItem.ano})`,
                     [
@@ -1743,7 +1743,7 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                     textoEixo2
                 )}
                 ${renderInfoCardUF(
-                    '03', 'Saúde & Vida', 'fas fa-heartbeat', 'bg-blue-50 text-blue-600', 'sec_ufs_saude',
+                    '03', 'Saúde & Vida', 'icon-dim-saude', 'bg-blue-50 text-blue-600', 'sec_ufs_saude',
                     formataMoedaCompacta(despSaude.valAtual),
                     `Despesa Saúde (${despSaude.rank > 0 ? despSaude.rank + 'º no Brasil' : '-'})`,
                     [
@@ -1754,7 +1754,7 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                     textoEixo3
                 )}
                 ${renderInfoCardUF(
-                    '04', 'Sustentabilidade', 'fas fa-tree', 'bg-emerald-50 text-emerald-600', 'sec_ufs_sustentabilidade',
+                    '04', 'Sustentabilidade', 'icon-dim-sustentabilidade-meio-ambiente', 'bg-emerald-50 text-emerald-600', 'sec_ufs_sustentabilidade',
                     pibpc.valAtual != null ? 'R$ ' + Number(pibpc.valAtual).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : '-',
                     `PIB per Capita (${pibpc.rank > 0 ? pibpc.rank + 'º no Brasil' : '-'})`,
                     [
@@ -1765,7 +1765,7 @@ function renderizarResumoExecutivoUFs(uf, baseSocio) {
                     textoEixo4
                 )}
                 ${renderInfoCardUF(
-                    '05', 'Gestão Fiscal', 'fas fa-scale-balanced', 'bg-purple-50 text-purple-600', 'sec_ufs_gestao',
+                    '05', 'Gestão Fiscal', 'icon-dim-fiscal-gestao', 'bg-purple-50 text-purple-600', 'sec_ufs_gestao',
                     formataMoedaCompacta(rcl.valAtual),
                     `Receita corrente líquida (${periodoUFs(rcl)})`,
                     [
@@ -1861,33 +1861,33 @@ window.subirAoTopoUFs = function() {
 // =========================================================================
 
 const ICONES_SUBDIMENSOES = {
-    "Policiamento Ostensivo e Criminalidade Letal": "fas fa-shield-halved text-rose-600",
-    "Policiamento Ostensivo e Crimes Patrimoniais": "fas fa-person-burst text-amber-600",
-    "Prevenção Social e Proteção às Mulheres": "fas fa-person-dress text-purple-600",
-    "Custódia, Sistema Prisional e Ressocialização": "fas fa-building-shield text-slate-600",
-    "Alocação Orçamentária e Gestão da Justiça": "fas fa-hand-holding-dollar text-emerald-600",
+    "Policiamento Ostensivo e Criminalidade Letal": "icon-dim-seguranca text-rose-600",
+    "Policiamento Ostensivo e Crimes Patrimoniais": "icon-dim-seguranca-ocorrencia text-amber-600",
+    "Prevenção Social e Proteção às Mulheres": "icon-dim-seguranca-feminicidio text-purple-600",
+    "Custódia, Sistema Prisional e Ressocialização": "icon-dim-seguranca-carceraria text-slate-600",
+    "Alocação Orçamentária e Gestão da Justiça": "icon-dim-fiscal-despesas text-emerald-600",
     
     // Conhecimento e Inovação
-    "Educação Básica": "fas fa-graduation-cap text-blue-600",
-    "Fluxo Escolar": "fas fa-clock-rotate-left text-amber-600",
-    "Educação Infantil": "fas fa-children text-teal-600",
-    "Despesas Públicas": "fas fa-receipt text-indigo-600",
-    "Gestão e Equilíbrio Fiscal": "fas fa-scale-balanced text-purple-600",
+    "Educação Básica": "icon-dim-educacao text-blue-600",
+    "Fluxo Escolar": "icon-dim-educacao-fluxo text-amber-600",
+    "Educação Infantil": "icon-dim-educacao-infantil text-teal-600",
+    "Despesas Públicas": "icon-dim-fiscal-recibo text-indigo-600",
+    "Gestão e Equilíbrio Fiscal": "icon-dim-fiscal-gestao text-purple-600",
 
     // Sustentabilidade & Economia
-    "Atividade Econômica e Produtividade": "fas fa-chart-line text-blue-600",
-    "Atividade Econômica, Logística e Agro": "fas fa-chart-line text-blue-600",
-    "Mercado de Trabalho e Dinâmica Demográfica": "fas fa-users-gear text-emerald-600",
-    "Mercado de Trabalho e Demografia": "fas fa-users-gear text-emerald-600",
-    "Habitação e Desenvolvimento Urbano": "fas fa-city text-amber-600",
-    "Meio Ambiente e Unidades de Conservação": "fas fa-tree text-green-600",
-    "Unidades de Conservação e Áreas Protegidas": "fas fa-tree text-green-600",
-    "Alocação Orçamentária e Infraestrutura Sustentável": "fas fa-hand-holding-dollar text-teal-600",
-    "Alocação Orçamentária e Infraestrutura": "fas fa-hand-holding-dollar text-teal-600",
-    "Transição Energética e Renováveis": "fas fa-solar-panel text-amber-500",
-    "Saneamento e Esgotamento Sanitário": "fas fa-faucet-drip text-cyan-600",
-    "Abastecimento de Água e Eficiência Hídrica": "fas fa-droplet text-blue-500",
-    "Logística e Agropecuária": "fas fa-ship text-indigo-600"
+    "Atividade Econômica e Produtividade": "icon-dim-economia-pib text-blue-600",
+    "Atividade Econômica, Logística e Agro": "icon-dim-economia-pib text-blue-600",
+    "Mercado de Trabalho e Dinâmica Demográfica": "icon-acao-configurar text-emerald-600",
+    "Mercado de Trabalho e Demografia": "icon-acao-configurar text-emerald-600",
+    "Habitação e Desenvolvimento Urbano": "icon-nav-municipios text-amber-600",
+    "Meio Ambiente e Unidades de Conservação": "icon-dim-sustentabilidade-meio-ambiente text-green-600",
+    "Unidades de Conservação e Áreas Protegidas": "icon-dim-sustentabilidade-meio-ambiente text-green-600",
+    "Alocação Orçamentária e Infraestrutura Sustentável": "icon-dim-fiscal-despesas text-teal-600",
+    "Alocação Orçamentária e Infraestrutura": "icon-dim-fiscal-despesas text-teal-600",
+    "Transição Energética e Renováveis": "icon-dim-energia-renovavel text-amber-500",
+    "Saneamento e Esgotamento Sanitário": "icon-dim-saneamento-esgoto text-cyan-600",
+    "Abastecimento de Água e Eficiência Hídrica": "icon-dim-saneamento-agua text-blue-500",
+    "Logística e Agropecuária": "icon-dim-economia-comex text-indigo-600"
 };
 
 function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
@@ -1912,17 +1912,17 @@ function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
             <div class="col-12 mb-3 d-print-none">
                 <div class="d-flex align-items-center gap-1.5 flex-wrap p-2 bg-slate-100 rounded-2xl border border-slate-200">
                     <span class="text-xs font-black text-slate-500 px-2 me-1">
-                        <i class="fas fa-filter ufs-accent me-1"></i> Subeixos
+                        <svg class="aurora-icon ufs-accent me-1" aria-hidden="true"><use href="#icon-acao-filtrar"></use></svg> Subeixos
                     </span>
         `;
         nomesGrupos.forEach((subNome, idx) => {
             const subId = `${containerId}_sub_${idx}`;
-            const icone = ICONES_SUBDIMENSOES[subNome] || "fas fa-layer-group text-slate-500";
+            const icone = ICONES_SUBDIMENSOES[subNome] || "icon-nav-mapas text-slate-500";
             html += `
                 <button type="button" 
                         class="btn btn-sm btn-white bg-white border border-slate-200 rounded-pill text-xs fw-bold text-slate-700 shadow-2xs d-flex align-items-center gap-1.5 px-3 py-1 hover:border-slate-400"
                         onclick="document.getElementById('${subId}').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })">
-                    <i class="${icone}" style="font-size: 0.75rem;"></i>
+                    ${window.auroraIcon(icone, '', 'font-size: 0.75rem;')}
                     ${subNome}
                     <span class="badge bg-slate-100 text-slate-600 rounded-pill ms-1" style="font-size: 0.65rem;">${grupos[subNome].length}</span>
                 </button>
@@ -1937,7 +1937,7 @@ function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
     // 3. Renderiza cada bloco com seu divisor estilizado e os cards
     nomesGrupos.forEach((subNome, idx) => {
         const subId = `${containerId}_sub_${idx}`;
-        const icone = ICONES_SUBDIMENSOES[subNome] || "fas fa-layer-group text-slate-500";
+        const icone = ICONES_SUBDIMENSOES[subNome] || "icon-nav-mapas text-slate-500";
         const cards = grupos[subNome];
 
         html += `
@@ -1945,7 +1945,7 @@ function renderizarGridComSubdimensoes(containerId, itensConfigurados) {
                 <div class="d-flex align-items-center justify-content-between border-b-2 border-slate-200 pb-2 mb-3">
                     <div class="d-flex align-items-center gap-2">
                         <div class="rounded-lg bg-slate-100 p-2 border border-slate-200 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
-                            <i class="${icone}"></i>
+                            ${window.auroraIcon(icone)}
                         </div>
                         <h6 class="text-sm font-black text-slate-800 mb-0">${subNome}</h6>
                     </div>
@@ -2973,7 +2973,7 @@ window.atualizarComparacaoUFs = async function () {
                 <th scope="row" class="fw-bold text-slate-700">${m.label}</th>
                 ${vals.map(v => {
                     const isBest = melhorVal !== null && v.val === melhorVal;
-                    const estrela = isBest ? '<span class="fas fa-star" role="img" aria-label="Destaque da comparação"></span> ' : '';
+                    const estrela = isBest ? '<svg class="aurora-icon" role="img" aria-label="Destaque da comparação"><use href="#icon-status-destaque-estrela"></use></svg> ' : '';
                     return `<td class="text-end ${isBest ? 'ufs-melhor' : ''}">${estrela}${v.fmt}
                         <small class="d-block">${v.periodo.replace('º quadrimestre de ', 'º quad. ').replace('º bimestre de ', 'º bim. ')}${v.rank > 0 ? `<br>${v.rank}º BR` : ''}</small></td>`;
                 }).join('')}

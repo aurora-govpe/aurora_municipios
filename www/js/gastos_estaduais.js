@@ -25,11 +25,11 @@
   window.ESTADO_GASTOS_ESTADUAIS = ESTADO_GASTOS;
 
   const MOD_META = {
-    '40': { label: 'Transf. a Municípios', badge: 'MOD 40', icon: 'fas fa-landmark', cor: '#4f46e5', bg: '#eef2ff' },
-    '41': { label: 'Transf. Municípios (Fundo a Fundo)', badge: 'MOD 41', icon: 'fas fa-building-columns', cor: '#0d9488', bg: '#f0fdfa' },
-    '50': { label: 'Inst. Privadas s/ Fins Lucr.', badge: 'MOD 50', icon: 'fas fa-hand-holding-heart', cor: '#d97706', bg: '#fffbeb' },
-    '70': { label: 'Consórcios Públicos', badge: 'MOD 70', icon: 'fas fa-handshake', cor: '#7c3aed', bg: '#f5f3ff' },
-    '90': { label: 'Aplicações Diretas', badge: 'MOD 90', icon: 'fas fa-diagram-project', cor: '#ff5a26', bg: '#fff7ed' }
+    '40': { label: 'Transf. a Municípios', badge: 'MOD 40', icon: 'icon-nav-gastos-estaduais', cor: '#4f46e5', bg: '#eef2ff' },
+    '41': { label: 'Transf. Municípios (Fundo a Fundo)', badge: 'MOD 41', icon: 'icon-dim-fiscal-institucional', cor: '#0d9488', bg: '#f0fdfa' },
+    '50': { label: 'Inst. Privadas s/ Fins Lucr.', badge: 'MOD 50', icon: 'icon-dim-vulnerabilidade-social', cor: '#d97706', bg: '#fffbeb' },
+    '70': { label: 'Consórcios Públicos', badge: 'MOD 70', icon: 'icon-dim-fiscal-parcerias', cor: '#7c3aed', bg: '#f5f3ff' },
+    '90': { label: 'Aplicações Diretas', badge: 'MOD 90', icon: 'icon-dim-fiscal-transferencias', cor: '#ff5a26', bg: '#fff7ed' }
   };
 
   function esc(str) {
@@ -363,7 +363,7 @@
     const cards = [
       {
         titulo: 'Valor Total Liquidado',
-        icon: 'fas fa-sack-dollar',
+        icon: 'icon-dim-economia-recursos',
         cor: '#ff5a26',
         valor: fmtMoedaCompacta(k.valor_total),
         titleValor: fmtMoeda(k.valor_total),
@@ -379,7 +379,7 @@
       },
       {
         titulo: 'Regionalização no Painel',
-        icon: 'fas fa-map-pin',
+        icon: 'icon-nav-localidade-pin',
         cor: '#4f46e5',
         valor: fmtPct(k.pct_regionalizado, 1),
         titleValor: `${fmtMoeda(k.valor_regionalizado)} regionalizados aos municípios`,
@@ -395,7 +395,7 @@
       },
       {
         titulo: 'Credores Atendidos',
-        icon: 'fas fa-building',
+        icon: 'icon-dim-habitacao-empresas',
         cor: '#0d9488',
         valor: fmtInt(k.qtd_credores),
         titleValor: `${fmtInt(k.qtd_credores)} credores únicos`,
@@ -411,7 +411,7 @@
       },
       {
         titulo: 'Municípios Beneficiados',
-        icon: 'fas fa-city',
+        icon: 'icon-nav-municipios',
         cor: '#d97706',
         valor: fmtInt(k.qtd_municipios),
         titleValor: `${fmtInt(k.qtd_municipios)} municípios`,
@@ -432,7 +432,7 @@
         <div class="aurora-kpi-header">
           <span class="text-slate-600 flex-1 pe-2">${esc(c.titulo)}</span>
           <div class="aurora-kpi-icon" style="background-color: ${c.cor}18 !important; color: ${c.cor} !important;">
-            <i class="${c.icon}" aria-hidden="true"></i>
+            ${window.auroraIcon(c.icon)}
           </div>
         </div>
         <div class="aurora-kpi-body">
@@ -453,13 +453,13 @@
           </div>
           <div class="d-flex align-items-center gap-1 flex-shrink-0 d-print-none">
             <button type="button" class="aurora-kpi-action-btn" onclick="window.rolarParaSecaoGastos('${c.alvo}')" title="Ir para seção correspondente">
-              <i class="fas fa-arrow-right" style="color: #0c2854;" aria-hidden="true"></i>
+              <svg class="aurora-icon" style="color: #0c2854;" aria-hidden="true"><use href="#icon-nav-ir-para"></use></svg>
             </button>
           </div>
         </div>
         <button type="button" class="gastos-kpi-expand-toggle d-print-none" aria-expanded="false" onclick="window.toggleExpandirKPIsGastos()">
           <span>Aprofundar análise</span>
-          <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-expandir-dropdown"></use></svg>
         </button>
         <div class="gastos-kpi-extra">
           ${c.extraHtml}
@@ -475,7 +475,7 @@
     const transf = (data.kpis || {}).consolidado_transf || {};
 
     const cardsHtml = mods.map(m => {
-      const meta = MOD_META[m.codigo] || { label: m.nome, badge: `MOD ${m.codigo}`, icon: 'fas fa-circle', cor: '#ff5a26', bg: '#fff7ed' };
+      const meta = MOD_META[m.codigo] || { label: m.nome, badge: `MOD ${m.codigo}`, icon: 'icon-status-ponto-marcador', cor: '#ff5a26', bg: '#fff7ed' };
       const ativo = ESTADO_GASTOS.modalidades.includes(m.codigo);
       const corTexto = ({ '41': '#0f766e', '50': '#92400e', '90': '#9a3412' })[m.codigo] || meta.cor;
       const borderStyle = ativo ? 'border-color: #ff5a26 !important; box-shadow: 0 0 0 2px rgba(255,90,38,0.2) !important;' : '';
@@ -488,7 +488,7 @@
               <div class="d-flex align-items-center gap-1.5">
                 <span class="text-xs font-black" style="color: ${corTexto};">${esc(fmtPct(m.pct_valor))}</span>
                 <div class="w-7 h-7 rounded-lg d-flex align-items-center justify-content-center" style="background: ${meta.bg}; color: ${meta.cor};">
-                  <i class="${meta.icon} text-xs" aria-hidden="true"></i>
+                  ${window.auroraIcon(meta.icon, 'text-xs')}
                 </div>
               </div>
             </div>
@@ -1189,7 +1189,7 @@
     const selBusca = document.getElementById('gastos_mapa_busca_mun');
     if (selBusca && selBusca.value !== ibge6) selBusca.value = ibge6;
 
-    painel.innerHTML = `<div class="d-flex align-items-center justify-content-center h-100 text-xs text-slate-500 gap-2 py-5"><i class="fas fa-circle-notch fa-spin text-[#ff5a26]"></i>Carregando abertura de ${esc(ibge6)}...</div>`;
+    painel.innerHTML = `<div class="d-flex align-items-center justify-content-center h-100 text-xs text-slate-500 gap-2 py-5"><svg class="aurora-icon aurora-icon-spin text-[#ff5a26]" aria-hidden="true"><use href="#icon-status-carregando"></use></svg>Carregando abertura de ${esc(ibge6)}...</div>`;
 
     const qs = new URLSearchParams({
       anos: (st.anos || []).join(','),
@@ -1269,7 +1269,7 @@
 
         ${temEmendaMun ? `
           <div class="d-flex justify-content-between align-items-center bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3">
-            <span class="text-xs font-bold text-amber-900"><i class="fas fa-file-signature me-1.5"></i>Emendas Parlamentares</span>
+            <span class="text-xs font-bold text-amber-900"><svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-dim-fiscal-emendas"></use></svg>Emendas Parlamentares</span>
             <span class="text-xs font-black text-amber-900" title="${esc(fmtMoeda(det.valor_emendas))}">${esc(fmtMoedaCompacta(det.valor_emendas))} (${esc(fmtPct(det.pct_emendas))})</span>
           </div>
         ` : ''}
@@ -1308,7 +1308,7 @@
     const isPerCapita = st.modoMapa === 'per_capita';
 
     if (resumoBadge) {
-      resumoBadge.innerHTML = `<i class="fas fa-city text-[#ff5a26] me-1"></i>${esc(fmtInt(tot.qtd_municipios))} municípios alcançados &bull; <span class="text-[#c2410c]">${esc(fmtMoedaCompacta(tot.valor_total))}</span>${isPerCapita ? ' <span class="text-slate-500">(exibindo R$/hab.)</span>' : ''}`;
+      resumoBadge.innerHTML = `<svg class="aurora-icon text-[#ff5a26] me-1" aria-hidden="true"><use href="#icon-nav-municipios"></use></svg>${esc(fmtInt(tot.qtd_municipios))} municípios alcançados &bull; <span class="text-[#c2410c]">${esc(fmtMoedaCompacta(tot.valor_total))}</span>${isPerCapita ? ' <span class="text-slate-500">(exibindo R$/hab.)</span>' : ''}`;
     }
 
     if (selBusca) {
@@ -1351,11 +1351,11 @@
     const q1 = maxVal * 0.1, q2 = maxVal * 0.3, q3 = maxVal * 0.6;
     if (legendaEl) {
       legendaEl.innerHTML = `
-        <span><i class="fas fa-square" style="color:#fff7ed;border:1px solid #cbd5e1;"></i> Sem gasto</span>
-        <span><i class="fas fa-square" style="color:#fed7aa;"></i> Até ${esc(fmtLim(q1))}</span>
-        <span><i class="fas fa-square" style="color:#fb923c;"></i> Até ${esc(fmtLim(q2))}</span>
-        <span><i class="fas fa-square" style="color:#ea580c;"></i> Até ${esc(fmtLim(q3))}</span>
-        <span><i class="fas fa-square" style="color:#9a3412;"></i> &gt; ${esc(fmtLim(q3))}</span>
+        <span><svg class="aurora-icon" style="color:#fff7ed;border:1px solid #cbd5e1;" aria-hidden="true"><use href="#icon-status-quadrado-marcador"></use></svg> Sem gasto</span>
+        <span><svg class="aurora-icon" style="color:#fed7aa;" aria-hidden="true"><use href="#icon-status-quadrado-marcador"></use></svg> Até ${esc(fmtLim(q1))}</span>
+        <span><svg class="aurora-icon" style="color:#fb923c;" aria-hidden="true"><use href="#icon-status-quadrado-marcador"></use></svg> Até ${esc(fmtLim(q2))}</span>
+        <span><svg class="aurora-icon" style="color:#ea580c;" aria-hidden="true"><use href="#icon-status-quadrado-marcador"></use></svg> Até ${esc(fmtLim(q3))}</span>
+        <span><svg class="aurora-icon" style="color:#9a3412;" aria-hidden="true"><use href="#icon-status-quadrado-marcador"></use></svg> &gt; ${esc(fmtLim(q3))}</span>
       `;
     }
 
@@ -1415,7 +1415,7 @@
             .map(te => `<div class="text-[10px] text-slate-600 text-truncate">&bull; ${esc(te.razao_social)}: <strong>${esc(fmtMoedaCompacta(te.valor_liquidado))}</strong></div>`).join('');
 
           const emendaMunHtml = Number(m.valor_emendas || 0) > 0
-            ? `<div class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mb-1 d-inline-block"><i class="fas fa-file-signature me-1"></i>Emendas: ${esc(fmtMoedaCompacta(m.valor_emendas))} (${esc(fmtPct(m.pct_emendas))})</div>`
+            ? `<div class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mb-1 d-inline-block"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-fiscal-emendas"></use></svg>Emendas: ${esc(fmtMoedaCompacta(m.valor_emendas))} (${esc(fmtPct(m.pct_emendas))})</div>`
             : '';
 
           const perCapitaHtml = Number(m.populacao || 0) > 0

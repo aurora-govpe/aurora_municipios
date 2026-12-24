@@ -28,6 +28,8 @@ type NTCatalogoItem struct {
 	EixoMatriz    string   `json:"eixo_matriz"`
 	NTsMatrizCods string   `json:"nts_matriz_cods"`
 	StatusMatriz  string   `json:"status_matriz"`
+	Responsavel   string   `json:"responsavel"`
+	Observacoes   string   `json:"observacoes"`
 }
 
 type SobreMembro struct {
@@ -109,8 +111,54 @@ func isAtivoRegistro(val string) bool {
 	return v == "" || v == "sim" || v == "true" || v == "1" || v == "s"
 }
 
+var orgaosPermitidosNTs = map[string]bool{
+	"PALÁCIO":                        true,
+	"PALACIO":                        true,
+	"PALÁCIO DO CAMPO DAS PRINCESAS": true,
+	"PALACIO DO CAMPO DAS PRINCESAS": true,
+	"SAESPRI":                        true,
+	"SEPLAG":                         true,
+}
+
+func normalizarOrgaoSetor(setorCompleto string) string {
+	replacer := strings.NewReplacer("–", "-", "—", "-")
+	setorNorm := strings.TrimSpace(replacer.Replace(setorCompleto))
+	if setorNorm == "" || setorNorm == "-" {
+		return ""
+	}
+	orgao := strings.ToUpper(strings.TrimSpace(strings.Split(setorNorm, "-")[0]))
+	if orgao == "" || orgao == "NÃO INFORMADO" || orgao == "NAO INFORMADO" {
+		return ""
+	}
+	return orgao
+}
+
+// podeVerNTs restringe a aba NTs e suas APIs aos setores PALÁCIO, SAESPRI e SEPLAG.
+// Fail-closed: header ausente, vazio ou não reconhecido retorna false.
+func podeVerNTs(c *gin.Context) bool {
+	orgao := normalizarOrgaoSetor(c.GetHeader("X-Ruscker-User-Setor"))
+	return orgaosPermitidosNTs[orgao]
+}
+
+// GetWhoAmI expõe a identidade básica do usuário propagada pelo proxy Ruscker.
+func GetWhoAmI(c *gin.Context) {
+	usuario := strings.TrimSpace(c.GetHeader("X-Sp-Userid"))
+	setor := strings.TrimSpace(c.GetHeader("X-Ruscker-User-Setor"))
+	grupos := strings.TrimSpace(c.GetHeader("X-Sp-Usergroups"))
+	c.JSON(http.StatusOK, gin.H{
+		"usuario":      usuario,
+		"setor":        setor,
+		"grupos":       grupos,
+		"pode_ver_nts": podeVerNTs(c),
+	})
+}
+
 // GetNTsCatalogo lista todas as Notas Técnicas a partir de data/NTs/nts_catalogo.csv e arquivos NT*.html na pasta.
 func GetNTsCatalogo(c *gin.Context) {
+	if !podeVerNTs(c) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Acesso restrito aos setores PALÁCIO, SAESPRI e SEPLAG."})
+		return
+	}
 	dir := resolverSubdirDados("NTs")
 	var itens []NTCatalogoItem
 	vistos := make(map[string]bool)
@@ -169,6 +217,8 @@ func GetNTsCatalogo(c *gin.Context) {
 				EixoMatriz:    strings.TrimSpace(r["eixo_matriz"]),
 				NTsMatrizCods: strings.TrimSpace(r["nts_matriz_cods"]),
 				StatusMatriz:  strings.TrimSpace(r["status_matriz"]),
+				Responsavel:   strings.TrimSpace(r["responsavel"]),
+				Observacoes:   strings.TrimSpace(r["observacoes"]),
 			})
 			vistos[arq] = true
 		}
@@ -240,55 +290,144 @@ func GetNTsCatalogo(c *gin.Context) {
 		}
 	}
 
-	eixosSet := make(map[string]bool)
-	var mTotal, mConcluidas, mValidacao, mElaboracao, mLevantamento, mPendentes, mRestritas int
+	type NTEixoResumo struct {
+		Eixo             string   `json:"eixo"`
+		EixoNome         string   `json:"eixo_nome"`
+		TemasTotal       int      `json:"temas_total"`
+		TemasRespondidos int      `json:"temas_respondidos"`
+		TemasRestritos   int      `json:"temas_restritos"`
+		StatusEixo       string   `json:"status_eixo"`
+		Responsaveis     []string `json:"responsaveis"`
+		Observacoes      []string `json:"observacoes"`
+	}
+	type NTTemaItem struct {
+		Eixo            string `json:"eixo"`
+		EixoNome        string `json:"eixo_nome"`
+		IDPonto         string `json:"id_ponto"`
+		Tema            string `json:"tema"`
+		CodigoNT        string `json:"codigo_nt"`
+		Responsavel     string `json:"responsavel"`
+		Status          string `json:"status"`
+		Respondido      bool   `json:"respondido"`
+		PublicadaAurora string `json:"publicada_aurora"`
+		Observacao      string `json:"observacao"`
+	}
+
+	eixoMap := make(map[string]*NTEixoResumo)
+	eixoRespSeen := make(map[string]map[string]bool)
+	eixoObsSeen := make(map[string]map[string]bool)
+	temas := make([]NTTemaItem, 0, 100)
+	var temasTotal, temasRespondidos, temasRestritos int
+
 	if matrizRows, errM := lerCSVRegistros(filepath.Join(dir, "nts_matriz_seminario.csv")); errM == nil {
 		for _, r := range matrizRows {
-			cod := strings.TrimSpace(r["codigo_nt"])
-			if cod == "" {
+			eixo := strings.TrimSpace(r["eixo"])
+			tema := strings.TrimSpace(r["tema"])
+			if eixo == "" || tema == "" {
 				continue
 			}
-			mTotal++
-			if ex := strings.TrimSpace(r["eixo"]); ex != "" {
-				eixosSet[ex] = true
-			}
-			st := strings.ToLower(strings.TrimSpace(r["status"]))
+			eixoNome := strings.TrimSpace(r["eixo_nome"])
+			resp := strings.TrimSpace(r["responsavel"])
+			obs := strings.TrimSpace(r["observacao"])
+			st := strings.TrimSpace(r["status"])
 			pub := strings.ToLower(strings.TrimSpace(r["publicada_aurora"]))
-			switch {
-			case strings.Contains(st, "conclu"):
-				mConcluidas++
-				if pub == "nao" || pub == "não" {
-					mRestritas++
+			respondido := strings.Contains(strings.ToLower(st), "conclu")
+			isRestrito := respondido && (pub == "nao" || pub == "não")
+
+			temasTotal++
+			if respondido {
+				temasRespondidos++
+				if isRestrito {
+					temasRestritos++
 				}
-			case strings.Contains(st, "valida"):
-				mValidacao++
-			case strings.Contains(st, "elabora"):
-				mElaboracao++
-			case strings.Contains(st, "levantamento"):
-				mLevantamento++
-			default:
-				mPendentes++
+			}
+
+			temas = append(temas, NTTemaItem{
+				Eixo:            eixo,
+				EixoNome:        eixoNome,
+				IDPonto:         strings.TrimSpace(r["id_ponto"]),
+				Tema:            tema,
+				CodigoNT:        strings.TrimSpace(r["codigo_nt"]),
+				Responsavel:     resp,
+				Status:          st,
+				Respondido:      respondido,
+				PublicadaAurora: pub,
+				Observacao:      obs,
+			})
+
+			ex, ok := eixoMap[eixo]
+			if !ok {
+				ex = &NTEixoResumo{
+					Eixo:         eixo,
+					EixoNome:     eixoNome,
+					Responsaveis: []string{},
+					Observacoes:  []string{},
+				}
+				eixoMap[eixo] = ex
+				eixoRespSeen[eixo] = make(map[string]bool)
+				eixoObsSeen[eixo] = make(map[string]bool)
+			}
+			ex.TemasTotal++
+			if respondido {
+				ex.TemasRespondidos++
+				if isRestrito {
+					ex.TemasRestritos++
+				}
+			}
+			if resp != "" && !eixoRespSeen[eixo][resp] {
+				eixoRespSeen[eixo][resp] = true
+				ex.Responsaveis = append(ex.Responsaveis, resp)
+			}
+			if obs != "" && !strings.EqualFold(obs, "NT disponível no Aurora") && !eixoObsSeen[eixo][obs] {
+				eixoObsSeen[eixo][obs] = true
+				ex.Observacoes = append(ex.Observacoes, obs)
 			}
 		}
 	}
+
+	eixos := make([]NTEixoResumo, 0, len(eixoMap))
+	var eixosConcluidos, eixosParciais, eixosEmAberto int
+	for _, ex := range eixoMap {
+		switch {
+		case ex.TemasTotal > 0 && ex.TemasRespondidos == ex.TemasTotal:
+			ex.StatusEixo = "Concluído"
+			eixosConcluidos++
+		case ex.TemasRespondidos > 0:
+			ex.StatusEixo = "Parcial"
+			eixosParciais++
+		default:
+			ex.StatusEixo = "Em aberto"
+			eixosEmAberto++
+		}
+		sort.Strings(ex.Responsaveis)
+		eixos = append(eixos, *ex)
+	}
+	sort.Slice(eixos, func(i, j int) bool {
+		return eixos[i].Eixo < eixos[j].Eixo
+	})
+	sort.Slice(temas, func(i, j int) bool {
+		return temas[i].IDPonto < temas[j].IDPonto
+	})
 
 	c.JSON(http.StatusOK, gin.H{
 		"total": len(itens),
 		"nts":   itens,
 		"resumo": gin.H{
-			"publicacoes_aurora": len(itens),
-			"nts_regulares":      pubRegulares,
-			"nts_ad_hoc":         pubAdHoc,
-			"relatorios":         pubRelatorios,
-			"matriz_eixos":       len(eixosSet),
-			"matriz_total":       mTotal,
-			"matriz_concluidas":  mConcluidas,
-			"matriz_validacao":   mValidacao,
-			"matriz_elaboracao":  mElaboracao,
-			"matriz_levantamento": mLevantamento,
-			"matriz_pendentes":   mPendentes,
-			"matriz_restritas":   mRestritas,
+			"publicacoes_aurora":    len(itens),
+			"nts_regulares":         pubRegulares,
+			"nts_ad_hoc":            pubAdHoc,
+			"relatorios":            pubRelatorios,
+			"matriz_eixos":          len(eixos),
+			"eixos_concluidos":      eixosConcluidos,
+			"eixos_parciais":        eixosParciais,
+			"eixos_em_aberto":       eixosEmAberto,
+			"temas_total":           temasTotal,
+			"temas_respondidos":     temasRespondidos,
+			"temas_nao_respondidos": temasTotal - temasRespondidos,
+			"temas_restritos":       temasRestritos,
 		},
+		"eixos": eixos,
+		"temas": temas,
 	})
 }
 
@@ -305,6 +444,10 @@ var escapesCompartilhamentoNT = strings.NewReplacer(
 
 // GetNTArquivo atende o leitor e os links diretos das publicações.
 func GetNTArquivo(c *gin.Context) {
+	if !podeVerNTs(c) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Acesso restrito aos setores PALÁCIO, SAESPRI e SEPLAG."})
+		return
+	}
 	arquivo := filepath.Base(strings.TrimSpace(c.Param("arquivo")))
 	if arquivo == "" || arquivo == "." || strings.Contains(arquivo, "..") || !strings.HasSuffix(strings.ToLower(arquivo), ".html") {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Arquivo de Nota Técnica inválido"})

@@ -2467,7 +2467,7 @@
     } else {
       const box = document.getElementById('mapas_ufs_meta_box');
       if (box) {
-        box.innerHTML = `<span class="text-amber-300 font-bold"><i class="fas fa-triangle-exclamation me-1"></i>Malha das UFs não encontrada.</span><br/>Verifique se <code>ufs_brasil.geojson</code> está acessível em <code>data/geojson/</code> (ou defina <code>AURORA_DATA_DIR</code>).`;
+        box.innerHTML = `<span class="text-amber-300 font-bold"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-status-alerta-atencao"></use></svg>Malha das UFs não encontrada.</span><br/>Verifique se <code>ufs_brasil.geojson</code> está acessível em <code>data/geojson/</code> (ou defina <code>AURORA_DATA_DIR</code>).`;
       }
     }
     if (!ESTADO.ufsIniciado) {

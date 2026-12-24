@@ -31,10 +31,47 @@ window.aplicarHashRota = function(hashRaw) {
   }
 };
 
-window.iniciarApp = function() {
+window.AURORA_PODE_VER_NTS = false;
+window.AURORA_WHOAMI_CARREGADO = false;
+
+window.verificarPermissaoNTs = async function() {
+  if (window.AURORA_WHOAMI_CARREGADO) return window.AURORA_PODE_VER_NTS;
+  const bp = window.basePath || '';
+  try {
+    let res = await window.fetchSeguro(`${bp}/api/whoami`.replace(/\/+/g, '/'));
+    if (!res || !res.ok) res = await window.fetchSeguro(`${bp}/whoami`.replace(/\/+/g, '/'));
+    if (res && res.ok) {
+      const data = await res.json();
+      window.AURORA_USUARIO = data;
+      window.AURORA_PODE_VER_NTS = Boolean(data && data.pode_ver_nts);
+    } else {
+      window.AURORA_PODE_VER_NTS = false;
+    }
+  } catch (e) {
+    console.warn('[Auth] Erro ao verificar permissões do usuário:', e);
+    window.AURORA_PODE_VER_NTS = false;
+  }
+  window.AURORA_WHOAMI_CARREGADO = true;
+  const navNts = document.getElementById('nav_item_nts');
+  if (navNts) {
+    navNts.classList.toggle('d-none', !window.AURORA_PODE_VER_NTS);
+  }
+  return window.AURORA_PODE_VER_NTS;
+};
+
+window.iniciarApp = async function() {
   console.log("[MASTER] Iniciando App Aurora...");
   document.body.classList.add('logado');
   const hashInicial = (window.location.hash || '').replace(/^#\/?/, '').trim();
+  const normHash = normalizarAba(hashInicial.split('?')[0]);
+  const isRotaNT = normHash.includes('nt') || normHash.includes('nota');
+
+  if (isRotaNT) {
+    await window.verificarPermissaoNTs();
+  } else {
+    window.verificarPermissaoNTs();
+  }
+
   if (hashInicial) {
     window.aplicarHashRota(hashInicial);
   } else if (typeof window.carregarDadosLanding === 'function') {
@@ -109,7 +146,7 @@ window.enviarMensagemAurora = async function() {
   const typingId = "typing-" + Date.now();
   msgArea.insertAdjacentHTML('beforeend', `
     <div id="${typingId}" class="self-start bg-white border border-slate-200 text-slate-500 p-3 rounded-2xl rounded-tl-none max-w-[85%] shadow-sm flex items-center gap-2">
-      <i class="fas fa-circle-notch fa-spin"></i> Aurora está pensando...
+      <svg class="aurora-icon aurora-icon-spin" aria-hidden="true"><use href="#icon-status-carregando"></use></svg> Aurora está pensando...
     </div>
   `);
   msgArea.scrollTop = msgArea.scrollHeight;
@@ -255,6 +292,10 @@ window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
   if (!window.AURORA_ENABLE_PROGRAMAS && (norm.includes('programa') || norm.includes('temat') || norm.includes('pauta'))) {
     norm = 'inicio';
   }
+  if (!window.AURORA_PODE_VER_NTS && (norm.includes('nt') || norm.includes('nota'))) {
+    norm = 'inicio';
+    skipHash = false;
+  }
   console.log("[Navegação] Mudando para aba:", nomeAba, "-> normalizado:", norm);
 
   // 1. Oculta todos os tab-panes
@@ -346,10 +387,10 @@ window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
       labelEl.textContent = botaoAtivar.textContent.trim();
     }
     const iconEl = document.getElementById('aurora_nav_ativa_icon');
-    const srcIcon = botaoAtivar.querySelector('i');
-    if (iconEl && srcIcon) {
-      const cls = Array.from(srcIcon.classList).filter(c => c !== 'w-4' && c !== 'text-center').join(' ');
-      iconEl.className = cls;
+    const srcUse = botaoAtivar.querySelector('svg use');
+    const dstUse = iconEl ? iconEl.querySelector('use') : null;
+    if (dstUse && srcUse) {
+      dstUse.setAttribute('href', srcUse.getAttribute('href'));
     }
   }
 
@@ -494,7 +535,7 @@ window.mudarAbaAurora = function(nomeAba, elemento, skipHash) {
       window.dispatchEvent(new Event('resize'));
     }, 150);
   } else if (isAbaNTs) {
-    if (typeof window.carregarCatalogoNTs === 'function') {
+    if (window.AURORA_PODE_VER_NTS && typeof window.carregarCatalogoNTs === 'function') {
       window.carregarCatalogoNTs();
     }
   } else if (isAbaSobre) {
@@ -709,37 +750,37 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
                     <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
                         <span class="badge text-wrap bg-white text-orange-950 font-black px-3 py-1.5 rounded-pill uppercase tracking-wider text-xs shadow-xs">
-                            <i class="fas fa-layer-group me-1 text-[#ff5a26]"></i> Painel Integrado de Programas
+                            <svg class="aurora-icon me-1 text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg> Painel Integrado de Programas
                         </span>
                         <span class="text-orange-100 font-semibold text-xs">Governo de Pernambuco &bull; Visão Transversal das Entregas Estruturadoras</span>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-utensils me-1 text-amber-300"></i> ${funcCoz} Cozinhas Ativas
+                            <svg class="aurora-icon me-1 text-amber-300" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg> ${funcCoz} Cozinhas Ativas
                         </span>
                         <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-trowel-bricks me-1 text-orange-300"></i> ${totalObras} Obras Públicas
+                            <svg class="aurora-icon me-1 text-orange-300" aria-hidden="true"><use href="#icon-acao-editar-obras"></use></svg> ${totalObras} Obras Públicas
                         </span>
                         <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-shapes me-1 text-rose-300"></i> ${totalCreches} Creches
+                            <svg class="aurora-icon me-1 text-rose-300" aria-hidden="true"><use href="#icon-dim-diversidade-setorial"></use></svg> ${totalCreches} Creches
                         </span>
                         <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-bus me-1 text-yellow-300"></i> ${totalVeiculosTransp} Ônibus/Vans
+                            <svg class="aurora-icon me-1 text-yellow-300" aria-hidden="true"><use href="#icon-dim-infraestrutura-obras"></use></svg> ${totalVeiculosTransp} Ônibus/Vans
                         </span>
                         <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-house-chimney me-1 text-teal-300"></i> ${totalUh.toLocaleString('pt-BR')} Moradias
+                            <svg class="aurora-icon me-1 text-teal-300" aria-hidden="true"><use href="#icon-nav-inicio"></use></svg> ${totalUh.toLocaleString('pt-BR')} Moradias
                         </span>
                         <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-lightbulb me-1 text-emerald-300"></i> ${pontosIluminaExec.toLocaleString('pt-BR')} Pontos LED
+                            <svg class="aurora-icon me-1 text-emerald-300" aria-hidden="true"><use href="#icon-dim-conhecimento-inovacao"></use></svg> ${pontosIluminaExec.toLocaleString('pt-BR')} Pontos LED
                         </span>
                         <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-droplet me-1 text-cyan-300"></i> ${formataMoedaCompacta(invAgua)} em Águas
+                            <svg class="aurora-icon me-1 text-cyan-300" aria-hidden="true"><use href="#icon-dim-saneamento-agua"></use></svg> ${formataMoedaCompacta(invAgua)} em Águas
                         </span>
                         <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-road me-1 text-indigo-300"></i> ${concluidasEstradas} Rodovias Entregues
+                            <svg class="aurora-icon me-1 text-indigo-300" aria-hidden="true"><use href="#icon-dim-infraestrutura-obras"></use></svg> ${concluidasEstradas} Rodovias Entregues
                         </span>
                         <span class="badge bg-black/25 text-white border border-white/20 rounded-pill px-3 py-1 text-xs">
-                            <i class="fas fa-building-columns me-1 text-purple-300"></i> ${munsAptos} Muns CAPAG A/B
+                            <svg class="aurora-icon me-1 text-purple-300" aria-hidden="true"><use href="#icon-dim-fiscal-institucional"></use></svg> ${munsAptos} Muns CAPAG A/B
                         </span>
                     </div>
                 </div>
@@ -754,7 +795,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <!-- 1. SUPERAÇÃO DA POBREZA E SEGURANÇA ALIMENTAR -->
                 <div class="resumo-dim-card cursor-pointer hover:shadow-md transition-all" style="border-top: 4px solid #D97706;" onclick="window.alternarPautaResumos('cozinhas', document.getElementById('btn_pauta_resumo_cozinhas'))">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-utensils text-amber-600 me-1.5"></i> Superação da Pobreza</span>
+                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><svg class="aurora-icon text-amber-600 me-1.5" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg> Superação da Pobreza</span>
                         <span class="badge bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold rounded-pill px-2">${funcCoz} Cozinhas</span>
                     </div>
                     <div class="space-y-1 mb-2.5 text-xs">
@@ -771,7 +812,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <!-- 2. OBRAS PÚBLICAS E EQUIPAMENTOS -->
                 <div class="resumo-dim-card cursor-pointer hover:shadow-md transition-all" style="border-top: 4px solid #EA580C;" onclick="window.alternarPautaResumos('obras', document.getElementById('btn_pauta_resumo_obras'))">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-trowel-bricks text-[#ea580c] me-1.5"></i> Obras Públicas</span>
+                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><svg class="aurora-icon text-[#ea580c] me-1.5" aria-hidden="true"><use href="#icon-acao-editar-obras"></use></svg> Obras Públicas</span>
                         <span class="badge bg-orange-50 text-[#c2410c] border border-orange-200 text-[10px] font-bold rounded-pill px-2">${totalObras} Obras</span>
                     </div>
                     <div class="space-y-1 mb-2.5 text-xs">
@@ -788,7 +829,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <!-- 3. CRECHES E EDUCAÇÃO INFANTIL -->
                 <div class="resumo-dim-card cursor-pointer hover:shadow-md transition-all" style="border-top: 4px solid #F43F5E;" onclick="window.alternarPautaResumos('creches', document.getElementById('btn_pauta_resumo_creches'))">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-shapes text-rose-500 me-1.5"></i> Creches &amp; Pré-Escola</span>
+                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><svg class="aurora-icon text-rose-500 me-1.5" aria-hidden="true"><use href="#icon-dim-diversidade-setorial"></use></svg> Creches &amp; Pré-Escola</span>
                         <span class="badge bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold rounded-pill px-2">${totalCreches} Creches</span>
                     </div>
                     <div class="space-y-1 mb-2.5 text-xs">
@@ -805,7 +846,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <!-- 4. EDUCAÇÃO / TRANSPORTE ESCOLAR -->
                 <div class="resumo-dim-card cursor-pointer hover:shadow-md transition-all" style="border-top: 4px solid #EAB308;" onclick="window.alternarPautaResumos('educacao', document.getElementById('btn_pauta_resumo_educacao'))">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-bus-school text-yellow-500 me-1.5"></i> Transporte Escolar</span>
+                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><svg class="aurora-icon text-yellow-500 me-1.5" aria-hidden="true"><use href="#icon-dim-infraestrutura-obras"></use></svg> Transporte Escolar</span>
                         <span class="badge bg-yellow-50 text-yellow-800 border border-yellow-200 text-[10px] font-bold rounded-pill px-2">${totalVeiculosTransp} Veículos</span>
                     </div>
                     <div class="space-y-1 mb-2.5 text-xs">
@@ -822,7 +863,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <!-- 5. HABITAÇÃO E REGULARIZAÇÃO FUNDIÁRIA -->
                 <div class="resumo-dim-card cursor-pointer hover:shadow-md transition-all" style="border-top: 4px solid #0D9488;" onclick="window.alternarPautaResumos('habitacao', document.getElementById('btn_pauta_resumo_habitacao'))">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-house-chimney text-teal-600 me-1.5"></i> Habitação &amp; REURB</span>
+                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><svg class="aurora-icon text-teal-600 me-1.5" aria-hidden="true"><use href="#icon-nav-inicio"></use></svg> Habitação &amp; REURB</span>
                         <span class="badge bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-bold rounded-pill px-2">${totalUh.toLocaleString('pt-BR')} UH</span>
                     </div>
                     <div class="space-y-1 mb-2.5 text-xs">
@@ -839,7 +880,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <!-- 6. EFICIÊNCIA ENERGÉTICA (ILUMINA PE) -->
                 <div class="resumo-dim-card cursor-pointer hover:shadow-md transition-all" style="border-top: 4px solid #10B981;" onclick="window.alternarPautaResumos('iluminacao', document.getElementById('btn_pauta_resumo_iluminacao'))">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-lightbulb text-emerald-500 me-1.5"></i> Eficiência Energética</span>
+                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><svg class="aurora-icon text-emerald-500 me-1.5" aria-hidden="true"><use href="#icon-dim-conhecimento-inovacao"></use></svg> Eficiência Energética</span>
                         <span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold rounded-pill px-2">${pontosIluminaExec.toLocaleString('pt-BR')} LED</span>
                     </div>
                     <div class="space-y-1 mb-2.5 text-xs">
@@ -856,7 +897,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <!-- 7. ÁGUAS DE PERNAMBUCO -->
                 <div class="resumo-dim-card cursor-pointer hover:shadow-md transition-all" style="border-top: 4px solid #0284C7;" onclick="window.alternarPautaResumos('aguas', document.getElementById('btn_pauta_resumo_aguas'))">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-droplet text-sky-600 me-1.5"></i> Segurança Hídrica</span>
+                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><svg class="aurora-icon text-sky-600 me-1.5" aria-hidden="true"><use href="#icon-dim-saneamento-agua"></use></svg> Segurança Hídrica</span>
                         <span class="badge bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold rounded-pill px-2">${formataMoedaCompacta(invAgua)}</span>
                     </div>
                     <div class="space-y-1 mb-2.5 text-xs">
@@ -873,7 +914,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <!-- 8. ESTRADAS DE PERNAMBUCO -->
                 <div class="resumo-dim-card cursor-pointer hover:shadow-md transition-all" style="border-top: 4px solid #4F46E5;" onclick="window.alternarPautaResumos('estradas', document.getElementById('btn_pauta_resumo_estradas'))">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-road text-indigo-600 me-1.5"></i> Conectividade Logística</span>
+                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><svg class="aurora-icon text-indigo-600 me-1.5" aria-hidden="true"><use href="#icon-dim-infraestrutura-obras"></use></svg> Conectividade Logística</span>
                         <span class="badge bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold rounded-pill px-2">${totalObrasEstradas} Obras</span>
                     </div>
                     <div class="space-y-1 mb-2.5 text-xs">
@@ -890,7 +931,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
                 <!-- 9. CAPACIDADE FISCAL DOS MUNICÍPIOS -->
                 <div class="resumo-dim-card cursor-pointer hover:shadow-md transition-all" style="border-top: 4px solid #9333EA;" onclick="window.alternarPautaResumos('capag', document.getElementById('btn_pauta_resumo_capag'))">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><i class="fas fa-building-columns text-purple-600 me-1.5"></i> Sustentabilidade Fiscal</span>
+                        <span class="font-black text-slate-800 text-xs uppercase tracking-wider"><svg class="aurora-icon text-purple-600 me-1.5" aria-hidden="true"><use href="#icon-dim-fiscal-institucional"></use></svg> Sustentabilidade Fiscal</span>
                         <span class="badge bg-purple-50 text-purple-700 border border-purple-200 text-[10px] font-bold rounded-pill px-2">${munsAptos} Aptos</span>
                     </div>
                     <div class="space-y-1 mb-2.5 text-xs">
@@ -922,11 +963,11 @@ window.togglePainelExecutivoProgramas = function() {
   const $txt = $('#txt_toggle_painel_programas');
   if ($cont.is(':visible')) {
     $cont.slideUp(200);
-    $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+    $icon.find('use').attr('href', '#icon-acao-expandir-dropdown');
     $txt.text('Expandir Painel');
   } else {
     $cont.slideDown(200);
-    $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+    $icon.find('use').attr('href', '#icon-acao-recolher-dropdown');
     $txt.text('Recolher Painel');
   }
 };
@@ -963,6 +1004,8 @@ window.carregarCatalogoNTs = async function() {
       const json = await res.json();
       window.NT_CATALOGO = Array.isArray(json.nts) ? json.nts : [];
       window.NT_RESUMO = json.resumo || null;
+      window.NT_EIXOS = Array.isArray(json.eixos) ? json.eixos : [];
+      window.NT_TEMAS = Array.isArray(json.temas) ? json.temas : [];
     }
   } catch (e) {
     console.warn('[NTs] Erro ao carregar catálogo:', e);
@@ -979,40 +1022,39 @@ window.carregarCatalogoNTs = async function() {
   const resumoEl = document.getElementById('nts_resumo_kpis');
   const r = window.NT_RESUMO;
   if (resumoEl && r) {
-    const pctConc = r.matriz_total > 0 ? ((r.matriz_concluidas / r.matriz_total) * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0,0';
-    const emAberto = (r.matriz_validacao || 0) + (r.matriz_elaboracao || 0) + (r.matriz_levantamento || 0) + (r.matriz_pendentes || 0);
+    const pctTemas = r.temas_total > 0 ? ((r.temas_respondidos / r.temas_total) * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0,0';
     const cards = [
       {
-        titulo: 'NTs na Matriz (14 Eixos)',
-        valor: r.matriz_total || 0,
-        sub: `${r.matriz_eixos || 14} eixos do Seminário PE`,
-        icon: 'fas fa-list-check',
+        titulo: 'Eixos da Matriz (Seminário)',
+        valor: r.matriz_eixos || 0,
+        sub: `${r.eixos_concluidos || 0} concl. · ${r.eixos_parciais || 0} parc. · ${r.eixos_em_aberto || 0} aberto`,
+        icon: 'icon-nav-mapas',
         cor: '#0c2854',
-        badges: [`${r.matriz_eixos || 14} Eixos`, 'Únicas']
+        badges: [`${r.eixos_concluidos || 0} Concluídos`, `${r.eixos_parciais || 0} Parciais`]
       },
       {
-        titulo: 'Concluídas (Matriz)',
-        valor: r.matriz_concluidas || 0,
-        sub: `${pctConc}% das NTs previstas`,
-        icon: 'fas fa-circle-check',
+        titulo: 'Temas Respondidos',
+        valor: `${r.temas_respondidos || 0}/${r.temas_total || 0}`,
+        sub: `${pctTemas}% dos pontos atendidos`,
+        icon: 'icon-status-sucesso',
         cor: '#059669',
-        badges: r.matriz_restritas ? [`${r.matriz_concluidas - r.matriz_restritas} no Aurora`, `${r.matriz_restritas} restrita`] : ['No Aurora']
+        badges: r.temas_restritos ? [`${r.temas_restritos} restrito(s)`, `${r.temas_nao_respondidos || 0} pendente(s)`] : [`${r.temas_nao_respondidos || 0} pendente(s)`]
       },
       {
         titulo: 'Publicações no Aurora',
         valor: r.publicacoes_aurora || window.NT_CATALOGO.length,
         sub: `${r.nts_regulares || 0} regulares · ${r.nts_ad_hoc || 0} ad hoc · ${r.relatorios || 0} rel.`,
-        icon: 'fas fa-book-open',
+        icon: 'icon-acao-metodologia-calculo',
         cor: '#ff5a26',
         badges: [`${r.nts_ad_hoc || 0} Ad Hoc`, `${r.relatorios || 0} Relatório`]
       },
       {
-        titulo: 'Em Andamento / Pendentes',
-        valor: emAberto,
-        sub: `${r.matriz_validacao || 0} valid. · ${r.matriz_elaboracao || 0} elab. · ${r.matriz_levantamento || 0} levant. · ${r.matriz_pendentes || 0} pend.`,
-        icon: 'fas fa-hourglass-half',
+        titulo: 'Temas Não Respondidos',
+        valor: r.temas_nao_respondidos || 0,
+        sub: 'Aguardando dados, validação ou ofício',
+        icon: 'icon-status-pendente-tempo',
         cor: '#d97706',
-        badges: [`${r.matriz_levantamento || 0} Levantamento`, `${r.matriz_pendentes || 0} Pendente`]
+        badges: [`${r.eixos_em_aberto || 0} eixo(s) em aberto`]
       }
     ];
     resumoEl.innerHTML = cards.map(c => `
@@ -1020,7 +1062,7 @@ window.carregarCatalogoNTs = async function() {
         <div class="aurora-kpi-header">
           <span class="text-slate-600 flex-1 pe-2">${escapeHtmlAurora(c.titulo)}</span>
           <div class="aurora-kpi-icon" style="background-color: ${c.cor}18 !important; color: ${c.cor} !important;">
-            <i class="${c.icon}" aria-hidden="true"></i>
+            ${window.auroraIcon(c.icon)}
           </div>
         </div>
         <div class="aurora-kpi-body">
@@ -1032,6 +1074,39 @@ window.carregarCatalogoNTs = async function() {
         </div>
       </div>`).join('');
     resumoEl.classList.remove('d-none');
+  }
+
+  const matrizPanel = document.getElementById('nts_matriz_panel');
+  const tbodyEixos = document.getElementById('nts_tbody_eixos');
+  if (matrizPanel && tbodyEixos && Array.isArray(window.NT_EIXOS) && window.NT_EIXOS.length > 0) {
+    const corStatusEixo = {
+      'Concluído': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      'Parcial': 'bg-amber-50 text-amber-800 border-amber-200',
+      'Em aberto': 'bg-rose-50 text-rose-800 border-rose-200'
+    };
+    tbodyEixos.innerHTML = window.NT_EIXOS.map(ex => {
+      const cls = corStatusEixo[ex.status_eixo] || 'bg-slate-100 text-slate-700 border-slate-200';
+      const obsTxt = (ex.observacoes || []).length
+        ? ex.observacoes.join(' · ')
+        : (ex.status_eixo === 'Concluído' ? 'Todos os temas concluídos' : '—');
+      return `
+        <tr>
+          <td><strong>${escapeHtmlAurora(ex.eixo)}</strong><div class="text-[11px] text-slate-500">${escapeHtmlAurora(ex.eixo_nome)}</div></td>
+          <td class="text-center fw-bold">${ex.temas_respondidos}/${ex.temas_total}</td>
+          <td class="text-center"><span class="badge ${cls} border rounded-pill px-2 py-0.5 text-[10px] font-bold">${escapeHtmlAurora(ex.status_eixo)}</span></td>
+          <td class="text-slate-700">${escapeHtmlAurora((ex.responsaveis || []).join('; ') || '—')}</td>
+          <td class="text-slate-600 text-[11px]">${escapeHtmlAurora(obsTxt)}</td>
+        </tr>`;
+    }).join('');
+
+    const selEixo = document.getElementById('nts_temas_filtro_eixo');
+    if (selEixo) {
+      selEixo.innerHTML = '<option value="todos">Todos os eixos</option>' +
+        window.NT_EIXOS.map(ex => `<option value="${escapeHtmlAurora(ex.eixo)}">${escapeHtmlAurora(ex.eixo)}</option>`).join('');
+    }
+    window.NT_TEMA_STATUS_ATIVO = 'todos';
+    window.renderizarTemasMatrizNT();
+    matrizPanel.classList.remove('d-none');
   }
 
   const sel = document.getElementById('select_nt_ativa');
@@ -1057,6 +1132,50 @@ window.carregarCatalogoNTs = async function() {
   }
 
   window.filtrarCatalogoNTs();
+};
+
+window.filtrarTemasMatrizNT = function(status) {
+  window.NT_TEMA_STATUS_ATIVO = status || 'todos';
+  document.querySelectorAll('[data-nt-tema-status]').forEach(btn => {
+    const on = btn.getAttribute('data-nt-tema-status') === window.NT_TEMA_STATUS_ATIVO;
+    btn.classList.toggle('btn-primary', on);
+    btn.classList.toggle('btn-outline-secondary', !on);
+  });
+  window.renderizarTemasMatrizNT();
+};
+
+window.renderizarTemasMatrizNT = function() {
+  const tbody = document.getElementById('nts_tbody_temas');
+  if (!tbody) return;
+  const stFiltro = window.NT_TEMA_STATUS_ATIVO || 'todos';
+  const eixoFiltro = document.getElementById('nts_temas_filtro_eixo')?.value || 'todos';
+
+  const rows = (window.NT_TEMAS || []).filter(t => {
+    if (eixoFiltro !== 'todos' && t.eixo !== eixoFiltro) return false;
+    if (stFiltro === 'sim' && !t.respondido) return false;
+    if (stFiltro === 'nao' && t.respondido) return false;
+    return true;
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-slate-500 py-3">Nenhum tema encontrado para este filtro.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(t => {
+    const badge = t.respondido
+      ? '<span class="badge bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-pill px-2 py-0.5 text-[10px] font-bold">Respondido</span>'
+      : `<span class="badge bg-amber-50 text-amber-800 border border-amber-200 rounded-pill px-2 py-0.5 text-[10px] font-bold">${escapeHtmlAurora(t.status || 'Pendente')}</span>`;
+    return `
+      <tr>
+        <td class="fw-bold text-slate-700">${escapeHtmlAurora(t.eixo)}</td>
+        <td class="text-slate-800"><span class="text-slate-400 me-1">${escapeHtmlAurora(t.id_ponto)}</span>${escapeHtmlAurora(t.tema)}</td>
+        <td class="text-center">${badge}</td>
+        <td class="text-slate-600 font-semibold">${escapeHtmlAurora(t.codigo_nt || '—')}</td>
+        <td class="text-slate-700">${escapeHtmlAurora(t.responsavel || '—')}</td>
+        <td class="text-slate-600 text-[11px]">${escapeHtmlAurora(t.observacao || '—')}</td>
+      </tr>`;
+  }).join('');
 };
 
 window.selecionarCategoriaNT = function(cat) {
@@ -1094,7 +1213,7 @@ window.filtrarCatalogoNTs = function() {
   if (!filtradas.length) {
     grid.innerHTML = `
       <div class="col-span-full bg-white rounded-3xl border border-slate-200 p-5 text-center text-slate-500">
-        <i class="fas fa-search text-2xl text-slate-300 mb-2"></i>
+        <svg class="aurora-icon text-2xl text-slate-300 mb-2" aria-hidden="true"><use href="#icon-nav-busca"></use></svg>
         <div class="text-sm font-bold text-slate-700">Nenhuma Nota Técnica encontrada</div>
         <div class="text-xs mt-1">Tente limpar os filtros ou buscar por outro termo.</div>
       </div>`;
@@ -1115,7 +1234,7 @@ window.filtrarCatalogoNTs = function() {
         <div>
           <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
             <div class="w-12 h-12 rounded-2xl ${c.iconBg} ${c.iconText} flex items-center justify-center text-xl flex-shrink-0">
-              <i class="fas ${escapeHtmlAurora(nt.icone || 'fa-file-lines')}"></i>
+              ${window.auroraIcon(nt.icone || 'icon-nav-notas-tecnicas')}
             </div>
             <span class="badge bg-slate-900 text-white rounded-pill text-[10px] font-black px-2.5 py-1 tracking-wider">${escapeHtmlAurora(nt.codigo || 'NT')}</span>
           </div>
@@ -1125,15 +1244,20 @@ window.filtrarCatalogoNTs = function() {
           </div>
           <h4 class="font-black text-slate-800 text-base mb-2 leading-snug">${escapeHtmlAurora(nt.titulo)}</h4>
           <p class="text-slate-600 text-xs leading-relaxed mb-3">${escapeHtmlAurora(nt.preview || '')}</p>
-          <div class="d-flex flex-wrap gap-1 mb-4">${kws}</div>
+          <div class="d-flex flex-wrap gap-1 mb-3">${kws}</div>
+          ${(nt.responsavel || nt.observacoes) ? `
+            <div class="bg-slate-50 border border-slate-100 rounded-xl px-2.5 py-2 mb-3 text-[11px] text-slate-600 space-y-1">
+              ${nt.responsavel ? `<div><strong class="text-slate-700">Responsável:</strong> ${escapeHtmlAurora(nt.responsavel)}</div>` : ''}
+              ${nt.observacoes ? `<div><strong class="text-slate-700">Obs.:</strong> ${escapeHtmlAurora(nt.observacoes)}</div>` : ''}
+            </div>` : ''}
         </div>
         <div class="d-flex align-items-center gap-2 pt-2 border-t border-slate-100">
           <button type="button" class="btn btn-primary rounded-xl font-bold text-xs py-2 px-3 flex-grow-1 d-flex align-items-center justify-content-center gap-2 shadow-sm" onclick="window.trocarNT('${arqEsc}')">
-            <i class="fas fa-book-open"></i>
+            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-metodologia-calculo"></use></svg>
             <span>Ler Nota Técnica</span>
           </button>
           <a href="${hrefUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary rounded-xl font-bold text-xs py-2 px-3 d-inline-flex align-items-center justify-content-center" aria-label="Abrir ${escapeHtmlAurora(nt.titulo)} em nova aba" title="Abrir em nova aba">
-            <i class="fas fa-arrow-up-right-from-square"></i>
+            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-link-externo"></use></svg>
           </a>
         </div>
       </div>`;
@@ -1173,8 +1297,8 @@ function atualizarEstadoTelaCheiaNT(ativo) {
   if (btnSair) btnSair.classList.toggle('d-none', !ativo);
   if (btnToolbar) {
     btnToolbar.innerHTML = ativo
-      ? '<i class="fas fa-compress" aria-hidden="true"></i><span>Sair da Tela Cheia</span>'
-      : '<i class="fas fa-expand" aria-hidden="true"></i><span>Tela Cheia</span>';
+      ? '<svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-recolher-tela"></use></svg><span>Sair da Tela Cheia</span>'
+      : '<svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-expandir-tela"></use></svg><span>Tela Cheia</span>';
   }
 }
 
@@ -1310,7 +1434,7 @@ window.carregarEquipeSobre = async function() {
         <h3 class="font-bold text-slate-800 text-lg mb-1">${escapeHtmlAurora(m.nome)}</h3>
         <p class="text-slate-500 text-xs font-medium leading-relaxed mb-4 flex-grow">${escapeHtmlAurora(m.cargo)}</p>
         ${m.email ? `<a href="mailto:${escapeHtmlAurora(m.email)}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-800 hover:text-white px-3.5 py-1.5 rounded-full border border-slate-200 transition-colors duration-200 mt-auto">
-          <i class="fas fa-envelope text-blue-500"></i>
+          <svg class="aurora-icon text-blue-500" aria-hidden="true"><use href="#icon-acao-contato-email"></use></svg>
           ${escapeHtmlAurora(m.email)}
         </a>` : ''}
       </div>`;
@@ -1394,7 +1518,7 @@ window.renderizarAbaMetadados = async function () {
             if (tipo !== 'display') return nome || '';
             const codigo = item.cd_indicador || nome || '';
             return `<button type="button" data-indicador="${escapeHtmlAurora(codigo)}" aria-haspopup="dialog" aria-controls="modalMetadado" class="metadados-indicador">
-              ${escapeHtmlAurora(nome || codigo)} <i class="fas fa-circle-info" aria-hidden="true"></i>
+              ${escapeHtmlAurora(nome || codigo)} <svg class="aurora-icon" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
             </button>`;
           }
         },
@@ -1435,7 +1559,7 @@ window.renderizarAbaMetadados = async function () {
           render: (d, t, r) => {
             const txt = d || '-';
             if (r.hiperlink) {
-              return `<a href="${r.hiperlink}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold" title="Abrir fonte oficial">${txt} <i class="fas fa-external-link-alt text-[10px] ms-0.5"></i></a>`;
+              return `<a href="${r.hiperlink}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold" title="Abrir fonte oficial">${txt} <svg class="aurora-icon text-[10px] ms-0.5" aria-hidden="true"><use href="#icon-nav-link-externo"></use></svg></a>`;
             }
             return `<span class="text-slate-600 font-medium">${txt}</span>`;
           }

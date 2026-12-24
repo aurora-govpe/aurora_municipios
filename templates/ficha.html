@@ -20,22 +20,22 @@
                   <div class="d-flex align-items-center gap-2 flex-wrap">
                     <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 shadow-2xs">
                       <button id="btn_subaba_ficha" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs shadow-xs btn-primary text-white" onclick="window.trocarSubabaMunicipios(&#39;ficha&#39;)" title="Visualizar Ficha Municipal Completa">
-                        <i class="fas fa-file-invoice me-1.5"></i>
+                        <svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-nav-ficha-municipal"></use></svg>
                         Ficha Municipal
                       </button>
                       <button id="btn_subaba_comparacao" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.trocarSubabaMunicipios(&#39;comparacao&#39;)" title="Comparar dois ou três municípios">
-                        <i class="fas fa-code-compare me-1.5"></i>
+                        <svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-nav-comparativo"></use></svg>
                         Comparativo Municipal
                       </button>
                     </div>
                     <div id="box_filtro_municipio_individual" class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                      <i class="fas fa-location-dot text-[#ff5a26]"></i>
+                      <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg>
                       <select id="ficha_f_municipio" aria-label="Selecionar município" class="form-select-municipio" data-live-search="true" data-live-search-normalize="true" data-live-search-placeholder="Buscar município..." data-none-results-text="Nenhum município encontrado" data-size="10" data-style="btn-sm btn-light fw-bold text-slate-800 border-0 bg-transparent py-0 px-1 shadow-none" data-width="240px"></select>
                     </div>
                   </div>
                   <div class="dropdown ficha-relatorios">
                     <button type="button" class="btn btn-outline-dark rounded-pill dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                      <i class="fas fa-file-pdf me-1" aria-hidden="true"></i> Relatórios e PDF
+                      <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-exportar-pdf"></use></svg> Relatórios e PDF
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
                       <li class="ficha-impressao-individual"><button type="button" class="dropdown-item" onclick="window.imprimirResumoExecutivo()">Imprimir resumo executivo</button></li>
@@ -48,9 +48,9 @@
                   <!-- Barra Sticky de Navegação Rápida e Scrollspy da Ficha -->
                   <div class="ficha-sticky-nav-wrap d-flex justify-content-between align-items-center gap-2 bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm rounded-2xl px-3 py-2 mb-3 d-print-none" style="position: sticky; top: 0; z-index: 1020;">
                     <label id="topbar_mun_badge" class="btn position-relative d-none align-items-center gap-2 bg-orange-50 border border-orange-200 rounded-pill" title="Trocar município">
-                      <i class="fas fa-location-dot text-primary" aria-hidden="true"></i>
+                      <svg class="aurora-icon text-primary" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg>
                       <strong id="topbar_nome_municipio" class="text-orange-950"></strong>
-                      <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                      <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-trocar"></use></svg>
                       <select id="ficha_municipio_rapido" aria-label="Trocar município na ficha"></select>
                     </label>
 
@@ -66,34 +66,34 @@
                     <span id="ficha_secao_atual" class="d-lg-none text-xs font-semibold text-slate-600"></span>
                     <div class="dropdown ms-auto ms-lg-0 flex-shrink-0">
                       <button class="btn btn-sm bg-slate-50 border border-slate-300 rounded-pill px-3 py-1 font-bold text-xs text-slate-700 hover:bg-slate-100 d-inline-flex align-items-center gap-1.5 dropdown-toggle" type="button" id="btn_navegacao_ficha_dropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Navegar pelas 19 seções da Ficha Municipal">
-                        <i class="fas fa-compass text-[#ff5a26]"></i>
+                        <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-secoes-bussola"></use></svg>
                         <span>Seções</span>
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end shadow-lg border border-slate-200 rounded-2xl p-2 mt-1" aria-labelledby="btn_navegacao_ficha_dropdown" style="min-width: 245px; max-height: 70vh; overflow-y: auto;">
                         <li><h6 class="dropdown-header">Município</h6></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_caracterizacao" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-landmark text-amber-600 w-4 text-center"></i>Caracterização</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_resumo_executivo" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-chart-pie text-purple-600 w-4 text-center"></i>Resumo Executivo</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-bs-toggle="modal" data-bs-target="#modalDiagnosticoRegional"><i class="fas fa-bullseye text-red-600 w-4 text-center"></i>Diagnóstico Regional</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_caracterizacao" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-amber-600 w-4 text-center" aria-hidden="true"><use href="#icon-nav-gastos-estaduais"></use></svg>Caracterização</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_resumo_executivo" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-purple-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>Resumo Executivo</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-bs-toggle="modal" data-bs-target="#modalDiagnosticoRegional"><svg class="aurora-icon text-red-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>Diagnóstico Regional</button></li>
                         <li><h6 class="dropdown-header">Território</h6></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_mapa_geral" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-map text-blue-600 w-4 text-center"></i>Mapa Geral</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-bold text-orange-800 bg-orange-50/70 py-1.5 px-2.5 my-0.5 d-flex align-items-center gap-2" type="button" data-destino="sec_mapa_multidimensional" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-map-marked-alt text-[#ff5a26] w-4 text-center"></i>Mapa Multidimensional</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_mapa_geral" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-blue-600 w-4 text-center" aria-hidden="true"><use href="#icon-nav-mapa-geral"></use></svg>Mapa Geral</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-bold text-orange-800 bg-orange-50/70 py-1.5 px-2.5 my-0.5 d-flex align-items-center gap-2" type="button" data-destino="sec_mapa_multidimensional" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-[#ff5a26] w-4 text-center" aria-hidden="true"><use href="#icon-nav-mapa-multi"></use></svg>Mapa Multidimensional</button></li>
                         <li><h6 class="dropdown-header">População e sociedade</h6></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_demografia" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-users text-sky-600 w-4 text-center"></i>Demografia</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="subsecao_seguranca" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-shield-halved text-rose-600 w-4 text-center"></i>Segurança</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="subsecao_educacao" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-graduation-cap text-indigo-600 w-4 text-center"></i>Educação</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="subsecao_saude" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-heart-pulse text-emerald-600 w-4 text-center"></i>Saúde</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_vulnerabilidade_social" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-hand-holding-heart text-pink-600 w-4 text-center"></i>Vulnerabilidade</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="subsecao_saneamento" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-faucet-droplet text-cyan-600 w-4 text-center"></i>Saneamento &amp; Águas</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_demografia" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-sky-600 w-4 text-center" aria-hidden="true"><use href="#icon-nav-sobre-equipe"></use></svg>Demografia</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="subsecao_seguranca" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-rose-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-seguranca"></use></svg>Segurança</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="subsecao_educacao" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-indigo-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-educacao"></use></svg>Educação</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="subsecao_saude" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-emerald-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-saude"></use></svg>Saúde</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_vulnerabilidade_social" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-pink-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-vulnerabilidade-social"></use></svg>Vulnerabilidade</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="subsecao_saneamento" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-cyan-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-saneamento-esgoto"></use></svg>Saneamento &amp; Águas</button></li>
                         <li><h6 class="dropdown-header">Economia</h6></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_indicadores_economicos" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-briefcase text-amber-600 w-4 text-center"></i>Economia &amp; Trabalho</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_servicos" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-store text-blue-600 w-4 text-center"></i>Serviços &amp; Comércio</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_agricultura_estiagem" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-wheat-awn text-emerald-600 w-4 text-center"></i>Agropecuária &amp; Meio Rural</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_industria" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-industry text-indigo-600 w-4 text-center"></i>Indústria</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_dinamica_empresas" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-building text-amber-600 w-4 text-center"></i>Dinâmica das Empresas</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_indicadores_economicos" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-amber-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-economia-trabalho"></use></svg>Economia &amp; Trabalho</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_servicos" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-blue-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-economia-comercio"></use></svg>Serviços &amp; Comércio</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_agricultura_estiagem" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-emerald-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-agropecuaria"></use></svg>Agropecuária &amp; Meio Rural</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_industria" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-indigo-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-economia-industria"></use></svg>Indústria</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_dinamica_empresas" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-amber-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-habitacao-empresas"></use></svg>Dinâmica das Empresas</button></li>
                         <li><h6 class="dropdown-header">Finanças e investimentos</h6></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_fiscal" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-building-columns text-violet-600 w-4 text-center"></i>Fiscal (CAPAG)</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_iniciativas_regionais" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-diagram-project text-orange-600 w-4 text-center"></i>Programas &amp; Obras</button></li>
-                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_emendas_parlamentares" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><i class="fas fa-file-invoice-dollar text-teal-600 w-4 text-center"></i>Emendas</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_fiscal" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-violet-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-fiscal-institucional"></use></svg>Fiscal (CAPAG)</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_iniciativas_regionais" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-orange-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-fiscal-transferencias"></use></svg>Programas &amp; Obras</button></li>
+                        <li><button class="dropdown-item rounded-xl text-xs font-semibold text-slate-700 py-1.5 px-2.5 d-flex align-items-center gap-2" type="button" data-destino="sec_emendas_parlamentares" onclick="window.rolarParaSecaoFicha(this.dataset.destino)"><svg class="aurora-icon text-teal-600 w-4 text-center" aria-hidden="true"><use href="#icon-dim-fiscal-emendas"></use></svg>Emendas</button></li>
                       </ul>
                     </div>
                   </div>
@@ -120,18 +120,18 @@
                         <div>
                           <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-b border-slate-100">
                             <span class="font-black text-xs uppercase tracking-wider text-slate-500">
-                              <i class="fas fa-landmark me-1.5 text-[#ff5a26]"></i>
+                              <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-gastos-estaduais"></use></svg>
                               Identidade &amp; Gestão Municipal
                             </span>
                             <span class="badge bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold rounded-pill px-2.5 py-1">
-                              <i class="fas fa-cake-candles me-1 text-[#ff5a26]"></i>
+                              <svg class="aurora-icon me-1 text-[#ff5a26]" aria-hidden="true"><use href="#icon-acao-comemoracao-aniversario"></use></svg>
                               <span id="ficha_aniversario_subtitle">Aniversário: -</span>
                             </span>
                           </div>
                           <div class="p-3 rounded-xl bg-orange-50/60 border border-orange-100 mb-3 d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center gap-3">
                               <div class="w-10 h-10 rounded-full bg-orange-100 text-[#c2410c] d-flex align-items-center justify-content-center font-bold text-lg">
-                                <i class="fas fa-user-tie"></i>
+                                <svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-demografia-ocupacao"></use></svg>
                               </div>
                                 <div>
                                   <div class="text-[11px] uppercase font-bold text-slate-600 tracking-wider">Chefe do Executivo Municipal</div>
@@ -142,25 +142,25 @@
                           <div class="space-y-2.5">
                             <div class="d-flex align-items-center justify-content-between text-xs py-1.5 border-b border-slate-50">
                               <span class="text-slate-500 font-bold">
-                                <i class="fas fa-industry text-purple-500 me-1.5"></i>
+                                <svg class="aurora-icon text-purple-500 me-1.5" aria-hidden="true"><use href="#icon-dim-economia-industria"></use></svg>
                                 Arranjo Produtivo (<abbr title="Arranjo Produtivo Local">APL</abbr>):
                               </span>
                               <span id="ficha_apl_subtitle" class="font-bold text-slate-800">Sem APL</span>
                             </div>
                             <div class="d-flex align-items-center justify-content-between text-xs py-1.5 border-b border-slate-50">
                               <span class="text-slate-500 font-bold">
-                                <i class="fas fa-briefcase text-emerald-600 me-1.5"></i>
+                                <svg class="aurora-icon text-emerald-600 me-1.5" aria-hidden="true"><use href="#icon-dim-economia-trabalho"></use></svg>
                                 Vocações Econômicas:
                               </span>
                               <span id="ficha_vocacoes_subtitle" class="font-bold text-slate-800 text-end">-</span>
                             </div>
                             <div class="d-flex align-items-center justify-content-between text-xs py-1.5">
                               <span class="text-slate-500 font-bold">
-                                <i class="fas fa-wifi text-blue-500 me-1.5"></i>
+                                <svg class="aurora-icon text-blue-500 me-1.5" aria-hidden="true"><use href="#icon-dim-tecnologia-conectividade"></use></svg>
                                 Conectividade Digital:
                               </span>
                               <span id="badge_fibra_container" class="badge bg-light text-dark border px-2.5 py-1 rounded-pill transition-colors">
-                                <i id="icon_fibra" class="fas fa-wifi me-1 text-secondary"></i>
+                                <svg class="aurora-icon me-1 text-secondary" id="icon_fibra" aria-hidden="true"><use href="#icon-dim-tecnologia-conectividade"></use></svg>
                                 <span id="ficha_fibra_subtitle">Fibra: -</span>
                               </span>
                             </div>
@@ -177,7 +177,7 @@
                         <div>
                           <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-b border-slate-100">
                             <span class="font-black text-xs uppercase tracking-wider text-slate-500">
-                              <i class="fas fa-earth-americas me-1.5 text-blue-600"></i>
+                              <svg class="aurora-icon me-1.5 text-blue-600" aria-hidden="true"><use href="#icon-dim-territorio-global"></use></svg>
                               Perfil Territorial &amp; Demográfico
                             </span>
                             <span class="text-xs font-bold text-slate-600">Censo 2022 &amp; IBGE 2026</span>
@@ -192,11 +192,11 @@
                             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 mb-3">
                               <div class="d-flex justify-content-between text-[11px] font-bold text-slate-600 mb-1.5">
                                 <span>
-                                  <i class="fas fa-city me-1 text-slate-500"></i>
+                                  <svg class="aurora-icon me-1 text-slate-500" aria-hidden="true"><use href="#icon-nav-municipios"></use></svg>
                                   <span id="ficha_pop_urb_subtitle">Pop. Urbana: -</span>
                                 </span>
                                 <span>
-                                  <i class="fas fa-tree me-1 text-emerald-600"></i>
+                                  <svg class="aurora-icon me-1 text-emerald-600" aria-hidden="true"><use href="#icon-dim-sustentabilidade-meio-ambiente"></use></svg>
                                   <span id="ficha_pop_rur_subtitle">Pop. Rural: -</span>
                                 </span>
                               </div>
@@ -208,14 +208,14 @@
                             <div class="grid grid-cols-2 gap-2 text-xs mb-2">
                               <div class="p-2 rounded-lg bg-orange-50/40 border border-orange-100">
                                 <div class="text-[11px] font-bold text-slate-600 uppercase tracking-tight">
-                                  <i class="fas fa-people-group me-1 text-[#ff5a26]"></i>
+                                  <svg class="aurora-icon me-1 text-[#ff5a26]" aria-hidden="true"><use href="#icon-dim-demografia-quilombolas"></use></svg>
                                   Quilombolas
                                 </div>
                                 <div id="ficha_pop_quilombola_subtitle" class="font-black text-slate-800 text-xs mt-0.5">Pop. Quilombola: -</div>
                               </div>
                               <div class="p-2 rounded-lg bg-amber-50/40 border border-amber-100">
                                 <div class="text-[11px] font-bold text-slate-600 uppercase tracking-tight">
-                                  <i class="fas fa-feather-pointed me-1 text-[#ff5a26]"></i>
+                                  <svg class="aurora-icon me-1 text-[#ff5a26]" aria-hidden="true"><use href="#icon-dim-demografia-indigenas"></use></svg>
                                   Indígenas
                                 </div>
                                 <div id="ficha_pop_indigena_subtitle" class="font-black text-slate-800 text-xs mt-0.5">Pop. Indígena: -</div>
@@ -225,7 +225,7 @@
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 d-flex align-items-center justify-content-between text-xs">
                           <span class="text-slate-500 font-bold">
-                            <i class="fas fa-ruler-combined text-slate-600 me-1"></i>
+                            <svg class="aurora-icon text-slate-600 me-1" aria-hidden="true"><use href="#icon-dim-territorio-area"></use></svg>
                             Área Territorial:
                           </span>
                           <span id="ficha_area_subtitle" class="font-bold text-slate-800">Área: -</span>
@@ -238,7 +238,7 @@
                     <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-b border-slate-100 flex-wrap gap-2">
                       <div class="d-flex align-items-center gap-2">
                         <span class="font-black text-sm uppercase tracking-wider text-slate-700">
-                          <i class="fas fa-map-marked-alt me-1.5 text-[#ff5a26]"></i>
+                          <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-mapa-multi"></use></svg>
                           Mapa Geral
                         </span>
                         <span class="badge bg-slate-100 text-slate-600 text-xs font-semibold rounded-pill px-2.5 py-1">
@@ -296,7 +296,7 @@
                           </span>
                         </label>
                         <button type="button" class="btn btn-outline-secondary btn-xs font-bold text-xs rounded-pill px-2.5 py-1 ms-1" onclick="window.centralizarMapaFicha()" title="Reajustar visualização">
-                          <i class="fas fa-crosshairs me-1"></i> Enquadrar
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-mapa-enquadrar"></use></svg> Enquadrar
                         </button>
                       </div>
                     </div>
@@ -355,7 +355,7 @@
                           <!-- Alternador TIPO vs SITUAÇÃO dentro da legenda -->
                           <div class="d-flex align-items-center justify-content-between mb-2">
                             <span class="text-slate-800 text-[10px] font-black uppercase tracking-wider">
-                              <i class="fas fa-road text-blue-600 me-1"></i> Rodovias:
+                              <svg class="aurora-icon text-blue-600 me-1" aria-hidden="true"><use href="#icon-dim-infraestrutura-obras"></use></svg> Rodovias:
                             </span>
                             <div class="d-inline-flex align-items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
                               <label class="btn btn-xs rounded-md px-2 py-0.5 font-black text-[10px] m-0 cursor-pointer" id="lbl_radio_tipo" style="background-color: #fff; color: #1e293b; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
@@ -433,7 +433,7 @@
                           <!-- Alternador VOLUME (FAIXA) vs USO PRINCIPAL dentro da legenda -->
                           <div class="d-flex align-items-center justify-content-between mb-2">
                             <span class="text-slate-800 text-[10px] font-black uppercase tracking-wider">
-                              <i class="fas fa-droplet text-sky-600 me-1"></i> Mananciais:
+                              <svg class="aurora-icon text-sky-600 me-1" aria-hidden="true"><use href="#icon-dim-saneamento-agua"></use></svg> Mananciais:
                             </span>
                             <div class="d-inline-flex align-items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
                               <label class="btn btn-xs rounded-md px-2 py-0.5 font-black text-[10px] m-0 cursor-pointer" id="lbl_radio_manan_faixa" style="background-color: #fff; color: #1e293b; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
@@ -510,7 +510,7 @@
                         <div id="legenda_item_biomas" class="pt-2 border-t border-slate-100 d-none">
                           <div class="d-flex align-items-center justify-content-between mb-1.5">
                             <span class="text-slate-800 text-[10px] font-black uppercase tracking-wider">
-                              <i class="fas fa-leaf text-emerald-600 me-1"></i> Biomas (IBGE)
+                              <svg class="aurora-icon text-emerald-600 me-1" aria-hidden="true"><use href="#icon-dim-sustentabilidade-meio-ambiente"></use></svg> Biomas (IBGE)
                             </span>
                           </div>
                           <div class="d-flex flex-column gap-1">
@@ -539,7 +539,7 @@
                       <div>
                         <div class="d-flex align-items-center gap-2">
                           <span class="badge bg-orange-50 text-orange-700 border border-orange-200 rounded-pill px-3 py-1 text-xs font-bold">
-                            <i class="fas fa-map-location-dot me-1 text-[#ff5a26]"></i>
+                            <svg class="aurora-icon me-1 text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-regioes"></use></svg>
                             PANORAMA TERRITORIAL COMPARATIVO
                           </span>
                           <span id="mapa_multi_badge_ano" class="badge bg-slate-100 text-slate-700 text-xs font-bold rounded-pill px-2.5 py-1">Ano: 2024</span>
@@ -550,15 +550,15 @@
                       </div>
                       <div class="d-flex align-items-center gap-1.5 flex-wrap">
                         <button type="button" class="btn btn-outline-secondary btn-sm font-bold text-xs rounded-pill px-3 py-1.5" onclick="window.mapaMultiResetZoom(&#39;estado&#39;)">
-                          <i class="fas fa-compress me-1"></i>
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-recolher-tela"></use></svg>
                           Ver Estado
                         </button>
                         <button type="button" class="btn btn-outline-primary btn-sm font-bold text-xs rounded-pill px-3 py-1.5" onclick="window.mapaMultiResetZoom(&#39;rd&#39;)">
-                          <i class="fas fa-crosshairs me-1"></i>
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-mapa-enquadrar"></use></svg>
                           Focar na RD
                         </button>
                         <button type="button" class="btn btn-primary btn-sm font-bold text-xs rounded-pill px-3 py-1.5" onclick="window.mapaMultiResetZoom(&#39;mun&#39;)">
-                          <i class="fas fa-location-dot me-1"></i>
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg>
                           Focar no Município
                         </button>
                       </div>
@@ -567,21 +567,21 @@
                       <div class="row g-2 align-items-center">
                         <div class="col-md-3">
                           <label for="mapa_multi_f_dimensao" class="form-label text-[11px] font-bold text-slate-500 mb-1 tracking-normal">
-                            <i class="fas fa-layer-group text-blue-600 me-1"></i>
+                            <svg class="aurora-icon text-blue-600 me-1" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg>
                             1. Dimensão
                           </label>
                           <select id="mapa_multi_f_dimensao" class="form-select form-select-sm font-bold text-slate-800 rounded-lg border-slate-300 shadow-none" onchange="window.mapaMultiMudarDimensao(this.value)"></select>
                         </div>
                         <div class="col-md-4">
                           <label for="mapa_multi_f_subdimensao" class="form-label text-[11px] font-bold text-slate-500 mb-1 tracking-normal">
-                            <i class="fas fa-folder-tree text-teal-600 me-1"></i>
+                            <svg class="aurora-icon text-teal-600 me-1" aria-hidden="true"><use href="#icon-acao-arvore-pastas"></use></svg>
                             2. Subdimensão
                           </label>
                           <select id="mapa_multi_f_subdimensao" class="form-select form-select-sm font-bold text-slate-800 rounded-lg border-slate-300 shadow-none" onchange="window.mapaMultiMudarSubdimensao(this.value)"></select>
                         </div>
                         <div class="col-md-5">
                           <label for="mapa_multi_f_indicador" class="form-label text-[11px] font-bold text-slate-500 mb-1 tracking-normal">
-                            <i class="fas fa-chart-line text-[#ff5a26] me-1"></i>
+                            <svg class="aurora-icon text-[#ff5a26] me-1" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                             3. Indicador
                           </label>
                           <select id="mapa_multi_f_indicador" class="form-select form-select-sm font-bold text-slate-800 rounded-lg border-slate-300 shadow-none" onchange="window.mapaMultiMudarIndicador(this.value)"></select>
@@ -616,7 +616,7 @@
                         <div class="p-3 rounded-2xl bg-orange-50/70 border border-orange-200 shadow-2xs">
                           <div class="d-flex align-items-center justify-content-between pb-1.5 mb-1.5 border-b border-orange-100">
                             <span class="text-[10px] uppercase font-black tracking-wider text-orange-700">
-                              <i class="fas fa-map-pin me-1"></i>
+                              <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg>
                               Município em Tela
                             </span>
                             <span id="mapa_multi_card_mun_rd" class="badge bg-white text-orange-900 border border-orange-200 text-[10px] font-bold rounded-pill">RD</span>
@@ -641,7 +641,7 @@
                           <div>
                             <div class="d-flex align-items-center justify-content-between pb-1.5 mb-1.5 border-b border-slate-100">
                               <span class="text-[10px] uppercase font-black tracking-wider text-slate-500">
-                                <i class="fas fa-crosshairs me-1 text-blue-600"></i>
+                                <svg class="aurora-icon me-1 text-blue-600" aria-hidden="true"><use href="#icon-acao-mapa-enquadrar"></use></svg>
                                 Consulta territorial
                               </span>
                               <span id="mapa_multi_hover_rd" class="badge bg-slate-100 text-slate-700 text-[10px] font-bold rounded-pill">Consulte o mapa</span>
@@ -667,7 +667,7 @@
                             </div>
                           </div>
                           <div class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] text-slate-600 italic text-center">
-                            <i class="fas fa-arrow-pointer me-1 text-slate-500"></i>
+                            <svg class="aurora-icon me-1 text-slate-500" aria-hidden="true"><use href="#icon-acao-selecionar-ponteiro"></use></svg>
                             Clique em qualquer município para carregar sua ficha.
                           </div>
                         </div>
@@ -689,7 +689,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #3498DB;">
                           <div class="kpi-modern-header">RAZÃO DE DEPENDÊNCIA TOTAL</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-users kpi-modern-icon" style="color: #3498DB;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #3498DB;" aria-hidden="true"><use href="#icon-nav-sobre-equipe"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_rd_pop">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_rd_pop">Índice</div>
@@ -697,7 +697,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #2ECC71;">
                           <div class="kpi-modern-header">RAZÃO DE DEPENDÊNCIA JOVEM</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-child kpi-modern-icon" style="color: #2ECC71;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #2ECC71;" aria-hidden="true"><use href="#icon-dim-demografia-crianca"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_rd_jovem">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_rd_jovem">Índice</div>
@@ -705,7 +705,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #9B59B6;">
                           <div class="kpi-modern-header">RAZÃO DE DEPENDÊNCIA IDOSA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-clock kpi-modern-icon" style="color: #9B59B6;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #9B59B6;" aria-hidden="true"><use href="#icon-dim-demografia-usuario"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_rd_idosa">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_rd_idosa">Índice</div>
@@ -713,7 +713,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E67E22;">
                           <div class="kpi-modern-header">PESO DA POP. EM IDADE ATIVA (PIA)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-briefcase kpi-modern-icon" style="color: #E67E22;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E67E22;" aria-hidden="true"><use href="#icon-dim-economia-trabalho"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_pct_pia">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_pct_pia">%</div>
@@ -721,7 +721,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E74C3C;">
                           <div class="kpi-modern-header">ÍNDICE DE ENVELHECIMENTO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-blind kpi-modern-icon" style="color: #E74C3C;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E74C3C;" aria-hidden="true"><use href="#icon-dim-demografia-acessibilidade"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ind_envelhecimento">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ind_envelhecimento">Índice</div>
@@ -729,7 +729,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #1ABC9C;">
                           <div class="kpi-modern-header">TAXA DE SUPERLONGEVIDADE</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-heartbeat kpi-modern-icon" style="color: #1ABC9C;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #1ABC9C;" aria-hidden="true"><use href="#icon-dim-saude"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_pct_longevidade">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_pct_longevidade">%</div>
@@ -737,7 +737,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #F1C40F;">
                           <div class="kpi-modern-header">ÍNDICE DE RENOVAÇÃO DA PIA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-sync kpi-modern-icon" style="color: #F1C40F;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #F1C40F;" aria-hidden="true"><use href="#icon-acao-recarregar"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ind_ir_pia">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ind_ir_pia">Índice</div>
@@ -745,7 +745,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #34495E;">
                           <div class="kpi-modern-header">PESO RELATIVO DA JUVENTUDE</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-graduate kpi-modern-icon" style="color: #34495E;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #34495E;" aria-hidden="true"><use href="#icon-dim-educacao-superior"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_pct_jovem">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_pct_jovem">%</div>
@@ -753,7 +753,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #2980B9;">
                           <div class="kpi-modern-header">RAZÃO DE RENOVAÇÃO DO TRABALHO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-people-arrows kpi-modern-icon" style="color: #2980B9;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #2980B9;" aria-hidden="true"><use href="#icon-acao-trocar"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ind_renov_trabalho">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ind_renov_trabalho">Índice</div>
@@ -770,7 +770,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #C0392B;">
                           <div class="kpi-modern-header">MVI (ABSOLUTO)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-skull-crossbones kpi-modern-icon" style="color: #C0392B;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #C0392B;" aria-hidden="true"><use href="#icon-dim-seguranca-mvi"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_mvi_abs">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_mvi_abs">Casos</div>
@@ -778,7 +778,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E74C3C;">
                           <div class="kpi-modern-header">TAXA MVI</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-chart-line kpi-modern-icon" style="color: #E74C3C;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E74C3C;" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_mvi_taxa">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_mvi_taxa">por 100 mil habitantes</div>
@@ -786,7 +786,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #D35400;">
                           <div class="kpi-modern-header">CVP (ABSOLUTO)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-mask kpi-modern-icon" style="color: #D35400;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #D35400;" aria-hidden="true"><use href="#icon-dim-economia-turismo"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_cvp_abs">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_cvp_abs">Ocorrências</div>
@@ -794,7 +794,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E67E22;">
                           <div class="kpi-modern-header">TAXA CVP</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-percent kpi-modern-icon" style="color: #E67E22;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E67E22;" aria-hidden="true"><use href="#icon-status-percentual"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_cvp_taxa">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_cvp_taxa">por 100 mil habitantes</div>
@@ -802,7 +802,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #8E44AD;">
                           <div class="kpi-modern-header">FEMINICÍDIO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-person-dress kpi-modern-icon" style="color: #8E44AD;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #8E44AD;" aria-hidden="true"><use href="#icon-dim-seguranca-feminicidio"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_feminicidio">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_feminicidio">Casos</div>
@@ -810,7 +810,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #A569BD;">
                           <div class="kpi-modern-header">TENTATIVA DE MVI</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-ninja kpi-modern-icon" style="color: #A569BD;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #A569BD;" aria-hidden="true"><use href="#icon-dim-demografia-usuario"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_tent_mvi">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_tent_mvi">Ocorrências</div>
@@ -818,7 +818,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E91E63;">
                           <div class="kpi-modern-header">RFV</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-hand-holding-hand kpi-modern-icon" style="color: #E91E63;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E91E63;" aria-hidden="true"><use href="#icon-dim-vulnerabilidade-social"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_rfv">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_rfv">Ocorrências</div>
@@ -826,7 +826,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #F06292;">
                           <div class="kpi-modern-header">VCM (AMEAÇA)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-triangle-exclamation kpi-modern-icon" style="color: #F06292;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #F06292;" aria-hidden="true"><use href="#icon-status-alerta-atencao"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_vcm_ameaca">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_vcm_ameaca">Ocorrências</div>
@@ -834,7 +834,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #C2185B;">
                           <div class="kpi-modern-header">VCM (LESÃO CORPORAL)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-injured kpi-modern-icon" style="color: #C2185B;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #C2185B;" aria-hidden="true"><use href="#icon-dim-demografia-acessibilidade"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_vcm_lesao">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_vcm_lesao">Ocorrências</div>
@@ -842,7 +842,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #880E4F;">
                           <div class="kpi-modern-header">VCM (VIOLÊNCIA SEXUAL)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-shield-cat kpi-modern-icon" style="color: #880E4F;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #880E4F;" aria-hidden="true"><use href="#icon-dim-seguranca"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_vcm_vs">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_vcm_vs">Ocorrências</div>
@@ -855,7 +855,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #27AE60;">
                           <div class="kpi-modern-header">IDEB ANOS INICIAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-school kpi-modern-icon" style="color: #27AE60;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #27AE60;" aria-hidden="true"><use href="#icon-dim-educacao-escola"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ideb_5ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ideb_5ano">Índice</div>
@@ -863,7 +863,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #2E86C1;">
                           <div class="kpi-modern-header">IDEPE ANOS INICIAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-graduation-cap kpi-modern-icon" style="color: #2E86C1;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #2E86C1;" aria-hidden="true"><use href="#icon-dim-educacao"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_idepe_mun_ai">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_idepe_mun_ai">Índice</div>
@@ -871,7 +871,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #2ECC71;">
                           <div class="kpi-modern-header">TDI ANOS INICIAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-chart-line kpi-modern-icon" style="color: #2ECC71;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #2ECC71;" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_tdi_5ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_tdi_5ano">%</div>
@@ -879,7 +879,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E74C3C;">
                           <div class="kpi-modern-header">ABANDONO ANOS INICIAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-times kpi-modern-icon" style="color: #E74C3C;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E74C3C;" aria-hidden="true"><use href="#icon-dim-educacao-abandono"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_aba_5ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_aba_5ano">%</div>
@@ -887,7 +887,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #3498DB;">
                           <div class="kpi-modern-header">APROVAÇÃO ANOS INICIAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-check kpi-modern-icon" style="color: #3498DB;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #3498DB;" aria-hidden="true"><use href="#icon-dim-demografia-usuario"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_apr_5ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_apr_5ano">%</div>
@@ -895,7 +895,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E67E22;">
                           <div class="kpi-modern-header">REPROVAÇÃO ANOS INICIAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-minus kpi-modern-icon" style="color: #E67E22;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E67E22;" aria-hidden="true"><use href="#icon-dim-demografia-usuario"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_rep_5ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_rep_5ano">%</div>
@@ -903,7 +903,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #2980B9;">
                           <div class="kpi-modern-header">IDEB ANOS FINAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-graduate kpi-modern-icon" style="color: #2980B9;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #2980B9;" aria-hidden="true"><use href="#icon-dim-educacao-superior"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ideb_9ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ideb_9ano">Índice</div>
@@ -911,7 +911,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #1B4F72;">
                           <div class="kpi-modern-header">IDEPE ANOS FINAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-graduation-cap kpi-modern-icon" style="color: #1B4F72;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #1B4F72;" aria-hidden="true"><use href="#icon-dim-educacao"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_idepe_mun_af">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_idepe_mun_af">Índice</div>
@@ -919,7 +919,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #3498DB;">
                           <div class="kpi-modern-header">TDI ANOS FINAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-chart-line kpi-modern-icon" style="color: #3498DB;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #3498DB;" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_tdi_9ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_tdi_9ano">%</div>
@@ -927,7 +927,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #C0392B;">
                           <div class="kpi-modern-header">ABANDONO ANOS FINAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-times kpi-modern-icon" style="color: #C0392B;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #C0392B;" aria-hidden="true"><use href="#icon-dim-educacao-abandono"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_aba_9ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_aba_9ano">%</div>
@@ -935,7 +935,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #2980B9;">
                           <div class="kpi-modern-header">APROVAÇÃO ANOS FINAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-check kpi-modern-icon" style="color: #2980B9;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #2980B9;" aria-hidden="true"><use href="#icon-dim-demografia-usuario"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_apr_9ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_apr_9ano">%</div>
@@ -943,7 +943,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #D35400;">
                           <div class="kpi-modern-header">REPROVAÇÃO ANOS FINAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-minus kpi-modern-icon" style="color: #D35400;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #D35400;" aria-hidden="true"><use href="#icon-dim-demografia-usuario"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_rep_9ano">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_rep_9ano">%</div>
@@ -951,7 +951,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #9B59B6;">
                           <div class="kpi-modern-header">MATRÍCULAS 6 A 10</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-users kpi-modern-icon" style="color: #9B59B6;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #9B59B6;" aria-hidden="true"><use href="#icon-nav-sobre-equipe"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_mat_6_10">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_mat_6_10">Alunos</div>
@@ -959,7 +959,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #8E44AD;">
                           <div class="kpi-modern-header">MATRÍCULAS 11 A 14</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-users kpi-modern-icon" style="color: #8E44AD;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #8E44AD;" aria-hidden="true"><use href="#icon-nav-sobre-equipe"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_mat_11_14">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_mat_11_14">Alunos</div>
@@ -967,7 +967,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #1ABC9C;">
                           <div class="kpi-modern-header">MATRÍCULAS INTEGRAIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-clock kpi-modern-icon" style="color: #1ABC9C;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #1ABC9C;" aria-hidden="true"><use href="#icon-acao-selecionar-data"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_perc_mat_int">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_perc_mat_int">%</div>
@@ -975,7 +975,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #F1C40F;">
                           <div class="kpi-modern-header">ALFABETIZAÇÃO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-spell-check kpi-modern-icon" style="color: #F1C40F;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #F1C40F;" aria-hidden="true"><use href="#icon-status-verificacao-texto"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_perc_alfabetizacao">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_perc_alfabetizacao">%</div>
@@ -983,7 +983,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #16A085;">
                           <div class="kpi-modern-header">ATEND. CRECHE (LÍQ)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-baby kpi-modern-icon" style="color: #16A085;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #16A085;" aria-hidden="true"><use href="#icon-dim-saude-materno"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_atliq_creche">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_atliq_creche">%</div>
@@ -996,7 +996,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #1ABC9C;">
                           <div class="kpi-modern-header">PRÉ-NATAL (COBERTURA)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-baby kpi-modern-icon" style="color: #1ABC9C;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #1ABC9C;" aria-hidden="true"><use href="#icon-dim-saude-materno"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_pre_natal">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_pre_natal">%</div>
@@ -1004,7 +1004,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E74C3C;">
                           <div class="kpi-modern-header">MORTALIDADE MATERNA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-female kpi-modern-icon" style="color: #E74C3C;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E74C3C;" aria-hidden="true"><use href="#icon-dim-seguranca-feminicidio"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_razao_mm">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_razao_mm">por 100 mil nascidos vivos</div>
@@ -1012,7 +1012,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #3498DB;">
                           <div class="kpi-modern-header">TAXA ATT</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-stethoscope kpi-modern-icon" style="color: #3498DB;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #3498DB;" aria-hidden="true"><use href="#icon-dim-saude-clinica"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_tx_att">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_tx_att">Taxa</div>
@@ -1020,7 +1020,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #9B59B6;">
                           <div class="kpi-modern-header">MORTALIDADE DCNT</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-heartbeat kpi-modern-icon" style="color: #9B59B6;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #9B59B6;" aria-hidden="true"><use href="#icon-dim-saude"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_tx_dcnt">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_tx_dcnt">Taxa</div>
@@ -1028,7 +1028,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E67E22;">
                           <div class="kpi-modern-header">CAUSAS EVITÁVEIS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-shield kpi-modern-icon" style="color: #E67E22;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E67E22;" aria-hidden="true"><use href="#icon-dim-demografia-acessibilidade"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_tx_evitaveis">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_tx_evitaveis">Taxa</div>
@@ -1036,7 +1036,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #C0392B;">
                           <div class="kpi-modern-header">MORTALIDADE INFÂNCIA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-child kpi-modern-icon" style="color: #C0392B;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #C0392B;" aria-hidden="true"><use href="#icon-dim-demografia-crianca"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_tx_infancia">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_tx_infancia">por 1.000 nascidos vivos</div>
@@ -1044,7 +1044,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #D35400;">
                           <div class="kpi-modern-header">MORTALIDADE INFANTIL</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-baby-carriage kpi-modern-icon" style="color: #D35400;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #D35400;" aria-hidden="true"><use href="#icon-dim-saude-materno"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_tx_infantil">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_tx_infantil">por 1.000 nascidos vivos</div>
@@ -1065,7 +1065,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #8E44AD;">
                           <div class="kpi-modern-header">PESSOAS NO CAD ÚNICO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-users kpi-modern-icon" style="color: #8E44AD;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #8E44AD;" aria-hidden="true"><use href="#icon-nav-sobre-equipe"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_cad_pessoas">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_cad_pessoas">Pessoas</div>
@@ -1073,7 +1073,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E67E22;">
                           <div class="kpi-modern-header">TX. PESSOAS NO CAD ÚNICO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-percent kpi-modern-icon" style="color: #E67E22;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E67E22;" aria-hidden="true"><use href="#icon-status-percentual"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_tx_cad_pessoas">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_tx_cad_pessoas">% da População</div>
@@ -1081,7 +1081,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #ff5a26;">
                           <div class="kpi-modern-header">ÍNDICE DE GINI</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-scale-unbalanced kpi-modern-icon" style="color: #ff5a26;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #ff5a26;" aria-hidden="true"><use href="#icon-dim-fiscal-desequilibrio"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_indice_gini">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_indice_gini">Índice (Desigualdade)</div>
@@ -1089,7 +1089,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #9B59B6;">
                           <div class="kpi-modern-header">ÍNDICE DE VULNERABILIDADE</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-chart-bar kpi-modern-icon" style="color: #9B59B6;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #9B59B6;" aria-hidden="true"><use href="#icon-nav-ufs"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ivcad">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ivcad">Índice</div>
@@ -1097,7 +1097,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #3498DB;">
                           <div class="kpi-modern-header">NECESSIDADE DE CUIDADOS (NC)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-hand-holding-medical kpi-modern-icon" style="color: #3498DB;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #3498DB;" aria-hidden="true"><use href="#icon-dim-saude-clinica"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ivcad_nc">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ivcad_nc">Índice</div>
@@ -1105,7 +1105,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #F1C40F;">
                           <div class="kpi-modern-header">DESENV. PRIMEIRA INFÂNCIA (DPI)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-child kpi-modern-icon" style="color: #F1C40F;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #F1C40F;" aria-hidden="true"><use href="#icon-dim-demografia-crianca"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ivcad_dpi">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ivcad_dpi">Índice</div>
@@ -1113,7 +1113,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #2ECC71;">
                           <div class="kpi-modern-header">DESENV. CRIANÇAS E ADOL. (DCA)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-child-reaching kpi-modern-icon" style="color: #2ECC71;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #2ECC71;" aria-hidden="true"><use href="#icon-dim-demografia-crianca"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ivcad_dca">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ivcad_dca">Índice</div>
@@ -1121,7 +1121,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E74C3C;">
                           <div class="kpi-modern-header">TRABALHO E QUALIFICAÇÃO (TQA)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-briefcase kpi-modern-icon" style="color: #E74C3C;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E74C3C;" aria-hidden="true"><use href="#icon-dim-economia-trabalho"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ivcad_tqa">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ivcad_tqa">Índice</div>
@@ -1129,7 +1129,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #16A085;">
                           <div class="kpi-modern-header">DISPONIBILIDADE DE RECURSOS (DR)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-wallet kpi-modern-icon" style="color: #16A085;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #16A085;" aria-hidden="true"><use href="#icon-dim-economia-renda"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ivcad_dr">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ivcad_dr">Índice</div>
@@ -1137,7 +1137,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #34495E;">
                           <div class="kpi-modern-header">CONDIÇÕES HABITACIONAIS (CH)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-home kpi-modern-icon" style="color: #34495E;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #34495E;" aria-hidden="true"><use href="#icon-nav-inicio"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_ivcad_ch">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_ivcad_ch">Índice</div>
@@ -1145,7 +1145,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #E91E63;">
                           <div class="kpi-modern-header">MÃES DE PERNAMBUCO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-female kpi-modern-icon" style="color: #E91E63;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #E91E63;" aria-hidden="true"><use href="#icon-dim-seguranca-feminicidio"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_total_maes_pe">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_total_maes_pe">Mulheres Atendidas</div>
@@ -1153,7 +1153,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #C0392B;">
                           <div class="kpi-modern-header">MÃES DE PERNAMBUCO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-sack-dollar kpi-modern-icon" style="color: #C0392B;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #C0392B;" aria-hidden="true"><use href="#icon-dim-economia-recursos"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_investimento_maes_pe">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_investimento_maes_pe">Investimento</div>
@@ -1161,7 +1161,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #F1C40F;">
                           <div class="kpi-modern-header">CHAPÉU DE PALHA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-hat-cowboy kpi-modern-icon" style="color: #F1C40F;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #F1C40F;" aria-hidden="true"><use href="#icon-dim-agro-pecuaria"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_total_chapeu_palha">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_total_chapeu_palha">Pessoas Atendidas</div>
@@ -1169,7 +1169,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #D35400;">
                           <div class="kpi-modern-header">CHAPÉU DE PALHA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-hand-holding-usd kpi-modern-icon" style="color: #D35400;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #D35400;" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_investimento_chapeu">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_investimento_chapeu">Investimento</div>
@@ -1177,7 +1177,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #F59E0B;">
                           <div class="kpi-modern-header">COZINHAS COMUNITÁRIAS</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-utensils kpi-modern-icon" style="color: #F59E0B;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #F59E0B;" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_vuln_cozinhas">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_vuln_cozinhas">Unidades</div>
@@ -1185,7 +1185,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #3B82F6;">
                           <div class="kpi-modern-header">COFINANCIAMENTO SOCIAL</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-hand-holding-dollar kpi-modern-icon" style="color: #3B82F6;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #3B82F6;" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_vuln_cofin">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_vuln_cofin">Investimento Estadual</div>
@@ -1204,31 +1204,31 @@
                         <div class="kpi-modern-card" style="border-left-color: #00BCD4;">
                           <div class="kpi-modern-header">ÁGUA (REDE GERAL)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-faucet kpi-modern-icon" style="color: #00BCD4;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #00BCD4;" aria-hidden="true"><use href="#icon-dim-saneamento-esgoto"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_pct_agua_rede">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase font-semibold text-slate-500" id="ficha_ano_pct_agua_rede">% Domicílios</div>
                           <div class="text-[10px] text-amber-700 font-bold px-3 pb-2">
-                            <i class="fas fa-id-card me-1"></i>
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-demografia-identificacao"></use></svg>
                             Fonte: Cadastro Único (CadÚnico)
                           </div>
                         </div>
                         <div class="kpi-modern-card" style="border-left-color: #8D6E63;">
                           <div class="kpi-modern-header">ESGOTO (REDE GERAL)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-toilet kpi-modern-icon" style="color: #8D6E63;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #8D6E63;" aria-hidden="true"><use href="#icon-dim-saneamento-banheiro"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_pct_esgoto_rede">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase font-semibold text-slate-500" id="ficha_ano_pct_esgoto_rede">% Domicílios</div>
                           <div class="text-[10px] text-amber-700 font-bold px-3 pb-2">
-                            <i class="fas fa-id-card me-1"></i>
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-demografia-identificacao"></use></svg>
                             Fonte: Cadastro Único (CadÚnico)
                           </div>
                         </div>
                         <div class="kpi-modern-card" style="border-left-color: #0284C7;">
                           <div class="kpi-modern-header">INVESTIMENTO EM ÁGUA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-hand-holding-droplet kpi-modern-icon" style="color: #0284C7;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #0284C7;" aria-hidden="true"><use href="#icon-dim-saneamento-agua"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_hab_aguas_val">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_hab_aguas_val">Investimento Compesa</div>
@@ -1236,7 +1236,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #0EA5E9;">
                           <div class="kpi-modern-header">OBRAS DE ÁGUA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-faucet-drip kpi-modern-icon" style="color: #0EA5E9;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #0EA5E9;" aria-hidden="true"><use href="#icon-dim-saneamento-esgoto"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_hab_aguas_qtd">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_hab_aguas_qtd">Intervenções Hídricas</div>
@@ -1249,7 +1249,7 @@
                         <p class="text-sm font-bold text-slate-500 mb-0">Mercado de Trabalho Geral, Conectividade, Economia da Inovação e Comércio Exterior • Fonte: RAIS / MTE</p>
                       </div>
                       <span class="badge bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold rounded-pill px-3 py-1">
-                        <i class="fas fa-database me-1 text-slate-500"></i>
+                        <svg class="aurora-icon me-1 text-slate-500" aria-hidden="true"><use href="#icon-status-base-oficial"></use></svg>
                         Fonte: RAIS / MTE
                       </span>
                     </div>
@@ -1264,7 +1264,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #8E44AD;">
                           <div class="kpi-modern-header">PIB TOTAL</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-money-bill-wave kpi-modern-icon" style="color: #8E44AD;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #8E44AD;" aria-hidden="true"><use href="#icon-dim-economia-renda"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_pib_1000">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_pib_1000">R$ 1.000</div>
@@ -1272,7 +1272,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #3498DB;">
                           <div class="kpi-modern-header">PIB PER CAPITA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-user-tag kpi-modern-icon" style="color: #3498DB;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #3498DB;" aria-hidden="true"><use href="#icon-dim-demografia-usuario"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_pibpc">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_pibpc">R$</div>
@@ -1280,7 +1280,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #27AE60;">
                           <div class="kpi-modern-header">PARTICIPAÇÃO PIB ESTADUAL</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-chart-pie kpi-modern-icon" style="color: #27AE60;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #27AE60;" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_pib_pct">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_pib_pct">%</div>
@@ -1288,7 +1288,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #F39C12;">
                           <div class="kpi-modern-header">IDHM</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-graduation-cap kpi-modern-icon" style="color: #F39C12;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #F39C12;" aria-hidden="true"><use href="#icon-dim-educacao"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_idhm">-</span>
                           </div>
                           <div class="kpi-modern-footer text-uppercase" id="ficha_ano_idhm">Índice</div>
@@ -1312,7 +1312,7 @@
                           <div class="kpi-modern-card" style="border-left-color: #1ABC9C;">
                             <div class="kpi-modern-header">VAB AGROPECUÁRIA</div>
                             <div class="kpi-modern-body">
-                              <i class="fas fa-tractor kpi-modern-icon" style="color: #1ABC9C;"></i>
+                              <svg class="aurora-icon kpi-modern-icon" style="color: #1ABC9C;" aria-hidden="true"><use href="#icon-dim-agro-maquinario"></use></svg>
                               <span class="kpi-modern-number" id="ficha_kpi_vab_agro">-</span>
                             </div>
                             <div class="kpi-ql-badge-row" id="ficha_ql_box_vab_agro"></div>
@@ -1321,7 +1321,7 @@
                           <div class="kpi-modern-card" style="border-left-color: #34495E;">
                             <div class="kpi-modern-header">VAB INDÚSTRIA</div>
                             <div class="kpi-modern-body">
-                              <i class="fas fa-industry kpi-modern-icon" style="color: #34495E;"></i>
+                              <svg class="aurora-icon kpi-modern-icon" style="color: #34495E;" aria-hidden="true"><use href="#icon-dim-economia-industria"></use></svg>
                               <span class="kpi-modern-number" id="ficha_kpi_vab_ind">-</span>
                             </div>
                             <div class="kpi-ql-badge-row" id="ficha_ql_box_vab_ind"></div>
@@ -1330,7 +1330,7 @@
                           <div class="kpi-modern-card" style="border-left-color: #F1C40F;">
                             <div class="kpi-modern-header">VAB SERVIÇOS</div>
                             <div class="kpi-modern-body">
-                              <i class="fas fa-concierge-bell kpi-modern-icon" style="color: #F1C40F;"></i>
+                              <svg class="aurora-icon kpi-modern-icon" style="color: #F1C40F;" aria-hidden="true"><use href="#icon-dim-economia-servicos"></use></svg>
                               <span class="kpi-modern-number" id="ficha_kpi_vab_serv">-</span>
                             </div>
                             <div class="kpi-ql-badge-row" id="ficha_ql_box_vab_serv"></div>
@@ -1339,7 +1339,7 @@
                           <div class="kpi-modern-card" style="border-left-color: #E74C3C;">
                             <div class="kpi-modern-header">VAB ADM PÚBLICA</div>
                             <div class="kpi-modern-body">
-                              <i class="fas fa-university kpi-modern-icon" style="color: #E74C3C;"></i>
+                              <svg class="aurora-icon kpi-modern-icon" style="color: #E74C3C;" aria-hidden="true"><use href="#icon-dim-fiscal-institucional"></use></svg>
                               <span class="kpi-modern-number" id="ficha_kpi_vab_adm">-</span>
                             </div>
                             <div class="kpi-ql-badge-row" id="ficha_ql_box_vab_adm"></div>
@@ -1362,12 +1362,12 @@
                         </div>
                         <button type="button" id="ficha_eco_rd_btn_explorar" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 font-bold text-xs d-inline-flex align-items-center gap-1.5 d-print-none" style="border-color:#ff5a26; color:#c2410c;">
                           <span>Explorar Desenvolvimento Regional</span>
-                          <i class="fas fa-arrow-right"></i>
+                          <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-ir-para"></use></svg>
                         </button>
                       </div>
                       <div id="ficha_eco_rd_body"></div>
                       <div class="text-[10px] text-slate-500 mt-2.5 pt-2 border-t border-slate-100">
-                        <i class="fas fa-circle-info text-[#ff5a26] me-1"></i>Indicadores pré-computados na escala da <strong>Região de Desenvolvimento (RD)</strong> a partir da RAIS/MTE (mercado formal, vínculos ativos em 31/12; atenção à transição eSocial 2019–2022).
+                        <svg class="aurora-icon text-[#ff5a26] me-1" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>Indicadores pré-computados na escala da <strong>Região de Desenvolvimento (RD)</strong> a partir da RAIS/MTE (mercado formal, vínculos ativos em 31/12; atenção à transição eSocial 2019–2022).
                       </div>
                     </div>
                     <div class="subsecao-print-break">
@@ -1391,12 +1391,12 @@
                         <div class="d-flex align-items-center gap-2">
                           <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Serviços &amp; Comércio</h2>
                           <span class="badge bg-blue-100 text-blue-900 border border-blue-200 px-3 py-1.5 rounded-pill text-xs font-bold">
-                            <i class="fas fa-store me-1 text-blue-600"></i>
+                            <svg class="aurora-icon me-1 text-blue-600" aria-hidden="true"><use href="#icon-dim-economia-comercio"></use></svg>
                             RAIS / MTE • Setor Terciário &amp; InfoCom
                           </span>
                         </div>
                         <span class="text-xs text-slate-500 font-bold bg-white border border-slate-200 px-3 py-1.5 rounded-pill shadow-2xs">
-                          <i class="fas fa-network-wired text-blue-600 me-1"></i> Vocações, Mercado Terciário &amp; TI
+                          <svg class="aurora-icon text-blue-600 me-1" aria-hidden="true"><use href="#icon-acao-mapa-redes"></use></svg> Vocações, Mercado Terciário &amp; TI
                         </span>
                       </div>
                       <p class="text-sm font-bold text-slate-500 mb-0">Vocações especializadas do comércio e serviços, mercado formal de trabalho terciário e peso das atividades de informação e comunicação (InfoCom)</p>
@@ -1406,7 +1406,7 @@
                     <div class="subsecao-print-break mb-4">
                       <div class="d-flex justify-content-between align-items-center mb-2">
                         <h5 class="font-black text-slate-700 uppercase tracking-tight mb-0 text-sm d-flex align-items-center gap-1.5">
-                          <i class="fas fa-chart-line text-blue-600"></i>
+                          <svg class="aurora-icon text-blue-600" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                           Vocações Econômicas de Serviços e Comércio
                         </h5>
                         <span class="badge bg-slate-100 text-slate-600 text-[10px] font-bold">Fonte: RAIS / MTE</span>
@@ -1426,7 +1426,7 @@
                         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                           <div>
                             <h6 class="font-black text-slate-800 uppercase tracking-tight mb-0.5 text-sm">
-                              <i class="fas fa-network-wired text-cyan-600 me-1.5"></i>
+                              <svg class="aurora-icon text-cyan-600 me-1.5" aria-hidden="true"><use href="#icon-acao-mapa-redes"></use></svg>
                               Participação das Atividades de Informação e Comunicação (InfoCom) em relação a Serviços
                             </h6>
                             <p class="text-xs font-semibold text-slate-500 mb-0">Peso relativo do segmento de TI e Comunicação dentro do setor terciário municipal e vantagem comparativa estadual</p>
@@ -1444,12 +1444,12 @@
                         <div class="d-flex align-items-center gap-2">
                           <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Agropecuária, Pesca &amp; Meio Rural</h2>
                           <span class="badge bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-pill text-xs font-bold">
-                            <i class="fas fa-wheat-awn me-1 text-emerald-600"></i>
+                            <svg class="aurora-icon me-1 text-emerald-600" aria-hidden="true"><use href="#icon-dim-agropecuaria"></use></svg>
                             IBGE (PAM, PPM, LSPA) • Bacen (SICOR) • MTE (RAIS)
                           </span>
                         </div>
                         <span class="text-xs text-slate-500 font-bold bg-white border border-slate-200 px-3 py-1.5 rounded-pill shadow-2xs">
-                          <i class="fas fa-cow text-emerald-600 me-1"></i> Safra, Rebanhos, Aquicultura &amp; Crédito Rural
+                          <svg class="aurora-icon text-emerald-600 me-1" aria-hidden="true"><use href="#icon-dim-agro-pecuaria"></use></svg> Safra, Rebanhos, Aquicultura &amp; Crédito Rural
                         </span>
                       </div>
                       <p class="text-sm font-bold text-slate-500 mb-0">Produção agrícola (PAM), rebanhos e origem animal (PPM), aquicultura, financiamentos rurais (SICOR), mercado formal de trabalho rural e monitoramento da estiagem (LSPA)</p>
@@ -1459,7 +1459,7 @@
                     <div class="subsecao-print-break mb-4">
                       <div class="d-flex justify-content-between align-items-center mb-2">
                         <h5 class="font-black text-slate-700 uppercase tracking-tight mb-0 text-sm d-flex align-items-center gap-1.5">
-                          <i class="fas fa-tractor text-emerald-600"></i>
+                          <svg class="aurora-icon text-emerald-600" aria-hidden="true"><use href="#icon-dim-agro-maquinario"></use></svg>
                           Vocações e Segmentos Agropecuários Locais (CNAE)
                         </h5>
                         <span class="badge bg-slate-100 text-slate-600 text-[10px] font-bold">Fonte: RAIS / MTE</span>
@@ -1483,7 +1483,7 @@
                         <div class="d-flex justify-content-between align-items-start mb-1">
                           <span class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Produção Agrícola</span>
                           <button type="button" class="btn btn-xs btn-light bg-slate-100 border border-slate-200 text-slate-600 rounded-circle p-1 hover:bg-slate-200" onclick="window.abrirModalMetadado('agri_valor_producao')" title="Metadados">
-                            <i class="fas fa-info" style="font-size: 9px;"></i>
+                            <svg class="aurora-icon" style="font-size: 9px;" aria-hidden="true"><use href="#icon-acao-kpi-metadados"></use></svg>
                           </button>
                         </div>
                         <div class="d-flex align-items-baseline gap-1 mb-1">
@@ -1500,7 +1500,7 @@
                         <div class="d-flex justify-content-between align-items-start mb-1">
                           <span class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Pecuária &amp; Rebanho</span>
                           <button type="button" class="btn btn-xs btn-light bg-slate-100 border border-slate-200 text-slate-600 rounded-circle p-1 hover:bg-slate-200" onclick="window.abrirModalMetadado('ppm_efetivo_rebanho')" title="Metadados">
-                            <i class="fas fa-info" style="font-size: 9px;"></i>
+                            <svg class="aurora-icon" style="font-size: 9px;" aria-hidden="true"><use href="#icon-acao-kpi-metadados"></use></svg>
                           </button>
                         </div>
                         <div class="d-flex align-items-baseline gap-1 mb-1">
@@ -1518,7 +1518,7 @@
                         <div class="d-flex justify-content-between align-items-start mb-1">
                           <span class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Aquicultura</span>
                           <button type="button" class="btn btn-xs btn-light bg-slate-100 border border-slate-200 text-slate-600 rounded-circle p-1 hover:bg-slate-200" onclick="window.abrirModalMetadado('ppm_aquicultura_valor')" title="Metadados">
-                            <i class="fas fa-info" style="font-size: 9px;"></i>
+                            <svg class="aurora-icon" style="font-size: 9px;" aria-hidden="true"><use href="#icon-acao-kpi-metadados"></use></svg>
                           </button>
                         </div>
                         <div class="d-flex align-items-baseline gap-1 mb-1">
@@ -1535,7 +1535,7 @@
                         <div class="d-flex justify-content-between align-items-start mb-1">
                           <span class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Crédito Rural (SICOR)</span>
                           <button type="button" class="btn btn-xs btn-light bg-slate-100 border border-slate-200 text-slate-600 rounded-circle p-1 hover:bg-slate-200" onclick="window.abrirModalMetadado('sicor_valor_financiado')" title="Metadados">
-                            <i class="fas fa-info" style="font-size: 9px;"></i>
+                            <svg class="aurora-icon" style="font-size: 9px;" aria-hidden="true"><use href="#icon-acao-kpi-metadados"></use></svg>
                           </button>
                         </div>
                         <div class="d-flex align-items-baseline gap-1 mb-1">
@@ -1552,7 +1552,7 @@
                         <div class="d-flex justify-content-between align-items-start mb-1">
                           <span class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Estiagem / Safra PE</span>
                           <button type="button" class="btn btn-xs btn-light bg-slate-100 border border-slate-200 text-slate-600 rounded-circle p-1 hover:bg-slate-200" onclick="window.abrirModalMetadado('agri_taxa_perda_safra')" title="Metadados">
-                            <i class="fas fa-info" style="font-size: 9px;"></i>
+                            <svg class="aurora-icon" style="font-size: 9px;" aria-hidden="true"><use href="#icon-acao-kpi-metadados"></use></svg>
                           </button>
                         </div>
                         <div class="d-flex align-items-baseline gap-1 mb-1">
@@ -1574,7 +1574,7 @@
                           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                             <div>
                               <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                                <i class="fas fa-chart-line text-emerald-600 me-2"></i>
+                                <svg class="aurora-icon text-emerald-600 me-2" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                                 Monitoramento da Estiagem: Safra &amp; Quebra em PE (LSPA)
                               </h5>
                               <span class="text-[11px] text-slate-500 font-medium">Área plantada, área colhida (barras) e taxa de quebra de safra (linha vermelha)</span>
@@ -1594,7 +1594,7 @@
                           <div class="d-flex align-items-center justify-content-between mb-2">
                             <div>
                               <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                                <i class="fas fa-chart-simple text-emerald-600 me-2"></i>
+                                <svg class="aurora-icon text-emerald-600 me-2" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>
                                 Evolução Agrícola Municipal (PAM)
                               </h5>
                               <span class="text-[11px] text-slate-500 font-medium">Valor da produção (R$) e rendimento econômico (R$/ha)</span>
@@ -1613,7 +1613,7 @@
                         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
                           <div class="d-flex align-items-center justify-content-between mb-3">
                             <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                              <i class="fas fa-cow text-emerald-600 me-2"></i>
+                              <svg class="aurora-icon text-emerald-600 me-2" aria-hidden="true"><use href="#icon-dim-agro-pecuaria"></use></svg>
                               Efetivo de Rebanhos &amp; Origem Animal (PPM)
                             </h5>
                             <span class="badge bg-slate-100 text-slate-600 text-[10px] font-bold">IBGE / PPM</span>
@@ -1627,7 +1627,7 @@
                         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100 d-flex flex-column">
                           <div class="d-flex align-items-center justify-content-between mb-3">
                             <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                              <i class="fas fa-fish text-sky-600 me-2"></i>
+                              <svg class="aurora-icon text-sky-600 me-2" aria-hidden="true"><use href="#icon-dim-agro-aquicultura"></use></svg>
                               Piscicultura, Aquicultura &amp; Financiamentos (SICOR)
                             </h5>
                             <span class="badge bg-slate-100 text-slate-600 text-[10px] font-bold">PPM &amp; Bacen</span>
@@ -1645,12 +1645,12 @@
                         <div class="d-flex align-items-center gap-2">
                           <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Indústria &amp; Produção Industrial</h2>
                           <span class="badge bg-indigo-100 text-indigo-900 border border-indigo-200 px-3 py-1.5 rounded-pill text-xs font-bold">
-                            <i class="fas fa-industry me-1 text-indigo-600"></i>
+                            <svg class="aurora-icon me-1 text-indigo-600" aria-hidden="true"><use href="#icon-dim-economia-industria"></use></svg>
                             MTE (RAIS) • IBGE (PIM-PF Nova Série 2022)
                           </span>
                         </div>
                         <span class="text-xs text-slate-500 font-bold bg-white border border-slate-200 px-3 py-1.5 rounded-pill shadow-2xs">
-                          <i class="fas fa-gear text-indigo-600 me-1"></i> Produção Fabril &amp; Mercado de Trabalho
+                          <svg class="aurora-icon text-indigo-600 me-1" aria-hidden="true"><use href="#icon-acao-configurar"></use></svg> Produção Fabril &amp; Mercado de Trabalho
                         </span>
                       </div>
                       <p class="text-sm font-bold text-slate-500 mb-0">Estrutura produtiva fabril, emprego formal em ramos industriais (CNAEs 05 a 39) e referência estadual da produção física industrial</p>
@@ -1660,7 +1660,7 @@
                     <div class="subsecao-print-break mb-4">
                       <div class="d-flex justify-content-between align-items-center mb-2">
                         <h5 class="font-black text-slate-700 uppercase tracking-tight mb-0 text-sm d-flex align-items-center gap-1.5">
-                          <i class="fas fa-industry text-indigo-600"></i>
+                          <svg class="aurora-icon text-indigo-600" aria-hidden="true"><use href="#icon-dim-economia-industria"></use></svg>
                           Vocações e Segmentos Industriais Locais (CNAE 05 a 39)
                         </h5>
                         <span class="badge bg-slate-100 text-slate-600 text-[10px] font-bold">Fonte: RAIS / MTE</span>
@@ -1678,7 +1678,7 @@
                     <div class="subsecao-print-break mb-5">
                       <div class="d-flex justify-content-between align-items-center mb-2">
                         <h5 class="font-black text-slate-700 uppercase tracking-tight mb-0 text-sm d-flex align-items-center gap-1.5">
-                          <i class="fas fa-chart-line text-indigo-600"></i>
+                          <svg class="aurora-icon text-indigo-600" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                           Referência Estadual: Produção Física Industrial (PIM-PF)
                         </h5>
                         <span class="badge bg-slate-100 text-slate-600 text-[10px] font-bold">Fonte: IBGE / PIM-PF</span>
@@ -1689,7 +1689,7 @@
                             <div class="d-flex justify-content-between align-items-start mb-1.5">
                               <span class="text-[11px] font-black text-slate-500 uppercase tracking-wider">Produção Física Estadual (PE)</span>
                               <button type="button" class="btn btn-xs btn-light bg-slate-100 border border-slate-200 text-slate-600 rounded-circle p-1 hover:bg-slate-200" onclick="window.abrirModalMetadado('pim_indice_com_ajuste')" title="Metadados">
-                                <i class="fas fa-info" style="font-size: 9px;"></i>
+                                <svg class="aurora-icon" style="font-size: 9px;" aria-hidden="true"><use href="#icon-acao-kpi-metadados"></use></svg>
                               </button>
                             </div>
                             <div class="d-flex align-items-baseline gap-2 mb-1">
@@ -1706,7 +1706,7 @@
                           <div class="bg-indigo-50/60 rounded-3xl p-3.5 border border-indigo-100 h-100 d-flex flex-column justify-content-between text-xs text-indigo-950">
                             <div>
                               <div class="d-flex align-items-center gap-1.5 font-black text-indigo-900 uppercase tracking-wider mb-1">
-                                <i class="fas fa-info-circle text-indigo-600"></i>
+                                <svg class="aurora-icon text-indigo-600" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
                                 Contexto Macroeconômico Industrial de Pernambuco
                               </div>
                               <p class="mb-2 text-indigo-900 leading-relaxed">
@@ -1729,7 +1729,7 @@
                         <div class="d-flex align-items-center gap-2">
                           <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight mb-0">Dinâmica das Empresas</h2>
                           <span class="badge bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-pill text-xs font-bold">
-                            <i class="fas fa-building me-1 text-amber-600"></i>
+                            <svg class="aurora-icon me-1 text-amber-600" aria-hidden="true"><use href="#icon-dim-habitacao-empresas"></use></svg>
                             1,93 Milhão de Registros • SEPLAG
                           </span>
                         </div>
@@ -1745,12 +1745,12 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                           <div class="d-flex align-items-center gap-1.5">
                             <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 d-flex align-items-center justify-content-center font-bold">
-                              <i class="fas fa-briefcase text-sm"></i>
+                              <svg class="aurora-icon text-sm" aria-hidden="true"><use href="#icon-dim-economia-trabalho"></use></svg>
                             </div>
                             <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Parque Empresarial</span>
                           </div>
                           <button type="button" class="btn btn-xs btn-light text-slate-600 hover:text-blue-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_total_ativas')" title="Ver Metadados: Total de Empresas Ativas">
-                            <i class="fas fa-info-circle text-sm"></i>
+                            <svg class="aurora-icon text-sm" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
                           </button>
                         </div>
                         <div class="d-flex align-items-baseline gap-2 mb-1">
@@ -1761,7 +1761,7 @@
                           <span class="text-slate-500 font-medium">
                             Densidade:
                             <button type="button" class="btn btn-link p-0 text-slate-600 hover:text-blue-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_empresas_por_mil_hab')" title="Ver Metadados: Densidade Empresarial">
-                              <i class="fas fa-info-circle text-[11px]"></i>
+                              <svg class="aurora-icon text-[11px]" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
                             </button>
                           </span>
                           <span id="ficha_kpi_emp_densidade" class="font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-lg">-</span>
@@ -1777,12 +1777,12 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                           <div class="d-flex align-items-center gap-1.5">
                             <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 d-flex align-items-center justify-content-center font-bold">
-                              <i class="fas fa-id-badge text-sm"></i>
+                              <svg class="aurora-icon text-sm" aria-hidden="true"><use href="#icon-dim-demografia-identificacao"></use></svg>
                             </div>
                             <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Perfil &amp; Maturidade</span>
                           </div>
                           <button type="button" class="btn btn-xs btn-light text-slate-600 hover:text-amber-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_taxa_meizacao')" title="Ver Metadados: Taxa de MEIzação">
-                            <i class="fas fa-info-circle text-sm"></i>
+                            <svg class="aurora-icon text-sm" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
                           </button>
                         </div>
                         <div class="d-flex align-items-baseline gap-2 mb-1">
@@ -1797,7 +1797,7 @@
                           <span class="text-slate-500 font-medium">
                             Idade Média do Parque:
                             <button type="button" class="btn btn-link p-0 text-slate-600 hover:text-amber-600 align-baseline ms-0.5" onclick="window.abrirModalMetadado('emp_idade_media_ativas')" title="Ver Metadados: Idade Média do Parque Empresarial">
-                              <i class="fas fa-info-circle text-[11px]"></i>
+                              <svg class="aurora-icon text-[11px]" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
                             </button>
                           </span>
                           <span id="ficha_kpi_emp_idade_media" class="font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg">-</span>
@@ -1809,12 +1809,12 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                           <div class="d-flex align-items-center gap-1.5">
                             <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center font-bold">
-                              <i class="fas fa-arrow-trend-up text-sm"></i>
+                              <svg class="aurora-icon text-sm" aria-hidden="true"><use href="#icon-status-direcao-desejavel"></use></svg>
                             </div>
                             <span class="text-xs font-black text-slate-600 uppercase tracking-wider">Saldo Líquido (12 Meses)</span>
                           </div>
                           <button type="button" class="btn btn-xs btn-light text-slate-600 hover:text-emerald-600 rounded-circle p-1" onclick="window.abrirModalMetadado('emp_saldo_12m')" title="Ver Metadados: Saldo Líquido Empresarial">
-                            <i class="fas fa-info-circle text-sm"></i>
+                            <svg class="aurora-icon text-sm" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
                           </button>
                         </div>
                         <div class="d-flex align-items-center gap-2 mb-1">
@@ -1823,13 +1823,13 @@
                         </div>
                         <div class="pt-2 border-t border-slate-100 d-flex justify-content-between align-items-center text-xs">
                           <span class="text-emerald-700 font-semibold">
-                            <i class="fas fa-plus-circle me-1"></i>Aberturas:
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-mapa-zoom-in"></use></svg>Aberturas:
                           </span>
                           <span id="ficha_kpi_emp_aberturas_12m" class="font-bold text-slate-800">-</span>
                         </div>
                         <div class="mt-1 d-flex justify-content-between align-items-center text-xs">
                           <span class="text-rose-700 font-semibold">
-                            <i class="fas fa-minus-circle me-1"></i>Fechamentos:
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-mapa-zoom-out"></use></svg>Fechamentos:
                           </span>
                           <span id="ficha_kpi_emp_fechamentos_12m" class="font-bold text-slate-800">-</span>
                         </div>
@@ -1844,7 +1844,7 @@
                           <div class="d-flex align-items-center justify-content-between mb-2">
                             <div>
                               <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                                <i class="fas fa-chart-line text-[#ff5a26] me-2"></i>
+                                <svg class="aurora-icon text-[#ff5a26] me-2" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                                 Evolução Mensal: Natalidade, Mortalidade e Saldo Líquido
                               </h5>
                               <span class="text-[11px] text-slate-500 font-medium">Aberturas (barras verdes), fechamentos (barras vermelhas) e saldo líquido (linha)</span>
@@ -1861,7 +1861,7 @@
                           <div class="d-flex align-items-center justify-content-between mb-2">
                             <div>
                               <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                                <i class="fas fa-chart-pie text-amber-600 me-2"></i>
+                                <svg class="aurora-icon text-amber-600 me-2" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>
                                 Composição Econômica &amp; Porte
                               </h5>
                               <span class="text-[11px] text-slate-500 font-medium">Distribuição por Grande Setor CNAE e Porte</span>
@@ -1881,7 +1881,7 @@
                       <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
                           <h6 class="font-black text-slate-800 uppercase tracking-tight mb-0.5 text-sm">
-                            <i class="fas fa-city text-primary me-1.5"></i>
+                            <svg class="aurora-icon text-primary me-1.5" aria-hidden="true"><use href="#icon-nav-municipios"></use></svg>
                             Concentração Empresarial por Bairros e Polos do Recife
                           </h6>
                           <p class="text-xs font-semibold text-slate-500 mb-0">Top bairros em volume de empresas ativas, MEIs e capital social acumulado</p>
@@ -1915,7 +1915,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #34495E;">
                         <div class="kpi-modern-header">TOTAL INICIATIVAS</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-lightbulb kpi-modern-icon" style="color: #34495E;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #34495E;" aria-hidden="true"><use href="#icon-dim-conhecimento-inovacao"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_ini_total">0</span>
                         </div>
                         <div class="kpi-modern-footer">Projetos e Ações</div>
@@ -1923,7 +1923,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #27AE60;">
                         <div class="kpi-modern-header">EM EXECUÇÃO</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-tools kpi-modern-icon" style="color: #27AE60;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #27AE60;" aria-hidden="true"><use href="#icon-acao-configurar"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_ini_execucao">0</span>
                         </div>
                         <div class="kpi-modern-footer text-truncate" id="ficha_kpi_ini_top_status">Outros status...</div>
@@ -1931,7 +1931,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #2980B9;">
                         <div class="kpi-modern-header">VALOR TOTAL</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-sack-dollar kpi-modern-icon" style="color: #2980B9;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #2980B9;" aria-hidden="true"><use href="#icon-dim-economia-recursos"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_ini_val_tot">R$ 0</span>
                         </div>
                         <div class="kpi-modern-footer">Investimento Estratégico</div>
@@ -1939,7 +1939,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #0284C7;">
                         <div class="kpi-modern-header">INVESTIMENTO EM ÁGUA</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-hand-holding-droplet kpi-modern-icon" style="color: #0284C7;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #0284C7;" aria-hidden="true"><use href="#icon-dim-saneamento-agua"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_ini_aguas_val">-</span>
                         </div>
                         <div class="kpi-modern-footer">Obras Compesa / SRHS</div>
@@ -1947,7 +1947,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #0EA5E9;">
                         <div class="kpi-modern-header">OBRAS DE ÁGUA</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-faucet-drip kpi-modern-icon" style="color: #0EA5E9;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #0EA5E9;" aria-hidden="true"><use href="#icon-dim-saneamento-esgoto"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_ini_aguas_qtd">-</span>
                         </div>
                         <div class="kpi-modern-footer">Projetos Hídricos</div>
@@ -1955,7 +1955,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #3B82F6;">
                         <div class="kpi-modern-header">COFINANCIAMENTO SOCIAL</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-hand-holding-dollar kpi-modern-icon" style="color: #3B82F6;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #3B82F6;" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_ini_cofin_val">-</span>
                         </div>
                         <div class="kpi-modern-footer">Assistência Social</div>
@@ -1963,7 +1963,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #4F46E5;">
                         <div class="kpi-modern-header">RODOVIAS &amp; EIXOS VIÁRIOS</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-road kpi-modern-icon" style="color: #4F46E5;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #4F46E5;" aria-hidden="true"><use href="#icon-dim-infraestrutura-obras"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_ini_estradas_qtd">-</span>
                         </div>
                         <div class="kpi-modern-footer">Estradas de PE / DER</div>
@@ -1971,7 +1971,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #F59E0B;">
                         <div class="kpi-modern-header">COZINHAS COMUNITÁRIAS</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-utensils kpi-modern-icon" style="color: #F59E0B;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #F59E0B;" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_ini_cozinhas">0</span>
                         </div>
                         <div class="kpi-modern-footer text-truncate" id="ficha_kpi_ini_cozinhas_sub">Segurança Alimentar</div>
@@ -1982,7 +1982,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #0066FF;">
                         <div class="kpi-modern-header">TOTAL CONVÊNIOS</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-file-contract kpi-modern-icon" style="color: #0066FF;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #0066FF;" aria-hidden="true"><use href="#icon-acao-resumo-executivo"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_conv_total">0</span>
                         </div>
                         <div class="kpi-modern-footer">Termos Celebrados</div>
@@ -1990,7 +1990,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #27AE60;">
                         <div class="kpi-modern-header">EM EXECUÇÃO</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-tools kpi-modern-icon" style="color: #27AE60;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #27AE60;" aria-hidden="true"><use href="#icon-acao-configurar"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_conv_execucao">0</span>
                         </div>
                         <div class="kpi-modern-footer text-truncate" id="ficha_kpi_conv_top_status">Outros status...</div>
@@ -1998,7 +1998,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #2980B9;">
                         <div class="kpi-modern-header">VALOR TOTAL</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-sack-dollar kpi-modern-icon" style="color: #2980B9;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #2980B9;" aria-hidden="true"><use href="#icon-dim-economia-recursos"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_conv_val_tot">R$ 0</span>
                         </div>
                         <div class="kpi-modern-footer">Montante Conveniado</div>
@@ -2006,7 +2006,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #8E44AD;">
                         <div class="kpi-modern-header">TOTAL PAGO</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-hand-holding-usd kpi-modern-icon" style="color: #8E44AD;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #8E44AD;" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_conv_val_pag">R$ 0</span>
                         </div>
                         <div class="kpi-modern-footer">Recurso Repassado</div>
@@ -2020,7 +2020,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #E67E22;">
                         <div class="kpi-modern-header">TOTAL DE EMENDAS</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-file-invoice-dollar kpi-modern-icon" style="color: #E67E22;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #E67E22;" aria-hidden="true"><use href="#icon-dim-fiscal-emendas"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_eme_total">0</span>
                         </div>
                         <div class="kpi-modern-footer">Indicações Registradas</div>
@@ -2028,7 +2028,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #16A085;">
                         <div class="kpi-modern-header">VALOR TOTAL</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-coins kpi-modern-icon" style="color: #16A085;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #16A085;" aria-hidden="true"><use href="#icon-dim-fiscal-receitas"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_eme_val_tot">R$ 0</span>
                         </div>
                         <div class="kpi-modern-footer">Investimento Alocado</div>
@@ -2036,7 +2036,7 @@
                       <div class="kpi-modern-card" style="border-left-color: #27AE60;">
                         <div class="kpi-modern-header">VALOR PAGO</div>
                         <div class="kpi-modern-body">
-                          <i class="fas fa-check-circle kpi-modern-icon" style="color: #27AE60;"></i>
+                          <svg class="aurora-icon kpi-modern-icon" style="color: #27AE60;" aria-hidden="true"><use href="#icon-status-sucesso"></use></svg>
                           <span class="kpi-modern-number" id="ficha_kpi_eme_val_pag">R$ 0</span>
                         </div>
                         <div class="kpi-modern-footer">Recurso Desembolsado</div>
@@ -2048,7 +2048,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #0066FF;">
                           <div class="kpi-modern-header">APLICAÇÃO DIRETA</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-hand-holding-usd kpi-modern-icon" style="color: #0066FF;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #0066FF;" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_eme_td_aplicacao_qtd">0</span>
                           </div>
                           <div class="kpi-modern-footer text-truncate" id="ficha_kpi_eme_td_aplicacao_sub">R$ 0 (0%)</div>
@@ -2056,7 +2056,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #8E44AD;">
                           <div class="kpi-modern-header">ENTIDADE (3º SETOR)</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-building kpi-modern-icon" style="color: #8E44AD;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #8E44AD;" aria-hidden="true"><use href="#icon-dim-habitacao-empresas"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_eme_td_entidade_qtd">0</span>
                           </div>
                           <div class="kpi-modern-footer text-truncate" id="ficha_kpi_eme_td_entidade_sub">R$ 0 (0%)</div>
@@ -2064,7 +2064,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #27AE60;">
                           <div class="kpi-modern-header">MUNICÍPIO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-city kpi-modern-icon" style="color: #27AE60;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #27AE60;" aria-hidden="true"><use href="#icon-nav-municipios"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_eme_td_municipio_qtd">0</span>
                           </div>
                           <div class="kpi-modern-footer text-truncate" id="ficha_kpi_eme_td_municipio_sub">R$ 0 (0%)</div>
@@ -2072,7 +2072,7 @@
                         <div class="kpi-modern-card" style="border-left-color: #F39C12;">
                           <div class="kpi-modern-header">UNIÃO</div>
                           <div class="kpi-modern-body">
-                            <i class="fas fa-landmark kpi-modern-icon" style="color: #F39C12;"></i>
+                            <svg class="aurora-icon kpi-modern-icon" style="color: #F39C12;" aria-hidden="true"><use href="#icon-nav-gastos-estaduais"></use></svg>
                             <span class="kpi-modern-number" id="ficha_kpi_eme_td_uniao_qtd">0</span>
                           </div>
                           <div class="kpi-modern-footer text-truncate" id="ficha_kpi_eme_td_uniao_sub">R$ 0 (0%)</div>
@@ -2090,11 +2090,11 @@
                       </div>
                       <div class="ficha-compare-actions d-flex align-items-center gap-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 font-bold text-xs shadow-2xs" onclick="window.trocarOrdemMunicipiosComparacao()">
-                          <i class="fas fa-arrow-right-arrow-left me-1"></i>
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-trocar"></use></svg>
                           Trocar ordem
                         </button>
                         <button type="button" class="btn btn-sm btn-primary rounded-pill px-3.5 font-bold text-xs shadow-xs text-white" onclick="window.atualizarComparacaoMunicipal()">
-                          <i class="fas fa-rotate me-1"></i>
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-recarregar"></use></svg>
                           Atualizar comparação
                         </button>
                       </div>
@@ -2166,7 +2166,7 @@
                         <div class="d-flex align-items-center justify-content-between mb-2">
                           <div>
                             <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                              <i class="fas fa-hexagon-nodes text-blue-600 me-2"></i>
+                              <svg class="aurora-icon text-blue-600 me-2" aria-hidden="true"><use href="#icon-dim-territorio-hexagonos"></use></svg>
                               Perfil por dimensão
                             </h5>
                             <span class="text-[11px] text-slate-500 font-medium">Escala de 0 a 100 em relação aos municípios de Pernambuco</span>
@@ -2180,7 +2180,7 @@
                         <div class="d-flex align-items-center justify-content-between mb-2">
                           <div>
                             <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                              <i class="fas fa-chart-column text-emerald-600 me-2"></i>
+                              <svg class="aurora-icon text-emerald-600 me-2" aria-hidden="true"><use href="#icon-nav-ufs"></use></svg>
                               Comparação por indicador
                             </h5>
                             <span class="text-[11px] text-slate-500 font-medium">Valores absolutos e relativos de cada município</span>
@@ -2195,7 +2195,7 @@
                       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                           <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                            <i class="fas fa-chart-pie text-amber-500 me-2"></i>
+                            <svg class="aurora-icon text-amber-500 me-2" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>
                             Composição do valor adicionado bruto (%)
                           </h5>
                         </div>
@@ -2206,7 +2206,7 @@
                       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                           <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-0">
-                            <i class="fas fa-landmark text-purple-600 me-2"></i>
+                            <svg class="aurora-icon text-purple-600 me-2" aria-hidden="true"><use href="#icon-nav-gastos-estaduais"></use></svg>
                             Custeio, pessoal, investimentos e dívida
                           </h5>
                         </div>
@@ -2222,7 +2222,7 @@
                         <div class="d-flex align-items-center gap-2 mb-0.5">
                           <span class="badge bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold rounded-pill px-2.5 py-0.5">SEPLAG</span>
                           <h5 class="font-black text-slate-800 text-base uppercase tracking-tight mb-0">
-                            <i class="fas fa-building text-amber-600 me-1.5"></i>
+                            <svg class="aurora-icon text-amber-600 me-1.5" aria-hidden="true"><use href="#icon-dim-habitacao-empresas"></use></svg>
                             Dinâmica das empresas
                           </h5>
                         </div>
@@ -2238,7 +2238,7 @@
                       <div class="col-lg-6">
                         <div class="p-3 rounded-2xl bg-slate-50/70 border border-slate-200 h-100">
                           <h6 class="text-xs font-black text-slate-700 uppercase tracking-tight mb-2">
-                            <i class="fas fa-chart-line text-blue-600 me-1"></i>
+                            <svg class="aurora-icon text-blue-600 me-1" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                             Saldo mensal de empresas
                           </h6>
                           <div id="comp_chart_empresas_saldo_linhas" style="width: 100%; height: 320px;"></div>
@@ -2247,7 +2247,7 @@
                       <div class="col-lg-6">
                         <div class="p-3 rounded-2xl bg-slate-50/70 border border-slate-200 h-100">
                           <h6 class="text-xs font-black text-slate-700 uppercase tracking-tight mb-2">
-                            <i class="fas fa-chart-column text-amber-600 me-1"></i>
+                            <svg class="aurora-icon text-amber-600 me-1" aria-hidden="true"><use href="#icon-nav-ufs"></use></svg>
                             Empresas ativas por setor
                           </h6>
                           <div id="comp_chart_empresas_setor_barras" style="width: 100%; height: 320px;"></div>
@@ -2263,7 +2263,7 @@
                         <div class="d-flex align-items-center gap-2 mb-0.5">
                           <span class="badge bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold rounded-pill px-2.5 py-0.5">IBGE PAM</span>
                           <h5 class="font-black text-slate-800 text-base uppercase tracking-tight mb-0">
-                            <i class="fas fa-wheat-awn text-emerald-600 me-1.5"></i>
+                            <svg class="aurora-icon text-emerald-600 me-1.5" aria-hidden="true"><use href="#icon-dim-agropecuaria"></use></svg>
                             Produção agrícola
                           </h5>
                         </div>
@@ -2277,7 +2277,7 @@
                     <!-- Gráfico Comparativo de Agricultura -->
                     <div class="p-3 rounded-2xl bg-slate-50/70 border border-slate-200">
                       <h6 class="text-xs font-black text-slate-700 uppercase tracking-tight mb-2">
-                        <i class="fas fa-chart-column text-emerald-600 me-1"></i>
+                        <svg class="aurora-icon text-emerald-600 me-1" aria-hidden="true"><use href="#icon-nav-ufs"></use></svg>
                         Valor da produção agrícola (2021–2025)
                       </h6>
                       <div id="comp_chart_agricultura_barras" style="width: 100%; height: 320px;"></div>
@@ -2288,7 +2288,7 @@
                     <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-b border-slate-100">
                       <div>
                         <h5 class="font-black text-slate-800 text-base uppercase tracking-tight mb-0">
-                          <i class="fas fa-table-list text-primary me-2"></i>
+                          <svg class="aurora-icon text-primary me-2" aria-hidden="true"><use href="#icon-dim-tabela-lista"></use></svg>
                           Indicadores por dimensão
                         </h5>
                       </div>
@@ -2355,7 +2355,7 @@
                           <div class="col-lg-6">
                             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm h-100">
                               <h6 class="fw-black text-slate-800 text-sm mb-3 d-flex align-items-center gap-1.5">
-                                <i class="fas fa-chart-line text-primary"></i>
+                                <svg class="aurora-icon text-primary" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                                 Evolução Histórica do Município
                               </h6>
                               <div id="modal_ficha_chart_serie" style="width: 100%; height: 350px;"></div>
@@ -2364,7 +2364,7 @@
                           <div class="col-lg-6">
                             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm h-100">
                               <h6 id="modal_ficha_ranking_titulo" class="fw-black text-slate-800 text-sm mb-3 d-flex align-items-center gap-1.5">
-                                <i class="fas fa-chart-bar text-purple-600"></i>
+                                <svg class="aurora-icon text-purple-600" aria-hidden="true"><use href="#icon-nav-ufs"></use></svg>
                                 Comparativo Regional
                               </h6>
                               <div id="modal_ficha_chart_ranking" style="width: 100%; height: 350px;"></div>
@@ -2388,7 +2388,7 @@
                       <div class="w-100 pe-3">
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
                           <span class="badge rounded-pill px-3 py-1 text-xs font-bold" style="background: rgba(255, 90, 38, 0.2); color: #fdba74; border: 1px solid rgba(255, 90, 38, 0.35);">
-                            <i class="fas fa-bullseye me-1"></i> Diagnóstico Territorial
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg> Diagnóstico Territorial
                           </span>
                           <div id="ficha_diag_badges_header" class="d-flex flex-wrap gap-1.5"></div>
                         </div>

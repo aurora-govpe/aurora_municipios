@@ -19,15 +19,15 @@
                     </div>
                     <div role="group" aria-label="Análises regionais" class="rd-abas d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 shadow-2xs d-print-none">
                       <button id="btn_subaba_rd_diagnostico" aria-pressed="true" aria-controls="subaba_rd_diagnostico" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs shadow-xs btn-primary text-white" onclick="window.trocarSubabaRegioes('diagnostico')" title="Diagnóstico Territorial da Região Selecionada">
-                        <i class="fas fa-map-location-dot me-1.5"></i>
+                        <svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-nav-regioes"></use></svg>
                         Diagnóstico
                       </button>
                       <button id="btn_subaba_rd_comparacao" aria-pressed="false" aria-controls="subaba_rd_comparacao" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.trocarSubabaRegioes('comparacao')" title="Comparar até 3 Regiões de Desenvolvimento lado a lado">
-                        <i class="fas fa-code-compare me-1.5"></i>
+                        <svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-nav-comparativo"></use></svg>
                         Comparativo
                       </button>
                       <button id="btn_subaba_rd_redes" aria-pressed="false" aria-controls="subaba_rd_redes" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.trocarSubabaRegioes('redes')" title="Panorama das 20 Redes Urbanas, Evolução 2011×2018 e Comparador de Divisões 27×27">
-                        <i class="fas fa-diagram-project me-1.5"></i>
+                        <svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-dim-fiscal-transferencias"></use></svg>
                         Redes
                       </button>
                     </div>
@@ -36,7 +36,7 @@
                     <div id="controles_regioes_individual" class="d-flex align-items-center gap-2 flex-wrap">
                     <div class="rd-campo"><label for="regioes_tipo_agrupamento">Regionalização</label>
                       <div class="d-flex align-items-center gap-2 bg-orange-50/80 rounded-pill px-3 py-1 border border-orange-200 shadow-2xs">
-                        <i class="fas fa-layer-group text-[#ff5a26]"></i>
+                        <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg>
                         <select id="regioes_tipo_agrupamento" aria-label="Tipo de Regionalização" class="form-select form-select-sm fw-bold text-orange-950 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 250px; font-size: 0.85rem; outline: none; box-shadow: none;" onchange="window.trocarTipoAgrupamentoRegioes(this.value)">
                           <option value="rd" selected>Região de Desenvolvimento (RD)</option>
                           <option value="consorcio">Consórcios Intermunicipais</option>
@@ -56,14 +56,14 @@
                     </div>
                     <div class="rd-campo"><label for="regioes_f_rd">Recorte territorial</label>
                       <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                        <i id="regioes_filtro_icone" class="fas fa-location-dot text-[#ff5a26]"></i>
+                        <svg class="aurora-icon text-[#ff5a26]" id="regioes_filtro_icone" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg>
                         <select id="regioes_f_rd" aria-label="Selecionar Recorte Regional" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer focus:ring-0" style="max-width: 280px; min-width: 180px; font-size: 0.85rem; outline: none; box-shadow: none;"></select>
                     </div>
                     </div>
                   </div>
                   <div class="dropdown">
                     <button id="rd_pdf" type="button" disabled class="btn btn-outline-dark btn-sm fw-bold rounded-pill px-3 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                      <i class="fas fa-file-pdf me-1 text-danger"></i> Relatórios e PDF
+                      <svg class="aurora-icon me-1 text-danger" aria-hidden="true"><use href="#icon-acao-exportar-pdf"></use></svg> Relatórios e PDF
                     </button>
                     <div class="dropdown-menu dropdown-menu-end">
                       <button type="button" class="dropdown-item rd-so-diagnostico" onclick="imprimirRegioes('resumo')">Resumo executivo</button>
@@ -78,7 +78,7 @@
                 <nav id="rd_scrollspy_nav" class="d-flex align-items-center gap-2 bg-white border-bottom mb-3 d-print-none" aria-label="Navegação do diagnóstico">
                   <div class="dropdown flex-grow-1">
                     <button type="button" class="rd-trocar" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                      <i class="fas fa-magnifying-glass"></i><strong id="rd_sticky_nome_atual"></strong> Trocar
+                      <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-busca"></use></svg><strong id="rd_sticky_nome_atual"></strong> Trocar
                     </button>
                     <div class="dropdown-menu p-2">
                       <input id="rd_busca" class="form-control mb-2" type="search" placeholder="Buscar território" aria-label="Buscar território">
@@ -104,7 +104,7 @@
                     <div class="kpi-modern-header">
                       <span class="kpi-modern-title">Municípios integrantes</span>
                       <div class="kpi-modern-icon" style="background-color: #fff7ed !important; color: #ff5a26 !important;">
-                        <i class="fas fa-city"></i>
+                        <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-municipios"></use></svg>
                       </div>
                     </div>
                     <div class="kpi-modern-body">
@@ -116,7 +116,7 @@
                     <div class="kpi-modern-header">
                       <span class="kpi-modern-title">População estimada (2026)</span>
                       <div class="kpi-modern-icon" style="background-color: #fffbeb !important; color: #d97706 !important;">
-                        <i class="fas fa-users"></i>
+                        <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-sobre-equipe"></use></svg>
                       </div>
                     </div>
                     <div class="kpi-modern-body">
@@ -128,7 +128,7 @@
                     <div class="kpi-modern-header">
                       <span class="kpi-modern-title">PIB regional</span>
                       <div class="kpi-modern-icon" style="background-color: #ecfdf5 !important; color: #16a34a !important;">
-                        <i class="fas fa-sack-dollar"></i>
+                        <svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-economia-recursos"></use></svg>
                       </div>
                     </div>
                     <div class="kpi-modern-body">
@@ -140,7 +140,7 @@
                     <div class="kpi-modern-header">
                       <span class="kpi-modern-title">Ações e investimentos estaduais</span>
                       <div class="kpi-modern-icon" style="background-color: #f5f3ff !important; color: #7c3aed !important;">
-                        <i class="fas fa-hand-holding-usd"></i>
+                        <svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg>
                       </div>
                     </div>
                     <div class="kpi-modern-body">
@@ -168,7 +168,7 @@
                       <p class="text-sm font-bold text-slate-500 mb-0">Especialização (QL), diversificação (HHI) e evolução do emprego formal (Shift-Share) de 2015 a 2025.</p>
                     </div>
                     <span class="badge bg-orange-50 text-[#c2410c] border border-orange-200 rounded-pill px-3 py-1 text-xs font-bold">
-                      <i class="fas fa-industry me-1"></i>CNAE 2.0 (2 dígitos) • RAIS/MTE
+                      <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-economia-industria"></use></svg>CNAE 2.0 (2 dígitos) • RAIS/MTE
                     </span>
                   </div>
 
@@ -176,7 +176,7 @@
                   <div id="eco_rd_aviso_nao_rd" class="d-none bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
                     <div class="d-flex align-items-start gap-3">
                       <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 d-flex align-items-center justify-content-center flex-shrink-0">
-                        <i class="fas fa-circle-info"></i>
+                        <svg class="aurora-icon" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
                       </div>
                       <div>
                         <h6 class="font-black text-slate-800 text-sm mb-0.5">Indicadores pré-computados por Região de Desenvolvimento (RD)</h6>
@@ -184,7 +184,7 @@
                       </div>
                     </div>
                     <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 font-bold text-xs" onclick="window.trocarTipoAgrupamentoRegioes('rd')">
-                      <i class="fas fa-layer-group me-1.5"></i>Alternar para Região de Desenvolvimento (RD)
+                      <svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg>Alternar para Região de Desenvolvimento (RD)
                     </button>
                   </div>
 
@@ -227,7 +227,7 @@
 
                     <!-- Alerta dinâmico eSocial (exibido quando ano/janela cruza 2019–2022) -->
                     <div id="eco_alerta_esocial" class="d-none bg-amber-50/80 border border-amber-200 rounded-xl px-3.5 py-2 mb-4 d-flex align-items-center gap-2 text-xs text-amber-950">
-                      <i class="fas fa-triangle-exclamation text-amber-600 flex-shrink-0"></i>
+                      <svg class="aurora-icon text-amber-600 flex-shrink-0" aria-hidden="true"><use href="#icon-status-alerta-atencao"></use></svg>
                       <span><strong>Nota de transição (eSocial 2019–2022):</strong> o recorte temporal selecionado cruza o período de migração da RAIS para o eSocial; interprete variações abruptas com cautela metodológica.</span>
                     </div>
 
@@ -236,7 +236,7 @@
                       <div class="kpi-modern-card">
                         <div class="kpi-modern-header">
                           <span class="kpi-modern-title">VÍNCULOS FORMAIS ATIVOS</span>
-                          <div class="kpi-modern-icon" style="background-color: #fff7ed !important; color: #ff5a26 !important;"><i class="fas fa-briefcase"></i></div>
+                          <div class="kpi-modern-icon" style="background-color: #fff7ed !important; color: #ff5a26 !important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-economia-trabalho"></use></svg></div>
                         </div>
                         <div class="kpi-modern-body">
                           <span class="kpi-modern-number" id="eco_kpi_vinculos">-</span>
@@ -247,7 +247,7 @@
                       <div class="kpi-modern-card">
                         <div class="kpi-modern-header">
                           <span class="kpi-modern-title">SETORES ATIVOS (CNAE 2D)</span>
-                          <div class="kpi-modern-icon" style="background-color: #eff6ff !important; color: #2563eb !important;"><i class="fas fa-cubes"></i></div>
+                          <div class="kpi-modern-icon" style="background-color: #eff6ff !important; color: #2563eb !important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-diversidade-setorial"></use></svg></div>
                         </div>
                         <div class="kpi-modern-body">
                           <span class="kpi-modern-number" id="eco_kpi_n_setores">-</span>
@@ -258,7 +258,7 @@
                       <div class="kpi-modern-card">
                         <div class="kpi-modern-header">
                           <span class="kpi-modern-title">CONCENTRAÇÃO (HHI NORM.)</span>
-                          <div class="kpi-modern-icon" style="background-color: #fef3c7 !important; color: #d97706 !important;"><i class="fas fa-chart-pie"></i></div>
+                          <div class="kpi-modern-icon" style="background-color: #fef3c7 !important; color: #d97706 !important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg></div>
                         </div>
                         <div class="kpi-modern-body">
                           <span class="kpi-modern-number" id="eco_kpi_hhi_norm">-</span>
@@ -269,7 +269,7 @@
                       <div class="kpi-modern-card">
                         <div class="kpi-modern-header">
                           <span class="kpi-modern-title">SETORES ESPECIALIZADOS (QL &gt; 1)</span>
-                          <div class="kpi-modern-icon" style="background-color: #ecfdf5 !important; color: #16a34a !important;"><i class="fas fa-bullseye"></i></div>
+                          <div class="kpi-modern-icon" style="background-color: #ecfdf5 !important; color: #16a34a !important;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg></div>
                         </div>
                         <div class="kpi-modern-body">
                           <span class="kpi-modern-number" id="eco_kpi_setores_esp">-</span>
@@ -289,8 +289,8 @@
                         <span id="eco_ql_badge_info" class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill text-[11px] font-bold px-2.5 py-1">Linha de referência: QL = 1,00</span>
                       </div>
                       <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 mb-3 text-xs text-slate-700 leading-relaxed space-y-1.5">
-                        <div><strong class="text-slate-900"><i class="fas fa-book-open text-[#ff5a26] me-1.5"></i>O que é e como ler:</strong> O <strong>Quociente Locacional (QL)</strong> compara o peso de um setor na região com o peso desse mesmo setor em Pernambuco (ou no Brasil). Valores <strong>acima de 1,00</strong> indicam especialização/vocação regional. O filtro de <em>massa crítica</em> mantém apenas setores com porte mínimo relevante (≥ 100 vínculos e ≥ 0,5% da RD).</div>
-                        <div><strong class="text-slate-900"><i class="fas fa-calculator text-[#ff5a26] me-1.5"></i>Como é calculado:</strong> Divide-se a participação (%) do setor no emprego formal da RD pela participação (%) desse mesmo setor na referência (PE ou BR): <code>(% na RD) ÷ (% na Ref.)</code>.</div>
+                        <div><strong class="text-slate-900"><svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-acao-metodologia-calculo"></use></svg>O que é e como ler:</strong> O <strong>Quociente Locacional (QL)</strong> compara o peso de um setor na região com o peso desse mesmo setor em Pernambuco (ou no Brasil). Valores <strong>acima de 1,00</strong> indicam especialização/vocação regional. O filtro de <em>massa crítica</em> mantém apenas setores com porte mínimo relevante (≥ 100 vínculos e ≥ 0,5% da RD).</div>
+                        <div><strong class="text-slate-900"><svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-acao-metodologia-calculo"></use></svg>Como é calculado:</strong> Divide-se a participação (%) do setor no emprego formal da RD pela participação (%) desse mesmo setor na referência (PE ou BR): <code>(% na RD) ÷ (% na Ref.)</code>.</div>
                         <div class="bg-white/80 border border-slate-200/70 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-[#c2410c]">Exemplo real (2025, Ref. PE):</strong> No <strong>Agreste Setentrional</strong>, <em>Confecção de Artigos do Vestuário e Acessórios (CNAE 14)</em> concentra <strong>10,82%</strong> dos vínculos da RD (8.375 empregos), contra <strong>1,00%</strong> em Pernambuco. Logo, <strong>QL = 10,82% ÷ 1,00% = 10,78</strong> — peso quase 11 vezes maior que a média estadual.</div>
                       </div>
                       <div class="row g-4">
@@ -331,8 +331,8 @@
                         <span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill text-[11px] font-bold px-2.5 py-1">Comparativo 12 RDs &amp; Série 2015–2025</span>
                       </div>
                       <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 mb-3 text-xs text-slate-700 leading-relaxed space-y-1.5">
-                        <div><strong class="text-slate-900"><i class="fas fa-book-open text-[#ff5a26] me-1.5"></i>O que é e como ler:</strong> O <strong>HHI Normalizado</strong> mede o grau de dependência da região em poucos setores, variando de <strong>0,00</strong> (economia muito diversificada) a <strong>1,00</strong> (concentração total em um único setor). Quanto <strong>menor</strong> o HHI e maior o nº de setores ativos, mais resiliente é a economia regional.</div>
-                        <div><strong class="text-slate-900"><i class="fas fa-calculator text-[#ff5a26] me-1.5"></i>Como é calculado:</strong> Soma-se o quadrado da participação de cada setor no emprego da RD (<code>HHI bruto = ∑ pᵢ²</code>) e padroniza-se pelo número de setores ativos (<code>N</code>) para comparar regiões de portes diferentes na mesma escala de 0 a 1.</div>
+                        <div><strong class="text-slate-900"><svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-acao-metodologia-calculo"></use></svg>O que é e como ler:</strong> O <strong>HHI Normalizado</strong> mede o grau de dependência da região em poucos setores, variando de <strong>0,00</strong> (economia muito diversificada) a <strong>1,00</strong> (concentração total em um único setor). Quanto <strong>menor</strong> o HHI e maior o nº de setores ativos, mais resiliente é a economia regional.</div>
+                        <div><strong class="text-slate-900"><svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-acao-metodologia-calculo"></use></svg>Como é calculado:</strong> Soma-se o quadrado da participação de cada setor no emprego da RD (<code>HHI bruto = ∑ pᵢ²</code>) e padroniza-se pelo número de setores ativos (<code>N</code>) para comparar regiões de portes diferentes na mesma escala de 0 a 1.</div>
                         <div class="bg-white/80 border border-slate-200/70 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-[#c2410c]">Exemplo real (2025):</strong> A <strong>Metropolitana</strong> tem <strong>85 setores ativos</strong> e <strong>HHI norm. = 0,0648</strong> (estrutura mais diversificada de PE), enquanto o <strong>Sertão do Araripe</strong> tem <strong>63 setores ativos</strong> e <strong>HHI norm. = 0,2475</strong> (maior concentração relativa em poucos ramos).</div>
                       </div>
                       <div class="row g-4">
@@ -357,8 +357,8 @@
                         <div id="eco_ss_totais_pills" class="d-flex align-items-center flex-wrap gap-1.5 text-[11px]"></div>
                       </div>
                       <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5 mb-3 text-xs text-slate-700 leading-relaxed space-y-1.5">
-                        <div><strong class="text-slate-900"><i class="fas fa-book-open text-[#ff5a26] me-1.5"></i>O que é e como ler:</strong> O <strong>Shift-Share</strong> decompõe o saldo de empregos formais (<em>Δ Total</em>) em 3 motores: <strong>(1) Efeito Referência</strong> (ritmo geral de PE/BR), <strong>(2) Efeito Mix</strong> (se o setor cresce acima ou abaixo da média estadual/nacional) e <strong>(3) Efeito Competitivo</strong> (desempenho próprio da RD; valores positivos indicam ganho de competitividade local).</div>
-                        <div><strong class="text-slate-900"><i class="fas fa-calculator text-[#ff5a26] me-1.5"></i>Como é calculado:</strong> Parte do estoque inicial do setor na RD e aplica três taxas de crescimento: a taxa geral da referência (<code>Ef. Ref.</code>), a diferença entre a taxa do setor na referência e a taxa geral (<code>Ef. Mix</code>) e a diferença entre a taxa do setor na RD e na referência (<code>Ef. Comp.</code>). A soma dos três equivale exatamente ao <code>Δ Total</code>.</div>
+                        <div><strong class="text-slate-900"><svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-acao-metodologia-calculo"></use></svg>O que é e como ler:</strong> O <strong>Shift-Share</strong> decompõe o saldo de empregos formais (<em>Δ Total</em>) em 3 motores: <strong>(1) Efeito Referência</strong> (ritmo geral de PE/BR), <strong>(2) Efeito Mix</strong> (se o setor cresce acima ou abaixo da média estadual/nacional) e <strong>(3) Efeito Competitivo</strong> (desempenho próprio da RD; valores positivos indicam ganho de competitividade local).</div>
+                        <div><strong class="text-slate-900"><svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-acao-metodologia-calculo"></use></svg>Como é calculado:</strong> Parte do estoque inicial do setor na RD e aplica três taxas de crescimento: a taxa geral da referência (<code>Ef. Ref.</code>), a diferença entre a taxa do setor na referência e a taxa geral (<code>Ef. Mix</code>) e a diferença entre a taxa do setor na RD e na referência (<code>Ef. Comp.</code>). A soma dos três equivale exatamente ao <code>Δ Total</code>.</div>
                         <div class="bg-white/80 border border-slate-200/70 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-[#c2410c]">Exemplo real (2020–2025, Ref. PE):</strong> Na <strong>Metropolitana</strong>, <em>Obras de Infraestrutura (CNAE 42)</em> cresceu de <strong>9.759</strong> para <strong>19.853 vínculos</strong> (<strong>Δ = +10.094</strong>): <strong>+3.664</strong> vieram do crescimento geral de PE, <strong>+2.946</strong> da força do setor no estado e <strong>+3.484</strong> de competitividade própria da RD (<code>3.664 + 2.946 + 3.484 = +10.094</code>).</div>
                       </div>
                       <div class="mb-4">
@@ -393,7 +393,7 @@
                       <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
                         <div class="d-flex align-items-start gap-3">
                           <div class="w-10 h-10 rounded-xl bg-white border border-amber-200 text-[#c2410c] d-flex align-items-center justify-content-center flex-shrink-0 shadow-2xs">
-                            <i class="fas fa-compass-drafting"></i>
+                            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-secoes-bussola"></use></svg>
                           </div>
                           <div>
                             <span class="text-[10px] font-black uppercase tracking-widest text-[#c2410c] d-block">Agenda Estratégica Estadual</span>
@@ -409,9 +409,9 @@
                     <!-- Rodapé Metodológico Discreto -->
                     <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-600 leading-relaxed">
                       <div class="d-flex flex-wrap gap-x-4 gap-y-1">
-                        <span><i class="fas fa-database text-[#ff5a26] me-1"></i><strong>Fonte:</strong> RAIS/MTE (Base dos Dados), vínculos ativos em 31/12 (cobre apenas o <strong>mercado de trabalho formal</strong>; não inclui informalidade).</span>
-                        <span><i class="fas fa-circle-info text-amber-600 me-1"></i><strong>eSocial (2019–2022):</strong> considerar transição de registros ao interpretar variações abruptas no período.</span>
-                        <span><i class="fas fa-scale-balanced text-slate-500 me-1"></i><strong>Deflator:</strong> massa salarial real corrigida pelo IPCA (base 2026).</span>
+                        <span><svg class="aurora-icon text-[#ff5a26] me-1" aria-hidden="true"><use href="#icon-status-base-oficial"></use></svg><strong>Fonte:</strong> RAIS/MTE (Base dos Dados), vínculos ativos em 31/12 (cobre apenas o <strong>mercado de trabalho formal</strong>; não inclui informalidade).</span>
+                        <span><svg class="aurora-icon text-amber-600 me-1" aria-hidden="true"><use href="#icon-status-informacao"></use></svg><strong>eSocial (2019–2022):</strong> considerar transição de registros ao interpretar variações abruptas no período.</span>
+                        <span><svg class="aurora-icon text-slate-500 me-1" aria-hidden="true"><use href="#icon-dim-fiscal-gestao"></use></svg><strong>Deflator:</strong> massa salarial real corrigida pelo IPCA (base 2026).</span>
                       </div>
                     </div>
                   </div>
@@ -428,11 +428,11 @@
                       </div>
                       <div class="d-flex align-items-center gap-2 flex-wrap">
                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 font-bold text-xs shadow-2xs" onclick="window.rdCompInverter1e2()">
-                          <i class="fas fa-arrow-right-arrow-left me-1"></i>
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-trocar"></use></svg>
                           Trocar ordem
                         </button>
                         <button type="button" class="btn btn-sm btn-primary rounded-pill px-3.5 font-bold text-xs shadow-xs text-white" onclick="window.atualizarComparacaoRegional()">
-                          <i class="fas fa-rotate me-1"></i>
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-recarregar"></use></svg>
                           Atualizar Comparação
                         </button>
                       </div>
@@ -499,14 +499,14 @@
                   <div class="row g-4 mb-4">
                     <div class="col-lg-6">
                       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
-                        <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-chart-line text-[#ff5a26] me-1.5"></i>Trajetória de Diversificação (HHI Normalizado, 2015–2025)</h5>
+                        <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>Trajetória de Diversificação (HHI Normalizado, 2015–2025)</h5>
                         <p class="text-[11px] text-slate-500 mb-2">Valores menores indicam economia regional mais diversificada.</p>
                         <div id="rd_comp_chart_hhi" style="width: 100%; height: 320px;"></div>
                       </div>
                     </div>
                     <div class="col-lg-6">
                       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
-                        <h5 class="font-black text-slate-800 text-sm tracking-tight mb-1"><i class="fas fa-chart-column text-emerald-600 me-1.5"></i>Evolução do emprego formal (Shift-Share)</h5>
+                        <h5 class="font-black text-slate-800 text-sm tracking-tight mb-1"><svg class="aurora-icon text-emerald-600 me-1.5" aria-hidden="true"><use href="#icon-nav-ufs"></use></svg>Evolução do emprego formal (Shift-Share)</h5>
                         <p class="text-[11px] text-slate-500 mb-2">Saldo líquido de vínculos formais e seus 3 motores (Referência, Mix e Competitivo).</p>
                         <div id="rd_comp_chart_ss" style="width: 100%; height: 320px;"></div>
                       </div>
@@ -514,7 +514,7 @@
                   </div>
 
                   <div class="rd-cabecalho-redes bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
-                    <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-bullseye text-[#ff5a26] me-1.5"></i>Principais Vocações Produtivas Lado a Lado (Top 5 QL com Massa Crítica)</h5>
+                    <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>Principais Vocações Produtivas Lado a Lado (Top 5 QL com Massa Crítica)</h5>
                     <p class="text-[11px] text-slate-500 mb-3">Setores CNAE 2.0 com maior especialização relativa em cada RD comparada.</p>
                     <div id="rd_comp_ql_grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
                   </div>
@@ -530,13 +530,13 @@
                       </div>
                       <div class="rd-abas d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200" role="group" aria-label="Visões de Redes e Aderência">
                         <button id="btn_rd_redes_visao_panorama" aria-pressed="true" aria-controls="rd_redes_visao_panorama" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs btn-primary text-white shadow-xs" onclick="window.rdRedesTrocarVisao('panorama')">
-                          <i class="fas fa-table-list me-1"></i>Panorama (25 Redes)
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-tabela-lista"></use></svg>Panorama (25 Redes)
                         </button>
                         <button id="btn_rd_redes_visao_ficha" aria-pressed="false" aria-controls="rd_redes_visao_ficha" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.rdRedesTrocarVisao('ficha')">
-                          <i class="fas fa-circle-nodes me-1"></i>Ficha da Rede (2011×2018)
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-mapa-redes"></use></svg>Ficha da Rede (2011×2018)
                         </button>
                         <button id="btn_rd_redes_visao_comparador" aria-pressed="false" aria-controls="rd_redes_visao_comparador" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.rdRedesTrocarVisao('comparador')">
-                          <i class="fas fa-code-compare me-1"></i>Comparar Divisões (27×27)
+                          <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-comparativo"></use></svg>Comparar Divisões (27×27)
                         </button>
                       </div>
                     </div>
@@ -578,7 +578,7 @@
                     </div>
 
                     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
-                      <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><i class="fas fa-bullseye text-[#ff5a26] me-1.5"></i>Alcance Rodoviário dos Polos (50 / 100 / 150 km)</h5>
+                      <h5 class="font-black text-slate-800 text-sm uppercase tracking-tight mb-1"><svg class="aurora-icon text-[#ff5a26] me-1.5" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>Alcance Rodoviário dos Polos (50 / 100 / 150 km)</h5>
                       <p class="text-[11px] text-slate-500 mb-3">População estadual alcançada a partir dos 28 polos urbanos por distância rodoviária.</p>
                       <div id="rd_redes_alcance_grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
                     </div>
@@ -655,7 +655,7 @@
                           <select id="rd_redes_comp_a" class="form-select form-select-sm fw-bold text-slate-800 rounded-xl" onchange="window.rdRedesAtualizarComparador()"></select>
                         </div>
                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-xl px-3 py-1.5 font-bold text-xs" onclick="window.rdRedesTrocarAB()" title="Inverter Divisão A e B">
-                          <i class="fas fa-arrow-right-arrow-left"></i> Trocar
+                          <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-trocar"></use></svg> Trocar
                         </button>
                         <div class="flex-grow-1" style="min-width: 220px;">
                           <label for="rd_redes_comp_b" class="text-[11px] font-black uppercase text-slate-500 mb-1 d-block">Divisão B (Comparada)</label>

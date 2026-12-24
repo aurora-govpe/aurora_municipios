@@ -49,47 +49,47 @@
         const dim = window.normKeyMun(meta?.dimensao || meta?.grupo || '');
 
         if (s.includes('mvi') || s.includes('feminicidio') || s.includes('rfv') || s.includes('vcm') || s.includes('cvp')) {
-            return { color: '#C0392B', icon: 'fas fa-shield-halved' };
+            return { color: '#C0392B', icon: 'icon-dim-seguranca' };
         }
         if (s.includes('ideb') || s.includes('idepe') || s.includes('alfabetizacao')) {
-            return { color: '#2E86C1', icon: 'fas fa-graduation-cap' };
+            return { color: '#2E86C1', icon: 'icon-dim-educacao' };
         }
         if (s.includes('tdi') || s.includes('aba_') || s.includes('rep_')) {
-            return { color: '#D35400', icon: 'fas fa-clock-rotate-left' };
+            return { color: '#D35400', icon: 'icon-dim-educacao-fluxo' };
         }
         if (s.includes('apr_') || s.includes('mat_') || s.includes('creche')) {
-            return { color: '#16A085', icon: 'fas fa-children' };
+            return { color: '#16A085', icon: 'icon-dim-educacao-infantil' };
         }
         if (s.includes('pre_natal') || s.includes('razao_mm') || s.includes('infantil') || s.includes('infancia') || s.includes('dcnt') || s.includes('evitaveis') || s.includes('att')) {
-            return { color: '#8E44AD', icon: 'fas fa-heartbeat' };
+            return { color: '#8E44AD', icon: 'icon-dim-saude' };
         }
         if (s.includes('agua') || s.includes('esgoto')) {
-            return { color: '#0284C7', icon: s.includes('esgoto') ? 'fas fa-faucet-drip' : 'fas fa-droplet' };
+            return { color: '#0284C7', icon: s.includes('esgoto') ? 'icon-dim-saneamento-esgoto' : 'icon-dim-saneamento-agua' };
         }
         if (s.includes('cad_') || s.includes('ivcad') || s.includes('gini')) {
-            return { color: '#7C3AED', icon: 'fas fa-hand-holding-heart' };
+            return { color: '#7C3AED', icon: 'icon-dim-vulnerabilidade-social' };
         }
         if (s.includes('maes') || s.includes('cozinha')) {
-            return { color: '#DB2777', icon: 'fas fa-utensils' };
+            return { color: '#DB2777', icon: 'icon-dim-seguranca-alimentar' };
         }
         if (s.includes('pcp') || s.includes('cofin')) {
-            return { color: '#D97706', icon: 'fas fa-hand-holding-dollar' };
+            return { color: '#D97706', icon: 'icon-dim-fiscal-despesas' };
         }
         if (s.includes('pib') || s.includes('vab') || s.includes('idhm')) {
-            return { color: '#16A085', icon: 'fas fa-chart-line' };
+            return { color: '#16A085', icon: 'icon-dim-economia-pib' };
         }
         if (s.includes('fibra') || s.includes('4g') || s.includes('anatel') || s.includes('alta_tec') || s.includes('infocom')) {
-            return { color: '#0EA5E9', icon: 'fas fa-microchip' };
+            return { color: '#0EA5E9', icon: 'icon-dim-tecnologia-conectividade' };
         }
         if (s.includes('exp_') || s.includes('imp_')) {
-            return { color: '#2563EB', icon: 'fas fa-ship' };
+            return { color: '#2563EB', icon: 'icon-dim-economia-comex' };
         }
         if (s.includes('rd_') || s.includes('pia') || s.includes('envelhecimento') || s.includes('longevidade') || s.includes('jovem') || s.includes('renov')) {
-            return { color: '#2980B9', icon: 'fas fa-users' };
+            return { color: '#2980B9', icon: 'icon-nav-sobre-equipe' };
         }
-        if (dim.includes('fiscal')) return { color: '#F39C12', icon: 'fas fa-scale-balanced' };
-        if (dim.includes('social')) return { color: '#E67E22', icon: 'fas fa-hands-holding-child' };
-        return { color: '#1a3c6e', icon: 'fas fa-chart-column' };
+        if (dim.includes('fiscal')) return { color: '#F39C12', icon: 'icon-dim-fiscal-gestao' };
+        if (dim.includes('social')) return { color: '#E67E22', icon: 'icon-dim-social-protecao' };
+        return { color: '#1a3c6e', icon: 'icon-nav-ufs' };
     };
 
     // Formatação numérica padronizada para exibição nos KPIs e tooltips
@@ -127,11 +127,11 @@
     // Badge compacto de polaridade (Maior melhor, Menor melhor ou Contextual)
     function obterTextoPolaridade(sigla) {
         const mkBadge = (bg, color, icon, title) =>
-            `<span class="inline-flex items-center justify-center rounded-pill border" style="width: 24px; height: 22px; background: ${bg}; color: ${color}; border-color: ${color}33; font-size: 0.7rem;" title="${title}"><i class="fas ${icon}" aria-hidden="true"></i></span>`;
+            `<span class="inline-flex items-center justify-center rounded-pill border" style="width: 24px; height: 22px; background: ${bg}; color: ${color}; border-color: ${color}33; font-size: 0.7rem;" title="${title}">${window.auroraIcon(icon)}</span>`;
 
-        const badgeMaior = mkBadge('#dcfce7', '#15803d', 'fa-arrow-up', 'Maior melhor');
-        const badgeMenor = mkBadge('#dcfce7', '#15803d', 'fa-arrow-down', 'Menor melhor');
-        const badgeContextual = mkBadge('#f1f5f9', '#475569', 'fa-arrows-left-right', 'Contextual (perfil estrutural)');
+        const badgeMaior = mkBadge('#dcfce7', '#15803d', 'icon-status-tendencia-alta', 'Maior melhor');
+        const badgeMenor = mkBadge('#dcfce7', '#15803d', 'icon-status-tendencia-baixa', 'Menor melhor');
+        const badgeContextual = mkBadge('#f1f5f9', '#475569', 'icon-status-tendencia-estavel', 'Contextual (perfil estrutural)');
 
         const meta = window.buscarMetadadoMun(sigla);
         if (!meta) return badgeContextual;
@@ -144,10 +144,10 @@
         const dir = window.normKeyMun(dirRaw);
 
         if (dir.includes('aumento') || dir.includes('maior') || dir.includes('crescimento')) {
-            return mkBadge('#dcfce7', '#15803d', 'fa-arrow-up', `Maior melhor (${dirRaw})`);
+            return mkBadge('#dcfce7', '#15803d', 'icon-status-tendencia-alta', `Maior melhor (${dirRaw})`);
         }
         if (dir.includes('reducao') || dir.includes('menor') || dir.includes('queda')) {
-            return mkBadge('#dcfce7', '#15803d', 'fa-arrow-down', `Menor melhor (${dirRaw})`);
+            return mkBadge('#dcfce7', '#15803d', 'icon-status-tendencia-baixa', `Menor melhor (${dirRaw})`);
         }
 
         return badgeContextual;
@@ -241,7 +241,7 @@
         const isPositivo = (dadosSerie.varPct || 0) >= 0;
 
         let corVar = isPositivo ? '#27AE60' : '#E74C3C';
-        let iconeVar = isPositivo ? 'fa-arrow-up' : 'fa-arrow-down';
+        let iconeVar = isPositivo ? 'icon-status-tendencia-alta' : 'icon-status-tendencia-baixa';
         if (isLowerBetter) {
             corVar = isPositivo ? '#E74C3C' : '#27AE60';
         }
@@ -254,12 +254,12 @@
             } else {
                 const sentido = isPositivo ? 'Aumento' : 'Redução';
                 const pct = Math.abs(dadosSerie.varPct).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-                strVar = `<span class="visually-hidden">${sentido} de </span><i class="fas ${iconeVar} me-1" aria-hidden="true"></i>${pct}%`;
+                strVar = `<span class="visually-hidden">${sentido} de </span>${window.auroraIcon(iconeVar, 'me-1')}${pct}%`;
             }
         }
 
         const badgeRankHtml = (dadosSerie.rank && Number(dadosSerie.rank) > 0)
-            ? `<span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2 py-0.5 font-bold" style="font-size: 0.68rem;"><i class="fas fa-trophy text-amber-500 me-1"></i>${dadosSerie.rank}º PE</span>`
+            ? `<span class="badge bg-slate-100 text-slate-700 border border-slate-200 rounded-pill px-2 py-0.5 font-bold" style="font-size: 0.68rem;"><svg class="aurora-icon text-amber-500 me-1" aria-hidden="true"><use href="#icon-status-ranking-destaque"></use></svg>${dadosSerie.rank}º PE</span>`
             : '';
 
         const badgePolaridadeHtml = obterTextoPolaridade(siglaOrKey);
@@ -288,7 +288,7 @@
                 <div class="aurora-kpi-header">
                     <span class="text-slate-600 flex-1 pe-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em;" title="${tituloEsc}">${tituloFinal}</span>
                     <div class="aurora-kpi-icon" style="background-color: ${cor}18 !important; color: ${cor} !important;">
-                        <i class="${icone}" aria-hidden="true"></i>
+                        ${window.auroraIcon(icone)}
                     </div>
                 </div>
 
@@ -319,12 +319,12 @@
                         <button type="button" class="aurora-kpi-action-btn"
                                 onclick="event.stopPropagation(); window.abrirModalMetadado('${siglaEsc}', this)"
                                 aria-label="Informações sobre ${tituloEsc}" title="Informações do indicador">
-                            <i class="fas fa-info text-slate-500" aria-hidden="true"></i>
+                            <svg class="aurora-icon text-slate-500" aria-hidden="true"><use href="#icon-acao-kpi-metadados"></use></svg>
                         </button>
                         <button type="button" class="aurora-kpi-action-btn"
                                 onclick="event.stopPropagation(); window.abrirModalSerieHistoricaMun('${siglaEsc}', '${tituloEsc}', '${tipoDado}')"
                                 aria-label="Série histórica e ranking de ${tituloEsc}" title="Série histórica e ranking estadual">
-                            <i class="fas fa-arrow-right" style="color: #1a3c6e;" aria-hidden="true"></i>
+                            <svg class="aurora-icon" style="color: #1a3c6e;" aria-hidden="true"><use href="#icon-nav-ir-para"></use></svg>
                         </button>
                     </div>
                 </div>
@@ -475,7 +475,7 @@ if (!cardEl) return;
                             <div class="d-flex flex-column align-items-start">
                                 <span id="modal_mun_serie_badge" class="badge bg-white/15 text-amber-300 border border-white/25 rounded-pill px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider mb-1">Indicador Municipal</span>
                                 <div class="d-flex align-items-center gap-2">
-                                    <i class="fas fa-chart-line text-warning fs-5"></i>
+                                    <svg class="aurora-icon text-warning fs-5" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                                     <h5 class="modal-title fw-bold mb-0 text-white" id="modal_mun_kpi_titulo" style="font-size: 1.05rem;">Histórico e Comparativo Estadual</h5>
                                 </div>
                             </div>
@@ -487,7 +487,7 @@ if (!cardEl) return;
                                     <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
                                         <div class="card-body p-3">
                                             <h6 class="fw-bold text-slate-700 mb-2" style="font-size: 0.85rem;">
-                                                <i class="fas fa-clock-rotate-left text-primary me-1"></i> Série Histórica Municipal
+                                                <svg class="aurora-icon text-primary me-1" aria-hidden="true"><use href="#icon-dim-educacao-fluxo"></use></svg> Série Histórica Municipal
                                             </h6>
                                             <div id="modal_mun_chart_serie" style="width: 100%; height: 370px;"></div>
                                         </div>
@@ -497,7 +497,7 @@ if (!cardEl) return;
                                     <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
                                         <div class="card-body p-3">
                                             <h6 class="fw-bold text-slate-700 mb-2" style="font-size: 0.85rem;">
-                                                <i class="fas fa-trophy text-warning me-1"></i> Ranking Estadual
+                                                <svg class="aurora-icon text-warning me-1" aria-hidden="true"><use href="#icon-status-ranking-destaque"></use></svg> Ranking Estadual
                                             </h6>
                                             <div id="modal_mun_chart_ranking" style="width: 100%; height: 370px;"></div>
                                         </div>
@@ -549,7 +549,7 @@ if (!cardEl) return;
 
             const boxStory = document.getElementById(refs.storyId);
             if (boxStory) {
-                boxStory.innerHTML = `<div class="text-muted"><i class="fas fa-spinner fa-spin me-2 text-primary"></i>Carregando série histórica e comparativo estadual de <strong>${nomeExib}</strong>...</div>`;
+                boxStory.innerHTML = `<div class="text-muted"><svg class="aurora-icon aurora-icon-spin me-2 text-primary" aria-hidden="true"><use href="#icon-status-carregando"></use></svg>Carregando série histórica e comparativo estadual de <strong>${nomeExib}</strong>...</div>`;
             }
 
             if (window.chartModalMunSerie) {
@@ -861,10 +861,10 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
                     btnGroup.style.cssText = 'display: inline-flex; align-items: center; border-radius: 8px; overflow: hidden; border: 1px solid #1a3c6e; flex-shrink: 0; z-index: 10; position: relative;';
                     btnGroup.innerHTML = `
                         <button type="button" data-escopo="PE" style="border: none; padding: 3px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.15s;">
-                            <i class="fas fa-map me-1"></i>PE
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-mapa-geral"></use></svg>PE
                         </button>
                         <button type="button" data-escopo="RD" style="border: none; border-left: 1px solid #1a3c6e; padding: 3px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.15s;">
-                            <i class="fas fa-layer-group me-1"></i>RD
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg>RD
                         </button>
                     `;
                     headerFlex.appendChild(btnGroup);
@@ -878,7 +878,7 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
                         btnRD.style.display = 'inline-flex';
                         btnRD.style.alignItems = 'center';
                         btnRD.title = `Comparar entre municípios da RD ${rdLimpa}`;
-                        btnRD.innerHTML = `<i class="fas fa-layer-group me-1"></i>RD ${rdLimpa}`;
+                        btnRD.innerHTML = `<svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg>RD ${rdLimpa}`;
                     } else {
                         btnRD.style.display = 'none';
                     }
@@ -895,8 +895,8 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
                     }
                     if (tituloEl) {
                         tituloEl.innerHTML = (escopoComparativo === 'RD' && rdLimpa && rdLimpa !== '-')
-                            ? `<i class="fas fa-layer-group text-primary me-1"></i> Ranking na RD ${rdLimpa}`
-                            : `<i class="fas fa-trophy text-warning me-1"></i> Ranking Estadual`;
+                            ? `<svg class="aurora-icon text-primary me-1" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg> Ranking na RD ${rdLimpa}`
+                            : `<svg class="aurora-icon text-warning me-1" aria-hidden="true"><use href="#icon-status-ranking-destaque"></use></svg> Ranking Estadual`;
                     }
                 };
 
@@ -1104,7 +1104,7 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
                     const refObj = (meta && typeof meta.referencia_analise === 'object') ? meta.referencia_analise : {};
                     const textoInterpretacao = refObj.interpretacao || meta.interpretacao || '';
                     if (textoInterpretacao) {
-                        refTexto = `<div class="mt-2 text-xs text-slate-500 pt-2 border-t border-slate-100"><i class="fas fa-lightbulb text-amber-500 me-1"></i><strong>Interpretação Estratégica:</strong> ${textoInterpretacao}</div>`;
+                        refTexto = `<div class="mt-2 text-xs text-slate-500 pt-2 border-t border-slate-100"><svg class="aurora-icon text-amber-500 me-1" aria-hidden="true"><use href="#icon-dim-conhecimento-inovacao"></use></svg><strong>Interpretação Estratégica:</strong> ${textoInterpretacao}</div>`;
                     }
 
                     const siglasSaude = ['pre_natal', 'razao_mm', 'tx_att', 'tx_dcnt', 'tx_evitaveis', 'tx_infancia', 'tx_infantil'];
@@ -1121,7 +1121,7 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
                         const areaAviso = isIndicadorSaude ? 'Saúde' : 'Segurança Pública';
                         avisoParcialModalHtml = `
                             <div class="mt-2 p-2.5 rounded-lg bg-amber-50/90 border border-amber-200 text-xs text-amber-900">
-                                <i class="fas fa-triangle-exclamation text-amber-600 me-1"></i>
+                                <svg class="aurora-icon text-amber-600 me-1" aria-hidden="true"><use href="#icon-status-alerta-atencao"></use></svg>
                                 <strong>Dados Parciais de ${areaAviso} (${anoCorrenteStr}):</strong> Os registros referentes ao ano corrente são preliminares e encontram-se em apuração contínua. Por se tratar de taxas e indicadores calculados ao longo do exercício, os valores sofrem ajustes mensais e só são consolidados definitivamente após o encerramento anual das bases oficiais.
                             </div>
                         `;
@@ -1133,7 +1133,7 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
                         : `No período selecionado (<strong>${labelRef}</strong>)`;
 
                     const dicaInterativa = serieRows.length > 1
-                        ? `<div class="mt-1.5 text-[11px] text-slate-400"><i class="fas fa-mouse-pointer text-primary me-1"></i> <em>Dica: clique em qualquer ponto no gráfico da série histórica para comparar outro ano ou alterne entre PE e RD acima.</em></div>`
+                        ? `<div class="mt-1.5 text-[11px] text-slate-400"><svg class="aurora-icon text-primary me-1" aria-hidden="true"><use href="#icon-acao-selecionar-ponteiro"></use></svg> <em>Dica: clique em qualquer ponto no gráfico da série histórica para comparar outro ano ou alterne entre PE e RD acima.</em></div>`
                         : '';
 
                     boxStory.innerHTML = `
@@ -1141,7 +1141,7 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
                             <div class="d-flex align-items-center gap-2">
                                 <span class="badge bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-pill text-xs">DIAGNÓSTICO EXECUTIVO</span>
                                 <span class="badge bg-slate-100 text-slate-700 border border-slate-200 font-semibold px-2 py-0.5 rounded-pill text-[11px]">Indicador Municipal</span>
-                                ${rankRdCalc > 0 && rdNome ? `<span class="badge bg-amber-50 text-amber-800 border border-amber-200 font-bold px-2 py-0.5 rounded-pill text-[11px]"><i class="fas fa-layer-group me-1"></i>${rankRdCalc}º na RD ${rdNome}</span>` : ''}
+                                ${rankRdCalc > 0 && rdNome ? `<span class="badge bg-amber-50 text-amber-800 border border-amber-200 font-bold px-2 py-0.5 rounded-pill text-[11px]"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg>${rankRdCalc}º na RD ${rdNome}</span>` : ''}
                             </div>
                             <span class="text-xs text-slate-500 font-semibold">${mun} &bull; Ano-base ${labelRef}</span>
                         </div>
@@ -1200,7 +1200,7 @@ async function renderizarModalSerieERankingMun(sigla, nomeExib, mun, meta, refs)
                                 const idx = item.dataIndex;
                                 const tituloPeriodo = serieRows[idx] ? serieRows[idx].labelCompleto : item.name;
                                 const vFmt = formatarValModal(Number(item.value));
-                                const dicaClique = `<br/><span style="font-size:11px;color:#64748b;"><i class="fas fa-hand-pointer"></i> Clique para ver o ranking em ${tituloPeriodo}</span>`;
+                                const dicaClique = `<br/><span style="font-size:11px;color:#64748b;"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-selecionar-ponteiro"></use></svg> Clique para ver o ranking em ${tituloPeriodo}</span>`;
                                 return `<strong>${mun} (${tituloPeriodo})</strong><br/>${nomeExib}: <strong>${vFmt}</strong>${dicaClique}`;
                             }
                         },

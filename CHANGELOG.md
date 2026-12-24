@@ -1,5 +1,28 @@
 # Changelog
 
+## aurora_municipios | 2026-12-24 05:15 | branch: feat/aurora-icons-logos
+- **Design System — Integração de logos, PWA e biblioteca SVG proprietária (161 ícones) sem Font Awesome:**
+  - Copiados `aurora-favicon.svg`, `aurora-symbol-color.svg`, `aurora-symbol-mono-dark.svg` e `aurora-symbol-mono-light.svg` para `www/logos/`, e `aurora-icons-sprite.svg` (161 `<symbol id="icon-...">`), `apple-touch-icon.png`, `icon-192.png` e `icon-512.png` para `www/images/` a partir de `icones_logos`.
+  - Criado `www/manifest.json` e adicionados favicons, `manifest.json`, `theme-color: #ff5a26`, sprite SVG inline e `logos/aurora-symbol-color.svg` na topbar em `templates/base.html`.
+  - Adicionados `.aurora-icon`, `.aurora-icon-spin` (com `prefers-reduced-motion`) em `www/css/core.css`, removida a declaração não usada `.material-symbols-outlined`, e atualizado o seletor de ícone em `www/css/ufs.css`.
+  - Adicionado o helper global `window.auroraIcon(id, extraClass, styleAttr)` em `www/js/core.js`.
+  - Substituídas todas as ocorrências de `<i class="fas fa-...">`, `<span class="fas fa-...">`, toggles de chevron e mapas/literais JS de ícones em 10 templates HTML e 14 arquivos JS pelo padrão `<svg class="aurora-icon" aria-hidden="true"><use href="#icon-..."></use></svg>`.
+  - Removido o link CDN do Font Awesome 6.4.0 de `templates/base.html` após busca global confirmar zero classes `fa-*` restantes.
+  - Validado com `node --check` em todos os arquivos JS e `go vet ./...` sem erros.
+
+## aurora_municipios | 2026-12-24 05:05 | branch: main
+- **NTs — Restrição de acesso por setor (`handlers/conteudo.go`, `main.go`, `templates/base.html`, `www/js/app.js`):**
+  - Seguindo o padrão de `X-Ruscker-User-Setor` do `aurora_licitacoes`, adicionados `normalizarOrgaoSetor`, `podeVerNTs` (fail-closed: apenas `PALÁCIO`, `PALÁCIO DO CAMPO DAS PRINCESAS`, `SAESPRI` e `SEPLAG`) e o endpoint `GET /api/whoami` (em todos os 4 prefixos de rota).
+  - `GetNTsCatalogo` e `GetNTArquivo` agora retornam HTTP `403 Forbidden` para setores não autorizados (ou header ausente/vazio/`NÃO INFORMADO`).
+  - Item **NTs** do dropdown (`#nav_item_nts`) inicia oculto (`d-none`) e só é exibido quando `/api/whoami` confirma `pode_ver_nts: true`; navegação direta via `#nts` é redirecionada para `Início` para usuários não autorizados.
+
+## aurora_municipios | 2026-12-23 14:43 | branch: main
+- **NTs — Agregação por Eixo, Lista de Temas, Responsáveis e Observações (`data/NTs/nts_catalogo.csv`, `data/NTs/nts_matriz_seminario.csv`, `handlers/conteudo.go`, `templates/nts.html`, `www/js/app.js`):**
+  - `nts_matriz_seminario.csv` expandido para todos os **95 temas/pontos** da matriz com `responsavel`, `status`, `publicada_aurora` e `observacao`.
+  - `nts_catalogo.csv` enriquecido com `responsavel` e `observacoes`, agora exibidos diretamente em cada card de NT.
+  - KPIs corrigidos para agregar por **Eixo (14 eixos)** e **Temas respondidos (X/95)** sem inflar contagem frente às **21 publicações no Aurora**.
+  - Adicionado painel recolhível com **Tabela Resumo por Eixo** e **Lista Completa de Temas** (filtros: `Todos` / `Respondidos` / `Não respondidos` e por eixo).
+
 ## aurora_municipios | 2026-12-23 14:25 | branch: main
 - **NTs — Catálogo enriquecido e painel resumo (`data/NTs/nts_catalogo.csv`, `data/NTs/nts_matriz_seminario.csv`, `handlers/conteudo.go`, `templates/nts.html`, `www/js/app.js`):**
   - Enriquecido `nts_catalogo.csv` com `tipo` (`regular`, `ad_hoc`, `relatorio`), `eixo_matriz`, `nts_matriz_cods` e `status_matriz`.

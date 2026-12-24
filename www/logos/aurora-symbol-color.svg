@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="aurora-symbol-color-grad-v1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ff5a26"/>
+    </linearGradient>
+    <clipPath id="aurora-symbol-color-clip-v1">
+      <circle cx="50" cy="50" r="48"/>
+    </clipPath>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="url(#aurora-symbol-color-grad-v1)"/>
+  <circle cx="50" cy="45" r="28" fill="#ffaa00"/>
+  <path d="M50 8V2M22 22L17 17M8 50H2M78 22L83 17M92 50H98" stroke="#ffaa00" stroke-width="4" stroke-linecap="round"/>
+  <path d="M10 75Q35 60 60 75T100 70V90Z" fill="#231b18" clip-path="url(#aurora-symbol-color-clip-v1)"/>
+</svg>

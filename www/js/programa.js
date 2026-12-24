@@ -893,7 +893,7 @@ window.renderizarResumoAguas = function () {
                                 .setHTML(`
                                     <div style="font-family: inherit; font-size: 12px; min-width: 220px; max-width: 300px; padding: 4px;">
                                         <div style="font-size: 10px; color: #0284c7; font-weight: 800; text-transform: uppercase; margin-bottom: 3px;">
-                                            <i class="fas fa-faucet text-cyan-600"></i> Manancial Monitorado (APAC)
+                                            <svg class="aurora-icon text-cyan-600" aria-hidden="true"><use href="#icon-dim-saneamento-esgoto"></use></svg> Manancial Monitorado (APAC)
                                         </div>
                                         <div style="font-size: 12px; color: #0f172a; line-height: 1.4;">
                                             ${detalhe}
@@ -923,7 +923,7 @@ window.renderizarResumoAguas = function () {
                                 .setHTML(`
                                     <div style="font-family: inherit; font-size: 12px; min-width: 210px; max-width: 290px; padding: 4px;">
                                         <div style="font-size: 10px; color: #4338ca; font-weight: 800; text-transform: uppercase; margin-bottom: 3px;">
-                                            <i class="fas fa-draw-polygon"></i> Unidade de Planejamento (APAC)
+                                            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-desenhar-poligono"></use></svg> Unidade de Planejamento (APAC)
                                         </div>
                                         <div style="font-size: 12px; color: #0f172a; line-height: 1.4;">
                                             ${detalhe}
@@ -951,7 +951,7 @@ window.renderizarResumoAguas = function () {
                             .setHTML(`
                                 <div style="font-family: inherit; font-size: 12px; min-width: 210px; max-width: 290px; padding: 4px;">
                                     <div style="font-size: 10px; color: #0284c7; font-weight: 800; text-transform: uppercase; margin-bottom: 3px;">
-                                        <i class="fas fa-water"></i> ${origem}
+                                        <svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-saneamento-recursos-hidricos"></use></svg> ${origem}
                                     </div>
                                     <div style="font-weight: 600; font-size: 12px; color: #0f172a; line-height: 1.4;">
                                         ${detalhe}
@@ -986,7 +986,7 @@ window.renderizarResumoAguas = function () {
                             .setHTML(`
                                 <div style="font-family: inherit; font-size: 12px; min-width: 210px; max-width: 290px; padding: 4px;">
                                     <div style="font-size: 10px; color: #e11d48; font-weight: 800; text-transform: uppercase; margin-bottom: 3px;">
-                                        <i class="fas fa-location-dot"></i> ${origem}
+                                        <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg> ${origem}
                                     </div>
                                     <div style="font-weight: 600; font-size: 12px; color: #0f172a; line-height: 1.4;">
                                         ${detalhe}
@@ -2292,11 +2292,11 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
             <div class="border-b border-slate-200 pb-2 mb-2">
                 <div class="d-flex justify-content-between align-items-center mb-0.5">
                     <span class="badge ${isFixo ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-200 text-slate-700'} text-[10px] font-bold rounded-pill px-2 py-0.5">
-                        <i class="fas ${isFixo ? 'fa-thumbtack text-amber-600' : 'fa-location-dot text-primary'} me-1"></i> ${isFixo ? 'MUNICÍPIO FIXADO' : (props.regiao_de_desenvolvimento || 'Pernambuco')}
+                        ${window.auroraIcon(isFixo ? 'icon-acao-fixar-pin' : 'icon-nav-localidade-pin', (isFixo ? 'text-amber-600' : 'text-primary') + ' me-1')} ${isFixo ? 'MUNICÍPIO FIXADO' : (props.regiao_de_desenvolvimento || 'Pernambuco')}
                     </span>
                     ${isFixo ? `
                         <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 text-[10px] font-bold" onclick="window.desafixarMunicipioSemFome()" title="Liberar e voltar ao modo hover">
-                            <i class="fas fa-xmark me-1"></i>Desafixar
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-fechar"></use></svg>Desafixar
                         </button>
                     ` : `
                         <span class="text-[10px] text-slate-400 font-semibold">Clique para fixar</span>
@@ -2310,7 +2310,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <div class="bg-gradient-to-br from-indigo-50/90 to-purple-50/70 border border-indigo-200 rounded-xl p-2.5 shadow-xs">
                     <div class="d-flex justify-content-between align-items-center mb-1.5">
                         <span class="text-xs font-bold text-indigo-900">
-                            <i class="fas fa-shield-heart text-indigo-600 me-1"></i> Vulnerabilidade a Cuidados
+                            <svg class="aurora-icon text-indigo-600 me-1" aria-hidden="true"><use href="#icon-dim-social-protecao"></use></svg> Vulnerabilidade a Cuidados
                         </span>
                         <span class="badge bg-indigo-600 text-white font-black text-xs px-2 py-0.5 rounded-pill shadow-xs" title="Posição relativa: 1º menor vulnerabilidade corrigida">
                             ${props.rank_ivcad_nc_ponderado ? props.rank_ivcad_nc_ponderado + 'º de 185' : '-'}
@@ -2336,7 +2336,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <!-- CARD 2: MÃES DE PERNAMBUCO & TAXA POR CADÚNICO -->
                 <div class="bg-pink-50/70 border border-pink-200 rounded-xl p-2.5">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-xs font-bold text-pink-800"><i class="fas fa-person-breastfeeding me-1"></i> Mães de Pernambuco</span>
+                        <span class="text-xs font-bold text-pink-800"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-saude-materno"></use></svg> Mães de Pernambuco</span>
                         <span class="badge bg-pink-600 text-white font-black text-xs">${(Number(props.qtd_maes) || 0).toLocaleString('pt-BR')}</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center text-[11px] text-pink-900/90 mb-1">
@@ -2358,7 +2358,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <!-- CARD 3: COZINHAS COMUNITÁRIAS -->
                 <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-xs font-bold text-amber-800"><i class="fas fa-utensils me-1"></i> Cozinhas Comunitárias</span>
+                        <span class="text-xs font-bold text-amber-800"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg> Cozinhas Comunitárias</span>
                         <span class="badge bg-amber-600 text-white font-black text-xs">${props.qtd_cozinhas || 0}</span>
                     </div>
                     <div class="text-[11px] text-amber-900/90">
@@ -2369,7 +2369,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <!-- CARD 4: COFINANCIAMENTO SAS -->
                 <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-2.5">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-xs font-bold text-blue-800"><i class="fas fa-hand-holding-dollar me-1"></i> Cofinanciamento SAS</span>
+                        <span class="text-xs font-bold text-blue-800"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg> Cofinanciamento SAS</span>
                         <span class="badge bg-blue-600 text-white font-bold text-[10px]">${pctCofin} pago</span>
                     </div>
                     <div class="text-[11px] text-blue-900/90 mb-0.5">
@@ -2383,7 +2383,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <!-- CARD 5: PROGRAMA CHAPÉU DE PALHA -->
                 <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-xs font-bold text-amber-800"><i class="fas fa-wheat-awn me-1"></i> Chapéu de Palha</span>
+                        <span class="text-xs font-bold text-amber-800"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-agropecuaria"></use></svg> Chapéu de Palha</span>
                         <span class="badge bg-amber-600 text-white font-black text-xs">${(Number(props.pcp_beneficiarios) || 0).toLocaleString('pt-BR')}</span>
                     </div>
                     <div class="text-[11px] text-amber-900/90">
@@ -2415,14 +2415,14 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
             <div class="space-y-2 flex-1 overflow-y-auto pr-1">
                 <div class="bg-white border border-slate-200 rounded-xl p-2.5">
                     <div class="text-xs text-slate-700 mb-1">
-                        <i class="fas fa-map-marker-alt text-amber-500 me-1"></i><strong>${props.municipio}</strong>
+                        <svg class="aurora-icon text-amber-500 me-1" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg><strong>${props.municipio}</strong>
                         ${props.regiao_de_desenvolvimento ? ` • <span class="text-slate-400">${props.regiao_de_desenvolvimento}</span>` : ''}
                     </div>
-                    ${props.endereco ? `<div class="text-xs text-slate-500 border-t border-slate-100 pt-1 mt-1"><i class="fas fa-location-dot me-1 text-slate-400"></i>${props.endereco}</div>` : ''}
+                    ${props.endereco ? `<div class="text-xs text-slate-500 border-t border-slate-100 pt-1 mt-1"><svg class="aurora-icon me-1 text-slate-400" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg>${props.endereco}</div>` : ''}
                 </div>
 
                 <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-2.5 text-xs text-amber-900 leading-relaxed">
-                    <span class="font-bold block text-amber-950 mb-1"><i class="fas fa-utensils me-1"></i> Equipamento de Segurança Alimentar</span>
+                    <span class="font-bold block text-amber-950 mb-1"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg> Equipamento de Segurança Alimentar</span>
                     Unidade de preparo e distribuição gratuita de refeições nutricionais para famílias em vulnerabilidade social.
                 </div>
             </div>
@@ -2621,7 +2621,7 @@ function atualizarGraficoSemFome(visao) {
     if (visao === 'cozinhas') {
         if (elTitle) elTitle.textContent = "Cozinhas Comunitárias por Município";
         if (elSub) elSub.textContent = "Top municípios com maior número de unidades do programa";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-utensils text-amber-500 me-1"></i> ${(cacheResumoCozinhas.kpis?.municipios_cobertos || 185)} Municípios Mapeados`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-amber-500 me-1" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg> ${(cacheResumoCozinhas.kpis?.municipios_cobertos || 185)} Municípios Mapeados`;
 
         const munsCount = {};
         (cacheResumoCozinhas.cozinhas || []).forEach(c => {
@@ -2681,7 +2681,7 @@ function atualizarGraficoSemFome(visao) {
     } else if (visao === 'maes') {
         if (elTitle) elTitle.textContent = "Mães de Pernambuco por Município";
         if (elSub) elSub.textContent = "Top municípios com maior número de mães beneficiadas no programa";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-person-breastfeeding text-pink-500 me-1"></i> ${(cacheResumoCozinhas.kpis_maes?.total_municipios || 185)} Municípios Beneficiados`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-pink-500 me-1" aria-hidden="true"><use href="#icon-dim-saude-materno"></use></svg> ${(cacheResumoCozinhas.kpis_maes?.total_municipios || 185)} Municípios Beneficiados`;
 
         const maesList = (cacheResumoCozinhas.maes || []).slice();
         const sortedMaes = maesList
@@ -2742,7 +2742,7 @@ function atualizarGraficoSemFome(visao) {
     } else if (visao === 'pcp') {
         if (elTitle) elTitle.textContent = "Chapéu de Palha por Município";
         if (elSub) elSub.textContent = "Top municípios com maior número de trabalhadores beneficiados no programa";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-wheat-awn text-amber-600 me-1"></i> ${(cacheResumoCozinhas.kpis_pcp?.municipios_cobertos || 0)} Municípios Atendidos`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-amber-600 me-1" aria-hidden="true"><use href="#icon-dim-agropecuaria"></use></svg> ${(cacheResumoCozinhas.kpis_pcp?.municipios_cobertos || 0)} Municípios Atendidos`;
 
         // Agrupa beneficiários por município a partir de cacheResumoCozinhas.pcp
         const pcpMunTotals = {};
@@ -2814,7 +2814,7 @@ function atualizarGraficoSemFome(visao) {
     } else if (visao === 'cofin') {
         if (elTitle) elTitle.textContent = "Cofinanciamento SAS por Município";
         if (elSub) elSub.textContent = "Top municípios com maior volume financeiro pago pelo Fundo Estadual de Assistência Social";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-hand-holding-dollar text-blue-500 me-1"></i> ${(cacheResumoCozinhas.kpis_cofinanciamento?.total_municipios || 185)} Municípios Beneficiados`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-blue-500 me-1" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg> ${(cacheResumoCozinhas.kpis_cofinanciamento?.total_municipios || 185)} Municípios Beneficiados`;
 
         const cofinList = (cacheResumoCozinhas.cofinanciamento_muns || []).slice(0, 25).reverse();
 
@@ -2875,7 +2875,7 @@ function atualizarGraficoSemFome(visao) {
     } else if (visao === 'ivcad') {
         if (elTitle) elTitle.textContent = "Vulnerabilidade a Cuidados (IVCAD NC Ponderado)";
         if (elSub) elSub.textContent = "Municípios com menor índice residual de vulnerabilidade a cuidados após a cobertura de Mães de PE";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-shield-heart text-indigo-500 me-1"></i> 185 Municípios Avaliados`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-indigo-500 me-1" aria-hidden="true"><use href="#icon-dim-social-protecao"></use></svg> 185 Municípios Avaliados`;
 
         const vulnList = (cacheResumoCozinhas.vulnerabilidade_muns || []).slice();
         const sortedVuln = vulnList
@@ -4946,11 +4946,11 @@ window.toggleDetalhesHabitacao = function () {
     if ($bloco.hasClass('d-none')) {
         $bloco.removeClass('d-none');
         $txt.text('Ocultar Programas e Modalidades Habitacionais Detalhadas');
-        $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+        $icon.find('use').attr('href', '#icon-acao-recolher-dropdown');
     } else {
         $bloco.addClass('d-none');
         $txt.text('Exibir Programas e Modalidades Habitacionais Detalhadas');
-        $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+        $icon.find('use').attr('href', '#icon-acao-expandir-dropdown');
     }
 };
 
@@ -6237,11 +6237,11 @@ function atualizarHoverBoxCreches(tipo, props, forcar = false) {
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <span class="badge ${isFixo ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-rose-100 text-rose-800 border border-rose-300'} font-bold px-2 py-1 text-xs rounded-pill">
-                            <i class="fas ${isFixo ? 'fa-thumbtack text-amber-600' : 'fa-school text-rose-600'} me-1"></i> ${isFixo ? 'MUNICÍPIO FIXADO' : 'MUNICÍPIO'}
+                            ${window.auroraIcon(isFixo ? 'icon-acao-fixar-pin' : 'icon-dim-educacao-escola', (isFixo ? 'text-amber-600' : 'text-rose-600') + ' me-1')} ${isFixo ? 'MUNICÍPIO FIXADO' : 'MUNICÍPIO'}
                         </span>
                         ${isFixo ? `
                             <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 text-[10px] font-bold" onclick="window.desafixarMunicipioCreches()">
-                                <i class="fas fa-xmark me-1"></i>Desafixar
+                                <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-fechar"></use></svg>Desafixar
                             </button>
                         ` : '<span class="text-xs text-slate-400 font-semibold">Clique para fixar</span>'}
                     </div>
@@ -6967,11 +6967,11 @@ function atualizarHoverBoxEducacao(tipo, props, forcar = false) {
             <div>
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <span class="badge ${isFixo ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-200 text-slate-700'} font-bold px-2 py-1 text-xs rounded-pill">
-                        <i class="fas ${isFixo ? 'fa-thumbtack text-amber-600' : 'fa-bus text-amber-600'} me-1"></i> ${isFixo ? 'MUNICÍPIO FIXADO' : (props.regiao_de_desenvolvimento || 'Pernambuco')}
+                        ${window.auroraIcon(isFixo ? 'icon-acao-fixar-pin' : 'icon-dim-infraestrutura-obras', (isFixo ? 'text-amber-600' : 'text-amber-600') + ' me-1')} ${isFixo ? 'MUNICÍPIO FIXADO' : (props.regiao_de_desenvolvimento || 'Pernambuco')}
                     </span>
                     ${isFixo ? `
                         <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 text-[10px] font-bold" onclick="window.desafixarMunicipioEducacao()">
-                            <i class="fas fa-xmark me-1"></i>Desafixar
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-fechar"></use></svg>Desafixar
                         </button>
                     ` : '<span class="text-xs text-slate-400 font-semibold">Clique para fixar</span>'}
                 </div>
@@ -7541,11 +7541,11 @@ function atualizarHoverBoxIluminacao(tipo, props, forcar = false) {
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <span class="badge ${isFixo ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'} font-bold px-2 py-1 text-xs rounded-pill">
-                            <i class="fas ${isFixo ? 'fa-thumbtack text-amber-600' : 'fa-lightbulb text-emerald-600'} me-1"></i> ${isFixo ? 'MUNICÍPIO FIXADO' : (props.rd || 'Pernambuco')}
+                            ${window.auroraIcon(isFixo ? 'icon-acao-fixar-pin' : 'icon-dim-conhecimento-inovacao', (isFixo ? 'text-amber-600' : 'text-emerald-600') + ' me-1')} ${isFixo ? 'MUNICÍPIO FIXADO' : (props.rd || 'Pernambuco')}
                         </span>
                         ${isFixo ? `
                             <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 text-[10px] font-bold" onclick="window.desafixarMunicipioIluminacao()">
-                                <i class="fas fa-xmark me-1"></i>Desafixar
+                                <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-fechar"></use></svg>Desafixar
                             </button>
                         ` : '<span class="text-xs text-slate-400 font-semibold">Clique para fixar</span>'}
                     </div>

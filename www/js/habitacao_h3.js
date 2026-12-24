@@ -661,7 +661,7 @@
       <span><span class="inline-block w-2.5 h-2.5 rounded-sm me-1" style="background:${SEM_POPULACAO}"></span>Sem população</span>
       <span><span class="inline-block w-2.5 h-2.5 rounded-sm me-1" style="background:${SEM_RENDA}"></span>Renda indisponível</span>`;
     const avisoZoom = (zoomAtual != null && zoomAtual < ZOOM_MIN_HEXAGONOS)
-      ? `<div class="w-100 text-[10px] text-amber-700 font-semibold mt-1"><i class="fas fa-magnifying-glass-plus me-1"></i>Aproxime o mapa ou selecione um município no ranking para ver os hexágonos de renda.</div>`
+      ? `<div class="w-100 text-[10px] text-amber-700 font-semibold mt-1"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-expandir-tela"></use></svg>Aproxime o mapa ou selecione um município no ranking para ver os hexágonos de renda.</div>`
       : '';
 
     if (apenasLacunasQ1) {

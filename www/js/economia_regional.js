@@ -781,7 +781,7 @@
                 return `
                     <div class="bg-white rounded-2xl border border-amber-200/80 p-4 shadow-2xs d-flex flex-column gap-3">
                         <div class="d-flex align-items-center gap-2 pb-2 border-b border-amber-100">
-                            <i class="fas ${icone}" style="color:${corAccent};"></i>
+                            ${window.auroraIcon(icone, '', `color:${corAccent};`)}
                             <h5 class="text-sm font-black text-slate-900 uppercase tracking-tight mb-0">${esc(grupo.titulo || '')}</h5>
                         </div>
                         <div class="d-flex flex-column gap-2.5">${itensHtml}</div>
@@ -792,15 +792,15 @@
             const alertas = Array.isArray(orientacoes.alertas_ativos) ? orientacoes.alertas_ativos : [];
             const alertasHtml = alertas.length
                 ? `<div class="col-span-full bg-white/80 rounded-xl border border-amber-200/70 px-3 py-2 text-[11px] text-slate-600 d-flex flex-wrap gap-x-4 gap-y-1">
-                    ${alertas.map(a => `<span><i class="fas fa-circle-info text-amber-600 me-1"></i>${esc(a)}</span>`).join('')}
+                    ${alertas.map(a => `<span><svg class="aurora-icon text-amber-600 me-1" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>${esc(a)}</span>`).join('')}
                    </div>`
                 : '';
 
             cardsEl.className = 'grid grid-cols-1 lg:grid-cols-2 gap-4 mt-3';
             cardsEl.classList.remove('d-none');
             cardsEl.innerHTML =
-                renderGrupo(orientacoes.bloco_a, '#0c2854', 'fa-layer-group') +
-                renderGrupo(orientacoes.bloco_b, '#c2410c', 'fa-seedling') +
+                renderGrupo(orientacoes.bloco_a, '#0c2854', 'icon-nav-mapas') +
+                renderGrupo(orientacoes.bloco_b, '#c2410c', 'icon-dim-agro-cultivo') +
                 alertasHtml;
             return;
         }
@@ -1064,7 +1064,7 @@
                                 <h4 class="text-lg font-black text-slate-900 mb-0">${esc(r.rd)}</h4>
                             </div>
                             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 text-[11px] font-bold" onclick="window.abrirDesenvolvimentoRegionalRD('${esc(r.rd)}'); window.trocarSubabaRegioes('diagnostico');" title="Abrir diagnóstico completo desta RD">
-                                Detalhar <i class="fas fa-arrow-right ms-1"></i>
+                                Detalhar <svg class="aurora-icon ms-1" aria-hidden="true"><use href="#icon-nav-ir-para"></use></svg>
                             </button>
                         </div>
                         <div class="space-y-1.5 text-xs">

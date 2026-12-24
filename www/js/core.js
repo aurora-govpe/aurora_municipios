@@ -65,7 +65,7 @@ window.mostrarAlertaAurora = function(containerSelector, titulo, mensagem, onRet
 
   const textoWrap = document.createElement('div');
   textoWrap.className = 'd-flex align-items-center gap-3';
-  textoWrap.innerHTML = `<i class="fas fa-triangle-exclamation text-rose-600 text-lg flex-shrink-0" aria-hidden="true"></i>`;
+  textoWrap.innerHTML = `<svg class="aurora-icon text-rose-600 text-lg flex-shrink-0" aria-hidden="true"><use href="#icon-status-alerta-atencao"></use></svg>`;
   const msgDiv = document.createElement('div');
   const strong = document.createElement('strong');
   strong.className = 'd-block text-sm font-black';
@@ -82,7 +82,7 @@ window.mostrarAlertaAurora = function(containerSelector, titulo, mensagem, onRet
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn btn-sm btn-outline-danger rounded-pill px-3 py-1 font-bold text-xs';
-    btn.innerHTML = '<i class="fas fa-rotate-right me-1" aria-hidden="true"></i>Tentar novamente';
+    btn.innerHTML = '<svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-recarregar"></use></svg>Tentar novamente';
     btn.addEventListener('click', () => {
       alerta.remove();
       onRetry();
@@ -100,8 +100,20 @@ window.renderizarEstadoVazioAurora = function(containerEl, titulo, subtitulo) {
   if (!el) return;
   el.innerHTML = `
     <div class="d-flex flex-column align-items-center justify-content-center text-center p-4 text-slate-600 h-100">
-      <i class="fas fa-inbox text-slate-400 text-2xl mb-2" aria-hidden="true"></i>
+      <svg class="aurora-icon text-slate-400 mb-2" style="width: 1.75rem; height: 1.75rem;" aria-hidden="true"><use href="#icon-status-vazio"></use></svg>
       <div class="text-xs font-black uppercase tracking-wider text-slate-700">${titulo || 'Sem dados disponíveis'}</div>
       ${subtitulo ? `<div class="text-xs text-slate-600 mt-1">${subtitulo}</div>` : ''}
     </div>`;
+};
+
+// ==========================================================================
+// 4. HELPER GLOBAL DE ÍCONES SVG (SPRITE AURORA)
+// ==========================================================================
+window.auroraIcon = function(id, extraClass = '', styleAttr = '') {
+  const parts = String(id || '').trim().split(/\s+/).filter(Boolean);
+  const rawSym = parts.shift() || 'icon-nav-mapas';
+  const symbolId = rawSym.startsWith('#') ? rawSym : `#${rawSym}`;
+  const cls = ['aurora-icon', ...parts, extraClass].filter(Boolean).join(' ');
+  const style = styleAttr ? ` style="${styleAttr}"` : '';
+  return `<svg class="${cls}"${style} aria-hidden="true"><use href="${symbolId}"></use></svg>`;
 };

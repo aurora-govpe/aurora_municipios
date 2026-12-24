@@ -370,11 +370,12 @@ window.inicializarAutocompleteLanding = function() {
             const badge = item.tipo === "rd"
                 ? `<span class="badge bg-orange-100 text-orange-900 rounded-pill text-[10px] font-bold px-2 py-0.5">Região (RD)</span>`
                 : `<span class="badge bg-slate-100 text-slate-700 rounded-pill text-[10px] font-bold px-2 py-0.5">Município</span>`;
-            const icon = item.tipo === "rd" ? "fa-map-location-dot text-[#ff5a26]" : "fa-city text-slate-500";
+            const icon = item.tipo === "rd" ? "icon-nav-regioes" : "icon-nav-municipios";
+    const iconCls = item.tipo === "rd" ? "text-[#ff5a26]" : "text-slate-500";
             return `
                 <button type="button" role="option" tabindex="-1" aria-selected="false" id="landing_option_${idx}" data-idx="${idx}" data-tipo="${item.tipo}" data-nome="${item.nome}"
                     class="w-100 text-start px-4 py-2.5 border-0 border-bottom border-slate-100 bg-white hover:bg-orange-50 d-flex align-items-center justify-content-between gap-2 text-xs font-bold text-slate-800 cursor-pointer transition-colors">
-                    <span class="d-flex align-items-center gap-2"><i class="fas ${icon}"></i>${item.nome}</span>
+                    <span class="d-flex align-items-center gap-2">${window.auroraIcon(icon, iconCls)}${item.nome}</span>
                     ${badge}
                 </button>`;
         }).join("");

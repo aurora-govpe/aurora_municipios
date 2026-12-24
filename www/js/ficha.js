@@ -1220,7 +1220,7 @@ window.rolarParaInicioFicha = function () {
 window.CATALOGO_MAPA_MULTIDIMENSIONAL = {
     "demografia": {
         nome: "Demografia & Dinâmica Populacional",
-        icone: "fa-users",
+        icone: "icon-nav-sobre-equipe",
         subdimensoes: {
             "estrutura_etaria": {
                 nome: "Estrutura Etária & Dependência",
@@ -1250,7 +1250,7 @@ window.CATALOGO_MAPA_MULTIDIMENSIONAL = {
     },
     "sociais": {
         nome: "Indicadores Sociais",
-        icone: "fa-shield-halved",
+        icone: "icon-dim-seguranca",
         subdimensoes: {
             "seguranca": {
                 nome: "Segurança Pública",
@@ -1303,7 +1303,7 @@ window.CATALOGO_MAPA_MULTIDIMENSIONAL = {
     },
     "vulnerabilidade_saneamento": {
         nome: "Vulnerabilidade & Saneamento",
-        icone: "fa-faucet-droplet",
+        icone: "icon-dim-saneamento-esgoto",
         subdimensoes: {
             "vulnerabilidade": {
                 nome: "CadÚnico & Transferência de Renda",
@@ -1336,7 +1336,7 @@ window.CATALOGO_MAPA_MULTIDIMENSIONAL = {
     },
     "economia_trabalho": {
         nome: "Economia, Trabalho & Tecnologia",
-        icone: "fa-briefcase",
+        icone: "icon-dim-economia-trabalho",
         subdimensoes: {
             "macroeconomia": {
                 nome: "Macroeconomia & VAB",
@@ -1420,7 +1420,7 @@ window.CATALOGO_MAPA_MULTIDIMENSIONAL = {
     },
     "fiscal": {
         nome: "Gestão Fiscal & Governança (CAPAG)",
-        icone: "fa-building-columns",
+        icone: "icon-dim-fiscal-institucional",
         subdimensoes: {
             "capag": {
                 nome: "Capacidade de Pagamento (STN)",
@@ -2418,7 +2418,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
                 <details class="mt-3 pt-2.5 border-t border-slate-100 rd-card-details">
                     <summary class="text-xs font-bold text-[#c2410c] cursor-pointer select-none list-none d-flex align-items-center justify-content-between">
                         <span>Ver diagnóstico completo</span>
-                        <i class="fas fa-chevron-down text-[10px]" aria-hidden="true"></i>
+                        <svg class="aurora-icon text-[10px]" aria-hidden="true"><use href="#icon-acao-expandir-dropdown"></use></svg>
                     </summary>
                     <div class="mt-2.5 text-xs text-slate-600 leading-relaxed text-start">${sinteseCompleta}</div>
                 </details>` : '';
@@ -2428,7 +2428,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
                         <div class="d-flex align-items-center justify-content-between mb-3">
                             <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">${num} &middot; ${titulo}</span>
                             <div class="w-8 h-8 rounded-xl ${iconeCorClass} flex items-center justify-center text-xs">
-                                <i class="${icone}" aria-hidden="true"></i>
+                                ${window.auroraIcon(icone)}
                             </div>
                         </div>
                         <div class="mb-3 pb-3 border-b border-slate-100">
@@ -2451,7 +2451,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
                             <span class="text-[11px] font-black uppercase tracking-wider text-[#c2410c]">Síntese Estratégica &middot; ${nomeMun} (RD ${rdNomeMun})</span>
                         </div>
                         <button type="button" class="btn btn-xs bg-orange-50 hover:bg-orange-100 text-[#c2410c] font-bold px-2.5 py-1 rounded-pill text-[11px] d-inline-flex align-items-center gap-1.5 border border-orange-200 transition-all" data-bs-toggle="modal" data-bs-target="#modalDiagnosticoRegional" title="Abrir Diagnóstico de Desenvolvimento Regional">
-                            <i class="fas fa-bullseye text-[#ff5a26]"></i>
+                            <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>
                             <span>Diagnóstico Regional</span>
                         </button>
                     </div>
@@ -2484,7 +2484,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 ${renderInfoCardMun(
-                    '01', 'Demografia', 'fas fa-users', 'bg-blue-50 text-blue-600',
+                    '01', 'Demografia', 'icon-nav-sobre-equipe', 'bg-blue-50 text-blue-600',
                     popVal.toLocaleString('pt-BR'),
                     `População Estimada 2026 (${rankPop || '-'}º em PE)`,
                     [
@@ -2495,7 +2495,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
                     textoDemografia
                 )}
                 ${renderInfoCardMun(
-                    '02', 'Economia', 'fas fa-chart-line', 'bg-emerald-50 text-emerald-600',
+                    '02', 'Economia', 'icon-dim-economia-pib', 'bg-emerald-50 text-emerald-600',
                     pibFormatado || '-',
                     `PIB Municipal (${rankPib || '-'}º em PE)`,
                     [
@@ -2506,7 +2506,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
                     textoEconomia
                 )}
                 ${renderInfoCardMun(
-                    '03', 'Social', 'fas fa-hand-holding-heart', 'bg-amber-50 text-amber-600',
+                    '03', 'Social', 'icon-dim-vulnerabilidade-social', 'bg-amber-50 text-amber-600',
                     safeFmt(idhmVal, 3, '-'),
                     `IDHM (${faixaIdhm})`,
                     [
@@ -2517,7 +2517,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
                     textoSocial
                 )}
                 ${renderInfoCardMun(
-                    '04', 'Fiscal', 'fas fa-landmark', 'bg-purple-50 text-purple-600',
+                    '04', 'Fiscal', 'icon-nav-gastos-estaduais', 'bg-purple-50 text-purple-600',
                     `CAPAG ${capagNota}`,
                     'Capacidade de Pagamento (STN)',
                     [
@@ -2528,7 +2528,7 @@ function renderizarResumoExecutivo(nomeMun, demo, ind, fiscais, vocacoes, diagMu
                     textoFiscal
                 )}
                 ${renderInfoCardMun(
-                    '05', 'Inovação & TI', 'fas fa-microchip', 'bg-cyan-50 text-cyan-600',
+                    '05', 'Inovação & TI', 'icon-dim-tecnologia-conectividade', 'bg-cyan-50 text-cyan-600',
                     safeFmt(qlInfocomServ, 2, '0,00'),
                     `QL InfoCom / Serviços (${isQlInfocomEspec ? 'Espec. ≥1' : '< 1'})`,
                     [
@@ -2556,7 +2556,7 @@ function renderizarDiagnosticoRegional(nomeMun, diagMun, fontesRef) {
     if (!diagMun || !diagMun.diretrizes || !diagMun.diretrizes.length) {
         $container.html(`
             <div class="col-span-full bg-white p-4 rounded-xl border border-slate-200 text-center text-slate-500 text-sm">
-                <i class="fas fa-info-circle me-1"></i> Diagnóstico de desenvolvimento regional em processamento para este município.
+                <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-status-informacao"></use></svg> Diagnóstico de desenvolvimento regional em processamento para este município.
             </div>
         `);
         return;
@@ -2566,30 +2566,30 @@ function renderizarDiagnosticoRegional(nomeMun, diagMun, fontesRef) {
         const semiaridoTxt = diagMun.semiarido ? 'Semiárido (SUDENE)' : 'Zona Úmida / Litoral';
         const semiaridoCor = diagMun.semiarido ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-slate-100 text-slate-700 border-slate-200';
         $headerBadges.html(`
-            <span class="badge bg-blue-100 text-blue-900 border border-blue-200 px-3 py-1.5 rounded-pill font-bold text-xs"><i class="fas fa-layer-group me-1 text-blue-600"></i> ${diagMun.rd_pe || 'RD'}</span>
-            <span class="badge bg-purple-100 text-purple-900 border border-purple-200 px-3 py-1.5 rounded-pill font-bold text-xs"><i class="fas fa-city me-1 text-purple-600"></i> REGIC: ${diagMun.tipologia_regic || '-'}</span>
-            <span class="badge bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-pill font-bold text-xs"><i class="fas fa-route me-1 text-emerald-600"></i> Eixo: ${diagMun.eixo_rodoviario || '-'}</span>
-            <span class="badge ${semiaridoCor} border px-3 py-1.5 rounded-pill font-bold text-xs"><i class="fas fa-sun me-1"></i> ${semiaridoTxt}</span>
+            <span class="badge bg-blue-100 text-blue-900 border border-blue-200 px-3 py-1.5 rounded-pill font-bold text-xs"><svg class="aurora-icon me-1 text-blue-600" aria-hidden="true"><use href="#icon-nav-mapas"></use></svg> ${diagMun.rd_pe || 'RD'}</span>
+            <span class="badge bg-purple-100 text-purple-900 border border-purple-200 px-3 py-1.5 rounded-pill font-bold text-xs"><svg class="aurora-icon me-1 text-purple-600" aria-hidden="true"><use href="#icon-nav-municipios"></use></svg> REGIC: ${diagMun.tipologia_regic || '-'}</span>
+            <span class="badge bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-pill font-bold text-xs"><svg class="aurora-icon me-1 text-emerald-600" aria-hidden="true"><use href="#icon-dim-mobilidade-rota"></use></svg> Eixo: ${diagMun.eixo_rodoviario || '-'}</span>
+            <span class="badge ${semiaridoCor} border px-3 py-1.5 rounded-pill font-bold text-xs"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-energia-solar-disco"></use></svg> ${semiaridoTxt}</span>
         `);
     }
 
     const iconePorEixo = {
-        'industrialização': { icone: 'fa-industry', cor: '#0C2856', bgIcon: 'bg-blue-100 text-blue-900' },
-        'industrializacao': { icone: 'fa-industry', cor: '#0C2856', bgIcon: 'bg-blue-100 text-blue-900' },
-        'tecnologia & infocom': { icone: 'fa-microchip', cor: '#4F46E5', bgIcon: 'bg-indigo-100 text-indigo-900' },
-        'tecnologia': { icone: 'fa-microchip', cor: '#4F46E5', bgIcon: 'bg-indigo-100 text-indigo-900' },
-        'logística e redes': { icone: 'fa-network-wired', cor: '#059669', bgIcon: 'bg-emerald-100 text-emerald-900' },
-        'logistica e redes': { icone: 'fa-network-wired', cor: '#059669', bgIcon: 'bg-emerald-100 text-emerald-900' },
-        'segurança e clima': { icone: 'fa-shield-halved', cor: '#D97706', bgIcon: 'bg-amber-100 text-amber-900' },
-        'seguranca e clima': { icone: 'fa-shield-halved', cor: '#D97706', bgIcon: 'bg-amber-100 text-amber-900' }
+        'industrialização': { icone: 'icon-dim-economia-industria', cor: '#0C2856', bgIcon: 'bg-blue-100 text-blue-900' },
+        'industrializacao': { icone: 'icon-dim-economia-industria', cor: '#0C2856', bgIcon: 'bg-blue-100 text-blue-900' },
+        'tecnologia & infocom': { icone: 'icon-dim-tecnologia-conectividade', cor: '#4F46E5', bgIcon: 'bg-indigo-100 text-indigo-900' },
+        'tecnologia': { icone: 'icon-dim-tecnologia-conectividade', cor: '#4F46E5', bgIcon: 'bg-indigo-100 text-indigo-900' },
+        'logística e redes': { icone: 'icon-acao-mapa-redes', cor: '#059669', bgIcon: 'bg-emerald-100 text-emerald-900' },
+        'logistica e redes': { icone: 'icon-acao-mapa-redes', cor: '#059669', bgIcon: 'bg-emerald-100 text-emerald-900' },
+        'segurança e clima': { icone: 'icon-dim-seguranca', cor: '#D97706', bgIcon: 'bg-amber-100 text-amber-900' },
+        'seguranca e clima': { icone: 'icon-dim-seguranca', cor: '#D97706', bgIcon: 'bg-amber-100 text-amber-900' }
     };
 
     diagMun.diretrizes.forEach(d => {
         const eixoNorm = String(d.eixo_estruturante || '').trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        const infoEixo = iconePorEixo[eixoNorm] || { icone: 'fa-compass', cor: '#0C2856', bgIcon: 'bg-slate-100 text-slate-800' };
+        const infoEixo = iconePorEixo[eixoNorm] || { icone: 'icon-nav-secoes-bussola', cor: '#0C2856', bgIcon: 'bg-slate-100 text-slate-800' };
 
         const badgesFontes = (d.referencias_fontes || []).map(sigla => {
-            return `<button type="button" class="diag-fonte-badge" onclick="window.abrirModalFonteReferencia('${sigla}')" title="Clique para ver detalhes da fonte ${sigla}"><i class="fas fa-book-bookmark text-blue-600"></i> ${sigla}</button>`;
+            return `<button type="button" class="diag-fonte-badge" onclick="window.abrirModalFonteReferencia('${sigla}')" title="Clique para ver detalhes da fonte ${sigla}"><svg class="aurora-icon text-blue-600" aria-hidden="true"><use href="#icon-nav-metadados"></use></svg> ${sigla}</button>`;
         }).join(' ');
 
         const cardHtml = `
@@ -2597,7 +2597,7 @@ function renderizarDiagnosticoRegional(nomeMun, diagMun, fontesRef) {
                 <div class="d-flex align-items-center justify-content-between mb-3 border-b border-slate-100 pb-2.5">
                     <div class="d-flex align-items-center gap-2.5">
                         <div class="w-9 h-9 rounded-xl ${infoEixo.bgIcon} d-flex align-items-center justify-content-center shadow-xs">
-                            <i class="fas ${infoEixo.icone} text-sm"></i>
+                            ${window.auroraIcon(infoEixo.icone, 'text-sm')}
                         </div>
                         <div>
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest d-block">Eixo Estruturante</span>
@@ -2610,7 +2610,7 @@ function renderizarDiagnosticoRegional(nomeMun, diagMun, fontesRef) {
                 <!-- PARADIGMA TRADICIONAL A SUPERAR -->
                 <div class="diag-box-paradigma">
                     <div class="d-flex align-items-center gap-1.5 mb-1">
-                        <i class="fas fa-arrow-down-left-and-up-right-to-center text-amber-600 text-xs"></i>
+                        <svg class="aurora-icon text-amber-600 text-xs" aria-hidden="true"><use href="#icon-acao-recolher-tela"></use></svg>
                         <span class="text-[11px] font-extrabold text-amber-900 uppercase tracking-wider">Paradigma Tradicional a Superar:</span>
                     </div>
                     <p class="text-xs text-amber-950/80 mb-0 leading-relaxed font-medium" style="text-align: justify;">
@@ -2621,7 +2621,7 @@ function renderizarDiagnosticoRegional(nomeMun, diagMun, fontesRef) {
                 <!-- REORIENTAÇÃO TÉCNICA -->
                 <div class="diag-box-reorientacao">
                     <div class="d-flex align-items-center gap-1.5 mb-1.5">
-                        <i class="fas fa-circle-check text-emerald-600 text-xs"></i>
+                        <svg class="aurora-icon text-emerald-600 text-xs" aria-hidden="true"><use href="#icon-status-sucesso"></use></svg>
                         <span class="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider">Reorientação Técnica Estrutural:</span>
                     </div>
                     <p class="text-xs text-slate-800 mb-0 leading-relaxed font-semibold" style="text-align: justify;">
@@ -2631,7 +2631,7 @@ function renderizarDiagnosticoRegional(nomeMun, diagMun, fontesRef) {
 
                 <!-- FONTES E EVIDÊNCIAS -->
                 <div class="mt-auto pt-2.5 border-t border-slate-100 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider"><i class="fas fa-graduation-cap me-1"></i> Corpus Bibliográfico:</span>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-educacao"></use></svg> Corpus Bibliográfico:</span>
                     <div class="d-flex flex-wrap gap-1">
                         ${badgesFontes}
                     </div>
@@ -3189,7 +3189,7 @@ $('#ficha_nome_municipio').text(nomeMun);
     if ($badgeCont.find('.icon-metadado-fibra').length === 0) {
         const metaFibra = window.dadosMetadados.find(m => String(m.cd_indicador || '').trim().toLowerCase() === 'cob_fibra');
         if (metaFibra) {
-            $badgeCont.append(` <button type="button" class="icon-metadado-fibra ms-1" onclick="event.stopPropagation(); window.abrirModalMetadado('cob_fibra', this)" aria-label="Ver metadados de cobertura de fibra óptica" title="Ver Metadados"><i class="fas fa-info-circle" aria-hidden="true"></i></button>`);
+            $badgeCont.append(` <button type="button" class="icon-metadado-fibra ms-1" onclick="event.stopPropagation(); window.abrirModalMetadado('cob_fibra', this)" aria-label="Ver metadados de cobertura de fibra óptica" title="Ver Metadados"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-status-informacao"></use></svg></button>`);
         }
     }
 
@@ -3414,7 +3414,7 @@ const aplicarKPIVab = () => {
                         const popupHtml = `
                             <div class="p-2" style="font-family: 'Jost', sans-serif;">
                                 <div class="text-[10px] font-black uppercase text-amber-600 tracking-wider mb-1">
-                                    <i class="fas fa-feather-pointed me-1"></i> Terra Indígena
+                                    <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-demografia-indigenas"></use></svg> Terra Indígena
                                 </div>
                                 <div class="text-sm font-black text-slate-800 mb-1">${p.nome || 'Não identificada'}</div>
                                 <div class="text-xs text-slate-600 mb-0.5"><strong>Etnia:</strong> ${p.etnia || '-'}</div>
@@ -3572,7 +3572,7 @@ const aplicarKPIVab = () => {
                         const popupHtml = `
                             <div class="p-2" style="font-family: 'Jost', sans-serif;">
                                 <div class="text-[10px] font-black uppercase text-blue-600 tracking-wider mb-1">
-                                    <i class="fas fa-road me-1"></i> ${p.tipo ? p.tipo.toUpperCase() : 'RODOVIA'} • ${p.jurisdicao || ''}
+                                    <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-infraestrutura-obras"></use></svg> ${p.tipo ? p.tipo.toUpperCase() : 'RODOVIA'} • ${p.jurisdicao || ''}
                                 </div>
                                 <div class="text-sm font-black text-slate-800 mb-1">${p.rodovia || 'Rodovia'}</div>
                                 ${p.denominacao ? `<div class="text-xs text-slate-700 italic mb-1">${p.denominacao}</div>` : ''}
@@ -3744,7 +3744,7 @@ const aplicarKPIVab = () => {
                         const tooltipHtml = p.detalhe_tooltip || `
                             <div class="p-2" style="font-family: 'Jost', sans-serif;">
                                 <div class="text-[10px] font-black uppercase text-sky-600 tracking-wider mb-1">
-                                    <i class="fas fa-droplet me-1"></i> RESERVATÓRIO • ${p.baciahidrografica || ''}
+                                    <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-saneamento-agua"></use></svg> RESERVATÓRIO • ${p.baciahidrografica || ''}
                                 </div>
                                 <div class="text-sm font-black text-slate-800 mb-1">${p.nome_reservatorio || 'Manancial'}</div>
                                 <div class="text-xs text-slate-600 mb-0.5"><strong>Município:</strong> ${p.nome_municipio || '-'}</div>
@@ -3918,7 +3918,7 @@ const aplicarKPIVab = () => {
                         const popupHtml = `
                             <div class="p-2" style="font-family: 'Jost', sans-serif;">
                                 <div class="text-[10px] font-black uppercase text-purple-700 tracking-wider mb-1">
-                                    <i class="fas fa-people-group me-1"></i> Território Quilombola
+                                    <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-demografia-quilombolas"></use></svg> Território Quilombola
                                 </div>
                                 <div class="text-sm font-black text-slate-800 mb-1">${p.name_quilombo || 'Não identificado'}</div>
                                 <div class="text-xs text-slate-600 mb-0.5"><strong>Município(s):</strong> ${p.name_muni || '-'}</div>
@@ -5326,28 +5326,28 @@ function renderizarIndicadoresInovacao(ind, demo) {
         {
             sigla: 'pct_vab_infocom_serv',
             titulo: '% InfoCom em Serviços (VAB / Massa Salarial)',
-            icone: 'fas fa-chart-pie',
+            icone: 'icon-dim-analise-estrategica',
             cor: '#2563EB',
             subExtra: 'Proxy VAB (Massa Salarial RAIS)'
         },
         {
             sigla: 'pct_estab_infocom_serv',
             titulo: '% InfoCom em Serviços (Estabelecimentos)',
-            icone: 'fas fa-building',
+            icone: 'icon-dim-habitacao-empresas',
             cor: '#0284C7',
             subExtra: !isNaN(valEstabInfocom) ? `${valEstabInfocom.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} estab. InfoCom` : ''
         },
         {
             sigla: 'pct_emp_infocom_serv',
             titulo: '% InfoCom em Serviços (Empregados)',
-            icone: 'fas fa-users-cog',
+            icone: 'icon-acao-configurar',
             cor: '#0D9488',
             subExtra: !isNaN(valEmpInfocom) ? `${valEmpInfocom.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} vínculos InfoCom` : ''
         },
         {
             sigla: 'ql_infocom_serv',
             titulo: 'QL InfoCom em relação a Serviços',
-            icone: 'fas fa-project-diagram',
+            icone: 'icon-dim-fiscal-transferencias',
             cor: '#4F46E5',
             isQL: true
         }
@@ -5366,7 +5366,7 @@ function renderizarIndicadoresInovacao(ind, demo) {
                 ? `<div class="mt-1"><span class="badge bg-indigo-50 text-indigo-700 border border-indigo-200" style="font-size:0.62rem;">Especializado (≥1)</span></div>`
                 : `<div class="mt-1"><span class="badge bg-slate-50 text-slate-500 border border-slate-200" style="font-size:0.62rem;">Não Espec. (&lt;1)</span></div>`;
         } else if (cfg.subExtra) {
-            extraBadge = `<div class="text-[10px] text-slate-500 font-semibold mt-1"><i class="fas fa-angle-right text-blue-500 me-1"></i>${cfg.subExtra}</div>`;
+            extraBadge = `<div class="text-[10px] text-slate-500 font-semibold mt-1"><svg class="aurora-icon text-blue-500 me-1" aria-hidden="true"><use href="#icon-acao-navegar-proximo"></use></svg>${cfg.subExtra}</div>`;
         }
 
         $containerInfocomServ.append(
@@ -5392,7 +5392,7 @@ function renderizarIndicadoresInovacao(ind, demo) {
 
         const serie = window.extrairSerieIndicadorMun(ind, sigla);
         $containerKpis.append(
-            window.gerarHTMLCardMunicipio(item.nm_indicador, serie, { color: '#0EA5E9', icon: 'fas fa-laptop-code' }, sigla, 'socio', false)
+            window.gerarHTMLCardMunicipio(item.nm_indicador, serie, { color: '#0EA5E9', icon: 'icon-dim-tecnologia-software' }, sigla, 'socio', false)
         );
     });
 
@@ -5523,7 +5523,7 @@ function renderizarIndicadoresComercio(ind, demo) {
         }
 
         $containerKpis.append(
-            window.gerarHTMLCardMunicipio(item.nm_indicador, serie, { color: '#2563EB', icon: 'fas fa-ship' }, sigla, 'socio', false)
+            window.gerarHTMLCardMunicipio(item.nm_indicador, serie, { color: '#2563EB', icon: 'icon-dim-economia-comex' }, sigla, 'socio', false)
         );
 
         $containerBtns.append(`<button type="button" class="btn ${sigla === metricaComercioAtiva ? 'btn-primary active' : 'btn-outline-primary'} font-bold text-xs px-2" data-metrica="${sigla}" onclick="window.alternarMetricaComercio('${sigla}')">${item.nm_indicador}</button>`);
@@ -5653,7 +5653,7 @@ function renderizarIndicadoresConectividade(ind, demo) {
         // Extrai a série histórica completa a partir da base geral
         const serie = window.extrairSerieIndicadorMun(baseGeral, sigla, demo);
         $containerKpis.append(
-            window.gerarHTMLCardMunicipio(item.nm_indicador, serie, { color: '#3F51B5', icon: 'fas fa-wifi' }, sigla, 'socio', false)
+            window.gerarHTMLCardMunicipio(item.nm_indicador, serie, { color: '#3F51B5', icon: 'icon-dim-tecnologia-conectividade' }, sigla, 'socio', false)
         );
 
         if ($containerBtns.length) {
@@ -5835,7 +5835,7 @@ function renderizarVocacoes(vocacoes) {
             let ehPositivo = (pctVal !== null ? pctVal >= 0 : (diffEmp !== null ? diffEmp >= 0 : true));
             
             let corClasse = ehPositivo ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200';
-            let icone = ehPositivo ? '<i class="fas fa-arrow-trend-up me-1"></i>' : '<i class="fas fa-arrow-trend-down me-1"></i>';
+            let icone = ehPositivo ? '<svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-status-direcao-desejavel"></use></svg>' : '<svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-status-tendencia-queda"></use></svg>';
             
             if (pctVal !== null) {
                 let sinal = ehPositivo ? '+' : '';
@@ -5880,7 +5880,7 @@ function renderizarGridKpisTrabalho(containerId, listaSiglas, ind, corSetor, ico
     const $container = $(`#${containerId}`).empty();
     if (!$container.length) return;
 
-    const iconeFa = iconeSetor.startsWith('fa ') || iconeSetor.startsWith('fas ') ? iconeSetor : `fas ${iconeSetor}`;
+    const iconeFa = iconeSetor.startsWith('icon-') ? iconeSetor : 'icon-dim-economia-comercio';
 
     listaSiglas.forEach(sigla => {
         const itens = (ind || []).filter(i => String(i.sigla_indicador || '').trim().toLowerCase() === sigla.toLowerCase());
@@ -5904,7 +5904,7 @@ function renderizarServicos(vocServ, ind, demo) {
         ['estab_serv', 'emp_serv', 'sal_avg_serv', 'pct_estab_serv', 'pct_emp_serv'],
         ind,
         '#2563eb',
-        'fa-store'
+        'icon-dim-economia-comercio'
     );
 
     // 3. InfoCom em relação a Serviços
@@ -5929,13 +5929,13 @@ function renderizarServicos(vocServ, ind, demo) {
             textoValor = item.indicador || "-";
         }
         const meta = (window.dadosMetadados || []).find(m => String(m.cd_indicador || '').trim().toLowerCase() === siglaLow);
-        const iconInfo = meta ? ` <button type="button" class="icon-metadado ms-1" onclick="event.stopPropagation(); window.abrirModalMetadado('${sigla}', this)" aria-label="Ver metadados de ${sigla}" title="Ver Metadados"><i class="fas fa-info-circle" aria-hidden="true"></i></button>` : '';
+        const iconInfo = meta ? ` <button type="button" class="icon-metadado ms-1" onclick="event.stopPropagation(); window.abrirModalMetadado('${sigla}', this)" aria-label="Ver metadados de ${sigla}" title="Ver Metadados"><svg class="aurora-icon" aria-hidden="true"><use href="#icon-status-informacao"></use></svg></button>` : '';
         const unidadeTexto = siglaLow.startsWith('pct_') ? '%' : (siglaLow.startsWith('sal_') ? 'R$' : 'Vínculos');
 
         $containerInfocom.append(`
             <div class="kpi-modern-card" style="border-left-color: #0891b2;">
               <div class="kpi-modern-header text-uppercase leading-tight mb-1" style="font-size: 0.72rem; min-height: 2.2em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" title="${item.nm_indicador}">${item.nm_indicador}${iconInfo}</div>
-              <div class="kpi-modern-body"><i class="fas fa-network-wired kpi-modern-icon" style="color: #0891b2;"></i><span class="kpi-modern-number" id="ficha_kpi_${sigla}">${textoValor}</span></div>
+              <div class="kpi-modern-body"><svg class="aurora-icon kpi-modern-icon" style="color: #0891b2;" aria-hidden="true"><use href="#icon-acao-mapa-redes"></use></svg><span class="kpi-modern-number" id="ficha_kpi_${sigla}">${textoValor}</span></div>
               <div class="kpi-modern-footer">${window.montarRodapeKPI(unidadeTexto, item.ano, item.rank_pe, sigla)}</div>
             </div>
         `);
@@ -5977,7 +5977,7 @@ function renderizarIndicadoresTrabalho(ind, demo) {
         const serie = window.extrairSerieIndicadorMun(ind, sigla);
 
         $containerKpis.append(
-            window.gerarHTMLCardMunicipio(item.nm_indicador, serie, { color: '#0C2856', icon: 'fas fa-briefcase' }, sigla, 'socio', false)
+            window.gerarHTMLCardMunicipio(item.nm_indicador, serie, { color: '#0C2856', icon: 'icon-dim-economia-trabalho' }, sigla, 'socio', false)
         );
 
         $containerBtns.append(`<button type="button" class="btn ${sigla === metricaTrabalhoAtiva ? 'btn-primary active' : 'btn-outline-primary'} font-bold text-xs px-2" data-metrica="${sigla}" onclick="window.alternarMetricaTrabalho('${sigla}')">${item.nm_indicador}</button>`);
@@ -6056,10 +6056,10 @@ function renderizarDadosFiscais(fiscais, ind, demo) {
     };
 
     const iconesFiscais = {
-        'Despesas_Tipo': 'fa-wallet',
-        'Despesas_Tema': 'fa-layer-group',
-        'Receitas': 'fa-piggy-bank',
-        'Resultados': 'fa-chart-pie'
+        'Despesas_Tipo': 'icon-dim-economia-renda',
+        'Despesas_Tema': 'icon-nav-mapas',
+        'Receitas': 'icon-dim-fiscal-poupanca',
+        'Resultados': 'icon-dim-analise-estrategica'
     };
 
     const coresFiscais = ['#3498DB', '#27AE60', '#8E44AD', '#F39C12', '#1ABC9C', '#34495E', '#E74C3C', '#16A085', '#D35400', '#2980B9'];
@@ -6204,7 +6204,7 @@ lista.forEach((item, idx) => {
                 window.gerarHTMLCardMunicipio(
                     nomeIndicadorExib,
                     serieFiscal,
-                    { color: corBarra, icon: `fas ${iconesFiscais[chaveGrp]}` },
+                    { color: corBarra, icon: iconesFiscais[chaveGrp] },
                     cdMeta,
                     'fiscal',
                     false
@@ -6643,13 +6643,13 @@ function renderizarDinamicaEmpresas(resumo, saldo, setor, faixa, bairros, peResu
     const $badgeTend = $('#ficha_badge_emp_saldo_tendencia');
     if (saldo12m > 0) {
         $badgeTend.attr('class', 'badge rounded-pill px-2.5 py-1 text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300')
-                  .html('<i class="fas fa-arrow-trend-up me-1"></i>Expansão (+)');
+                  .html('<svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-status-direcao-desejavel"></use></svg>Expansão (+)');
     } else if (saldo12m < 0) {
         $badgeTend.attr('class', 'badge rounded-pill px-2.5 py-1 text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300')
-                  .html('<i class="fas fa-arrow-trend-down me-1"></i>Contração (-)');
+                  .html('<svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-status-tendencia-queda"></use></svg>Contração (-)');
     } else {
         $badgeTend.attr('class', 'badge rounded-pill px-2.5 py-1 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300')
-                  .html('<i class="fas fa-minus me-1"></i>Neutro');
+                  .html('<svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-mapa-zoom-out"></use></svg>Neutro');
     }
 
     $('#ficha_kpi_emp_aberturas_12m').text(aberturas12m > 0 ? aberturas12m.toLocaleString('pt-BR') + ' empresas' : '-');
@@ -6988,16 +6988,16 @@ function renderizarCardsCnaeSetor(containerId, listaVocacoes, indLista, tipo) {
 
     let corTema = '#2563eb';
     let badgePadrao = 'Atividade de Serviços';
-    let iconePadrao = 'fa-store';
+    let iconePadrao = 'icon-dim-economia-comercio';
 
     if (isAgro) {
         corTema = '#059669';
         badgePadrao = 'Atividade Agropecuária';
-        iconePadrao = 'fa-seedling';
+        iconePadrao = 'icon-dim-agro-cultivo';
     } else if (isInd) {
         corTema = '#4f46e5';
         badgePadrao = 'Atividade Industrial';
-        iconePadrao = 'fa-industry';
+        iconePadrao = 'icon-dim-economia-industria';
     }
 
     const parseNum = (val) => {
@@ -7041,7 +7041,7 @@ function renderizarCardsCnaeSetor(containerId, listaVocacoes, indLista, tipo) {
                 let pctVal = cagr !== null ? (Math.abs(cagr) <= 1 && cagr !== 0 ? cagr * 100 : cagr) : null;
                 let ehPositivo = (pctVal !== null ? pctVal >= 0 : (diffEmp !== null ? diffEmp >= 0 : true));
                 let corClasse = ehPositivo ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200';
-                let icone = ehPositivo ? '<i class="fas fa-arrow-trend-up me-1"></i>' : '<i class="fas fa-arrow-trend-down me-1"></i>';
+                let icone = ehPositivo ? '<svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-status-direcao-desejavel"></use></svg>' : '<svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-status-tendencia-queda"></use></svg>';
                 if (pctVal !== null) {
                     badgeSobedesce = `<span class="badge border rounded-pill px-2.5 py-1 text-xs font-bold ${corClasse}">${icone}${pctVal >= 0 ? '+' : ''}${numeroFichaBR(pctVal, 1)}% no triênio</span>`;
                 }
@@ -7084,7 +7084,7 @@ function renderizarCardsCnaeSetor(containerId, listaVocacoes, indLista, tipo) {
         const nomeSetor = isAgro ? 'agropecuário' : (isInd ? 'industrial' : 'de serviços');
         $container.html(`
             <div class="col-span-full bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-500 italic d-flex align-items-center gap-2">
-                <i class="fas fa-info-circle text-slate-400 text-sm"></i>
+                <svg class="aurora-icon text-slate-400 text-sm" aria-hidden="true"><use href="#icon-status-informacao"></use></svg>
                 <span>Nenhuma divisão do setor ${nomeSetor} entre as principais vocações com aceleração trienal destacada no município (consulte os indicadores de mercado formal e de produção abaixo).</span>
             </div>
         `);
@@ -7123,7 +7123,7 @@ function renderizarAgropecuariaCompleta(pamArr, lspaArr, pamAgri, ppmPecuaria, p
             ['estab_agro', 'emp_agro', 'sal_avg_agro', 'pct_estab_agro', 'pct_emp_agro'],
             ind,
             '#059669',
-            'fa-tractor'
+            'icon-dim-agro-maquinario'
         );
     } catch (e) {
         console.error("[Ficha] Erro ao renderizar KPIs Agro:", e);
@@ -7512,7 +7512,7 @@ function renderizarAgropecuariaCompleta(pamArr, lspaArr, pamAgri, ppmPecuaria, p
         // 1. Remove o botão da seta (→) que abre o modal de gráficos comparativos, mantendo apenas o botão "i"
         cardEl.querySelectorAll('button, a').forEach(btn => {
             const onClick = btn.getAttribute('onclick') || '';
-            const hasArrow = btn.querySelector('.fa-arrow-right, .fa-up-right-from-square, .fa-expand, .fa-chart-line') || btn.textContent.trim() === '→';
+            const hasArrow = btn.querySelector('use[href="#icon-nav-ir-para"], use[href="#icon-nav-link-externo"], use[href="#icon-acao-expandir-tela"], use[href="#icon-dim-economia-pib"]') || btn.textContent.trim() === '→';
             if (!onClick.includes('abrirModalMetadado') && (hasArrow || onClick.includes('Modal'))) {
                 btn.remove();
             }
@@ -7529,7 +7529,7 @@ function renderizarAgropecuariaCompleta(pamArr, lspaArr, pamAgri, ppmPecuaria, p
                         titleEl.insertAdjacentHTML('afterend', `
                             <div class="badge-dado-estadual-lspa mt-1.5">
                                 <span class="badge bg-blue-600 text-white rounded-pill px-2.5 py-1 font-extrabold tracking-wide shadow-2xs" style="font-size: 0.65rem;">
-                                    <i class="fas fa-map me-1"></i>DADO ESTADUAL • PERNAMBUCO
+                                    <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-mapa-geral"></use></svg>DADO ESTADUAL • PERNAMBUCO
                                 </span>
                             </div>
                         `);
@@ -7671,7 +7671,7 @@ async function renderizarIndustriaCompleta(pimArr, vocInd, ind, nomeMun, demo) {
                         <span class="badge bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-pill text-[10px] font-bold px-2" id="ficha_kpi_pim_mes_ref">Mês Ref: -</span>
                     </div>
                     <div class="d-flex align-items-baseline gap-2 my-1">
-                        <i class="fas fa-industry text-indigo-600 text-lg"></i>
+                        <svg class="aurora-icon text-indigo-600 text-lg" aria-hidden="true"><use href="#icon-dim-economia-industria"></use></svg>
                         <span class="text-2xl font-black text-slate-800" id="ficha_kpi_pim_indice_pe">-</span>
                     </div>
                     <div class="text-xs font-bold text-slate-600 mt-1" id="ficha_kpi_pim_var_interanual_pe">Var. Interanual: -</div>
@@ -7695,7 +7695,7 @@ async function renderizarIndustriaCompleta(pimArr, vocInd, ind, nomeMun, demo) {
             ['estab_ind', 'emp_ind', 'sal_avg_ind', 'pct_estab_ind', 'pct_emp_ind'],
             ind,
             '#4f46e5',
-            'fa-industry'
+            'icon-dim-economia-industria'
         );
     } catch (e) {
         console.error("[Ficha] Erro ao renderizar KPIs Indústria:", e);
@@ -8198,7 +8198,7 @@ window.abrirModalMetadado = function (sigla, origem = document.activeElement) {
 
     const unidadeStr = window.unidadeIndicadorMun(meta);
     const txtUnidade = unidadeStr
-        ? `<div class="mt-1 text-xs text-slate-500 font-semibold"><i class="fas fa-ruler-combined text-blue-500 me-1"></i>Natureza / Unidade: ${unidadeStr}</div>`
+        ? `<div class="mt-1 text-xs text-slate-500 font-semibold"><svg class="aurora-icon text-blue-500 me-1" aria-hidden="true"><use href="#icon-dim-territorio-area"></use></svg>Natureza / Unidade: ${unidadeStr}</div>`
         : '';
 
     const interpretacao = ref.interpretacao || meta.interpretacao || 'Sem descrição cadastrada.';
@@ -8238,13 +8238,13 @@ window.abrirModalMetadado = function (sigla, origem = document.activeElement) {
     if (fonteBox) {
         const botaoLinkHtml = link
             ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
-                   <i class="fas fa-arrow-up-right-from-square me-1"></i> Acessar Fonte Oficial
+                   <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-link-externo"></use></svg> Acessar Fonte Oficial
                </a>`
             : '';
 
         fonteBox.innerHTML = `
             <div class="text-muted small">
-                <i class="fas fa-database text-primary me-1"></i>
+                <svg class="aurora-icon text-primary me-1" aria-hidden="true"><use href="#icon-status-base-oficial"></use></svg>
                 <strong>Fonte:</strong> <span id="modalMetadadoFonteTexto">${fonte}</span>
             </div>
             ${botaoLinkHtml}
@@ -8301,7 +8301,7 @@ columns: [
                     render: (d, t, r) => `
                         <div class="fw-bold cursor-pointer d-flex align-items-center gap-2 group" onclick="window.abrirModalMetadado('${r.cd_indicador}')">
                             <span class="text-slate-900 group-hover:text-[#ff5a26] transition-colors font-bold">${d || '-'}</span>
-                            <i class="fas fa-arrow-up-right-from-square text-[11px] text-slate-400 group-hover:text-[#ff5a26] transition-colors"></i>
+                            <svg class="aurora-icon text-[11px] text-slate-400 group-hover:text-[#ff5a26] transition-colors" aria-hidden="true"><use href="#icon-nav-link-externo"></use></svg>
                         </div>` 
                 },
                 { 
@@ -8334,7 +8334,7 @@ columns: [
                     render: (d, t, r) => {
                         const txt = d || '-';
                         if (r.hiperlink) {
-                            return `<a href="${r.hiperlink}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold" title="Abrir fonte oficial">${txt} <i class="fas fa-external-link-alt text-[10px] ms-0.5"></i></a>`;
+                            return `<a href="${r.hiperlink}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold" title="Abrir fonte oficial">${txt} <svg class="aurora-icon text-[10px] ms-0.5" aria-hidden="true"><use href="#icon-nav-link-externo"></use></svg></a>`;
                         }
                         return `<span class="text-slate-600 font-medium">${txt}</span>`;
                     }
@@ -9320,7 +9320,7 @@ window.renderizarResumoAguas = function () {
                                 .setHTML(`
                                     <div style="font-family: inherit; font-size: 12px; min-width: 220px; max-width: 300px; padding: 4px;">
                                         <div style="font-size: 10px; color: #0284c7; font-weight: 800; text-transform: uppercase; margin-bottom: 3px;">
-                                            <i class="fas fa-faucet text-cyan-600"></i> Manancial Monitorado (APAC)
+                                            <svg class="aurora-icon text-cyan-600" aria-hidden="true"><use href="#icon-dim-saneamento-esgoto"></use></svg> Manancial Monitorado (APAC)
                                         </div>
                                         <div style="font-size: 12px; color: #0f172a; line-height: 1.4;">
                                             ${detalhe}
@@ -9350,7 +9350,7 @@ window.renderizarResumoAguas = function () {
                                 .setHTML(`
                                     <div style="font-family: inherit; font-size: 12px; min-width: 210px; max-width: 290px; padding: 4px;">
                                         <div style="font-size: 10px; color: #4338ca; font-weight: 800; text-transform: uppercase; margin-bottom: 3px;">
-                                            <i class="fas fa-draw-polygon"></i> Unidade de Planejamento (APAC)
+                                            <svg class="aurora-icon" aria-hidden="true"><use href="#icon-acao-desenhar-poligono"></use></svg> Unidade de Planejamento (APAC)
                                         </div>
                                         <div style="font-size: 12px; color: #0f172a; line-height: 1.4;">
                                             ${detalhe}
@@ -9378,7 +9378,7 @@ window.renderizarResumoAguas = function () {
                             .setHTML(`
                                 <div style="font-family: inherit; font-size: 12px; min-width: 210px; max-width: 290px; padding: 4px;">
                                     <div style="font-size: 10px; color: #0284c7; font-weight: 800; text-transform: uppercase; margin-bottom: 3px;">
-                                        <i class="fas fa-water"></i> ${origem}
+                                        <svg class="aurora-icon" aria-hidden="true"><use href="#icon-dim-saneamento-recursos-hidricos"></use></svg> ${origem}
                                     </div>
                                     <div style="font-weight: 600; font-size: 12px; color: #0f172a; line-height: 1.4;">
                                         ${detalhe}
@@ -9413,7 +9413,7 @@ window.renderizarResumoAguas = function () {
                             .setHTML(`
                                 <div style="font-family: inherit; font-size: 12px; min-width: 210px; max-width: 290px; padding: 4px;">
                                     <div style="font-size: 10px; color: #e11d48; font-weight: 800; text-transform: uppercase; margin-bottom: 3px;">
-                                        <i class="fas fa-location-dot"></i> ${origem}
+                                        <svg class="aurora-icon" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg> ${origem}
                                     </div>
                                     <div style="font-weight: 600; font-size: 12px; color: #0f172a; line-height: 1.4;">
                                         ${detalhe}
@@ -11174,11 +11174,11 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
             <div class="border-b border-slate-200 pb-2 mb-2">
                 <div class="d-flex justify-content-between align-items-center mb-0.5">
                     <span class="badge ${isFixo ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-200 text-slate-700'} text-[10px] font-bold rounded-pill px-2 py-0.5">
-                        <i class="fas ${isFixo ? 'fa-thumbtack text-amber-600' : 'fa-location-dot text-primary'} me-1"></i> ${isFixo ? 'MUNICÍPIO FIXADO' : (props.regiao_de_desenvolvimento || 'Pernambuco')}
+                        ${window.auroraIcon(isFixo ? 'icon-acao-fixar-pin' : 'icon-nav-localidade-pin', (isFixo ? 'text-amber-600' : 'text-primary') + ' me-1')} ${isFixo ? 'MUNICÍPIO FIXADO' : (props.regiao_de_desenvolvimento || 'Pernambuco')}
                     </span>
                     ${isFixo ? `
                         <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill py-0 px-2 text-[10px] font-bold" onclick="window.desafixarMunicipioSemFome()" title="Liberar e voltar ao modo hover">
-                            <i class="fas fa-xmark me-1"></i>Desafixar
+                            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-fechar"></use></svg>Desafixar
                         </button>
                     ` : `
                         <span class="text-[10px] text-slate-400 font-semibold">Clique para fixar</span>
@@ -11192,7 +11192,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <div class="bg-gradient-to-br from-indigo-50/90 to-purple-50/70 border border-indigo-200 rounded-xl p-2.5 shadow-xs">
                     <div class="d-flex justify-content-between align-items-center mb-1.5">
                         <span class="text-xs font-bold text-indigo-900">
-                            <i class="fas fa-shield-heart text-indigo-600 me-1"></i> Vulnerabilidade a Cuidados
+                            <svg class="aurora-icon text-indigo-600 me-1" aria-hidden="true"><use href="#icon-dim-social-protecao"></use></svg> Vulnerabilidade a Cuidados
                         </span>
                         <span class="badge bg-indigo-600 text-white font-black text-xs px-2 py-0.5 rounded-pill shadow-xs" title="Posição relativa: 1º menor vulnerabilidade corrigida">
                             ${props.rank_ivcad_nc_ponderado ? props.rank_ivcad_nc_ponderado + 'º de 185' : '-'}
@@ -11218,7 +11218,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <!-- CARD 2: MÃES DE PERNAMBUCO & TAXA POR CADÚNICO -->
                 <div class="bg-pink-50/70 border border-pink-200 rounded-xl p-2.5">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-xs font-bold text-pink-800"><i class="fas fa-person-breastfeeding me-1"></i> Mães de Pernambuco</span>
+                        <span class="text-xs font-bold text-pink-800"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-saude-materno"></use></svg> Mães de Pernambuco</span>
                         <span class="badge bg-pink-600 text-white font-black text-xs">${(Number(props.qtd_maes) || 0).toLocaleString('pt-BR')}</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center text-[11px] text-pink-900/90 mb-1">
@@ -11240,7 +11240,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <!-- CARD 3: COZINHAS COMUNITÁRIAS -->
                 <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-xs font-bold text-amber-800"><i class="fas fa-utensils me-1"></i> Cozinhas Comunitárias</span>
+                        <span class="text-xs font-bold text-amber-800"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg> Cozinhas Comunitárias</span>
                         <span class="badge bg-amber-600 text-white font-black text-xs">${props.qtd_cozinhas || 0}</span>
                     </div>
                     <div class="text-[11px] text-amber-900/90">
@@ -11251,7 +11251,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <!-- CARD 4: COFINANCIAMENTO SAS -->
                 <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-2.5">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-xs font-bold text-blue-800"><i class="fas fa-hand-holding-dollar me-1"></i> Cofinanciamento SAS</span>
+                        <span class="text-xs font-bold text-blue-800"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg> Cofinanciamento SAS</span>
                         <span class="badge bg-blue-600 text-white font-bold text-[10px]">${pctCofin} pago</span>
                     </div>
                     <div class="text-[11px] text-blue-900/90 mb-0.5">
@@ -11265,7 +11265,7 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
                 <!-- CARD 5: PROGRAMA CHAPÉU DE PALHA -->
                 <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="text-xs font-bold text-amber-800"><i class="fas fa-wheat-awn me-1"></i> Chapéu de Palha</span>
+                        <span class="text-xs font-bold text-amber-800"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-agropecuaria"></use></svg> Chapéu de Palha</span>
                         <span class="badge bg-amber-600 text-white font-black text-xs">${(Number(props.pcp_beneficiarios) || 0).toLocaleString('pt-BR')}</span>
                     </div>
                     <div class="text-[11px] text-amber-900/90">
@@ -11297,14 +11297,14 @@ function atualizarHoverBoxSemFome(tipo, props, forcarAtualizacao = false) {
             <div class="space-y-2 flex-1 overflow-y-auto pr-1">
                 <div class="bg-white border border-slate-200 rounded-xl p-2.5">
                     <div class="text-xs text-slate-700 mb-1">
-                        <i class="fas fa-map-marker-alt text-amber-500 me-1"></i><strong>${props.municipio}</strong>
+                        <svg class="aurora-icon text-amber-500 me-1" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg><strong>${props.municipio}</strong>
                         ${props.regiao_de_desenvolvimento ? ` • <span class="text-slate-400">${props.regiao_de_desenvolvimento}</span>` : ''}
                     </div>
-                    ${props.endereco ? `<div class="text-xs text-slate-500 border-t border-slate-100 pt-1 mt-1"><i class="fas fa-location-dot me-1 text-slate-400"></i>${props.endereco}</div>` : ''}
+                    ${props.endereco ? `<div class="text-xs text-slate-500 border-t border-slate-100 pt-1 mt-1"><svg class="aurora-icon me-1 text-slate-400" aria-hidden="true"><use href="#icon-nav-localidade-pin"></use></svg>${props.endereco}</div>` : ''}
                 </div>
 
                 <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-2.5 text-xs text-amber-900 leading-relaxed">
-                    <span class="font-bold block text-amber-950 mb-1"><i class="fas fa-utensils me-1"></i> Equipamento de Segurança Alimentar</span>
+                    <span class="font-bold block text-amber-950 mb-1"><svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg> Equipamento de Segurança Alimentar</span>
                     Unidade de preparo e distribuição gratuita de refeições nutricionais para famílias em vulnerabilidade social.
                 </div>
             </div>
@@ -11503,7 +11503,7 @@ function atualizarGraficoSemFome(visao) {
     if (visao === 'cozinhas') {
         if (elTitle) elTitle.textContent = "Cozinhas Comunitárias por Município";
         if (elSub) elSub.textContent = "Top municípios com maior número de unidades do programa";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-utensils text-amber-500 me-1"></i> ${(cacheResumoCozinhas.kpis?.municipios_cobertos || 185)} Municípios Mapeados`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-amber-500 me-1" aria-hidden="true"><use href="#icon-dim-seguranca-alimentar"></use></svg> ${(cacheResumoCozinhas.kpis?.municipios_cobertos || 185)} Municípios Mapeados`;
 
         const munsCount = {};
         (cacheResumoCozinhas.cozinhas || []).forEach(c => {
@@ -11563,7 +11563,7 @@ function atualizarGraficoSemFome(visao) {
     } else if (visao === 'maes') {
         if (elTitle) elTitle.textContent = "Mães de Pernambuco por Município";
         if (elSub) elSub.textContent = "Top municípios com maior número de mães beneficiadas no programa";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-person-breastfeeding text-pink-500 me-1"></i> ${(cacheResumoCozinhas.kpis_maes?.total_municipios || 185)} Municípios Beneficiados`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-pink-500 me-1" aria-hidden="true"><use href="#icon-dim-saude-materno"></use></svg> ${(cacheResumoCozinhas.kpis_maes?.total_municipios || 185)} Municípios Beneficiados`;
 
         const maesList = (cacheResumoCozinhas.maes || []).slice();
         const sortedMaes = maesList
@@ -11624,7 +11624,7 @@ function atualizarGraficoSemFome(visao) {
     } else if (visao === 'pcp') {
         if (elTitle) elTitle.textContent = "Chapéu de Palha por Município";
         if (elSub) elSub.textContent = "Top municípios com maior número de trabalhadores beneficiados no programa";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-wheat-awn text-amber-600 me-1"></i> ${(cacheResumoCozinhas.kpis_pcp?.municipios_cobertos || 0)} Municípios Atendidos`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-amber-600 me-1" aria-hidden="true"><use href="#icon-dim-agropecuaria"></use></svg> ${(cacheResumoCozinhas.kpis_pcp?.municipios_cobertos || 0)} Municípios Atendidos`;
 
         // Agrupa beneficiários por município a partir de cacheResumoCozinhas.pcp
         const pcpMunTotals = {};
@@ -11696,7 +11696,7 @@ function atualizarGraficoSemFome(visao) {
     } else if (visao === 'cofin') {
         if (elTitle) elTitle.textContent = "Cofinanciamento SAS por Município";
         if (elSub) elSub.textContent = "Top municípios com maior volume financeiro pago pelo Fundo Estadual de Assistência Social";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-hand-holding-dollar text-blue-500 me-1"></i> ${(cacheResumoCozinhas.kpis_cofinanciamento?.total_municipios || 185)} Municípios Beneficiados`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-blue-500 me-1" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg> ${(cacheResumoCozinhas.kpis_cofinanciamento?.total_municipios || 185)} Municípios Beneficiados`;
 
         const cofinList = (cacheResumoCozinhas.cofinanciamento_muns || []).slice(0, 25).reverse();
 
@@ -11757,7 +11757,7 @@ function atualizarGraficoSemFome(visao) {
     } else if (visao === 'ivcad') {
         if (elTitle) elTitle.textContent = "Vulnerabilidade a Cuidados (IVCAD NC Ponderado)";
         if (elSub) elSub.textContent = "Municípios com menor índice residual de vulnerabilidade a cuidados após a cobertura de Mães de PE";
-        if (elBadge) elBadge.innerHTML = `<i class="fas fa-shield-heart text-indigo-500 me-1"></i> 185 Municípios Avaliados`;
+        if (elBadge) elBadge.innerHTML = `<svg class="aurora-icon text-indigo-500 me-1" aria-hidden="true"><use href="#icon-dim-social-protecao"></use></svg> 185 Municípios Avaliados`;
 
         const vulnList = (cacheResumoCozinhas.vulnerabilidade_muns || []).slice();
         const sortedVuln = vulnList
@@ -13960,21 +13960,21 @@ function renderizarEmpresasComparativo(m1, m2, m3) {
         $containerKpis.append(`
             <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs">
                 <div class="d-flex align-items-center gap-1.5 mb-2 pb-1.5 border-b border-slate-100">
-                    <i class="fas fa-building text-blue-600 text-xs"></i>
+                    <svg class="aurora-icon text-blue-600 text-xs" aria-hidden="true"><use href="#icon-dim-habitacao-empresas"></use></svg>
                     <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Parque Empresarial &amp; Densidade</span>
                 </div>
                 ${rowsCard1}
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs">
                 <div class="d-flex align-items-center gap-1.5 mb-2 pb-1.5 border-b border-slate-100">
-                    <i class="fas fa-id-badge text-amber-600 text-xs"></i>
+                    <svg class="aurora-icon text-amber-600 text-xs" aria-hidden="true"><use href="#icon-dim-demografia-identificacao"></use></svg>
                     <span class="text-xs font-black text-slate-700 uppercase tracking-wider">MEIzação &amp; Maturidade</span>
                 </div>
                 ${rowsCard2}
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs">
                 <div class="d-flex align-items-center gap-1.5 mb-2 pb-1.5 border-b border-slate-100">
-                    <i class="fas fa-arrow-trend-up text-emerald-600 text-xs"></i>
+                    <svg class="aurora-icon text-emerald-600 text-xs" aria-hidden="true"><use href="#icon-status-direcao-desejavel"></use></svg>
                     <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Saldo Líquido 12m &amp; Ritmo</span>
                 </div>
                 ${rowsCard3}
@@ -14242,14 +14242,14 @@ function renderizarAgriculturaComparativo(m1, m2, m3) {
         $containerKpis.append(`
             <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs">
                 <div class="d-flex align-items-center gap-1.5 mb-2 pb-1.5 border-b border-slate-100">
-                    <i class="fas fa-wheat-awn text-emerald-600 text-xs"></i>
+                    <svg class="aurora-icon text-emerald-600 text-xs" aria-hidden="true"><use href="#icon-dim-agropecuaria"></use></svg>
                     <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Valor da Produção Agrícola (2025)</span>
                 </div>
                 ${rowsCard1}
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs">
                 <div class="d-flex align-items-center gap-1.5 mb-2 pb-1.5 border-b border-slate-100">
-                    <i class="fas fa-vector-square text-amber-600 text-xs"></i>
+                    <svg class="aurora-icon text-amber-600 text-xs" aria-hidden="true"><use href="#icon-acao-desenhar-poligono"></use></svg>
                     <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Área Colhida (2025)</span>
                 </div>
                 ${rowsCard2}
@@ -14435,7 +14435,7 @@ const fmtMoeda = (val) => {
             $tbody.append(`
                 <tr class="bg-slate-100/70 border-top-2 border-slate-300">
                     <td colspan="${temM3 ? 5 : 4}" class="fw-black text-xs text-uppercase tracking-wider py-2" style="color: ${cor};">
-                        <i class="fas fa-folder-open me-1.5"></i> Dimensão: ${row.dim}
+                        <svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-acao-abrir-pasta"></use></svg> Dimensão: ${row.dim}
                     </td>
                 </tr>
             `);
@@ -15169,11 +15169,11 @@ window.toggleDetalhesHabitacao = function () {
     if ($bloco.hasClass('d-none')) {
         $bloco.removeClass('d-none');
         $txt.text('Ocultar Programas e Modalidades Habitacionais Detalhadas');
-        $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+        $icon.find('use').attr('href', '#icon-acao-recolher-dropdown');
     } else {
         $bloco.addClass('d-none');
         $txt.text('Exibir Programas e Modalidades Habitacionais Detalhadas');
-        $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+        $icon.find('use').attr('href', '#icon-acao-expandir-dropdown');
     }
 };
 

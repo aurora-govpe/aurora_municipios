@@ -19,11 +19,11 @@
                     </div>
                     <div class="ufs-tabs d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 shadow-2xs d-print-none">
                       <button id="btn_subaba_ufs_painel" aria-pressed="true" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs shadow-xs btn-primary text-white" onclick="window.trocarSubabaUFs('painel')" title="Painel Individual da UF Selecionada">
-                        <span aria-hidden="true" class="fas fa-flag me-1.5"></span>
+                        <svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-status-bandeira"></use></svg>
                         Painel da UF
                       </button>
                       <button id="btn_subaba_ufs_comparacao" aria-pressed="false" type="button" class="btn btn-sm rounded-pill px-3 py-1 font-bold text-xs text-slate-600 bg-transparent border-0" onclick="window.trocarSubabaUFs('comparacao')" title="Comparar até 10 Unidades da Federação lado a lado">
-                        <span aria-hidden="true" class="fas fa-code-compare me-1.5"></span>
+                        <svg class="aurora-icon me-1.5" aria-hidden="true"><use href="#icon-nav-comparativo"></use></svg>
                         Comparativo
                       </button>
                     </div>
@@ -31,43 +31,43 @@
                   <div id="controles_ufs" class="d-flex align-items-center gap-2 d-print-none flex-wrap">
                     <div id="ufs_controles_individual" class="d-flex align-items-center gap-2 flex-wrap">
                     <div class="d-flex align-items-center gap-2 bg-slate-100 rounded-pill px-3 py-1 border border-slate-200 shadow-2xs">
-                      <span aria-hidden="true" class="fas fa-flag ufs-accent"></span>
+                      <svg class="aurora-icon ufs-accent" aria-hidden="true"><use href="#icon-status-bandeira"></use></svg>
                       <select id="ufs_f_uf" aria-label="Selecionar Unidade da Federação" class="form-select form-select-sm fw-bold text-slate-800 bg-transparent border-0 shadow-none cursor-pointer" style="font-size: 0.9rem;"></select>
                     </div>
                     <div class="dropdown">
                       <button class="btn btn-sm btn-white bg-white border border-slate-200 text-slate-700 fw-bold rounded-pill d-flex align-items-center gap-1.5 px-3 py-1.5 shadow-2xs" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" title="Navegar pelos 5 Eixos do Benchmarking" style="font-size: 0.8rem; height: 34px;">
-                        <i class="fas fa-compass ufs-accent" style="font-size: 0.85rem;"></i>
+                        <svg class="aurora-icon ufs-accent" style="font-size: 0.85rem;" aria-hidden="true"><use href="#icon-nav-secoes-bussola"></use></svg>
                         <span>Eixos</span>
-                        <i class="fas fa-chevron-down text-slate-400 ms-1" style="font-size: 0.65rem;"></i>
+                        <svg class="aurora-icon text-slate-400 ms-1" style="font-size: 0.65rem;" aria-hidden="true"><use href="#icon-acao-expandir-dropdown"></use></svg>
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end shadow-sm border border-slate-200 py-2 text-xs rounded-2xl" style="min-width: 260px; z-index: 1020;">
                         <li>
                           <a class="dropdown-item py-1.5 px-3 fw-bold text-slate-700 d-flex align-items-center gap-2" href="javascript:void(0)" onclick="window.scrollToSection(&#39;sec_ufs_conhecimento&#39;)">
-                            <span aria-hidden="true" class="fas fa-lightbulb text-warning w-4 text-center"></span>
+                            <svg class="aurora-icon text-warning w-4 text-center" aria-hidden="true"><use href="#icon-dim-conhecimento-inovacao"></use></svg>
                             1. Conhecimento e Inovação
                           </a>
                         </li>
                         <li>
                           <a class="dropdown-item py-1.5 px-3 fw-bold text-slate-700 d-flex align-items-center gap-2" href="javascript:void(0)" onclick="window.scrollToSection(&#39;sec_ufs_seguranca&#39;)">
-                            <span aria-hidden="true" class="fas fa-shield-halved text-danger w-4 text-center"></span>
+                            <svg class="aurora-icon text-danger w-4 text-center" aria-hidden="true"><use href="#icon-dim-seguranca"></use></svg>
                             2. Segurança e Cidadania
                           </a>
                         </li>
                         <li>
                           <a class="dropdown-item py-1.5 px-3 fw-bold text-slate-700 d-flex align-items-center gap-2" href="javascript:void(0)" onclick="window.scrollToSection(&#39;sec_ufs_saude&#39;)">
-                            <span aria-hidden="true" class="fas fa-heartbeat text-primary w-4 text-center"></span>
+                            <svg class="aurora-icon text-primary w-4 text-center" aria-hidden="true"><use href="#icon-dim-saude"></use></svg>
                             3. Saúde e Qualidade de Vida
                           </a>
                         </li>
                         <li>
                           <a class="dropdown-item py-1.5 px-3 fw-bold text-slate-700 d-flex align-items-center gap-2" href="javascript:void(0)" onclick="window.scrollToSection(&#39;sec_ufs_sustentabilidade&#39;)">
-                            <span aria-hidden="true" class="fas fa-tree text-success w-4 text-center"></span>
+                            <svg class="aurora-icon text-success w-4 text-center" aria-hidden="true"><use href="#icon-dim-sustentabilidade-meio-ambiente"></use></svg>
                             4. Desenvolvimento Sustentável
                           </a>
                         </li>
                         <li>
                           <a class="dropdown-item py-1.5 px-3 fw-bold text-slate-700 d-flex align-items-center gap-2" href="javascript:void(0)" onclick="window.scrollToSection(&#39;sec_ufs_gestao&#39;)">
-                            <span aria-hidden="true" class="fas fa-scale-balanced text-purple-700 w-4 text-center"></span>
+                            <svg class="aurora-icon text-purple-700 w-4 text-center" aria-hidden="true"><use href="#icon-dim-fiscal-gestao"></use></svg>
                             5. Gestão e Transparência
                           </a>
                         </li>
@@ -75,11 +75,11 @@
                     </div>
                     </div>
                     <button id="ufs_btn_ipca" aria-pressed="false" class="btn btn-outline-dark btn-sm rounded-pill font-bold text-xs d-flex align-items-center gap-1.5 px-3 py-1.5 shadow-none" onclick="window.toggleIPCAUFs()">
-                      <span aria-hidden="true" class="fas fa-coins text-amber-500"></span>
+                      <svg class="aurora-icon text-amber-500" aria-hidden="true"><use href="#icon-dim-fiscal-receitas"></use></svg>
                       <span id="ufs_btn_ipca_label">Valores Nominais</span>
                     </button>
                     <button aria-label="Salvar PDF" class="btn btn-outline-dark btn-sm fw-bold shadow-sm rounded-pill px-3" onclick="window.print()">
-                      <span aria-hidden="true" class="fas fa-file-pdf me-1 text-danger"></span>
+                      <svg class="aurora-icon me-1 text-danger" aria-hidden="true"><use href="#icon-acao-exportar-pdf"></use></svg>
                       <span class="d-none d-sm-inline">Salvar </span>PDF
                     </button>
                   </div>
@@ -105,7 +105,7 @@
                 <div id="sec_ufs_conhecimento" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-3">
                     <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                      <span aria-hidden="true" class="fas fa-lightbulb text-warning me-2"></span>
+                      <svg class="aurora-icon text-warning me-2" aria-hidden="true"><use href="#icon-dim-conhecimento-inovacao"></use></svg>
                       Eixo 1: Conhecimento e Inovação
                     </h3>
                     <p class="text-sm font-medium text-slate-600 mb-0">Desempenho Educacional (<abbr title="Índice de Desenvolvimento da Educação Básica">IDEB</abbr>, Abandono, Distorção, Creches e Pré-escola) e Investimentos em <abbr title="Ciência e Tecnologia">C&amp;T</abbr> e Educação</p>
@@ -121,7 +121,7 @@
                 <div id="sec_ufs_seguranca" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-3">
                     <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                      <span aria-hidden="true" class="fas fa-shield-halved text-danger me-2"></span>
+                      <svg class="aurora-icon text-danger me-2" aria-hidden="true"><use href="#icon-dim-seguranca"></use></svg>
                       Eixo 2: Segurança e Cidadania
                     </h3>
                     <p class="text-sm font-medium text-slate-600 mb-0">Alocação Orçamentária em Segurança Pública, Direitos da Cidadania, Judiciária e Legislativa</p>
@@ -137,7 +137,7 @@
                 <div id="sec_ufs_saude" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-3">
                     <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                      <span aria-hidden="true" class="fas fa-heartbeat text-primary me-2"></span>
+                      <svg class="aurora-icon text-primary me-2" aria-hidden="true"><use href="#icon-dim-saude"></use></svg>
                       Eixo 3: Saúde e Qualidade de Vida
                     </h3>
                     <p class="text-sm font-medium text-slate-600 mb-0">Mercado de Trabalho, Demografia, Saúde Pública, Vinculação Constitucional, Saneamento, Habitação e Assistência Social</p>
@@ -153,7 +153,7 @@
                 <div id="sec_ufs_sustentabilidade" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-3">
                     <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                      <span aria-hidden="true" class="fas fa-tree text-emerald-600 me-2"></span>
+                      <svg class="aurora-icon text-emerald-600 me-2" aria-hidden="true"><use href="#icon-dim-sustentabilidade-meio-ambiente"></use></svg>
                       Eixo 4: Desenvolvimento Sustentável
                     </h3>
                     <p class="text-sm font-medium text-slate-600 mb-0">PIB, Produtividade do Trabalho, Unidades de Conservação e Despesas com Gestão Ambiental, Agricultura e Transporte</p>
@@ -169,7 +169,7 @@
                 <div id="sec_ufs_gestao" class="subsecao-print-break mb-5">
                   <div class="border-b-2 border-slate-200 pb-2 mb-3">
                     <h3 class="text-xl font-black text-slate-800 tracking-tight mb-0">
-                      <span aria-hidden="true" class="fas fa-scale-balanced text-purple-700 me-2"></span>
+                      <svg class="aurora-icon text-purple-700 me-2" aria-hidden="true"><use href="#icon-dim-fiscal-gestao"></use></svg>
                       Eixo 5: Gestão, Transparência e Participação
                     </h3>
                     <p class="text-sm font-medium text-slate-600 mb-0">Resultados orçamentário, primário e nominal, dívida, receitas e despesas de capital</p>
@@ -181,17 +181,17 @@
                     <p id="ufs_sintese_gestao" class="text-sm text-slate-700 leading-relaxed mb-0">Métricas de solvência fiscal, cumprimento dos limites da <abbr title="Lei de Responsabilidade Fiscal">LRF</abbr> (Pessoal e <abbr title="Dívida Consolidada Líquida">DCL</abbr>), arrecadação própria (impostos), transferências da União e execução de investimentos públicos.</p>
                   </div>
                   <h5 class="fw-black text-slate-700 text-sm mb-2">
-                    <span aria-hidden="true" class="fas fa-chart-pie me-1 text-primary"></span>
+                    <svg class="aurora-icon me-1 text-primary" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>
                     Resultados Fiscais e Limites da LRF
                   </h5>
                   <div id="grid_ufs_fiscal_resultados" class="row g-3 mb-4"></div>
                   <h5 class="fw-black text-slate-700 text-sm mb-2">
-                    <span aria-hidden="true" class="fas fa-coins me-1 text-success"></span>
+                    <svg class="aurora-icon me-1 text-success" aria-hidden="true"><use href="#icon-dim-fiscal-receitas"></use></svg>
                     Receitas Realizadas e Transferências
                   </h5>
                   <div id="grid_ufs_fiscal_receitas" class="row g-3 mb-4"></div>
                   <h5 class="fw-black text-slate-700 text-sm mb-2">
-                    <span aria-hidden="true" class="fas fa-hand-holding-dollar me-1 text-danger"></span>
+                    <svg class="aurora-icon me-1 text-danger" aria-hidden="true"><use href="#icon-dim-fiscal-despesas"></use></svg>
                     Despesas de Gestão e Investimentos
                   </h5>
                   <div id="grid_ufs_fiscal_despesas" class="row g-3 mb-4"></div>
@@ -206,7 +206,7 @@
                         <h3 class="text-sm font-black uppercase tracking-wider text-slate-800 mb-0">Clique nos estados para comparar com PE</h3>
                       </div>
                       <button type="button" class="btn btn-sm btn-primary rounded-pill px-3.5 font-bold text-xs shadow-xs text-white" onclick="window.atualizarComparacaoUFs()">
-                        <span aria-hidden="true" class="fas fa-rotate me-1"></span>
+                        <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-acao-recarregar"></use></svg>
                         Atualizar
                       </button>
                     </div>
@@ -301,7 +301,7 @@
                   <div class="row g-4 mb-4">
                     <div class="col-lg-6">
                       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
-                        <h4 class="font-black text-slate-800 text-sm tracking-tight mb-1"><span aria-hidden="true" class="fas fa-chart-column ufs-accent me-1.5"></span>Educação e trabalho</h4>
+                        <h4 class="font-black text-slate-800 text-sm tracking-tight mb-1"><svg class="aurora-icon ufs-accent me-1.5" aria-hidden="true"><use href="#icon-nav-ufs"></use></svg>Educação e trabalho</h4>
                         <p class="text-xs text-slate-500 mb-2">IDEB da rede total (0 a 10) e desocupação (%) em escalas separadas.</p>
                         <div id="ufs_comp_chart_social" style="width: 100%; height: 370px;"></div>
                         <p class="text-xs text-slate-600 mb-0" role="status"></p>
@@ -309,7 +309,7 @@
                     </div>
                     <div class="col-lg-6">
                       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 h-100">
-                        <h4 class="font-black text-slate-800 text-sm tracking-tight mb-1"><span aria-hidden="true" class="fas fa-scale-balanced text-emerald-600 me-1.5"></span>Finanças em bilhões de reais</h4>
+                        <h4 class="font-black text-slate-800 text-sm tracking-tight mb-1"><svg class="aurora-icon text-emerald-600 me-1.5" aria-hidden="true"><use href="#icon-dim-fiscal-gestao"></use></svg>Finanças em bilhões de reais</h4>
                         <p class="text-xs text-slate-500 mb-2">Receita corrente líquida (RCL), receitas realizadas e investimentos liquidados.</p>
                         <div id="ufs_comp_chart_fiscal" style="width: 100%; height: 370px;"></div>
                         <p class="text-xs text-slate-600 mb-0" role="status"></p>
@@ -319,7 +319,7 @@
                   <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 mb-4">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                       <div>
-                        <h4 class="font-black text-slate-800 text-sm tracking-tight mb-0"><span aria-hidden="true" class="fas fa-table-columns ufs-accent me-1.5"></span>Comparação por eixo</h4>
+                        <h4 class="font-black text-slate-800 text-sm tracking-tight mb-0"><svg class="aurora-icon ufs-accent me-1.5" aria-hidden="true"><use href="#icon-dim-tabela-lista"></use></svg>Comparação por eixo</h4>
                         <p class="text-xs text-slate-500 mb-0">A estrela destaca o maior valor ou, para abandono, violência, crimes, desocupação e DTP/RCL, o menor. Só há destaque para períodos iguais.</p>
                       </div>
                     </div>
@@ -340,7 +340,7 @@
                           <div class="col-lg-6">
                             <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm h-100">
                               <h6 class="fw-black text-slate-800 text-sm mb-3 d-flex align-items-center gap-1.5">
-                                <span aria-hidden="true" class="fas fa-chart-line text-primary"></span>
+                                <svg class="aurora-icon text-primary" aria-hidden="true"><use href="#icon-dim-economia-pib"></use></svg>
                                 Evolução Histórica
                               </h6>
                               <div id="modal_ufs_chart_serie" style="width: 100%; height: 350px;"></div>
@@ -349,7 +349,7 @@
                           <div class="col-lg-6">
                             <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm h-100">
                               <h6 class="fw-black text-slate-800 text-sm mb-3 d-flex align-items-center gap-1.5">
-                                <span aria-hidden="true" class="fas fa-chart-simple text-purple-700"></span>
+                                <svg class="aurora-icon text-purple-700" aria-hidden="true"><use href="#icon-dim-analise-estrategica"></use></svg>
                                 Ranking Nacional (27 UFs + NE e Brasil)
                               </h6>
                               <div id="modal_ufs_chart_ranking" style="width: 100%; height: 350px;"></div>

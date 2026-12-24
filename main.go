@@ -140,6 +140,7 @@ func main() {
     rg.Any("/data/geojson/:arquivo", handlers.GetArquivoDataGeoJSON) 
 
 		// Notas Técnicas (NTs) & Equipe (Sobre) — carregados dinamicamente de data/NTs e data/sobre
+		rg.GET("/whoami", handlers.GetWhoAmI)
 		rg.GET("/nts/catalogo", handlers.GetNTsCatalogo)
 		rg.GET("/nts/:arquivo", handlers.GetNTArquivo)
 		rg.GET("/sobre/equipe", handlers.GetSobreEquipe)

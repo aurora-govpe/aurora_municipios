@@ -147,10 +147,25 @@ body, h1, h2, h3, h4, h5, h6, p, span, div, button, input, select, textarea {
   font-family: 'Jost', sans-serif !important;
 }
 
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined' !important;
-  vertical-align: middle !important;
-  font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 48;
+/* Ícones vetoriais proprietários Aurora (SVG Sprite) */
+.aurora-icon {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.2em;
+  flex-shrink: 0;
+}
+@keyframes aurora-icon-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.aurora-icon-spin {
+  animation: aurora-icon-spin 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-icon-spin {
+    animation: none;
+  }
 }
 
 /* ==========================================================================
@@ -1238,7 +1253,7 @@ div.dataTables_filter input[type='search'] {
     gap: 0.5rem;
   }
 
-  .aurora-landing-search .fa-search {
+  .aurora-landing-search .aurora-icon {
     top: 1.2rem;
   }
 

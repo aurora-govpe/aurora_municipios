@@ -186,7 +186,7 @@
   background-color: var(--ufs-fundo-destaque);
   font-weight: 700;
 }
-#ufs_comp_tabela .fa-star { font-size: .7rem; }
+#ufs_comp_tabela .aurora-icon { font-size: .7rem; }
 #ufs_comp_tabela small { color: var(--ufs-suave); font-weight: 400; }
 #ufs_comp_tabela th:first-child {
   position: sticky;
