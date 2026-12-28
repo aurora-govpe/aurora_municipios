@@ -19,6 +19,12 @@
         <h2 class="aurora-titulo-consulta text-slate-800 uppercase tracking-tight mb-0">Notas Técnicas (NTs) e Relatórios</h2>
         <p class="text-sm font-medium text-slate-500 mb-0">Estudos setoriais, relatórios estratégicos e subsídios empíricos para formulação de políticas públicas em Pernambuco</p>
       </div>
+      <div class="d-flex align-items-center gap-2 d-print-none">
+        <button type="button" id="btn_exportar_nts_pdf_completo" class="btn btn-sm btn-outline-dark rounded-xl font-bold text-xs px-3 py-2 d-inline-flex align-items-center gap-1.5 shadow-2xs" onclick="window.exportarControleNTsPDF('completo')" title="Exportar relatório completo de acompanhamento das NTs em PDF">
+          <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-acao-exportar-pdf"></use></svg>
+          <span>Exportar Controle (PDF)</span>
+        </button>
+      </div>
     </div>
 
     <!-- VISÃO 1: CATÁLOGO DE NOTAS TÉCNICAS (CARDS + BUSCA + PALAVRAS-CHAVE) -->
@@ -33,7 +39,13 @@
           <svg class="aurora-icon text-xs" aria-hidden="true"><use href="#icon-acao-expandir-dropdown"></use></svg>
         </summary>
         <div class="mt-3 pt-3 border-t border-slate-100">
-          <h5 class="text-xs font-black uppercase tracking-wider text-slate-600 mb-2">1. Tabela Resumo por Eixo</h5>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h5 class="text-xs font-black uppercase tracking-wider text-slate-600 mb-0">1. Tabela Resumo por Eixo</h5>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-xl font-bold text-xs px-2.5 py-1 d-inline-flex align-items-center gap-1.5" onclick="window.exportarControleNTsPDF('eixos')" title="Exportar tabela resumo por eixo em PDF">
+              <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-acao-exportar-pdf"></use></svg>
+              <span>PDF Eixos</span>
+            </button>
+          </div>
           <div class="table-responsive border border-slate-200 rounded-2xl mb-4">
             <table class="table table-sm table-hover align-middle mb-0 text-xs" id="nts_tabela_eixos">
               <thead class="table-light">
@@ -58,6 +70,10 @@
                 <button type="button" data-nt-tema-status="nao" class="btn btn-outline-secondary fw-bold text-xs px-2.5" onclick="window.filtrarTemasMatrizNT('nao')">Não respondidos</button>
               </div>
               <select id="nts_temas_filtro_eixo" class="form-select form-select-sm rounded-xl text-xs fw-bold" style="width: 185px;" aria-label="Filtrar temas por eixo" onchange="window.renderizarTemasMatrizNT()"></select>
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-xl font-bold text-xs px-2.5 py-1 d-inline-flex align-items-center gap-1.5" onclick="window.exportarControleNTsPDF('temas')" title="Exportar lista de temas filtrada em PDF">
+                <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-acao-exportar-pdf"></use></svg>
+                <span>PDF Temas</span>
+              </button>
             </div>
           </div>
           <div class="table-responsive border border-slate-200 rounded-2xl" style="max-height: 420px; overflow-y: auto;">

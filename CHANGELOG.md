@@ -1,5 +1,10 @@
 # Changelog
 
+## aurora_municipios | 2026-12-28 10:47 | branch: feat/aurora-icons-logos
+- **NTs — Exportação em PDF do painel de controle (`templates/nts.html`, `www/js/app.js`):**
+  - Adicionados botões **`Exportar Controle (PDF)`** (cabeçalho da aba), **`PDF Eixos`** (Tabela Resumo por Eixo) e **`PDF Temas`** (Lista de Temas respeitando os filtros ativos de status e eixo).
+  - Criada `window.exportarControleNTsPDF(escopo)` gerando relatório A4 paisagem pronto para impressão/PDF com cabeçalho institucional (Aurora, CONDEPE/FIDEM, SEPLAG-PE, Governo de PE), KPIs, tabelas com quebra de página limpa (`break-inside: avoid` e `thead` repetido) e sem novas dependências.
+
 ## aurora_municipios | 2026-12-24 05:38 | branch: feat/aurora-icons-logos
 - **NTs — Migração dos ícones dos cards para o sprite SVG (`data/NTs/nts_catalogo.csv`, `handlers/conteudo.go`):**
   - Substituídos os 21 ícones legados `fa-*` de `nts_catalogo.csv` pelos equivalentes já existentes no sprite SVG de `templates/base.html` (`icon-*`).

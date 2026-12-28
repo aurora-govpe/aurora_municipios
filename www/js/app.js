@@ -1178,6 +1178,345 @@ window.renderizarTemasMatrizNT = function() {
   }).join('');
 };
 
+window.exportarControleNTsPDF = function(escopo = 'completo') {
+  const eixos = Array.isArray(window.NT_EIXOS) ? window.NT_EIXOS : [];
+  const temasTodos = Array.isArray(window.NT_TEMAS) ? window.NT_TEMAS : [];
+  const catalogo = Array.isArray(window.NT_CATALOGO) ? window.NT_CATALOGO : [];
+  const r = window.NT_RESUMO || {};
+
+  if (!eixos.length && !temasTodos.length && !catalogo.length) {
+    alert('Aguarde o carregamento dos dados de controle das NTs antes de exportar o PDF.');
+    return;
+  }
+
+  const stFiltro = window.NT_TEMA_STATUS_ATIVO || 'todos';
+  const eixoFiltro = document.getElementById('nts_temas_filtro_eixo')?.value || 'todos';
+  const temasFiltrados = temasTodos.filter(t => {
+    if (eixoFiltro !== 'todos' && t.eixo !== eixoFiltro) return false;
+    if (stFiltro === 'sim' && !t.respondido) return false;
+    if (stFiltro === 'nao' && t.respondido) return false;
+    return true;
+  });
+
+  const labelStatus = stFiltro === 'sim' ? 'Respondidos' : (stFiltro === 'nao' ? 'Não respondidos' : 'Todos');
+  const labelEixo = eixoFiltro === 'todos' ? 'Todos os eixos' : eixoFiltro;
+  const dataHora = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  const logoAurora = new URL('logos/aurora-symbol-color.svg', window.location.href).href;
+  const logoSeplag = new URL('logos/seplag-nome-positivo.svg', window.location.href).href;
+  const logoCondepe = new URL('logos/logo_condepe_colorida.svg', window.location.href).href;
+  const logoGovPE = new URL('logos/governo-pe-colorido-cmyk.svg', window.location.href).href;
+
+  const pctTemas = (r.temas_total || 0) > 0
+    ? (((r.temas_respondidos || 0) / r.temas_total) * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    : '0,0';
+
+  const titulosEscopo = {
+    completo: 'Relatório de Controle — Notas Técnicas e Matriz do Seminário PE',
+    eixos: 'Resumo por Eixo — Matriz do Seminário PE',
+    temas: 'Lista de Temas — Matriz do Seminário PE'
+  };
+  const docTitle = titulosEscopo[escopo] || titulosEscopo.completo;
+
+  const blocoKPIs = (escopo === 'completo' || escopo === 'eixos') ? `
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Eixos da Matriz (Seminário)</div>
+        <div class="kpi-val" style="color:#0c2854">${r.matriz_eixos || eixos.length}</div>
+        <div class="kpi-sub">${r.eixos_concluidos || 0} concl. · ${r.eixos_parciais || 0} parc. · ${r.eixos_em_aberto || 0} aberto</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Temas Respondidos</div>
+        <div class="kpi-val" style="color:#059669">${r.temas_respondidos || 0}/${r.temas_total || temasTodos.length}</div>
+        <div class="kpi-sub">${pctTemas}% dos pontos atendidos${r.temas_restritos ? ` · ${r.temas_restritos} restrito(s)` : ''}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Publicações no Aurora</div>
+        <div class="kpi-val" style="color:#ff5a26">${r.publicacoes_aurora || catalogo.length}</div>
+        <div class="kpi-sub">${r.nts_regulares || 0} regulares · ${r.nts_ad_hoc || 0} ad hoc · ${r.relatorios || 0} rel.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Temas Não Respondidos</div>
+        <div class="kpi-val" style="color:#d97706">${r.temas_nao_respondidos || 0}</div>
+        <div class="kpi-sub">${r.eixos_em_aberto || 0} eixo(s) em aberto</div>
+      </div>
+    </div>` : '';
+
+  const badgeStatusEixo = (st) => {
+    if (st === 'Concluído') return '<span class="pill pill-ok">Concluído</span>';
+    if (st === 'Parcial') return '<span class="pill pill-warn">Parcial</span>';
+    return '<span class="pill pill-err">' + escapeHtmlAurora(st || 'Em aberto') + '</span>';
+  };
+
+  const blocoEixos = (escopo === 'completo' || escopo === 'eixos') ? `
+    <section class="sec-block">
+      <h3>${escopo === 'completo' ? '1. ' : ''}Tabela Resumo por Eixo (${eixos.length} eixos)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:20%">Eixo</th>
+            <th style="width:7%; text-align:center">Temas</th>
+            <th style="width:10%; text-align:center">Status</th>
+            <th style="width:23%">Responsáveis</th>
+            <th style="width:40%">Observações / Encaminhamentos</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${eixos.map(ex => {
+            const obsTxt = (ex.observacoes || []).length
+              ? ex.observacoes.join(' · ')
+              : (ex.status_eixo === 'Concluído' ? 'Todos os temas concluídos' : '—');
+            return `
+              <tr>
+                <td><strong>${escapeHtmlAurora(ex.eixo)}</strong><div class="muted">${escapeHtmlAurora(ex.eixo_nome)}</div></td>
+                <td style="text-align:center; font-weight:700">${ex.temas_respondidos}/${ex.temas_total}</td>
+                <td style="text-align:center">${badgeStatusEixo(ex.status_eixo)}</td>
+                <td>${escapeHtmlAurora((ex.responsaveis || []).join('; ') || '—')}</td>
+                <td class="obs">${escapeHtmlAurora(obsTxt)}</td>
+              </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </section>` : '';
+
+  const blocoTemas = (escopo === 'completo' || escopo === 'temas') ? `
+    <section class="sec-block ${escopo === 'completo' ? 'page-break' : ''}">
+      <h3>${escopo === 'completo' ? '2. ' : ''}Lista de Temas — Filtro: ${escapeHtmlAurora(labelStatus)} · ${escapeHtmlAurora(labelEixo)} (${temasFiltrados.length} registros)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:9%">Eixo</th>
+            <th style="width:25%">Tema / Ponto</th>
+            <th style="width:12%; text-align:center">Situação</th>
+            <th style="width:9%">NT</th>
+            <th style="width:18%">Responsável</th>
+            <th style="width:27%">Observações</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${temasFiltrados.length ? temasFiltrados.map(t => {
+            const pill = t.respondido
+              ? '<span class="pill pill-ok">Respondido</span>'
+              : `<span class="pill pill-warn">${escapeHtmlAurora(t.status || 'Pendente')}</span>`;
+            return `
+              <tr>
+                <td><strong>${escapeHtmlAurora(t.eixo)}</strong></td>
+                <td><span class="muted-id">${escapeHtmlAurora(t.id_ponto)}</span> ${escapeHtmlAurora(t.tema)}</td>
+                <td style="text-align:center">${pill}</td>
+                <td>${escapeHtmlAurora(t.codigo_nt || '—')}</td>
+                <td>${escapeHtmlAurora(t.responsavel || '—')}</td>
+                <td class="obs">${escapeHtmlAurora(t.observacao || '—')}</td>
+              </tr>`;
+          }).join('') : '<tr><td colspan="6" style="text-align:center; padding:12px; color:#64748b">Nenhum tema encontrado para o filtro selecionado.</td></tr>'}
+        </tbody>
+      </table>
+    </section>` : '';
+
+  const blocoCatalogo = (escopo === 'completo' && catalogo.length) ? `
+    <section class="sec-block page-break">
+      <h3>3. Catálogo de Publicações Disponíveis no Aurora (${catalogo.length} publicações)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:11%">Código</th>
+            <th style="width:31%">Título</th>
+            <th style="width:16%">Categoria</th>
+            <th style="width:11%">Eixo</th>
+            <th style="width:14%">Responsável</th>
+            <th style="width:17%">Observações</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${catalogo.map(nt => `
+            <tr>
+              <td><strong>${escapeHtmlAurora(nt.codigo || 'NT')}</strong></td>
+              <td>${escapeHtmlAurora(nt.titulo || '')}</td>
+              <td>${escapeHtmlAurora(nt.categoria || '—')}</td>
+              <td>${escapeHtmlAurora(nt.eixo_matriz || '—')}</td>
+              <td>${escapeHtmlAurora(nt.responsavel || '—')}</td>
+              <td class="obs">${escapeHtmlAurora(nt.observacoes || '—')}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </section>` : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <title>${escapeHtmlAurora(docTitle)}</title>
+  <style>
+    @page { size: A4 landscape; margin: 10mm 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      margin: 0;
+      padding: 16px 20px 28px;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .no-print {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .no-print button {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-print { background: #ff5a26; color: #fff; margin-right: 6px; }
+    .btn-close { background: #e2e8f0; color: #1e293b; }
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #ff5a26;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 16px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .brand-left img { width: 34px; height: 34px; }
+    .doc-kicker { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ff5a26; }
+    .doc-title { font-size: 16px; font-weight: 800; margin: 2px 0; color: #0f172a; }
+    .doc-meta { font-size: 10px; color: #64748b; }
+    .brands-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .brands-right img { height: 28px; width: auto; object-fit: contain; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      break-inside: avoid;
+    }
+    .kpi-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 20px; font-weight: 900; margin: 2px 0; line-height: 1.1; }
+    .kpi-sub { font-size: 9.5px; color: #64748b; }
+    .sec-block { margin-bottom: 14px; }
+    .sec-block h3 {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0c2854;
+      margin: 0 0 6px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 9px; line-height: 1.32; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 800;
+      text-align: left;
+      padding: 6px 7px;
+      border: 1px solid #cbd5e1;
+      font-size: 8.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    td { padding: 5px 7px; border: 1px solid #e2e8f0; vertical-align: top; color: #1e293b; }
+    tbody tr:nth-child(even) td { background: #fafbfd; }
+    .muted { font-size: 8px; color: #64748b; margin-top: 2px; }
+    .muted-id { color: #64748b; font-weight: 700; margin-right: 3px; }
+    .obs { font-size: 8.2px; color: #334155; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .pill-ok { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .pill-warn { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .pill-err { background: #fff1f2; color: #9f1239; border-color: #fecdd3; }
+    .doc-footer {
+      margin-top: 12px;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5px;
+      color: #64748b;
+    }
+    .page-break { break-before: page; page-break-before: always; }
+    @media print {
+      body { padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <span>Para gerar o arquivo PDF, clique em <strong>Imprimir / Salvar PDF</strong> e selecione o destino <strong>"Salvar como PDF"</strong> (formato A4 paisagem).</span>
+    <div>
+      <button type="button" class="btn-print" onclick="window.print()">Imprimir / Salvar PDF</button>
+      <button type="button" class="btn-close" onclick="window.close()">Fechar</button>
+    </div>
+  </div>
+  <header class="doc-header">
+    <div class="brand-left">
+      <img src="${logoAurora}" alt="Aurora"/>
+      <div>
+        <div class="doc-kicker">Plataforma Aurora · Controle de Notas Técnicas</div>
+        <div class="doc-title">${escapeHtmlAurora(docTitle)}</div>
+        <div class="doc-meta">Gerado em ${escapeHtmlAurora(dataHora)} · Escopo: ${escapeHtmlAurora(escopo === 'temas' ? `${labelStatus} / ${labelEixo}` : escopo === 'eixos' ? '14 Eixos Consolidados' : 'KPIs, 14 Eixos, Temas e Catálogo')}</div>
+      </div>
+    </div>
+    <div class="brands-right">
+      <img src="${logoCondepe}" alt="CONDEPE/FIDEM"/>
+      <img src="${logoSeplag}" alt="SEPLAG-PE"/>
+      <img src="${logoGovPE}" alt="Governo de Pernambuco" style="height:34px"/>
+    </div>
+  </header>
+  ${blocoKPIs}
+  ${blocoEixos}
+  ${blocoTemas}
+  ${blocoCatalogo}
+  <footer class="doc-footer">
+    <span>Fonte: Plataforma Aurora — Matriz do Seminário PE &amp; Catálogo de Publicações (SEPLAG-PE / CONDEPE-FIDEM)</span>
+    <span>Emitido em ${escapeHtmlAurora(dataHora)}</span>
+  </footer>
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() { window.print(); }, 250);
+    });
+  <\/script>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank', 'width=1200,height=800');
+  if (!win) {
+    alert('O navegador bloqueou a abertura da janela de impressão/PDF. Permita pop-ups para este site e tente novamente.');
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+};
+
 window.selecionarCategoriaNT = function(cat) {
   window.NT_CATEGORIA_ATIVA = cat || 'todas';
   const seletor = document.getElementById('nts_categoria_mobile');
