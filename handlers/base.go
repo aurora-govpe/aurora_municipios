@@ -176,6 +176,9 @@ func InitData() error {
 	// Carrega bases Gold do estudo Pernambuco em Rede
 	InitRedesData(DuckDB)
 
+	// Carrega bases aditivas de Obras & Habitação (MCMV, CNO, ObrasGov, PERPART, Painel H3)
+	InitObrasHabitacaoData(DuckDB)
+
 	// Carrega dados fiscais de base_painel.json diretamente na memória RAM
 	var errBasePainel error
 	BasePainelJSON, errBasePainel = os.ReadFile("data/json/base_painel.json")

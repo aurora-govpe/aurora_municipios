@@ -1,5 +1,27 @@
 # Changelog
 
+## aurora_municipios | 2026-12-28 11:58 | branch: feat/obras-habitacao-h3 (pendente criar via git)
+- **Obras & Habitação — Cenário 1 (Municípios → H3 res 8 por recorte) + Ficha Municipal + Programas:**
+  - **Backend Go/DuckDB (`handlers/obras_habitacao.go`, `handlers/base.go`, `main.go`):**
+    - Carregamento opcional e resiliente (`InitObrasHabitacaoData`) das novas bases aditivas: `df_mcmv_projects_pe` (view deduplicada `v_mcmv_projects_dedup` por `operation_code`), `df_mcmv_financing_summary_pe`, `df_cno_pe`, `df_cno_areas_pe` (`cno_area_m2_wins`), `df_obrasgov_pe`, `df_obrasgov_execucao_pe`, `df_obrasgov_empenhos_pe`, `df_perpart_pe`, `df_painel_obras_h3_res8_pe`, `df_habitacao` e `df_obras`.
+    - Novas rotas nos 4 prefixos: `GET /obras-habitacao/{resumo,pontos,h3,h3/resumo,municipio/:ibge6}`.
+    - Aplicadas regras obrigatórias: sem soma cruzada entre fontes sobrepostas, filtro `geo_source NOT IN ('centroide_municipio','sem_coord')`, remoção do empilhamento de 1.698 pontos no Recife em `obrasgov`, `cno_area_m2_wins`, ressalva de baixa completude espacial do PERPART e rótulo `R$ nominais`.
+  - **Mapas → Obras & Hab. (`templates/mapas.html`, `www/js/obras_hab_mapas.js`, `www/js/mapas.js`, `templates/base.html`):**
+    - Aba `#mapas_tab_habitacao` renomeada para **Obras & Hab.** mantendo compatibilidade com o modo legado (`AuroraHabitacaoH3` em fallback recolhível).
+    - Em `zoom < 10`: coroplético municipal (185 polígonos já em memória) + pinos clusterizados apenas para fontes estratégicas (`MCMV`, `ObrasGov`, `PERPART`, nunca CNO bruto).
+    - Em `zoom >= 10`: carga sob demanda de H3 res 8 por `bbox`, com troca real de quintis (`quintil_pe` / `quintil_rd` / `quintil_mun`) e recortes `FCU`, `Urbano/Rural` e `Descompasso RD (Q1–Q2)`.
+  - **Ficha Municipal (`templates/ficha.html`, `www/js/ficha_obras_hab.js`):**
+    - Adicionada seção `#sec_ficha_obras_hab` com resumo por fonte (MCMV Projetos, SEHAB, REURB/PERPART, ObrasGov Infraestrutura, CNO Popular/Mercado/Não Residencial, Contexto H3 FCU/Rural/Descompasso RD) e gráfico ECharts da série anual de financiamento MCMV/FGTS (2008–2026).
+  - **Programas (`templates/tematicas.html`, `www/js/programa_obras_hab.js`):**
+    - Painéis aditivos não destrutivos em **Habitação** (com filtro por modalidade MCMV) e **Obras** (ObrasGov exc. habitação + CNO não residencial), preservando os KPIs estaduais Morar Bem PE / SEHAB / CEHAB.
+  - **Validação pendente no terminal local:** sandbox indisponível nesta sessão (`exebox`); executar `git checkout -b feat/obras-habitacao-h3`, `go vet ./...` e `node --check` nos 4 `.js` afetados.
+
+## aurora_municipios | 2026-12-28 11:45 | branch: main
+- **Destilação de sessão — Governança NTs, Ícones SVG e PDF de Controle (`.antigravity/knowledge/`, `HANDOFF.md`):**
+  - Consolidado no conhecimento de backend o contrato fail-closed de `GET /whoami` (`X-Ruscker-User-Setor` para `PALÁCIO`, `SAESPRI` e `SEPLAG`), HTTP `403` em `/nts/*` e fallback `"icon-nav-notas-tecnicas"`.
+  - Consolidado no conhecimento de UI/UX a migração de `nts_catalogo.csv` (`fa-*` → `icon-*`), a exportação A4 paisagem `window.exportarControleNTsPDF(escopo)` (`completo`, `eixos`, `temas`) e o comparativo multi-UF (máx. 10 UFs + Evolução/Ranking + PE vs. NE/BR).
+  - Atualizado `HANDOFF.md` com snapshot pós-merge/deploy.
+
 ## aurora_municipios | 2026-12-28 10:47 | branch: feat/aurora-icons-logos
 - **NTs — Exportação em PDF do painel de controle (`templates/nts.html`, `www/js/app.js`):**
   - Adicionados botões **`Exportar Controle (PDF)`** (cabeçalho da aba), **`PDF Eixos`** (Tabela Resumo por Eixo) e **`PDF Temas`** (Lista de Temas respeitando os filtros ativos de status e eixo).

@@ -1,22 +1,22 @@
 ## Onde paramos
 
-- Branch atual: `main` (após execução dos comandos de merge/push de `feat/aurora-icons-logos`, que incluiu a migração completa para ícones SVG proprietários/logos/PWA e a restrição de acesso a NTs por setor `X-Ruscker-User-Setor` / `/api/whoami`).
-- Font Awesome 6.4.0 (CDN e ~927 ocorrências `fa-*`) e `.material-symbols-outlined` foram **removidos** de `aurora_municipios`; `icones_logos` foi expandido de **105 → 161 ícones** (v0.7.0, sprite recompilado e `preview-completo.html` atualizado).
-- `node --check` em todos os 14 arquivos JS e `go vet ./...` passaram sem erros; prompt de migração `html/template` + visual para o `aurora_fiscal` já entregue.
+- Branch alvo: `main` (comandos de merge/push de `feat/aurora-icons-logos` → `main` e Docker Hub `hugoavmedeiros/aurora_municipios-api:latest` entregues nesta sessão).
+- **NTs concluídas:** restrição de acesso por setor (`X-Ruscker-User-Setor` / `GET /whoami` fail-closed para `PALÁCIO`, `SAESPRI` e `SEPLAG`, HTTP `403` em `/nts/*`), migração dos 21 ícones legados `fa-*` de `data/NTs/nts_catalogo.csv` para `icon-*` do sprite SVG (+ fallback `"icon-nav-notas-tecnicas"` em `handlers/conteudo.go`) e exportação em PDF A4 paisagem do painel de controle (`Exportar Controle (PDF)`, `PDF Eixos`, `PDF Temas` via `window.exportarControleNTsPDF`).
+- **Artefatos destilados:** `CHANGELOG.md`, `aurora_municipios_contexto_backend.md`, `aurora_municipios_contexto_ui_ux.md` e `HANDOFF.md` atualizados.
 
 ## Próximos passos exatos
 
-1. [ ] Confirmar `docker build` / `docker push` de `hugoavmedeiros/aurora_municipios-api:latest` e reinício do container montando `/app/data`.
-2. [ ] Validar no ambiente servido: renderização dos ícones SVG inline (inclusive toggles de chevron, dropdown e KPIs dinâmicos), favicon/manifest PWA, bloqueio de NTs via `/api/whoami` e seções setoriais das Fichas Municipais.
-3. [ ] Enviar o prompt preparado ao agente do `aurora_fiscal` para migrar de `www/index.html` (R) para Go `html/template` e adotar o padrão visual + sprite SVG (161 ícones) do `aurora_municipios`.
-4. [ ] Seguir pendências anteriores de servidor: conferir os 7 Parquets setoriais em `data/parquet/` e rodar `TestEconomiaRegionalOrientacoesTodasRDs` no Docker Linux.
+1. [ ] Confirmar no servidor/Docker que o volume `/app/data/NTs/nts_catalogo.csv` recebeu a versão atualizada com ícones `icon-*` (já que `data/` é ignorado pelo Git).
+2. [ ] Validar em produção (`Ctrl+F5`): ícones visíveis nos 21 cards de NTs, botões de exportação PDF (`completo`, `eixos`, `temas`) e ocultação/bloqueio da aba **NTs** para setores fora de `PALÁCIO`/`SAESPRI`/`SEPLAG`.
+3. [ ] Conferir os 7 Parquets setoriais em `data/parquet/` e rodar `TestEconomiaRegionalOrientacoesTodasRDs` no container Linux.
+4. [ ] Avançar na migração visual/template do `aurora_fiscal` usando o sprite SVG (161 ícones) do `aurora_municipios`.
 
 ## Bloqueios / validações pendentes
 
-- Validar status de publicação Docker (`hugoavmedeiros/aurora_municipios-api:latest`) e conferência visual no navegador (`Ctrl+F5`).
+- Sandbox local deste ambiente falhou com `CreateProcessSecurityEnvironment: The filename or extension is too long.`; rodar localmente `go vet ./...` e `node --check www/js/app.js` caso não tenha sido executado antes do build Docker.
 - `go test` local no Windows falha no link CGO de `libduckdb.a` via MinGW; executar testes no container Linux.
-- Rebuild da imagem Docker e validação visual no navegador (`Ctrl+F5`) pendentes após push.
+- Sem proxy Ruscker em `localhost:8000`, `/api/whoami` retorna `pode_ver_nts: false` (comportamento fail-closed esperado).
 
 ## Prompt inicial da próxima sessão
 
-> Leia `AGENTS.md` e `HANDOFF.md`. Confirme o status de `feat/aurora-icons-logos` (merge em `main` e deploy Docker), valide no ambiente servido os ícones SVG proprietários, o PWA e o bloqueio de NTs por setor, e avance nos testes/pendências dos Parquets setoriais. Ao final, valide com `go vet ./...` e `node --check` e atualize `CHANGELOG.md`.
+> Leia `AGENTS.md` e `HANDOFF.md`. Valide no ambiente servido a entrega de NTs (ícones SVG em `data/NTs/nts_catalogo.csv`, exportação PDF A4 paisagem e bloqueio por setor `X-Ruscker-User-Setor`), mantendo o fail-closed e a fronteira de `data/` como junction. Ao final, valide com `go vet ./...` e `node --check` e atualize `CHANGELOG.md`.

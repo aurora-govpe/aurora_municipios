@@ -491,6 +491,7 @@
                       <svg class="aurora-icon text-[#ff5a26]" aria-hidden="true"><use href="#icon-acao-editar-obras"></use></svg>
                       <h6 class="font-bold text-slate-700 text-xs uppercase tracking-wider mb-0">Panorama Consolidado de Obras e Equipamentos</h6>
                     </div>
+                    <div id="prog_obras_expandido_wrap" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 p-md-4 mb-4 d-none"></div>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
                       <div class="aurora-kpi-card">
                         <div class="aurora-kpi-header">
@@ -568,7 +569,8 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pt-2 border-t border-slate-100">
                       <div>
                         <h5 class="font-bold text-slate-700 text-sm md:text-base mb-0">Mapa de Distribuição Territorial de Obras</h5>
-                        <span id="obras_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Localização e Clusters de Canteiros</span>
+                        <span id="obras_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Obras estaduais (CEHAB / SEDUH)</span>
+                        <button type="button" class="btn btn-link btn-sm p-0 ms-2 text-[11px] fw-bold text-[#c2410c]" onclick="window.abrirAbaMapasComRecorte && window.abrirAbaMapasComRecorte({ modo: 'habitacao' })">Explorar ObrasGov e CNO no Estúdio de Mapas →</button>
                       </div>
                       <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 gap-1">
@@ -1950,6 +1952,7 @@
                       <svg class="aurora-icon text-teal-600" aria-hidden="true"><use href="#icon-nav-inicio"></use></svg>
                       <h6 class="font-bold text-slate-700 text-xs uppercase tracking-wider mb-0">Programa Morar Bem PE (Produção Habitacional)</h6>
                     </div>
+                    <div id="prog_hab_expandido_wrap" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 p-md-4 mb-4 d-none"></div>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
                       <div class="aurora-kpi-card">
                         <div class="aurora-kpi-header">
@@ -2509,7 +2512,8 @@
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pt-2 border-t border-slate-100">
                       <div>
                         <h5 class="font-bold text-slate-700 text-sm md:text-base mb-0">Mapa de Cobertura Territorial e Empreendimentos</h5>
-                        <span id="habitacao_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Clusters de Empreendimentos e Obras</span>
+                        <span id="habitacao_camada_label" class="text-xs text-slate-600 font-semibold">Exibindo: Carteira estadual (SEHAB / Morar Bem PE e PERPART)</span>
+                        <button type="button" class="btn btn-link btn-sm p-0 ms-2 text-[11px] fw-bold text-[#c2410c]" onclick="window.abrirAbaMapasComRecorte && window.abrirAbaMapasComRecorte({ modo: 'habitacao' })">Explorar MCMV, CNO e ObrasGov no Estúdio de Mapas →</button>
                       </div>
                       <div class="d-flex align-items-center gap-3 flex-wrap">
                         <div class="d-inline-flex bg-slate-100 p-1 rounded-pill border border-slate-200 gap-1">

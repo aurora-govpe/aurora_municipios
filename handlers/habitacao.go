@@ -226,7 +226,7 @@ func GetHabitacaoResumo(c *gin.Context) {
 			return
 		}
 
-		// 2. Regularizações
+		// 2. Regularizações (filtra linhas totalmente vazias sem município, títulos nem mulheres)
 		var regularizacoes []ItemRegularizacao
 		rawReurb, errReurb := readFileFromPaths(
 			"data/json/df_regularizacoes.json",
@@ -235,8 +235,33 @@ func GetHabitacaoResumo(c *gin.Context) {
 		if errReurb != nil {
 			log.Printf("⚠️ Aviso: df_regularizacoes.json não encontrado: %v", errReurb)
 		} else {
-			if err := json.Unmarshal(rawReurb, &regularizacoes); err != nil {
+			var todasReg []ItemRegularizacao
+			if err := json.Unmarshal(rawReurb, &todasReg); err != nil {
 				log.Printf("⚠️ Erro ao decodificar df_regularizacoes.json: %v", err)
+			} else {
+				filtradas := make([]ItemRegularizacao, 0, len(todasReg))
+				for _, r := range todasReg {
+					munOk := strings.TrimSpace(r.Municipio) != "" && strings.TrimSpace(r.Municipio) != "-"
+					cidOk := strings.TrimSpace(r.Cidade) != "" && strings.TrimSpace(r.Cidade) != "-"
+					temQtd := r.Regularizacoes > 0 || r.Mulheres > 0
+					if !munOk && !cidOk && !temQtd {
+						continue
+					}
+					// Evita repetir "Poligonal Consolidada" quando existe informação melhor de núcleo/status
+					if strings.TrimSpace(r.Local) == "" || strings.EqualFold(strings.TrimSpace(r.Local), "poligonal consolidada") {
+						if strings.TrimSpace(r.MunicipioNC) != "" {
+							r.Local = strings.TrimSpace(r.MunicipioNC)
+						} else if strings.TrimSpace(r.NC) != "" {
+							r.Local = strings.TrimSpace(r.NC)
+						} else if strings.TrimSpace(r.StatusDetalhado) != "" {
+							r.Local = strings.TrimSpace(r.StatusDetalhado)
+						} else {
+							r.Local = "Núcleo não especificado"
+						}
+					}
+					filtradas = append(filtradas, r)
+				}
+				regularizacoes = filtradas
 			}
 		}
 

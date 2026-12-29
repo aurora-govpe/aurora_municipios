@@ -45,7 +45,7 @@
             <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-dim-fiscal-transferencias"></use></svg>Redes
           </button>
           <button type="button" id="mapas_tab_habitacao" role="tab" aria-selected="false" class="aurora-mapas-mode-btn" onclick="window.alternarModoAbaMapas('habitacao')">
-            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-inicio"></use></svg>Habitação
+            <svg class="aurora-icon me-1" aria-hidden="true"><use href="#icon-nav-inicio"></use></svg>Obras &amp; Hab.
           </button>
         </div>
       </div>
@@ -426,41 +426,122 @@
           </div>
         </div>
 
-        <!-- MODO 5: HABITAÇÃO (RENDA DO ENTORNO E PROXIMIDADE H3) -->
+        <!-- MODO 5: OBRAS & HABITAÇÃO (EXCLUSIVO: ESTADUAL SEHAB OU DEMAIS FONTES) -->
         <div id="mapas_painel_habitacao" class="d-none">
           <div class="aurora-mapas-section mb-2">
             <span class="aurora-mapas-section-title d-block mb-2">
-              <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-nav-inicio"></use></svg>Habitação — Renda e Proximidade
+              <svg class="aurora-icon me-1.5 text-[#ff5a26]" aria-hidden="true"><use href="#icon-dim-infraestrutura-obras"></use></svg>Obras &amp; Habitação
             </span>
+            <p class="text-[11px] text-slate-300 leading-snug mb-2.5">
+              Escolha <strong>uma fonte</strong> por vez. As cores mostram a faixa de renda do entorno (<strong>Q1</strong> = menor renda, <strong>Q5</strong> = maior renda); os pontos indicam empreendimentos.
+            </p>
             <div class="mb-2.5">
-              <label for="mapas_hab_cenario" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Cenário das intervenções</label>
-              <select id="mapas_hab_cenario" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasHabAtualizar()">
-                <option value="ativo" selected>Concluídas ou em execução</option>
-                <option value="carteira">Carteira completa</option>
+              <label for="mapas_oh_dominio" class="text-[11px] font-bold text-slate-300 mb-1 d-block">1. O que mostrar (Fonte / Domínio)</label>
+              <select id="mapas_oh_dominio" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasObrasHabSelecionarFonte && window.mapasObrasHabSelecionarFonte(this.value)">
+                <option value="sehab_estadual" selected>Estadual — Habitação Social (SEHAB / Morar Bem PE)</option>
+                <option value="social">Federal + Est. — Hab. Social (MCMV / SEHAB / CNO pop.)</option>
+                <option value="mercado">Privado — Habitação de Mercado (CNO)</option>
+                <option value="infra">Infraestrutura &amp; Não Res. (ObrasGov / CEHAB / CNO)</option>
+                <option value="reurb">Regularização Fundiária (PERPART / REURB)</option>
+                <option value="fontes">Convergência de Fontes (0–5 fontes ativas)</option>
               </select>
             </div>
-            <div class="mb-2.5">
-              <label for="mapas_hab_recorte" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Recorte dos quintis</label>
-              <select id="mapas_hab_recorte" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasHabAtualizar()">
-                <option value="PE" selected>Todo o estado (PE)</option>
-                <option value="municipios_com_local">Municípios com local</option>
-              </select>
+
+            <!-- Controles da visão Estadual (SEHAB / Morar Bem PE) -->
+            <div id="mapas_oh_wrap_sehab">
+              <div class="mb-2.5">
+                <label for="mapas_hab_quintil" class="text-[11px] font-bold text-slate-300 mb-1 d-block">2. Régua dos quintis de renda</label>
+                <select id="mapas_hab_quintil" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasObrasHabSelecionarQuintilSehab && window.mapasObrasHabSelecionarQuintilSehab(this.value)">
+                  <option value="pe_padrao" selected>Todo o estado (PE) — visão padrão SEHAB</option>
+                  <option value="pe">Todo o estado (PE) — malha H3</option>
+                  <option value="rd">Dentro da Região (RD) — malha H3</option>
+                  <option value="mun">Dentro do município — malha H3</option>
+                </select>
+              </div>
+              <div id="mapas_hab_wrap_padrao">
+                <div class="mb-2.5">
+                  <label for="mapas_hab_cenario" class="text-[11px] font-bold text-slate-300 mb-1 d-block">3. Situação das entregas</label>
+                  <select id="mapas_hab_cenario" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasHabAtualizar()">
+                    <option value="ativo" selected>Concluídas ou em execução</option>
+                    <option value="carteira">Carteira completa</option>
+                  </select>
+                </div>
+                <div class="mb-2.5">
+                  <label for="mapas_hab_recorte" class="text-[11px] font-bold text-slate-300 mb-1 d-block">4. Base de comparação (Q1–Q5)</label>
+                  <select id="mapas_hab_recorte" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasHabAtualizar()">
+                    <option value="PE" selected>Todo o estado (PE)</option>
+                    <option value="municipios_com_local">Apenas municípios com obra</option>
+                  </select>
+                </div>
+                <label class="aurora-mapas-layer-row mb-2" for="mapas_hab_lacunas">
+                  <span class="d-flex align-items-center gap-2">
+                    <span class="aurora-mapas-dot" style="background-color: #be123c; border-color: #fda4af;"></span>
+                    <span class="text-xs text-white font-bold">Destacar lacunas em Q1</span>
+                  </span>
+                  <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_hab_lacunas" onchange="window.mapasHabAtualizar()">
+                </label>
+                <label class="aurora-mapas-layer-row mb-2.5" for="mapas_hab_pontos">
+                  <span class="d-flex align-items-center gap-2">
+                    <span class="aurora-mapas-dot" style="background-color: #ff5a26; border-color: #ffffff;"></span>
+                    <span class="text-xs text-white font-bold">Mostrar pontos das obras</span>
+                  </span>
+                  <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_hab_pontos" checked onchange="window.mapasHabAtualizar()">
+                </label>
+                <div id="mapas_hab_resumo"></div>
+              </div>
             </div>
-            <label class="aurora-mapas-layer-row mb-2" for="mapas_hab_lacunas">
-              <span class="d-flex align-items-center gap-2">
-                <span class="aurora-mapas-dot" style="background-color: #be123c; border-color: #fda4af;"></span>
-                <span class="text-xs text-white font-bold">Destacar lacunas em Q1</span>
-              </span>
-              <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_hab_lacunas" onchange="window.mapasHabAtualizar()">
-            </label>
-            <label class="aurora-mapas-layer-row mb-2.5" for="mapas_hab_pontos">
-              <span class="d-flex align-items-center gap-2">
-                <span class="aurora-mapas-dot" style="background-color: #0f172a; border-color: #ffffff;"></span>
-                <span class="text-xs text-white font-bold">Locais georreferenciados</span>
-              </span>
-              <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_hab_pontos" checked onchange="window.mapasHabAtualizar()">
-            </label>
-            <div id="mapas_hab_resumo"></div>
+
+            <!-- Controles das demais fontes / domínios (MCMV, CNO, ObrasGov, PERPART) -->
+            <div id="mapas_oh_wrap_multi" class="d-none">
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/15 mb-2.5">
+                <div class="text-[10px] font-black uppercase tracking-wider text-[#fdba74] mb-2">
+                  Hexágonos de Renda (H3 · zoom ≥ 10)
+                </div>
+                <div class="mb-2">
+                  <label for="mapas_oh_quintil" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Comparar renda (Q1–Q5)</label>
+                  <select id="mapas_oh_quintil" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasObrasHabAtualizar && window.mapasObrasHabAtualizar()">
+                    <option value="pe" selected>Todo o estado (PE)</option>
+                    <option value="rd">Dentro da Região (RD)</option>
+                    <option value="mun">Dentro do município</option>
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label for="mapas_oh_rural" class="text-[11px] font-bold text-slate-300 mb-1 d-block">Situação do hexágono</label>
+                  <select id="mapas_oh_rural" class="form-select form-select-sm aurora-mapas-dark-select" onchange="window.mapasObrasHabAtualizar && window.mapasObrasHabAtualizar()">
+                    <option value="todos" selected>Urbano e Rural</option>
+                    <option value="urbano">Apenas Urbano</option>
+                    <option value="rural">Apenas Zona Rural</option>
+                  </select>
+                </div>
+                <label class="aurora-mapas-layer-row mb-1.5" for="mapas_oh_fcu">
+                  <span class="d-flex align-items-center gap-2">
+                    <span class="aurora-mapas-dot" style="background-color: #9333ea; border-color: #e9d5ff;"></span>
+                    <span class="text-xs text-white font-bold">Apenas Favelas (FCU)</span>
+                  </span>
+                  <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_oh_fcu" onchange="window.mapasObrasHabAtualizar && window.mapasObrasHabAtualizar()">
+                </label>
+                <label class="aurora-mapas-layer-row" for="mapas_oh_descompasso">
+                  <span class="d-flex align-items-center gap-2">
+                    <span class="aurora-mapas-dot" style="background-color: #be123c; border-color: #fda4af;"></span>
+                    <span class="text-xs text-white font-bold">Descompasso RD (Q1–Q2)</span>
+                  </span>
+                  <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_oh_descompasso" onchange="window.mapasObrasHabAtualizar && window.mapasObrasHabAtualizar()">
+                </label>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/15 mb-2.5">
+                <div class="text-[10px] font-black uppercase tracking-wider text-slate-300 mb-1.5">
+                  Pontos no Mapa (Obras)
+                </div>
+                <label class="aurora-mapas-layer-row" for="mapas_oh_pontos">
+                  <span class="d-flex align-items-center gap-2">
+                    <span class="aurora-mapas-dot" style="background-color: #ff5a26; border-color: #ffffff;"></span>
+                    <span class="text-xs text-white font-bold">Mostrar pinos (CNO no zoom ≥ 10)</span>
+                  </span>
+                  <input class="form-check-input aurora-mapas-switch" type="checkbox" id="mapas_oh_pontos" checked onchange="window.mapasObrasHabAtualizar && window.mapasObrasHabAtualizar()">
+                </label>
+              </div>
+              <div id="mapas_oh_resumo"></div>
+            </div>
           </div>
         </div>
         </div>

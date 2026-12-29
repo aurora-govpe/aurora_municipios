@@ -1277,6 +1277,9 @@
   };
 
   function selecionarMunicipioNoMapa(nome, darZoom) {
+    if (typeof window.ohIgnorarCliqueMunicipio === 'function' && window.ohIgnorarCliqueMunicipio()) {
+      return;
+    }
     const munNorm = normTxt(nome);
     ESTADO.municipioSelecionado = nome;
 
@@ -1536,6 +1539,9 @@
     }
     if (ESTADO.mapa && modo !== 'habitacao') {
       esconderCamadasExclusivasHabitacao();
+      if (typeof window.esconderCamadasObrasHab === 'function') {
+        window.esconderCamadasObrasHab();
+      }
     }
 
     if (modo === 'indicadores') {
@@ -1546,7 +1552,13 @@
     } else if (modo === 'redes') {
       inicializarModoRedes();
     } else if (modo === 'habitacao') {
-      inicializarModoHabitacao();
+      if (typeof window.mapasObrasHabAtualizar === 'function') {
+        window.mapasObrasHabAtualizar().then((ok) => {
+          if (!ok) inicializarModoHabitacao();
+        });
+      } else {
+        inicializarModoHabitacao();
+      }
     } else {
       aplicarEstiloBaseModo();
       atualizarLegendaFlutuante();
@@ -3774,6 +3786,14 @@
     const aplicar = () => {
       if (ESTADO.recorte !== 'pe' && typeof window.selecionarRecorteAbaMapas === 'function') {
         window.selecionarRecorteAbaMapas('pe');
+      }
+      if (opts.modo === 'habitacao') {
+        const selDom = document.getElementById('mapas_oh_dominio');
+        if (selDom && opts.dominio) selDom.value = opts.dominio;
+        const selQ = document.getElementById('mapas_oh_quintil');
+        if (selQ && opts.quintil) selQ.value = opts.quintil;
+        const selHabQ = document.getElementById('mapas_hab_quintil');
+        if (selHabQ && opts.sehabQuintil) selHabQ.value = opts.sehabQuintil;
       }
       if (opts.modo && typeof window.alternarModoAbaMapas === 'function') {
         window.alternarModoAbaMapas(opts.modo);
