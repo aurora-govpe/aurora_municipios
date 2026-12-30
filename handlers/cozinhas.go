@@ -3,13 +3,14 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
-	"strconv" // <--- Adicionar este import
 
 	"github.com/gin-gonic/gin"
 )
@@ -214,16 +215,43 @@ func GetCozinhasResumo(c *gin.Context) {
 	cozinhasCacheOnce.Do(func() {
 		log.Println("⚡ [Pernambuco sem Fome] Carregando bases de Cozinhas, Mães de PE e Cofinanciamento em memória...")
 		
-		// Carrega Iluminação Pública / Eficiência Energética (df_iluminacao.json)
+		// Carrega Iluminação Pública / Eficiência Energética (prioriza Parquet, mesma camada do aurora_iniciativas)
 		kpisIlumina := IluminacaoKPIs{}
 		var iluminaItems []ItemIluminacao
-		rawIlumina, errIlumina := readFileFromPaths(
-			"data/json/df_iluminacao.json",
-		//	"data/df_iluminacao.json",
-		//	"app_aurora_municipios/data/json/df_iluminacao.json",
-		//	"C:/dados/aurora/json/df_iluminacao.json",
-		//	"C:/dados/aurora/df_iluminacao.json",
-		)
+		var rawIlumina []byte
+		var errIlumina error
+		if pqPath, ok := resolveParquetPath("df_iluminacao.parquet"); ok {
+			qIlumina := fmt.Sprintf(`
+				SELECT
+					ibge7,
+					COALESCE(CAST(municipio AS VARCHAR), '') AS municipio,
+					COALESCE(CAST(rd AS VARCHAR), '') AS rd,
+					COALESCE(CAST(no_contrato AS VARCHAR), '') AS no_contrato,
+					COALESCE(CAST(produto AS VARCHAR), '') AS produto,
+					COALESCE(CAST(status AS VARCHAR), '') AS status,
+					COALESCE(CAST(percent_execucao AS VARCHAR), '') AS percent_execucao,
+					COALESCE(CAST(indicador AS VARCHAR), '') AS indicador,
+					COALESCE(CAST(indicador_secundario AS VARCHAR), '') AS indicador_secundario,
+					COALESCE(CAST(valor_total AS VARCHAR), '') AS valor_total,
+					COALESCE(CAST(valor_pago AS VARCHAR), '') AS valor_pago,
+					COALESCE(CAST(empresa_contratada AS VARCHAR), '') AS empresa_contratada,
+					COALESCE(CAST(latitude AS VARCHAR), '') AS latitude,
+					COALESCE(CAST(longitude AS VARCHAR), '') AS longitude,
+					COALESCE(CAST(grupo_ilumina AS VARCHAR), '') AS grupo_ilumina,
+					COALESCE(CAST(iniciativa_estrategica AS VARCHAR), '') AS iniciativa_estrategica,
+					COALESCE(CAST(secretaria AS VARCHAR), '') AS secretaria
+				FROM read_parquet('%s')
+			`, escapeDuckPath(pqPath))
+			rawIlumina, errIlumina = queryParquetAsJSON(qIlumina)
+		} else {
+			errIlumina = fmt.Errorf("df_iluminacao.parquet não encontrado")
+		}
+		if errIlumina != nil || len(rawIlumina) <= 2 {
+			rawIlumina, errIlumina = readFileFromPaths(
+				"data/json/df_iluminacao.json",
+				"../data/json/df_iluminacao.json",
+			)
+		}
 		if errIlumina == nil && len(rawIlumina) > 0 {
 			if err := json.Unmarshal(rawIlumina, &iluminaItems); err == nil {
 				munsIlumina := make(map[string]bool)
@@ -257,16 +285,41 @@ func GetCozinhasResumo(c *gin.Context) {
 			}
 		}
 
-
-		// 1. Carrega cozinhas (não-fatal para não derrubar Mães de PE, PCP, Transporte e Iluminação)
+		// 1. Carrega Cozinhas Comunitárias diretamente de df_cozinhas.parquet (mesma fonte do aurora_iniciativas)
 		cozinhas := make([]CozinhaItem, 0)
-		rawCozinhas, err := readFileFromPaths(
-			"data/json/df_cozinhas.json",
-		)
+		var rawCozinhas []byte
+		var err error
+		if pqPath, ok := resolveParquetPath("df_cozinhas.parquet"); ok {
+			qCozinhas := fmt.Sprintf(`
+				SELECT
+					COALESCE(TRY_CAST(cod_ibge AS BIGINT), 0) AS cod_ibge,
+					COALESCE(TRY_CAST(cod_servico AS BIGINT), 0) AS cod_servico,
+					COALESCE(CAST(nome_equipamento AS VARCHAR), '') AS nome_equipamento,
+					COALESCE(CAST(status_funcionamento AS VARCHAR), '') AS status_funcionamento,
+					COALESCE(CAST(endereco AS VARCHAR), '') AS endereco,
+					COALESCE(CAST(municipio AS VARCHAR), '') AS municipio,
+					COALESCE(CAST(regiao_de_desenvolvimento AS VARCHAR), '') AS regiao_de_desenvolvimento,
+					COALESCE(TRY_CAST(lat AS DOUBLE), 0.0) AS lat,
+					COALESCE(TRY_CAST(long AS DOUBLE), 0.0) AS long,
+					COALESCE(TRY_CAST(coord_valida_municipio AS BOOLEAN), FALSE) AS coord_valida_municipio
+				FROM read_parquet('%s')
+			`, escapeDuckPath(pqPath))
+			rawCozinhas, err = queryParquetAsJSON(qCozinhas)
+		} else {
+			err = fmt.Errorf("df_cozinhas.parquet não encontrado")
+		}
+		if err != nil || len(rawCozinhas) <= 2 {
+			rawCozinhas, err = readFileFromPaths(
+				"data/df_cozinhas.json",
+				"../data/df_cozinhas.json",
+				"data/json/df_cozinhas.json",
+				"../data/json/df_cozinhas.json",
+			)
+		}
 		if err != nil {
-			log.Printf("⚠️ Aviso: df_cozinhas.json não encontrado (seguindo sem cozinhas): %v", err)
+			log.Printf("⚠️ Aviso: base de cozinhas não encontrada (seguindo sem cozinhas): %v", err)
 		} else if err := json.Unmarshal(rawCozinhas, &cozinhas); err != nil {
-			log.Printf("⚠️ Aviso: erro ao decodificar df_cozinhas.json (seguindo sem cozinhas): %v", err)
+			log.Printf("⚠️ Aviso: erro ao decodificar base de cozinhas (seguindo sem cozinhas): %v", err)
 			cozinhas = make([]CozinhaItem, 0)
 		}
 
@@ -294,13 +347,44 @@ func GetCozinhasResumo(c *gin.Context) {
 		}
 		kpis.MunicipiosCobertos = len(munsMap)
 
-		// 2. Carrega Mães de Pernambuco
+		// 2. Carrega Mães de Pernambuco diretamente de df_iniciativas.parquet (mesma fonte do aurora_iniciativas)
 		var maes []MaeItem
-		rawMaes, errMaes := readFileFromPaths(
-			"data/json/df_maes.json",
-			//"app_aurora_municipios/data/df_maes.json",
-			//"C:/dados/aurora/df_maes.json",
-		)
+		var rawMaes []byte
+		var errMaes error
+		if pqIni, ok := resolveParquetPath("df_iniciativas.parquet"); ok {
+			demJoin := ""
+			munExpr := "COALESCE(NULLIF(TRIM(CAST(i.municipio AS VARCHAR)), ''), NULLIF(TRIM(CAST(i.local AS VARCHAR)), ''), '')"
+			if pqDem, okDem := resolveParquetPath("df_demografia_pe.parquet"); okDem {
+				demJoin = fmt.Sprintf(
+					"LEFT JOIN (SELECT SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6) AS i6, municipio FROM read_parquet('%s')) d ON SUBSTR(TRIM(CAST(i.ibge7 AS VARCHAR)), 1, 6) = d.i6",
+					escapeDuckPath(pqDem),
+				)
+				munExpr = "COALESCE(NULLIF(TRIM(CAST(d.municipio AS VARCHAR)), ''), NULLIF(TRIM(CAST(i.municipio AS VARCHAR)), ''), NULLIF(TRIM(CAST(i.local AS VARCHAR)), ''), '')"
+			}
+			qMaes := fmt.Sprintf(`
+				SELECT
+					TRIM(CAST(i.ibge7 AS VARCHAR)) AS ibge7,
+					%s AS municipio,
+					CAST(ROUND(SUM(COALESCE(TRY_CAST(REPLACE(CAST(i.indicador AS VARCHAR), ',', '.') AS DOUBLE), 0))) AS BIGINT) AS qtd_beneficiarias_total,
+					SUM(COALESCE(TRY_CAST(REPLACE(CAST(i.valor_total AS VARCHAR), ',', '.') AS DOUBLE), 0)) AS valor_total,
+					CAST(ROUND(SUM(COALESCE(TRY_CAST(REPLACE(CAST(i.indicador AS VARCHAR), ',', '.') AS DOUBLE), 0))) AS BIGINT) AS qtd_beneficiarias_pagas,
+					SUM(COALESCE(TRY_CAST(REPLACE(CAST(i.valor_pago AS VARCHAR), ',', '.') AS DOUBLE), TRY_CAST(REPLACE(CAST(i.valor_total AS VARCHAR), ',', '.') AS DOUBLE), 0)) AS valor_pago
+				FROM read_parquet('%s') i
+				%s
+				WHERE UPPER(TRIM(CAST(i.iniciativa_estrategica AS VARCHAR))) = 'MÃES DE PERNAMBUCO'
+				GROUP BY 1, 2
+				ORDER BY 3 DESC
+			`, munExpr, escapeDuckPath(pqIni), demJoin)
+			rawMaes, errMaes = queryParquetAsJSON(qMaes)
+		} else {
+			errMaes = fmt.Errorf("df_iniciativas.parquet não encontrado")
+		}
+		if errMaes != nil || len(rawMaes) <= 2 {
+			rawMaes, errMaes = readFileFromPaths(
+				"data/json/df_maes.json",
+				"../data/json/df_maes.json",
+			)
+		}
 		kpisMaes := MaesKPIs{}
 		if errMaes == nil {
 			if err := json.Unmarshal(rawMaes, &maes); err == nil {
@@ -309,21 +393,43 @@ func GetCozinhasResumo(c *gin.Context) {
 					kpisMaes.TotalBeneficiarias += m.QtdBeneficiariasTotal
 					kpisMaes.TotalInvestido += m.ValorTotal
 				}
-				log.Printf("✅ [Pernambuco sem Fome] %d municípios carregados para Mães de PE (%d beneficiárias).", len(maes), kpisMaes.TotalBeneficiarias)
+				log.Printf("✅ [Pernambuco sem Fome] %d municípios carregados para Mães de PE (%d beneficiárias, R$ %.2f).", len(maes), kpisMaes.TotalBeneficiarias, kpisMaes.TotalInvestido)
 			} else {
-				log.Printf("⚠️ Erro ao decodificar df_maes.json: %v", err)
+				log.Printf("⚠️ Erro ao decodificar Mães de PE: %v", err)
 			}
 		} else {
-			log.Printf("⚠️ Aviso: df_maes.json não encontrado: %v", errMaes)
+			log.Printf("⚠️ Aviso: base de Mães de PE não encontrada: %v", errMaes)
 		}
 
-		// 3. Carrega Cofinanciamento da Assistência Social
+		// 3. Carrega Cofinanciamento da Assistência Social (prioriza Parquet)
 		var rawCofinList []RawCofinItem
-		rawCofin, errCofin := readFileFromPaths(
-			"data/json/ppcof_co_financiamento.json",
-		//	"app_aurora_municipios/data/ppcof_co_financiamento.json",
-		//	"C:/dados/aurora/ppcof_co_financiamento.json",
-		)
+		var rawCofin []byte
+		var errCofin error
+		if pqPath, ok := resolveParquetPath("ppcof_co_financiamento.parquet"); ok {
+			qCofin := fmt.Sprintf(`
+				SELECT
+					COALESCE(TRY_CAST(ano_competencia AS BIGINT), 0) AS ano_competencia,
+					COALESCE(CAST(municipio AS VARCHAR), '') AS municipio,
+					COALESCE(CAST(esfera AS VARCHAR), '') AS esfera,
+					COALESCE(CAST(tipo_execucao AS VARCHAR), '') AS tipo_execucao,
+					COALESCE(CAST(tipo_recurso AS VARCHAR), '') AS tipo_recurso,
+					COALESCE(TRY_CAST(valor_validado AS DOUBLE), 0.0) AS valor_validado,
+					COALESCE(TRY_CAST(valor_pago AS DOUBLE), 0.0) AS valor_pago,
+					COALESCE(TRY_CAST(valor_a_pagar AS DOUBLE), 0.0) AS valor_a_pagar,
+					COALESCE(TRY_CAST(percentual_pago AS DOUBLE), 0.0) AS percentual_pago,
+					COALESCE(TRY_CAST(parcelas_pagas AS BIGINT), 0) AS parcelas_pagas
+				FROM read_parquet('%s')
+			`, escapeDuckPath(pqPath))
+			rawCofin, errCofin = queryParquetAsJSON(qCofin)
+		} else {
+			errCofin = fmt.Errorf("ppcof_co_financiamento.parquet não encontrado")
+		}
+		if errCofin != nil || len(rawCofin) <= 2 {
+			rawCofin, errCofin = readFileFromPaths(
+				"data/json/ppcof_co_financiamento.json",
+				"../data/json/ppcof_co_financiamento.json",
+			)
+		}
 		kpisCofin := CofinanciamentoKPIs{}
 		var cofinAnos []CofinanciamentoAno
 		var cofinMuns []CofinanciamentoMun
@@ -392,16 +498,39 @@ func GetCozinhasResumo(c *gin.Context) {
 			log.Printf("⚠️ Aviso: ppcof_co_financiamento.json não encontrado: %v", errCofin)
 		}
 		
-		// Carrega Transporte Escolar (df_transporte.json)
+		// Carrega Transporte Escolar (prioriza Parquet, mesma camada do aurora_iniciativas)
 		kpisTransporte := TransporteEscolarKPIs{}
 		var transporteItems []ItemTransporteEscolar
-		rawTransp, errTransp := readFileFromPaths(
-			"data/json/df_transporte.json",
-			//"data/df_transporte.json",
-		//	"app_aurora_municipios/data/json/df_transporte.json",
-		//	"C:/dados/aurora/json/df_transporte.json",
-		//	"C:/dados/aurora/df_transporte.json",
-		)
+		var rawTransp []byte
+		var errTransp error
+		if pqPath, ok := resolveParquetPath("df_transporte.parquet"); ok {
+			qTransp := fmt.Sprintf(`
+				SELECT
+					ibge7,
+					cod_ibge,
+					COALESCE(TRY_CAST(qtd_onibus AS BIGINT), 0) AS qtd_onibus,
+					COALESCE(TRY_CAST(qtd_vans AS BIGINT), 0) AS qtd_vans,
+					valor_total,
+					COALESCE(CAST(produto AS VARCHAR), '') AS produto,
+					COALESCE(CAST(municipio AS VARCHAR), '') AS municipio,
+					COALESCE(CAST(regiao_de_desenvolvimento AS VARCHAR), '') AS regiao_de_desenvolvimento,
+					COALESCE(CAST(eixo_estrategico AS VARCHAR), '') AS eixo_estrategico,
+					COALESCE(CAST(iniciativa_estrategica AS VARCHAR), '') AS iniciativa_estrategica,
+					COALESCE(CAST(secretaria AS VARCHAR), '') AS secretaria,
+					COALESCE(CAST(status AS VARCHAR), '') AS status,
+					COALESCE(CAST(percent_execucao AS VARCHAR), '') AS percent_execucao
+				FROM read_parquet('%s')
+			`, escapeDuckPath(pqPath))
+			rawTransp, errTransp = queryParquetAsJSON(qTransp)
+		} else {
+			errTransp = fmt.Errorf("df_transporte.parquet não encontrado")
+		}
+		if errTransp != nil || len(rawTransp) <= 2 {
+			rawTransp, errTransp = readFileFromPaths(
+				"data/json/df_transporte.json",
+				"../data/json/df_transporte.json",
+			)
+		}
 		if errTransp == nil && len(rawTransp) > 0 {
 			if err := json.Unmarshal(rawTransp, &transporteItems); err == nil {
 				munsTransp := make(map[string]bool)
@@ -440,8 +569,7 @@ func GetCozinhasResumo(c *gin.Context) {
 
 		rawIVCADBytes, errIVCAD := readFileFromPaths(
 			"data/json/df_ivcad_pe.json",
-			//"app_aurora_municipios/data/df_ivcad_pe.json",
-			//"C:/dados/aurora/df_ivcad_pe.json",
+			"../data/json/df_ivcad_pe.json",
 		)
 
 		if errIVCAD == nil {
@@ -571,9 +699,7 @@ func GetCozinhasResumo(c *gin.Context) {
 		var rawGeo json.RawMessage
 		rawGeoBytes, errGeo := readFileFromPaths(
 			"data/geojson/pernambuco_municipios.geojson",
-			//"geojson/pernambuco_municipios.geojson",
-		//	"app_aurora_municipios/data/geojson/pernambuco_municipios.geojson",
-		//	"C:/dados/aurora/geojson/pernambuco_municipios.geojson",
+			"../data/geojson/pernambuco_municipios.geojson",
 		)
 		if errGeo == nil {
 			rawGeo = json.RawMessage(rawGeoBytes)
@@ -582,28 +708,38 @@ func GetCozinhasResumo(c *gin.Context) {
 			log.Printf("⚠️ Aviso: GeoJSON pernambuco_municipios.geojson não encontrado: %v", errGeo)
 		}
 
-		// 6. Carrega Chapéu de Palha (df_pcp.json)
+		// 6. Carrega Chapéu de Palha diretamente de df_pcp.parquet (mesma fonte do aurora_iniciativas)
 		kpisPCP := ChapeuDePalhaKPIs{}
 		var pcpItems []ItemPCP
-		rawPCP, errPCP := readFileFromPaths(
-			"data/json/df_pcp.json",
-			//"data/df_pcp.json",
-			//"app_aurora_municipios/data/json/df_pcp.json",
-			//"C:/dados/aurora/json/df_pcp.json",
-			//"C:/dados/aurora/df_pcp.json",
-		)
-		
-		pcpByMun := make(map[string]struct{
-    Beneficiarios int
-    ValorPago     float64
-})
-for _, p := range pcpItems {
-    k := strings.ToUpper(strings.TrimSpace(p.Municipio))
-    cur := pcpByMun[k]
-    cur.Beneficiarios += p.NumeroBeneficiarios
-    cur.ValorPago += p.ValorPago
-    pcpByMun[k] = cur
-}
+		var rawPCP []byte
+		var errPCP error
+		if pqPath, ok := resolveParquetPath("df_pcp.parquet"); ok {
+			qPCP := fmt.Sprintf(`
+				SELECT
+					cod_ibge AS ibge7,
+					COALESCE(CAST(segmento AS VARCHAR), '') AS segmento,
+					COALESCE(CAST(municipio AS VARCHAR), '') AS municipio,
+					COALESCE(TRY_CAST(valor_investido_no_municipio AS DOUBLE), 0.0) AS valor_investido_no_municipio,
+					COALESCE(TRY_CAST(valor_pago_no_municipio AS DOUBLE), 0.0) AS valor_pago_no_municipio,
+					COALESCE(TRY_CAST(percent_execucao AS DOUBLE), 0.0) AS percent_execucao,
+					COALESCE(TRY_CAST(numero_de_beneficiarios AS BIGINT), 0) AS numero_de_beneficiarios,
+					COALESCE(TRY_CAST(percent_do_valor_total AS DOUBLE), 0.0) AS percent_do_valor_total,
+					COALESCE(TRY_CAST(proporcao_do_total_de_casos AS DOUBLE), 0.0) AS proporcao_do_total_de_casos,
+					COALESCE(CAST(cod_ibge AS VARCHAR), '') AS cod_ibge,
+					COALESCE(CAST(rd AS VARCHAR), '') AS rd,
+					COALESCE(CAST(status AS VARCHAR), '') AS status
+				FROM read_parquet('%s')
+			`, escapeDuckPath(pqPath))
+			rawPCP, errPCP = queryParquetAsJSON(qPCP)
+		} else {
+			errPCP = fmt.Errorf("df_pcp.parquet não encontrado")
+		}
+		if errPCP != nil || len(rawPCP) <= 2 {
+			rawPCP, errPCP = readFileFromPaths(
+				"data/json/df_pcp.json",
+				"../data/json/df_pcp.json",
+			)
+		}
 		
 		if errPCP == nil && len(rawPCP) > 0 {
 			if err := json.Unmarshal(rawPCP, &pcpItems); err == nil {

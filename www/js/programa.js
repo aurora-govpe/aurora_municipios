@@ -3357,6 +3357,16 @@ window.renderizarResumoCozinhas = function () {
             if (elCofinAPagar) elCofinAPagar.textContent = fmtBiMi(kpisCofin.total_a_pagar || 0);
             if (elCofinMun) elCofinMun.textContent = (kpisCofin.total_municipios || 185).toLocaleString('pt-BR');
 
+            // 3.1 Atualizar mini-cards do box lateral padrão (sem valores hardcoded)
+            const elBoxMuns = document.getElementById('sem_fome_box_stat_muns');
+            const elBoxCoz = document.getElementById('sem_fome_box_stat_cozinhas');
+            const elBoxMaes = document.getElementById('sem_fome_box_stat_maes');
+            const elBoxCofin = document.getElementById('sem_fome_box_stat_cofin');
+            if (elBoxMuns) elBoxMuns.textContent = (kpis.municipios_cobertos || kpisMaes.total_municipios || 185).toLocaleString('pt-BR');
+            if (elBoxCoz) elBoxCoz.textContent = (kpis.total || cozinhas.length).toLocaleString('pt-BR');
+            if (elBoxMaes) elBoxMaes.textContent = (kpisMaes.total_beneficiarias || 0).toLocaleString('pt-BR');
+            if (elBoxCofin) elBoxCofin.textContent = fmtBiMi(kpisCofin.total_pago || 0);
+
             // Mapas de lookup por município
             const norm = (s) => String(s || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
             const maesByMun = {};
@@ -6327,11 +6337,15 @@ window.renderizarResumoCreches = function() {
     $('#resumo_creches_spinner').removeClass('d-none');
 
     const obterDadosBase = () => {
-        if (window.cacheResumoObras && window.cacheResumoObras.obras) {
-            return Promise.resolve(window.cacheResumoObras);
-        }
-        const apiUrl = `${window.basePath || ''}/municipios/resumo/obras`.replace(/\/+/g, '/');
-        return fetch(apiUrl).then(r => r.json());
+        const crechesUrl = `${window.basePath || ''}/municipios/resumo/creches`.replace(/\/+/g, '/');
+        return fetch(crechesUrl).then(r => {
+            if (r.ok) return r.json();
+            if (window.cacheResumoObras && window.cacheResumoObras.obras) {
+                return window.cacheResumoObras;
+            }
+            const obrasUrl = `${window.basePath || ''}/municipios/resumo/obras`.replace(/\/+/g, '/');
+            return fetch(obrasUrl).then(r2 => r2.json());
+        });
     };
 
     obterDadosBase()
@@ -6340,13 +6354,14 @@ window.renderizarResumoCreches = function() {
 
             const norm = (s) => String(s || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-            // FILTRO DE CRECHES: iniciativa_estrategica contendo 60 MIL VAGAS / CRECHES
-            const todasObras = data.obras || [];
-            const crechesObras = todasObras.filter(o => {
-                const ini = norm(o.iniciativa_estrategica || o.iniciativa_resumida || '');
-                const prod = norm(o.produto || '');
-                return ini.includes('60 mil') || ini.includes('creche') || prod.includes('creche') || prod.includes('pre-escola');
-            });
+            // FILTRO DE CRECHES alinhado ao aurora_iniciativas: iniciativa_estrategica contendo "CRECHE"
+            // (não filtra pelo campo produto para evitar falsos positivos como "Rua da Creche" em pavimentação)
+            const crechesObras = Array.isArray(data.creches)
+                ? data.creches
+                : (data.obras || []).filter(o => {
+                    const ini = norm(o.iniciativa_estrategica || o.iniciativa_resumida || '');
+                    return ini.includes('creche');
+                });
 
             // Estrutura de KPIs de Creches
             let totalCreches = crechesObras.length;
@@ -7069,19 +7084,25 @@ window.renderizarResumoEducacao = function() {
                 const rawIbge = t.ibge7 ? String(t.ibge7).trim() : (t.cod_ibge ? String(t.cod_ibge).trim() : '');
                 const ibge6 = rawIbge.length >= 6 ? rawIbge.substring(0, 6) : '';
 
-                const obj = {
-                    municipio: t.municipio,
-                    onibus: onibus,
-                    vans: vans,
-                    total: onibus + vans,
-                    valor: vFloat,
-                    produto: t.produto || `${onibus + vans} veículos`,
-                    rd: t.regiao_de_desenvolvimento || ''
-                };
-
-                if (kMun) munsMap[kMun] = obj;
-                if (rawIbge) munsIbgeMap[rawIbge] = obj;
-                if (ibge6) munsIbgeMap[ibge6] = obj;
+                if (kMun) {
+                    if (!munsMap[kMun]) {
+                        munsMap[kMun] = {
+                            municipio: t.municipio,
+                            onibus: 0,
+                            vans: 0,
+                            total: 0,
+                            valor: 0,
+                            produto: t.produto || `${onibus + vans} veículos`,
+                            rd: t.regiao_de_desenvolvimento || ''
+                        };
+                    }
+                    munsMap[kMun].onibus += onibus;
+                    munsMap[kMun].vans += vans;
+                    munsMap[kMun].total += (onibus + vans);
+                    munsMap[kMun].valor += vFloat;
+                    if (rawIbge) munsIbgeMap[rawIbge] = munsMap[kMun];
+                    if (ibge6) munsIbgeMap[ibge6] = munsMap[kMun];
+                }
             });
 
             const totFrota = totOnibus + totVans;

@@ -669,7 +669,7 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
         };
 
         // 1. Pernambuco sem Fome (Cozinhas, Mães e Chapéu de Palha)
-        const totalCoz = coz?.kpis?.total || 402;
+        const totalCoz = coz?.kpis?.total || (coz?.cozinhas ? coz.cozinhas.length : 0);
         const funcCoz = coz?.kpis?.funcionamento || coz?.kpis?.em_funcionamento || 0;
         const totalMaes = coz?.kpis_maes?.total_beneficiarias ? Number(coz.kpis_maes.total_beneficiarias).toLocaleString('pt-BR') : '-';
         const totalPcp = coz?.kpis_pcp?.total_beneficiarios ? Number(coz.kpis_pcp.total_beneficiarios).toLocaleString('pt-BR') : '-';
@@ -681,12 +681,11 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
         const obrasConcl = obr?.kpis?.concluidas || 0;
         const invObras = obr?.kpis?.investimento_total || 0;
 
-        // 3. Creches e Pré-Escola (Filtro das obras de educação infantil)
+        // 3. Creches e Pré-Escola (Regra idêntica ao aurora_iniciativas: iniciativa_estrategica contendo "creche")
         const norm = (s) => String(s || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
         const crechesList = (obr?.obras || []).filter(o => {
             const ini = norm(o.iniciativa_estrategica || o.iniciativa_resumida || '');
-            const prod = norm(o.produto || '');
-            return ini.includes('60 mil') || ini.includes('creche') || prod.includes('creche') || prod.includes('pre-escola');
+            return ini.includes('creche');
         });
         const totalCreches = crechesList.length;
         const crechesExec = crechesList.filter(o => {
@@ -729,16 +728,20 @@ function renderizarCardsExecutivosProgramas(coz, agu, est, cap, hab, obr) {
             });
         }
 
-        // 7. Águas de Pernambuco
-        const totalObrasAgua = agu?.projetos ? agu.projetos.length : (agu?.kpis?.total_obras || 0);
-        const invAgua = (agu?.desembolso || []).reduce((acc, d) => acc + (Number(d.valor_desembolso_m) || 0) * 1e6, 0) || (agu?.kpis?.investimento_total || 14800000000);
+        // 7. Águas de Pernambuco (usa o mesmo valor de Investimento Total da pauta Águas: soma de valor_total_m dos projetos)
+        const projetosAgua = agu?.projetos || (agu?.plano && agu.plano.portfolio_projetos) || [];
+        const totalObrasAgua = projetosAgua.length || (agu?.kpis?.total_obras || 0);
+        const somaProjAguaM = projetosAgua.reduce((acc, p) => acc + (Number(p.valor_total_m || p['Valor LOA (R$ M)']) || 0), 0);
+        const invAgua = somaProjAguaM > 0
+            ? somaProjAguaM * 1e6
+            : ((agu?.desembolso || []).reduce((acc, d) => acc + (Number(d.valor_desembolso_m) || 0) * 1e6, 0) || (agu?.kpis?.investimento_total || 0));
         const popAgua = "9,5 Mi";
 
         // 8. Estradas de Pernambuco
-        const totalObrasEstradas = est?.kpis?.total_obras || (est?.obras ? est.obras.length : 193);
-        const rodoviasEstradas = est?.kpis?.total_rodovias || (est?.rodovias_unicas ? est.rodovias_unicas.length : 81);
-        const invEstradas = est?.kpis?.valor_total_bi ? est.kpis.valor_total_bi * 1e9 : 4720000000;
-        const concluidasEstradas = est?.kpis?.concluidas || 129;
+        const totalObrasEstradas = est?.kpis?.total_obras || (est?.obras ? est.obras.length : 0);
+        const rodoviasEstradas = est?.kpis?.total_rodovias || (est?.rodovias_unicas ? est.rodovias_unicas.length : 0);
+        const invEstradas = est?.kpis?.valor_total_bi ? est.kpis.valor_total_bi * 1e9 : 0;
+        const concluidasEstradas = est?.kpis?.concluidas || 0;
 
         // 9. CAPAG / Sustentabilidade Fiscal
         const c = cap?.contagens || {};

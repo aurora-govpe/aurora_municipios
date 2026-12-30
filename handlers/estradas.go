@@ -19,8 +19,11 @@ func GetEstradasResumo(c *gin.Context) {
 	estradasCacheOnce.Do(func() {
 		log.Println("⚡ [Estradas PE] Carregando dados do DER-PE em memória...")
 		data, err := readFileFromPaths(
+			"data/json/estradas_pe.json",
+			"../data/json/estradas_pe.json",
 			"www/data/estradas_pe.json",
 			"data/estradas_pe.json",
+			"../data/estradas_pe.json",
 			"app_aurora_municipios/data/estradas_pe.json",
 		)
 		if err != nil {

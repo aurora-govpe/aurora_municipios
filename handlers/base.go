@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	_ "github.com/marcboeker/go-duckdb"
 	"gopkg.in/yaml.v3"
 )
 
@@ -105,6 +106,7 @@ func InitData() error {
 	}
 
 	cleanEmendas := "SUBSTR(CAST(COALESCE(NULLIF(CAST(ibge6 AS VARCHAR), ''), NULLIF(CAST(cod_ibge AS VARCHAR), '')) AS VARCHAR), 1, 6)"
+	cleanIniciativas := "SUBSTR(CAST(COALESCE(NULLIF(CAST(ibge6 AS VARCHAR), ''), NULLIF(CAST(ibge7 AS VARCHAR), ''), NULLIF(CAST(cod_ibge AS VARCHAR), '')) AS VARCHAR), 1, 6)"
 
 	tables := []struct {
 		name  string
@@ -113,7 +115,7 @@ func InitData() error {
 	}{
 		{"v_indicadores", "data/parquet/df_indicadores.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},
 		{"v_metadados_mun", "data/parquet/metadados_indicadores_mun.parquet", ""},
-		{"v_iniciativas", "data/parquet/df_iniciativas.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},
+		{"v_iniciativas", "data/parquet/df_iniciativas.parquet", cleanIniciativas},
 		{"v_emendas", caminhoEmendas, cleanEmendas},
 		{"v_pcp", "data/parquet/df_pcp.parquet", "SUBSTR(CAST(cod_ibge AS VARCHAR), 1, 6)"},
 		{"v_fiscais", "data/parquet/dados_fiscais.parquet", "SUBSTR(CAST(ibge6 AS VARCHAR), 1, 6)"},
@@ -466,4 +468,60 @@ func ConstruirGeoJSONPorIBGE6(ibges []string) json.RawMessage {
 	}
 	fcStr := fmt.Sprintf(`{"type":"FeatureCollection","features":[%s]}`, strings.Join(features, ","))
 	return json.RawMessage(fcStr)
+}
+
+// getParquetDB retorna a instância global do DuckDB ou abre uma conexão temporária em memória (ex.: testes unitários).
+func getParquetDB() (*sql.DB, func(), error) {
+	if DuckDB != nil {
+		return DuckDB, func() {}, nil
+	}
+	tmpDB, err := sql.Open("duckdb", "")
+	if err != nil {
+		return nil, func() {}, err
+	}
+	return tmpDB, func() { _ = tmpDB.Close() }, nil
+}
+
+// escapeDuckPath escapa aspas simples em caminhos de arquivo para consultas DuckDB.
+func escapeDuckPath(p string) string {
+	return strings.ReplaceAll(filepath.ToSlash(p), "'", "''")
+}
+
+// queryParquetAsJSON executa uma consulta SQL no DuckDB e serializa cada linha com to_json() em um array JSON.
+func queryParquetAsJSON(selectSQL string) ([]byte, error) {
+	db, cleanup, err := getParquetDB()
+	if err != nil {
+		return nil, err
+	}
+	defer cleanup()
+
+	wrapped := fmt.Sprintf("SELECT CAST(to_json(sub) AS VARCHAR) FROM (%s) AS sub", selectSQL)
+	rows, err := db.Query(wrapped)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var sb strings.Builder
+	sb.WriteByte('[')
+	first := true
+	for rows.Next() {
+		var rowJSON sql.NullString
+		if err := rows.Scan(&rowJSON); err != nil {
+			return nil, err
+		}
+		if !rowJSON.Valid || rowJSON.String == "" {
+			continue
+		}
+		if !first {
+			sb.WriteByte(',')
+		}
+		sb.WriteString(rowJSON.String)
+		first = false
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	sb.WriteByte(']')
+	return []byte(sb.String()), nil
 }

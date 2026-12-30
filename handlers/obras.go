@@ -2,10 +2,9 @@
 
 import (
 	"encoding/json"
-	//"fmt"
+	"fmt"
 	"log"
 	"net/http"
-	//"strconv"
 	"strings"
 	"sync"
 
@@ -79,24 +78,56 @@ var (
 	obrasErr       error
 )
 
-func GetObrasResumo(c *gin.Context) {
-	obrasCacheOnce.Do(func() {
-		log.Println("⚡ [Obras] Carregando df_obras.json em memória...")
+// normalizarMunicipioValidoPE limpa espaços/quebras de linha, descarta rótulos genéricos e corrige grafia de PE.
+func normalizarMunicipioValidoPE(raw string) string {
+	m := strings.ToUpper(strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(raw, "\r", ""), "\n", "")))
+	switch m {
+	case "", "-", "NA", "N/A", "DIVERSOS", "DIVERSAS", "VÁRIOS", "VARIOS", "MUNICÍPIO", "MUNICIPIO", "ESTADUAL", "PERNAMBUCO", "TODOS":
+		return ""
+	case "SÃO CAITANO", "SAO CAITANO":
+		return "SÃO CAETANO"
+	}
+	return m
+}
 
-		rawObras, err := readFileFromPaths(
+// carregarObrasParquetOuJSON lê a carteira de obras priorizando data/parquet/df_obras.parquet (mesma camada do aurora_iniciativas).
+func carregarObrasParquetOuJSON() ([]ItemObra, error) {
+	var rawObras []byte
+	var err error
+	if pqPath, ok := resolveParquetPath("df_obras.parquet"); ok {
+		qObras := fmt.Sprintf("SELECT * FROM read_parquet('%s')", escapeDuckPath(pqPath))
+		rawObras, err = queryParquetAsJSON(qObras)
+	} else {
+		err = fmt.Errorf("df_obras.parquet não encontrado")
+	}
+	if err != nil || len(rawObras) <= 2 {
+		rawObras, err = readFileFromPaths(
 			"data/json/df_obras.json",
+			"../data/json/df_obras.json",
 			"app_aurora_municipios/data/json/df_obras.json",
 			"C:/dados/aurora/json/df_obras.json",
 		)
 		if err != nil {
-			log.Printf("⚠️ Erro ao carregar df_obras.json: %v", err)
-			obrasErr = err
-			return
+			return nil, err
 		}
+	}
+	var itens []ItemObra
+	if err := json.Unmarshal(rawObras, &itens); err != nil {
+		return nil, err
+	}
+	for i := range itens {
+		itens[i].Municipio = strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(itens[i].Municipio, "\r", ""), "\n", ""))
+	}
+	return itens, nil
+}
 
-		var itens []ItemObra
-		if err := json.Unmarshal(rawObras, &itens); err != nil {
-			log.Printf("⚠️ Erro ao decodificar df_obras.json: %v", err)
+func GetObrasResumo(c *gin.Context) {
+	obrasCacheOnce.Do(func() {
+		log.Println("⚡ [Obras] Carregando df_obras.parquet em memória...")
+
+		itens, err := carregarObrasParquetOuJSON()
+		if err != nil {
+			log.Printf("⚠️ Erro ao carregar base de obras: %v", err)
 			obrasErr = err
 			return
 		}
@@ -104,6 +135,7 @@ func GetObrasResumo(c *gin.Context) {
 		// GeoJSON dos municípios (reaproveita a mesma base)
 		rawGeo, _ := readFileFromPaths(
 			"data/geojson/pernambuco_municipios.geojson",
+			"../data/geojson/pernambuco_municipios.geojson",
 			"app_aurora_municipios/data/geojson/pernambuco_municipios.geojson",
 			"C:/dados/aurora/geojson/pernambuco_municipios.geojson",
 		)
@@ -132,8 +164,8 @@ func GetObrasResumo(c *gin.Context) {
 			}
 			somaExecFisica += execFis
 
-			munNorm := strings.ToUpper(strings.TrimSpace(itens[i].Municipio))
-			if munNorm != "" && munNorm != "-" && munNorm != "NA" {
+			munNorm := normalizarMunicipioValidoPE(itens[i].Municipio)
+			if munNorm != "" {
 				munsMap[munNorm] = true
 			}
 

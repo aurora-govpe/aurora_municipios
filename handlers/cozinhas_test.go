@@ -72,7 +72,92 @@ func TestGetCozinhasResumo(t *testing.T) {
 		}
 	}
 
-	t.Logf("Sucesso! Cozinhas: %d, Mães: %d (R$ %.2f), Cofin Pago: R$ %.2f (%d anos, %d muns), Vuln: %d muns, GeoJSON bytes: %d",
-		resp.KPIs.Total, resp.KPIsMaes.TotalBeneficiarias, resp.KPIsMaes.TotalInvestido,
+	t.Logf("Sucesso! Cozinhas: %d (func=%d, impl=%d), Mães: %d (R$ %.2f), PCP: %d (R$ %.2f), Transporte: %d (%d onibus, %d vans), Ilumina: %d/%d, Cofin Pago: R$ %.2f (%d anos, %d muns), Vuln: %d muns, GeoJSON bytes: %d",
+		resp.KPIs.Total, resp.KPIs.Funcionamento, resp.KPIs.Implantacao,
+		resp.KPIsMaes.TotalBeneficiarias, resp.KPIsMaes.TotalInvestido,
+		resp.KPIsPCP.TotalBeneficiarios, resp.KPIsPCP.ValorPago,
+		resp.KPIsTransporte.TotalVeiculos, resp.KPIsTransporte.TotalOnibus, resp.KPIsTransporte.TotalVans,
+		resp.KPIsIluminacao.PontosExecutados, resp.KPIsIluminacao.PontosPrevistos,
 		resp.KPIsCofin.TotalPago, len(resp.CofinAnos), len(resp.CofinMuns), len(resp.VulnerabilidadeMuns), len(resp.GeoJSONMun))
+
+	if resp.KPIsMaes.TotalBeneficiarias < 160000 {
+		t.Errorf("Mães de PE parece desatualizado (esperado >= 160.000 de df_iniciativas.parquet, recebido %d)", resp.KPIsMaes.TotalBeneficiarias)
+	}
+	if resp.KPIs.Funcionamento < 333 {
+		t.Errorf("Cozinhas em funcionamento parece desatualizado (esperado >= 333 de df_cozinhas.parquet, recebido %d)", resp.KPIs.Funcionamento)
+	}
+	if resp.KPIsPCP.TotalBeneficiarios == 0 {
+		t.Errorf("KPIsPCP.TotalBeneficiarios não deveria ser zero")
+	}
+	if resp.KPIsTransporte.TotalVeiculos == 0 {
+		t.Errorf("KPIsTransporte.TotalVeiculos não deveria ser zero")
+	}
+	if resp.KPIsIluminacao.PontosExecutados == 0 {
+		t.Errorf("KPIsIluminacao.PontosExecutados não deveria ser zero")
+	}
+}
+
+func TestGetObrasCrechesHabitacaoResumo(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	router.GET("/municipios/resumo/obras", GetObrasResumo)
+	router.GET("/municipios/resumo/creches", GetCrechesResumo)
+	router.GET("/municipios/resumo/habitacao", GetHabitacaoResumo)
+
+	// 1. Obras
+	wObras := httptest.NewRecorder()
+	reqObras, _ := http.NewRequest(http.MethodGet, "/municipios/resumo/obras", nil)
+	router.ServeHTTP(wObras, reqObras)
+	if wObras.Code != http.StatusOK {
+		t.Fatalf("Obras: status %d: %s", wObras.Code, wObras.Body.String())
+	}
+	var obrasResp ObrasResponse
+	if err := json.Unmarshal(wObras.Body.Bytes(), &obrasResp); err != nil {
+		t.Fatalf("Obras unmarshal: %v", err)
+	}
+	if obrasResp.KPIs.TotalObras == 0 {
+		t.Errorf("Obras: TotalObras zerado")
+	}
+	if obrasResp.KPIs.MunicipiosCobertos > 185 {
+		t.Errorf("Obras: MunicipiosCobertos excede 185 (%d)", obrasResp.KPIs.MunicipiosCobertos)
+	}
+	t.Logf("Obras: total=%d, exec=%d, concl=%d, muns=%d, inv=R$ %.2f",
+		obrasResp.KPIs.TotalObras, obrasResp.KPIs.EmExecucao, obrasResp.KPIs.Concluidas,
+		obrasResp.KPIs.MunicipiosCobertos, obrasResp.KPIs.InvestimentoTotal)
+
+	// 2. Creches
+	wCreches := httptest.NewRecorder()
+	reqCreches, _ := http.NewRequest(http.MethodGet, "/municipios/resumo/creches", nil)
+	router.ServeHTTP(wCreches, reqCreches)
+	if wCreches.Code != http.StatusOK {
+		t.Fatalf("Creches: status %d: %s", wCreches.Code, wCreches.Body.String())
+	}
+	var crechesResp CrechesResponse
+	if err := json.Unmarshal(wCreches.Body.Bytes(), &crechesResp); err != nil {
+		t.Fatalf("Creches unmarshal: %v", err)
+	}
+	if crechesResp.KPIs.TotalCreches == 0 {
+		t.Errorf("Creches: TotalCreches zerado")
+	}
+	t.Logf("Creches: total=%d, exec=%d, concl=%d, muns=%d, inv=R$ %.2f",
+		crechesResp.KPIs.TotalCreches, crechesResp.KPIs.EmExecucao, crechesResp.KPIs.Concluidas,
+		crechesResp.KPIs.MunicipiosCobertos, crechesResp.KPIs.InvestimentoTotal)
+
+	// 3. Habitação & REURB
+	wHab := httptest.NewRecorder()
+	reqHab, _ := http.NewRequest(http.MethodGet, "/municipios/resumo/habitacao", nil)
+	router.ServeHTTP(wHab, reqHab)
+	if wHab.Code != http.StatusOK {
+		t.Fatalf("Habitação: status %d: %s", wHab.Code, wHab.Body.String())
+	}
+	var habResp HabitacaoResponse
+	if err := json.Unmarshal(wHab.Body.Bytes(), &habResp); err != nil {
+		t.Fatalf("Habitação unmarshal: %v", err)
+	}
+	if habResp.KPIs.TotalUH == 0 || habResp.KPIsReformaLar.ReformasRealizadas == 0 || habResp.KPIsReurb.TitulosEntregues == 0 {
+		t.Errorf("Habitação: KPIs inesperadamente zerados: %+v / %+v / %+v", habResp.KPIs, habResp.KPIsReformaLar, habResp.KPIsReurb)
+	}
+	t.Logf("Habitação: UH=%d (ent=%d, const=%d), RNL=%d, REURB=%d/%d",
+		habResp.KPIs.TotalUH, habResp.KPIs.EntreguesUH, habResp.KPIs.ConstrucaoUH,
+		habResp.KPIsReformaLar.ReformasRealizadas, habResp.KPIsReurb.TitulosEntregues, habResp.KPIsReurb.TitulosPrevistos)
 }

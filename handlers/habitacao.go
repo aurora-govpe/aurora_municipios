@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -79,10 +80,10 @@ type ItemRegularizacao struct {
 	Status          string     `json:"status"`
 	Situacao        string     `json:"situacao"`
 	Classificacao   string     `json:"classificacao"`
-	StatusDetalhado string     `json:"status_detalhado"`
-	PercentExecucao FlexNumber `json:"percent_execucao"`
-	Lat             string     `json:"lat"`
-	Long            string     `json:"long"`
+	StatusDetalhado string      `json:"status_detalhado"`
+	PercentExecucao FlexNumber  `json:"percent_execucao"`
+	Lat             interface{} `json:"lat"`
+	Long            interface{} `json:"long"`
 }
 
 // ClassifMetrica armazena os valores de previstos, entregues e %
@@ -123,8 +124,8 @@ type HabitacaoItem struct {
 	ValorTotal                  FlexNumber  `json:"valor_total"`
 	QuantidadeDeEmpreendimentos FlexNumber  `json:"quantidade_de_empreendimentos"`
 	Programa                    string      `json:"programa"`
-	Lat                         float64     `json:"lat"`
-	Long                        float64     `json:"long"`
+	Lat                         FlexNumber  `json:"lat"`
+	Long                        FlexNumber  `json:"long"`
 }
 
 type HabitacaoKPIs struct {
@@ -208,30 +209,50 @@ func GetHabitacaoResumo(c *gin.Context) {
 	habitacaoCacheOnce.Do(func() {
 		log.Println("⚡ [Habitação] Carregando dados e GeoJSON em memória...")
 
-		// 1. Habitação
-		rawHab, err := readFileFromPaths(
-			"data/json/df_habitacao.json",
-			"C:/dados/aurora/json/df_habitacao.json",
-		)
+		// 1. Habitação (prioriza Parquet, fallback JSON)
+		var rawHab []byte
+		var err error
+		if pqPath, ok := resolveParquetPath("df_habitacao.parquet"); ok {
+			rawHab, err = queryParquetAsJSON(fmt.Sprintf("SELECT * FROM read_parquet('%s')", escapeDuckPath(pqPath)))
+		} else {
+			err = fmt.Errorf("df_habitacao.parquet não encontrado")
+		}
+		if err != nil || len(rawHab) <= 2 {
+			rawHab, err = readFileFromPaths(
+				"data/json/df_habitacao.json",
+				"../data/json/df_habitacao.json",
+				"C:/dados/aurora/json/df_habitacao.json",
+			)
+		}
 		if err != nil {
-			log.Printf("⚠️ Erro ao carregar df_habitacao.json: %v", err)
+			log.Printf("⚠️ Erro ao carregar base de habitação: %v", err)
 			habitacaoErr = err
 			return
 		}
 
 		var itens []HabitacaoItem
 		if err := json.Unmarshal(rawHab, &itens); err != nil {
-			log.Printf("⚠️ Erro ao decodificar df_habitacao.json: %v", err)
+			log.Printf("⚠️ Erro ao decodificar base de habitação: %v", err)
 			habitacaoErr = err
 			return
 		}
 
-		// 2. Regularizações (filtra linhas totalmente vazias sem município, títulos nem mulheres)
+		// 2. Regularizações (prioriza Parquet, fallback JSON; filtra linhas totalmente vazias)
 		var regularizacoes []ItemRegularizacao
-		rawReurb, errReurb := readFileFromPaths(
-			"data/json/df_regularizacoes.json",
-			"C:/dados/aurora/json/df_regularizacoes.json",
-		)
+		var rawReurb []byte
+		var errReurb error
+		if pqPath, ok := resolveParquetPath("df_regularizacoes.parquet"); ok {
+			rawReurb, errReurb = queryParquetAsJSON(fmt.Sprintf("SELECT * FROM read_parquet('%s')", escapeDuckPath(pqPath)))
+		} else {
+			errReurb = fmt.Errorf("df_regularizacoes.parquet não encontrado")
+		}
+		if errReurb != nil || len(rawReurb) <= 2 {
+			rawReurb, errReurb = readFileFromPaths(
+				"data/json/df_regularizacoes.json",
+				"../data/json/df_regularizacoes.json",
+				"C:/dados/aurora/json/df_regularizacoes.json",
+			)
+		}
 		if errReurb != nil {
 			log.Printf("⚠️ Aviso: df_regularizacoes.json não encontrado: %v", errReurb)
 		} else {
@@ -268,6 +289,7 @@ func GetHabitacaoResumo(c *gin.Context) {
 		// 3. GeoJSON dos Municípios
 		rawGeo, errGeo := readFileFromPaths(
 			"data/geojson/pernambuco_municipios.geojson",
+			"../data/geojson/pernambuco_municipios.geojson",
 			"app_aurora_municipios/data/geojson/pernambuco_municipios.geojson",
 			"C:/dados/aurora/geojson/pernambuco_municipios.geojson",
 		)

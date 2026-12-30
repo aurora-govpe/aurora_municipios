@@ -35,43 +35,32 @@ var (
 	crechesErr       error
 )
 
-// GetCrechesResumo processa e entrega os dados das obras do programa de creches e pré-escola
+// GetCrechesResumo processa e entrega os dados das obras do programa de creches e pré-escola (alinhado ao aurora_iniciativas)
 func GetCrechesResumo(c *gin.Context) {
 	crechesCacheOnce.Do(func() {
-		log.Println("⚡ [Creches] Carregando df_obras.json filtrado para Creches e Pré-Escola...")
+		log.Println("⚡ [Creches] Carregando df_obras.parquet filtrado para Creches (regra aurora_iniciativas)...")
 
-		rawObras, err := readFileFromPaths(
-			"data/json/df_obras.json",
-			"app_aurora_municipios/data/json/df_obras.json",
-			"C:/dados/aurora/json/df_obras.json",
-		)
+		todasObras, err := carregarObrasParquetOuJSON()
 		if err != nil {
-			log.Printf("⚠️ Erro ao carregar df_obras.json: %v", err)
+			log.Printf("⚠️ Erro ao carregar base de obras para creches: %v", err)
 			crechesErr = err
 			return
 		}
 
-		var todasObras []ItemObra
-		if err := json.Unmarshal(rawObras, &todasObras); err != nil {
-			log.Printf("⚠️ Erro ao decodificar df_obras.json para creches: %v", err)
-			crechesErr = err
-			return
+		// Filtrar exatamente como aurora_iniciativas: iniciativa_estrategica contendo "CRECHE"
+		// (evita falsos positivos no campo produto, como "Rua da Creche" em obras de pavimentação)
+		var itens []ItemObra
+		for _, o := range todasObras {
+			iniNorm := strings.ToUpper(strings.TrimSpace(o.IniciativaEstrategica))
+			if strings.Contains(iniNorm, "CRECHE") {
+				itens = append(itens, o)
+			}
 		}
-
-      // Filtrar apenas iniciativa estratégica de Creches e Pré-escola
-      var itens []ItemObra
-      for _, o := range todasObras {
-      	iniNorm := strings.ToUpper(strings.TrimSpace(o.IniciativaEstrategica))
-      	if iniNorm == "CRIAÇÃO DE 60 MIL VAGAS EM CRECHES E PRÉ-ESCOLA" ||
-      		strings.Contains(iniNorm, "60 MIL VAGAS EM CRECHES") ||
-      		strings.Contains(iniNorm, "CRECHES E PRÉ-ESCOLA") {
-      		itens = append(itens, o)
-      	}
-      }
 
 		// GeoJSON dos municípios de PE
 		rawGeo, _ := readFileFromPaths(
 			"data/geojson/pernambuco_municipios.geojson",
+			"../data/geojson/pernambuco_municipios.geojson",
 			"app_aurora_municipios/data/geojson/pernambuco_municipios.geojson",
 			"C:/dados/aurora/geojson/pernambuco_municipios.geojson",
 		)
@@ -99,8 +88,8 @@ func GetCrechesResumo(c *gin.Context) {
 			}
 			somaExecFisica += execFis
 
-			munNorm := strings.ToUpper(strings.TrimSpace(itens[i].Municipio))
-			if munNorm != "" && munNorm != "-" && munNorm != "NA" {
+			munNorm := normalizarMunicipioValidoPE(itens[i].Municipio)
+			if munNorm != "" {
 				munsMap[munNorm] = true
 			}
 
