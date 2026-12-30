@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -11,6 +12,51 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
+
+// normalizarChaveChatbot replica norm() de comandos/sehab.R (sem acentos, minúsculas, sem espaços)
+func normalizarChaveChatbot(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" || s == "-" {
+		return ""
+	}
+	repl := strings.NewReplacer(
+		"á", "a", "à", "a", "ã", "a", "â", "a", "ä", "a",
+		"Á", "a", "À", "a", "Ã", "a", "Â", "a", "Ä", "a",
+		"é", "e", "è", "e", "ê", "e", "ë", "e",
+		"É", "e", "È", "e", "Ê", "e", "Ë", "e",
+		"í", "i", "ì", "i", "î", "i", "ï", "i",
+		"Í", "i", "Ì", "i", "Î", "i", "Ï", "i",
+		"ó", "o", "ò", "o", "õ", "o", "ô", "o", "ö", "o",
+		"Ó", "o", "Ò", "o", "Õ", "o", "Ô", "o", "Ö", "o",
+		"ú", "u", "ù", "u", "û", "u", "ü", "u",
+		"Ú", "u", "Ù", "u", "Û", "u", "Ü", "u",
+		"ç", "c", "Ç", "c",
+	)
+	s = strings.ToLower(repl.Replace(s))
+	return strings.Join(strings.Fields(s), "")
+}
+
+// extrairMunicipiosRNL replica extrair_munis_rnl() de comandos/sehab.R (split por , / & +)
+func extrairMunicipiosRNL(municipio, municipio2 string) []string {
+	bruto := strings.TrimSpace(municipio2)
+	if bruto == "" || bruto == "-" {
+		bruto = strings.TrimSpace(municipio)
+	}
+	if bruto == "" || bruto == "-" {
+		return nil
+	}
+	partes := strings.FieldsFunc(bruto, func(r rune) bool {
+		return r == ',' || r == '/' || r == '&' || r == '+'
+	})
+	out := make([]string, 0, len(partes))
+	for _, p := range partes {
+		k := normalizarChaveChatbot(p)
+		if k != "" {
+			out = append(out, k)
+		}
+	}
+	return out
+}
 
 // FlexNumber converte números enviados como float, int ou string ("R$ 10.647.582,98", "10647582.98", "150", "")
 type FlexNumber float64
@@ -108,10 +154,11 @@ type KPIsReurb struct {
 	ClassifImobiliaria ClassifMetrica `json:"classif_imobiliaria"`
 }
 
-// HabitacaoItem mapeia os campos do df_habitacao.json
+// HabitacaoItem mapeia os campos do df_habitacao.parquet / df_habitacao.json
 type HabitacaoItem struct {
 	CodIBGE                     interface{} `json:"ibge7"`
 	Municipio                   string      `json:"municipio"`
+	Municipio2                  string      `json:"municipio2"`
 	Empreendimento              string      `json:"empreendimento"`
 	Status                      string      `json:"status"`
 	UH                          FlexNumber  `json:"uh"`
@@ -319,18 +366,20 @@ func GetHabitacaoResumo(c *gin.Context) {
 		munsRetomadasMap := make(map[string]bool)
 
 		for i := range itens {
-			munLimpo := strings.ToLower(strings.TrimSpace(itens[i].Municipio))
-			qtdUH := int(itens[i].UH)
-			qtdEmp := int(itens[i].QuantidadeDeEmpreendimentos)
-			if qtdEmp <= 0 {
-				qtdEmp = 1
+			// Regra idêntica ao chatbot (comandos/sehab.R): preenche municipio vazio com municipio2
+			mun := strings.TrimSpace(itens[i].Municipio)
+			mun2 := strings.TrimSpace(itens[i].Municipio2)
+			if mun == "" && mun2 != "" {
+				mun = mun2
 			}
+			munLimpo := normalizarChaveChatbot(mun)
+			qtdUH := int(itens[i].UH)
 
 			kpis.TotalUH += qtdUH
 			kpis.InvestimentoTotal += float64(itens[i].ValorGlobalOrcado2)
 			kpis.ContrapartidaTotal += float64(itens[i].ValorContrapartida)
 
-			if munLimpo != "" && munLimpo != "-" {
+			if munLimpo != "" {
 				munsGeralMap[munLimpo] = true
 			}
 
@@ -345,67 +394,67 @@ func GetHabitacaoResumo(c *gin.Context) {
 
 			fin := strings.ToUpper(strings.TrimSpace(itens[i].Financiamento))
 
-			// RNL
-			if strings.Contains(fin, "RNL") {
+			// RNL (Reforma no Lar) — municípios contados via split de municipio2/municipio (sehab.R)
+			if fin == "RNL" || strings.Contains(fin, "RNL") {
 				kpisRNL.Cadastrados += int(itens[i].Cadastrados)
 				kpisRNL.ReformasRealizadas += int(itens[i].Concluido)
 				kpisRNL.ValorContratual += float64(itens[i].ValorContrapartida)
 				kpisRNL.ValorTotalMedido += float64(itens[i].ValorTotal)
-				if munLimpo != "" && munLimpo != "-" {
-					munsRNLMap[munLimpo] = true
+				for _, mRNL := range extrairMunicipiosRNL(itens[i].Municipio, itens[i].Municipio2) {
+					munsRNLMap[mRNL] = true
 				}
 			}
 
-			// ENT
-			if strings.Contains(fin, "ENT") {
+			// ENT (Entrada Garantida) — empreendimentos via soma da coluna quantidade_de_empreendimentos (sehab.R)
+			if fin == "ENT" || strings.Contains(fin, "ENT") {
 				kpisENT.TotalUH += qtdUH
-				kpisENT.QuantidadeEmpreendimento += qtdEmp
+				kpisENT.QuantidadeEmpreendimento += int(itens[i].QuantidadeDeEmpreendimentos)
 				kpisENT.ValorTotal += float64(itens[i].ValorGlobalOrcado2)
-				if munLimpo != "" && munLimpo != "-" {
+				if munLimpo != "" {
 					munsENTMap[munLimpo] = true
 				}
 			}
 
-			// FAR
-			if strings.Contains(fin, "FAR") {
+			// FAR — empreendimentos = contagem de linhas (nrow no sehab.R)
+			if fin == "FAR" || strings.Contains(fin, "FAR") {
 				kpisFAR.TotalUH += qtdUH
-				kpisFAR.QuantidadeEmpreendimento += qtdEmp
+				kpisFAR.QuantidadeEmpreendimento++
 				kpisFAR.RecursoFederal += float64(itens[i].ValorGlobalOrcado2)
 				kpisFAR.ContrapartidaObras += float64(itens[i].ValorContrapartida)
 				kpisFAR.ContrapartidaTerrenos += float64(itens[i].ValorTerrenosDoados2)
-				if munLimpo != "" && munLimpo != "-" {
+				if munLimpo != "" {
 					munsFARMap[munLimpo] = true
 				}
 			}
 
-			// FDS
-			if strings.Contains(fin, "FDS") {
+			// FDS — empreendimentos = contagem de linhas (nrow no sehab.R)
+			if fin == "FDS" || strings.Contains(fin, "FDS") {
 				kpisFDS.TotalUH += qtdUH
-				kpisFDS.QuantidadeEmpreendimento += qtdEmp
+				kpisFDS.QuantidadeEmpreendimento++
 				kpisFDS.ContrapartidaObras += float64(itens[i].ValorContrapartida)
-				if munLimpo != "" && munLimpo != "-" {
+				if munLimpo != "" {
 					munsFDSMap[munLimpo] = true
 				}
 			}
 
-			// SUB-50
-			if strings.Contains(fin, "SUB") || strings.Contains(fin, "50") {
+			// SUB-50 — empreendimentos = contagem de linhas (nrow no sehab.R)
+			if fin == "SUB" || strings.Contains(fin, "SUB") || strings.Contains(fin, "50") {
 				kpisSub50.TotalUH += qtdUH
-				kpisSub50.QuantidadeEmpreendimento += qtdEmp
+				kpisSub50.QuantidadeEmpreendimento++
 				kpisSub50.ValorTotalLicitacao += float64(itens[i].ValorGlobalOrcado2)
 				kpisSub50.ContrapartidaObras += float64(itens[i].ValorContrapartida)
-				if munLimpo != "" && munLimpo != "-" {
+				if munLimpo != "" {
 					munsSub50Map[munLimpo] = true
 				}
 			}
 
-			// RETOMADAS
-			if strings.Contains(fin, "RET") {
+			// RETOMADAS — empreendimentos = contagem de linhas (nrow no sehab.R)
+			if fin == "RET" || strings.Contains(fin, "RET") {
 				kpisRetomadas.TotalUH += qtdUH
 				kpisRetomadas.QuantidadeEmpreendimento++
 				kpisRetomadas.RecursoFederal += float64(itens[i].ValorTotal)
 				kpisRetomadas.ContrapartidaObras += float64(itens[i].ValorContrapartida)
-				if munLimpo != "" && munLimpo != "-" {
+				if munLimpo != "" {
 					munsRetomadasMap[munLimpo] = true
 				}
 			}
@@ -419,37 +468,33 @@ func GetHabitacaoResumo(c *gin.Context) {
 		kpisSub50.MunicipiosAtendidos = len(munsSub50Map)
 		kpisRetomadas.MunicipiosAtendidos = len(munsRetomadasMap)
 
-		// 4. Processamento dos KPIs de REURB
+		// 4. Processamento dos KPIs de REURB (alinhado com comandos/perpart.R do aurora_chatbot)
 		kpisReurb := KPIsReurb{}
 		munsReurbMap := make(map[string]bool)
 		nucleosMap := make(map[string]bool)
+		var mulheresRealizadas float64
 
 		for _, reg := range regularizacoes {
 			titulos := int(reg.Regularizacoes)
-			mulheres := int(reg.Mulheres)
 
 			kpisReurb.TitulosPrevistos += titulos
-			kpisReurb.TotalMulheres += mulheres
 
-			// Município
+			// Município (mesma regra de perpart.R: n_distinct(municipio))
 			munNome := strings.TrimSpace(reg.Municipio)
 			if munNome == "" {
 				munNome = strings.TrimSpace(reg.Cidade)
 			}
 			if munNome != "" && munNome != "-" {
-				munsReurbMap[strings.ToLower(munNome)] = true
+				munsReurbMap[normalizarChaveChatbot(munNome)] = true
 			}
 
-			// Núcleo
-			ncNome := strings.TrimSpace(reg.NC)
+			// Núcleo (mesma regra de perpart.R: n_distinct(municipio_nc, na.rm = TRUE), sem contar placeholders sintéticos)
+			ncNome := strings.TrimSpace(reg.MunicipioNC)
 			if ncNome == "" {
-				ncNome = strings.TrimSpace(reg.MunicipioNC)
-			}
-			if ncNome == "" {
-				ncNome = strings.TrimSpace(reg.Local)
+				ncNome = strings.TrimSpace(reg.NC)
 			}
 			if ncNome != "" && ncNome != "-" {
-				nucleosMap[strings.ToLower(ncNome)] = true
+				nucleosMap[normalizarChaveChatbot(ncNome)] = true
 			}
 
 			sit := strings.ToLower(strings.TrimSpace(reg.Situacao))
@@ -457,6 +502,8 @@ func GetHabitacaoResumo(c *gin.Context) {
 
 			if isEntregue {
 				kpisReurb.TitulosEntregues += titulos
+				// Mesma regra de perpart.R: soma mulheres apenas em situacao == "Realizados" (em float64, sem truncar por linha)
+				mulheresRealizadas += float64(reg.Mulheres)
 			} else if strings.Contains(sit, "andamento") || strings.Contains(sit, "execu") {
 				kpisReurb.TitulosAndamento += titulos
 			}
@@ -497,8 +544,9 @@ func GetHabitacaoResumo(c *gin.Context) {
 
 		kpisReurb.TotalMunicipios = len(munsReurbMap)
 		kpisReurb.TotalNucleos = len(nucleosMap)
-		if kpisReurb.TitulosPrevistos > 0 {
-			kpisReurb.PercentMulheres = (float64(kpisReurb.TotalMulheres) / float64(kpisReurb.TitulosPrevistos)) * 100.0
+		kpisReurb.TotalMulheres = int(math.Round(mulheresRealizadas))
+		if kpisReurb.TitulosEntregues > 0 {
+			kpisReurb.PercentMulheres = (mulheresRealizadas / float64(kpisReurb.TitulosEntregues)) * 100.0
 		}
 
 		resp := HabitacaoResponse{

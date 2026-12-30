@@ -157,7 +157,25 @@ func TestGetObrasCrechesHabitacaoResumo(t *testing.T) {
 	if habResp.KPIs.TotalUH == 0 || habResp.KPIsReformaLar.ReformasRealizadas == 0 || habResp.KPIsReurb.TitulosEntregues == 0 {
 		t.Errorf("Habitação: KPIs inesperadamente zerados: %+v / %+v / %+v", habResp.KPIs, habResp.KPIsReformaLar, habResp.KPIsReurb)
 	}
-	t.Logf("Habitação: UH=%d (ent=%d, const=%d), RNL=%d, REURB=%d/%d",
-		habResp.KPIs.TotalUH, habResp.KPIs.EntreguesUH, habResp.KPIs.ConstrucaoUH,
-		habResp.KPIsReformaLar.ReformasRealizadas, habResp.KPIsReurb.TitulosEntregues, habResp.KPIsReurb.TitulosPrevistos)
+	if habResp.KPIs.MunicipiosCobertos < 74 {
+		t.Errorf("Habitação: MunicipiosCobertos esperado >= 74 (incluindo municipio2 como no chatbot), obtido %d", habResp.KPIs.MunicipiosCobertos)
+	}
+	if habResp.KPIsReformaLar.MunicipiosAtendidos < 36 {
+		t.Errorf("RNL: MunicipiosAtendidos esperado >= 36 (split de municipio2 como no chatbot), obtido %d", habResp.KPIsReformaLar.MunicipiosAtendidos)
+	}
+	if habResp.KPIsReurb.TotalNucleos < 130 {
+		t.Errorf("PERPART: TotalNucleos esperado >= 130 (n_distinct municipio_nc como no chatbot), obtido %d", habResp.KPIsReurb.TotalNucleos)
+	}
+	if habResp.KPIsReurb.PercentMulheres < 50.0 {
+		t.Errorf("PERPART: PercentMulheres esperado sobre realizados (~58.9%%), obtido %.2f%%", habResp.KPIsReurb.PercentMulheres)
+	}
+	t.Logf("Habitação: UH=%d, muns=%d | RNL: muns=%d, ref=%d | ENT: emp=%d, muns=%d | FAR=%d FDS=%d SUB=%d RET=%d | REURB: prev=%d, ent=%d, and=%d, muns=%d, nc=%d, mulheres=%d (%.1f%%)",
+		habResp.KPIs.TotalUH, habResp.KPIs.MunicipiosCobertos,
+		habResp.KPIsReformaLar.MunicipiosAtendidos, habResp.KPIsReformaLar.ReformasRealizadas,
+		habResp.KPIsEntradaGarant.QuantidadeEmpreendimento, habResp.KPIsEntradaGarant.MunicipiosAtendidos,
+		habResp.KPIsFAR.QuantidadeEmpreendimento, habResp.KPIsFDS.QuantidadeEmpreendimento,
+		habResp.KPIsSub50.QuantidadeEmpreendimento, habResp.KPIsRetomadas.QuantidadeEmpreendimento,
+		habResp.KPIsReurb.TitulosPrevistos, habResp.KPIsReurb.TitulosEntregues, habResp.KPIsReurb.TitulosAndamento,
+		habResp.KPIsReurb.TotalMunicipios, habResp.KPIsReurb.TotalNucleos,
+		habResp.KPIsReurb.TotalMulheres, habResp.KPIsReurb.PercentMulheres)
 }

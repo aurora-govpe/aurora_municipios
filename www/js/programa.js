@@ -4312,9 +4312,14 @@ window.renderizarResumoHabitacao = function () {
             $('#reurb_kpi_entregues').text(fmtInt(r.titulos_entregues));
             $('#reurb_kpi_andamento').text(fmtInt(r.titulos_andamento));
             $('#reurb_kpi_mulheres').text(fmtInt(r.total_mulheres));
-            $('#reurb_kpi_mulheres_pct').text(`${(r.percent_mulheres || 0).toFixed(1)}% do total`);
+            $('#reurb_kpi_mulheres_pct').text(`${(r.percent_mulheres || 0).toFixed(1)}% dos entregues`);
             $('#reurb_kpi_nucleos').text(fmtInt(r.total_nucleos));
             $('#reurb_kpi_municipios').text(fmtInt(r.total_municipios));
+
+            $('#hab_box_stat_muns').text(fmtInt(k.municipios_cobertos));
+            $('#hab_box_stat_unidades').text(fmtInt(k.total_uh));
+            $('#hab_box_stat_titulos').text(fmtInt(r.titulos_entregues));
+            $('#hab_box_stat_investimento').text(fmtMoedaBiMi(k.investimento_total));
 
             const setMetricaClassif = (idNum, idDesc, m) => {
                 if (!m) return;
